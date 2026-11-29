@@ -12,16 +12,28 @@ import java.io.IOException
 import javax.inject.Inject
 
 /** The user's playlists: names in the database, connection details encrypted apart. */
-class PlaylistRepository
+interface PlaylistRepository {
+    val all: Flow<List<Playlist>>
+
+    suspend fun get(id: Long): Playlist?
+
+    suspend fun add(name: String, connection: PlaylistConnection): Long
+
+    suspend fun delete(id: Long)
+}
+
+internal class RoomPlaylistRepository
     @Inject
-    internal constructor(
+    constructor(
         private val playlists: PlaylistDao,
         private val credentials: CredentialStore,
         private val clock: Clock,
-    ) {
-        val all: Flow<List<Playlist>> = playlists.observeAll().map { list -> list.map { it.toModel() } }
+    ) : PlaylistRepository {
+        override val all: Flow<List<Playlist>> = playlists.observeAll().map { list -> list.map { it.toModel() } }
 
-        suspend fun add(name: String, connection: PlaylistConnection): Long {
+        override suspend fun get(id: Long): Playlist? = playlists.get(id)?.toModel()
+
+        override suspend fun add(name: String, connection: PlaylistConnection): Long {
             val id = playlists.insert(PlaylistEntity(name = name, kind = connection.kind, createdAt = clock.now()))
             try {
                 credentials.save(id, connection)
@@ -32,7 +44,7 @@ class PlaylistRepository
             return id
         }
 
-        suspend fun delete(id: Long) {
+        override suspend fun delete(id: Long) {
             playlists.delete(id)
             credentials.delete(id)
         }
