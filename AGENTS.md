@@ -53,7 +53,9 @@ n'a **aucune publicité** et aucune limite payante.
 | Perf | Baseline Profiles + Macrobenchmark, R8 complet | Démarrage et défilement |
 
 - Identifiant d'application : `io.github.nadfri.nadfriptv` (définitif dès la première publication).
-- `minSdk 21` (Android 5, vieilles box), `targetSdk` = dernier stable, `compileSdk` idem.
+- `minSdk 24` (Android 7) : minimum imposé par Compose 1.13 ; Android 5 et 6 ne sont plus possibles.
+  `targetSdk 37`, `compileSdk 37.2` (Compose exige la plateforme 37.1 ou plus).
+- JDK : celui d'Android Studio (`/Applications/Android Studio.app/Contents/jbr/Contents/Home`) ; bytecode cible Java 17.
 - Gestion des dépendances : **version catalog** `gradle/libs.versions.toml`, plugins de convention dans `build-logic/`.
 
 ## Architecture
@@ -88,6 +90,11 @@ Règles d'architecture :
 - Dispatchers injectés (jamais `Dispatchers.IO` en dur), pour des tests déterministes.
 - Pas de `GlobalScope`, pas de `runBlocking` hors tests.
 - Fichier > 300 lignes ou fonction > 40 lignes = signal de découpage.
+- Composants du système de design préfixés **`Np`** (`NpTheme`, `NpCard`, `NpButton`…), pour ne jamais les confondre
+  avec ceux de Material / TV Material. Les écrans n'utilisent que des composants `Np`, jamais `Card` ou `Button` directement.
+- Plugins de convention Gradle : `nadfriptv.android.application`, `nadfriptv.android.library`, `nadfriptv.android.compose`,
+  `nadfriptv.android.feature`, `nadfriptv.jvm.library`, `nadfriptv.hilt`, `nadfriptv.quality`. Un module n'écrit
+  jamais lui-même sa config Android ou Kotlin : il applique un plugin de convention.
 
 ## Budget de performance (appareil de référence : box Android TV 9, 1,5 à 2 Go de RAM, SoC Amlogic S905X)
 
