@@ -13,7 +13,7 @@ import androidx.tv.material3.Text
 import io.github.nadfri.nadfriptv.R
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 
-/** Temporary first screen; replaced by the navigation host in plan step 5. */
+/** Temporary destination after the first sync; replaced by the Home screen in plan step 6. */
 @Composable
 internal fun PlaceholderScreen(modifier: Modifier = Modifier) {
     Column(

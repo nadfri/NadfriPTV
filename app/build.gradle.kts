@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.nadfriptv.android.application)
     alias(libs.plugins.nadfriptv.android.compose)
     alias(libs.plugins.nadfriptv.hilt)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -31,6 +32,15 @@ android {
 dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.core.data)
+    implementation(projects.core.datastore)
+    implementation(projects.core.common)
+    implementation(projects.feature.onboarding)
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.hilt.work)
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.profileinstaller)
