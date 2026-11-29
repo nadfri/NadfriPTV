@@ -27,6 +27,8 @@ puis reprendre la première case non cochée.
 7. **Fusion** : pousser la branche, ouvrir une PR vers `main`, puis activer l'auto-merge
    (`gh pr merge <n> --auto --squash`). GitHub fusionne seul quand la CI (`verify`) est verte ; `main` refuse
    une PR dont la CI échoue. Le propriétaire ne veut pas gérer les fusions : l'agent s'en charge, sans attendre de validation.
+8. **À la fin de chaque étape**, proposer d'office l'étape suivante au propriétaire : son nom, ce qu'elle apporte
+   en 3 ou 4 points concrets, ce qui sera visible à l'écran, et la question « on la lance ? ».
 
 ## Où en est le projet
 
