@@ -13,6 +13,9 @@ complexity:
     ignoreAnnotatedFunctions: ['Preview']
 
 naming:
+  # Compose convention: NpButton.kt holds NpButton() plus its small NpButtonStyle enum.
+  MatchingDeclarationName:
+    active: false
   FunctionNaming:
     ignoreAnnotated: ['Composable']
   TopLevelPropertyNaming:
@@ -27,3 +30,4 @@ style:
     ignoreAnnotated: ['Preview']
   ForbiddenComment:
     active: false
+

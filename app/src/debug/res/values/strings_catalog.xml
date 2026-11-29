@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_title">Catalogue Np</string>
+    <string name="catalog_theme">Thème</string>
+    <string name="catalog_high_contrast">Contraste élevé</string>
+    <string name="catalog_reduced_motion">Animations réduites</string>
+    <string name="catalog_reduced_motion_desc">Pas de zoom au focus</string>
+    <string name="catalog_buttons">Boutons et pastilles</string>
+    <string name="catalog_play">Lire</string>
+    <string name="catalog_my_list">Ma liste</string>
+    <string name="catalog_new_episodes">3 nouveaux épisodes</string>
+    <string name="catalog_live">EN DIRECT</string>
+    <string name="catalog_quality">4K</string>
+    <string name="catalog_posters">Affiches</string>
+    <string name="catalog_channels">Chaînes</string>
+    <string name="catalog_nav_search">Rechercher</string>
+    <string name="catalog_nav_home">Accueil</string>
+    <string name="catalog_nav_live">TV en direct</string>
+    <string name="catalog_nav_guide">Guide TV</string>
+    <string name="catalog_nav_movies">Films</string>
+    <string name="catalog_nav_series">Séries</string>
+    <string name="catalog_nav_list">Ma liste</string>
+    <string name="catalog_nav_settings">Paramètres</string>
+</resources>
