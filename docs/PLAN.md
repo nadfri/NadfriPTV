@@ -13,6 +13,13 @@ puis reprendre la première case non cochée.
    export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
    ./gradlew ktlintCheck detekt lint testDebugUnitTest
    ```
+   Lancer l'app sur l'émulateur TV, puis mesurer le démarrage (cibler l'émulateur, jamais un téléphone branché) :
+   ```bash
+   ~/Library/Android/sdk/emulator/emulator -avd NadfriTV_API31 &
+   ANDROID_SERIAL=emulator-5554 ./gradlew :app:installDebug
+   ANDROID_SERIAL=emulator-5554 ./gradlew :benchmark:connectedBenchmarkAndroidTest \
+     -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR
+   ```
 5. **En fin de session, toujours** : cocher les cases faites, mettre à jour « Où en est le projet »
    (étape, branche, dernier état, prochaine action précise) et ajouter les décisions au journal en bas.
    Un agent qui arrive doit pouvoir reprendre sans relire la conversation précédente.
@@ -25,10 +32,10 @@ puis reprendre la première case non cochée.
 | **Étape en cours** | 1 — Squelette (presque finie) |
 | **Branche** | `step-01-skeleton` (pas encore fusionnée dans `main`) |
 | **Dernière mise à jour** | 2026-11-29 |
-| **État** | Le projet compile ; vérification complète au vert ; APK release 729 Ko ; l'app se lance (émulateur téléphone API 37) et affiche un écran provisoire. |
-| **Reste pour finir l'étape 1** | Tester sur un émulateur **Android TV** (aucune image TV installée sur le Mac : en télécharger une via le SDK Manager, API 34 TV) ; mesurer le démarrage à froid avec `:benchmark` ; pousser sur GitHub et voir la CI verte. |
+| **État** | Le projet compile ; vérification complète au vert ; APK release 729 Ko ; l'app se lance sur l'émulateur Android TV `NadfriTV_API31` (écran provisoire) ; démarrage à froid mesuré (~330 ms médiane sur émulateur). |
+| **Reste pour finir l'étape 1** | Créer le dépôt GitHub (`nadfri/NadfriPTV`), pousser, voir la CI verte, puis fusionner `step-01-skeleton` dans `main`. |
 | **Prochaine action** | Une fois l'étape 1 fermée et fusionnée : étape 2, système de design (`step-02-designsystem`). |
-| **Points d'attention** | Un téléphone physique est souvent branché en USB : toujours cibler l'émulateur avec `adb -s emulator-5554`. Pas de dépôt distant pour l'instant. |
+| **Points d'attention** | Un téléphone physique est souvent branché en USB : toujours cibler l'émulateur (`adb -s emulator-5554`, `ANDROID_SERIAL=emulator-5554` pour Gradle). Pas de dépôt distant pour l'instant. Les mesures sur émulateur (Mac rapide) sont optimistes : il faudra les refaire sur une vraie box. |
 
 ---
 
@@ -55,14 +62,22 @@ avec toute l'outillage qualité branché dès le départ. (La barre de navigatio
 - [x] Test Compose + Robolectric de l'écran provisoire (preuve que la chaîne de tests UI fonctionne)
 - [x] CI GitHub Actions écrite (`.github/workflows/ci.yml`) — **pas encore exécutée** (pas de dépôt distant)
 - [x] Module `benchmark` avec `StartupBenchmark` (démarrage à froid) — compile, **pas encore exécuté**
-- [ ] Installation vérifiée sur un émulateur Android TV (API 24 et API 34)
-- [ ] Démarrage à froid mesuré (release, `:benchmark:connectedBenchmarkAndroidTest`) et noté ici
+- [x] Installation vérifiée sur l'émulateur Android TV `NadfriTV_API31` (Android 12, API 31) : l'app apparaît dans le lanceur TV et s'ouvre.
+      Les images TV API 24 à 30 n'existent pas pour Mac Apple Silicon : API 24 sera testée sur une vraie box.
+- [x] Démarrage à froid mesuré (build `benchmark`, voir Mesures ci-dessous)
 - [ ] CI verte sur GitHub
 
-**Critères de fin** : vérification au vert ✅ ; `assembleRelease` ✅ ; app lancée sur émulateur Android TV ;
-CI verte ; démarrage à froid mesuré et noté ici.
+**Critères de fin** : vérification au vert ✅ ; `assembleRelease` ✅ ; app lancée sur émulateur Android TV ✅ ;
+démarrage à froid mesuré ✅ ; CI verte ⏳.
 
-Mesures : démarrage debug sur émulateur téléphone API 37 = 1 056 ms (indicatif seulement, build debug).
+Mesures (2026-11-29, émulateur Android TV API 31 sur Mac, `StartupBenchmark`, 5 itérations, temps jusqu'au premier affichage) :
+
+| Mode | Min | Médiane | Max |
+|---|---|---|---|
+| Sans compilation | 186 ms | 330 ms | 419 ms |
+| Compilation partielle | 281 ms | 306 ms | 371 ms |
+
+Budget : ≤ 1 500 ms. Chiffres d'émulateur sur un Mac puissant, à refaire sur la box de référence.
 
 ## Étape 2 — Système de design TV (`step-02-designsystem`)
 
@@ -207,3 +222,4 @@ zapping ≤ 1 s mesuré ; pas de fuite du lecteur (LeakCanary en debug).
 | 2026-11-29 | `minSdk 24` : Compose 1.13 l'impose (l'objectif API 21 est abandonné). `compileSdk 37.2`, `targetSdk 37`. |
 | 2026-11-29 | detekt **2.0.0-alpha.6** au lieu de 1.23.8 : la 1.23 plante sur le JDK 25 d'Android Studio et ne suit pas Kotlin 2.4. Repasser en 2.0 stable dès sa sortie. |
 | 2026-11-29 | AGP 9 : Kotlin intégré à AGP, pas de plugin `kotlin-android`. Bytecode Java 17. |
+| 2026-11-29 | Émulateur de référence : Android TV API 31 (`NadfriTV_API31`), le plus ancien disponible sur Apple Silicon. |

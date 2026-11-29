@@ -1,5 +1,6 @@
 package io.github.nadfri.nadfriptv.benchmark
 
+import androidx.benchmark.macro.BaselineProfileMode
 import androidx.benchmark.macro.CompilationMode
 import androidx.benchmark.macro.StartupMode
 import androidx.benchmark.macro.StartupTimingMetric
@@ -11,7 +12,7 @@ import org.junit.runner.RunWith
 
 /**
  * Cold start budget: <= 1.5 s to the first usable screen (AGENTS.md).
- * Run on a TV device or emulator: ./gradlew :benchmark:connectedBenchmarkAndroidTest
+ * Run on a TV device or emulator (see docs/PLAN.md for the exact command and ANDROID_SERIAL).
  */
 @RunWith(AndroidJUnit4::class)
 class StartupBenchmark {
@@ -21,8 +22,9 @@ class StartupBenchmark {
     @Test
     fun coldStartNoCompilation() = coldStart(CompilationMode.None())
 
+    // Uses the Baseline Profile once one exists (plan step 11); until then, same as plain partial compilation.
     @Test
-    fun coldStartBaselineProfile() = coldStart(CompilationMode.Partial())
+    fun coldStartPartial() = coldStart(CompilationMode.Partial(BaselineProfileMode.UseIfAvailable))
 
     private fun coldStart(mode: CompilationMode) =
         rule.measureRepeated(
