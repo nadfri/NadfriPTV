@@ -216,7 +216,7 @@
     "externalResume": {
       "color": "blue",
       "size": 40,
-      "text": "Reprise avec un lecteur externe\n\n1. Flux ouvre VLC / MX Player directement à la position enregistrée.\n2. Au retour, VLC et MX Player renvoient la position exacte → enregistrée.\n3. Autre lecteur qui ne renvoie rien → position estimée (départ + temps passé hors de Flux), proposée à l'ajustement dans la fenêtre de reprise.\n\nLa vitesse choisie est gardée par série / par film, d'une session à l'autre.",
+      "text": "Reprise avec un lecteur externe\n\n1. NadfriPTV ouvre VLC / MX Player directement à la position enregistrée.\n2. Au retour, VLC et MX Player renvoient la position exacte → enregistrée.\n3. Autre lecteur qui ne renvoie rien → position estimée (départ + temps passé hors de NadfriPTV), proposée à l'ajustement dans la fenêtre de reprise.\n\nLa vitesse choisie est gardée par série / par film, d'une session à l'autre.",
       "w": 900,
       "x": 8000,
       "y": 4440

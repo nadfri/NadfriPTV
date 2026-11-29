@@ -1,11 +1,11 @@
-# AGENTS.md — Flux, lecteur IPTV pour Android TV
+# AGENTS.md — NadfriPTV, lecteur IPTV pour Android TV
 
 Ce fichier est la référence pour tout agent (Claude, Codex, Cursor…) qui travaille sur ce dépôt.
 Le lire en entier avant de coder. `CLAUDE.md` renvoie ici.
 
 ## Le produit en une phrase
 
-**Flux** (nom provisoire) est un **lecteur** IPTV pour Android TV, puis téléphone : il lit les playlists
+**NadfriPTV** est un **lecteur** IPTV pour Android TV, puis téléphone : il lit les playlists
 que l'utilisateur possède déjà (Xtream Codes, M3U, fichier local). Il ne fournit **aucun contenu**,
 n'a **aucune publicité** et aucune limite payante.
 
@@ -52,6 +52,7 @@ n'a **aucune publicité** et aucune limite payante.
 | Qualité | ktlint + detekt, Android Lint en erreur | Style et règles appliqués en CI |
 | Perf | Baseline Profiles + Macrobenchmark, R8 complet | Démarrage et défilement |
 
+- Identifiant d'application : `io.github.nadfri.nadfriptv` (définitif dès la première publication).
 - `minSdk 21` (Android 5, vieilles box), `targetSdk` = dernier stable, `compileSdk` idem.
 - Gestion des dépendances : **version catalog** `gradle/libs.versions.toml`, plugins de convention dans `build-logic/`.
 

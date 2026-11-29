@@ -75,12 +75,12 @@ class Component extends DCLogic {
   renderVals() {
     const accent = this.props.accent ?? '#FFB547';
     const players = [
-      { mono: 'F', name: 'Flux (intégré)', desc: 'Toutes les fonctions', tone: accent, toneFg: '#1A1205', def: true, ring: 'none' },
+      { mono: 'F', name: 'NadfriPTV (intégré)', desc: 'Toutes les fonctions', tone: accent, toneFg: '#1A1205', def: true, ring: 'none' },
       { mono: 'V', name: 'VLC', desc: 'Reprise exacte', tone: '#5A4A22', toneFg: '#F2F4F8', def: false, ring: 'none' },
       { mono: 'MX', name: 'MX Player', desc: 'Reprise exacte', tone: '#2A3B5C', toneFg: '#F2F4F8', def: false, ring: 'none' }
     ];
     const rowDefs = [
-      ['Lecteur par type de contenu', 'Ex. : chaînes avec Flux, films avec VLC', 'value', 'Personnalisé'],
+      ['Lecteur par type de contenu', 'Ex. : chaînes avec NadfriPTV, films avec VLC', 'value', 'Personnalisé'],
       ['Mémoriser la position de lecture', 'Reprendre là où vous vous êtes arrêté', 'toggle', true],
       ['Demander avant de reprendre', 'Sinon, la lecture reprend directement', 'toggle', true],
       ['Épisode suivant automatique', 'Compte à rebours de 10 s, générique ignoré', 'toggle', true],

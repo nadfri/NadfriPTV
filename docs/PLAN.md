@@ -1,4 +1,4 @@
-# Plan de réalisation — Flux (Android TV)
+# Plan de réalisation — NadfriPTV (Android TV)
 
 Point de départ de chaque session : lire `AGENTS.md`, puis reprendre **la première étape non cochée**.
 Chaque étape se fait sur sa branche (`step-NN-nom`), se termine par la commande de vérification
@@ -21,8 +21,8 @@ Objectif : un projet multi-module qui compile, se lance sur un émulateur Androi
 avec la barre de navigation, avec toute l'outillage qualité branché dès le départ.
 
 - [ ] Wrapper Gradle, `settings.gradle.kts`, version catalog `gradle/libs.versions.toml`
-- [ ] `build-logic/` : plugins de convention `flux.android.application`, `flux.android.library`,
-      `flux.android.compose`, `flux.android.feature`, `flux.jvm.library`, `flux.hilt`
+- [ ] `build-logic/` : plugins de convention `nadfriptv.android.application`, `nadfriptv.android.library`,
+      `nadfriptv.android.compose`, `nadfriptv.android.feature`, `nadfriptv.jvm.library`, `nadfriptv.hilt`
 - [ ] Modules vides créés selon l'arborescence d'`AGENTS.md` (`core:*`, `feature:*`, `benchmark`)
 - [ ] `app` : manifeste TV (`LEANBACK_LAUNCHER`, bannière 320 × 180, `touchscreen required=false`),
       Hilt, StrictMode en debug, R8 complet en release
@@ -36,11 +36,11 @@ la CI est verte ; le démarrage à froid est mesuré et noté ici.
 
 ## Étape 2 — Système de design TV (`step-02-designsystem`)
 
-- [ ] Thème `FluxTheme` : couleurs, typographie (Space Grotesk titres, Inter texte, embarquées en `res/font`),
+- [ ] Thème `NadfriTheme` : couleurs, typographie (Space Grotesk titres, Inter texte, embarquées en `res/font`),
       formes, espacements, marges de sécurité 48 dp / 27 dp
 - [ ] 8 thèmes de couleur + couleur d'accent personnalisée + contraste élevé (voir `SPEC-UX.md` § Thèmes)
-- [ ] Composants focusables : `FluxCard` (affiche), `FluxChannelRow`, `FluxButton`, `FluxPill`, `FluxSwitch`,
-      `FluxRadioRow`, `FluxNavRail` (réduite 56 dp / ouverte 160 dp)
+- [ ] Composants focusables : `NadfriCard` (affiche), `NadfriChannelRow`, `NadfriButton`, `NadfriPill`, `NadfriSwitch`,
+      `NadfriRadioRow`, `NadfriNavRail` (réduite 56 dp / ouverte 160 dp)
 - [ ] Indication de focus unique : échelle 1,06 + anneau d'accent, sans décaler le texte voisin
 - [ ] Option « animations réduites » lue depuis les préférences
 - [ ] Écran de démonstration des composants (debug uniquement)
@@ -172,3 +172,4 @@ zapping ≤ 1 s mesuré ; pas de fuite du lecteur (LeakCanary en debug).
 | 2026-11-29 | Maquette TV validée. Aucun défilement horizontal sauf guide TV. Thème par défaut « Ambre de minuit ». |
 | 2026-11-29 | Langue de l'app prioritaire pour l'audio ; sous-titres FR auto si audio non FR. |
 | 2026-11-29 | Fréquence de mise à jour réglable (démarrage / 1 j / 3 j / 7 j / manuel), guide TV quotidien. |
+| 2026-11-29 | Nom de l'app : **NadfriPTV**, identifiant `io.github.nadfri.nadfriptv`. |

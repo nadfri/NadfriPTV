@@ -1,4 +1,4 @@
-# Spécification UX — Flux sur Android TV
+# Spécification UX — NadfriPTV sur Android TV
 
 Issue de la maquette validée le 2026-11-29 (sources dans `docs/design/`, maquette en ligne :
 https://claude.ai/artifact/Cfmr5SAorVZKBkwWzZc8nN). En cas de doute entre la maquette et ce document,
@@ -100,11 +100,11 @@ Détection : à chaque mise à jour, comparer les identifiants d'épisodes enreg
 
 ## 6. Lecteurs externes et reprise
 
-1. Flux ouvre le lecteur externe directement à la position enregistrée.
+1. NadfriPTV ouvre le lecteur externe directement à la position enregistrée.
 2. VLC (`org.videolan.vlc`) et MX Player renvoient la position au retour → enregistrée telle quelle.
    Extras à vérifier dans leur documentation au moment du codage (VLC : `position` en entrée, `extra_position` /
    `extra_duration` en sortie ; MX Player : `position` + `return_result`, renvoie `position` / `duration`).
-3. Autre lecteur qui ne renvoie rien → position estimée = départ + temps passé hors de Flux, proposée
+3. Autre lecteur qui ne renvoie rien → position estimée = départ + temps passé hors de NadfriPTV, proposée
    à l'ajustement dans la fenêtre de reprise.
 
 ## 7. Paramètres — mise à jour du contenu

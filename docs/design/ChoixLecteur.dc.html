@@ -47,7 +47,7 @@ a{color:#FFB547}a:hover{color:#FFCB7D}
       <input type="checkbox" checked="{{ true }}" onChange="{{noop}}" style="width: 32px; height: 32px; accent-color: {{accent}}; margin: 0">
       Toujours utiliser ce lecteur pour les films
     </label>
-    <p style="margin: 0; font-size: 21px; line-height: 1.45; color: #7C8494">Quel que soit le lecteur, Flux l'ouvre à l'endroit où vous vous étiez arrêté et récupère la position quand vous revenez. VLC et MX Player la transmettent exactement ; pour les autres, Flux l'estime d'après le temps passé dans le lecteur et vous propose de l'ajuster.</p>
+    <p style="margin: 0; font-size: 21px; line-height: 1.45; color: #7C8494">Quel que soit le lecteur, NadfriPTV l'ouvre à l'endroit où vous vous étiez arrêté et récupère la position quand vous revenez. VLC et MX Player la transmettent exactement ; pour les autres, NadfriPTV l'estime d'après le temps passé dans le lecteur et vous propose de l'ajuster.</p>
   </div>
 </div>
 </x-dc>
@@ -56,7 +56,7 @@ class Component extends DCLogic {
   renderVals() {
     const accent = this.props.accent ?? '#FFB547';
     const defs = [
-      ['F', 'Lecteur Flux (intégré)', 'Reprise, vitesse, qualité, sous-titres, pistes audio', accent, '#1A1205', 'sel'],
+      ['F', 'Lecteur NadfriPTV (intégré)', 'Reprise, vitesse, qualité, sous-titres, pistes audio', accent, '#1A1205', 'sel'],
       ['V', 'VLC', 'Démarre à 47:12 · reprise exacte au retour', '#5A4A22', '#F2F4F8', 'focus'],
       ['MX', 'MX Player', 'Démarre à 47:12 · reprise exacte au retour', '#2A3B5C', '#F2F4F8', ''],
       ['J', 'Autre lecteur', 'Démarre à 47:12 · reprise estimée au retour', '#3E3E48', '#F2F4F8', '']
