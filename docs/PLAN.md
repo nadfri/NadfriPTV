@@ -35,12 +35,12 @@ puis reprendre la première case non cochée.
 | | |
 |---|---|
 | **Dépôt** | https://github.com/nadfri/NadfriPTV (public) |
-| **Étape en cours** | 4 — Logique métier : code fini, en attente de fusion |
-| **Branche** | `step-04-domain` → PR vers `main` en auto-merge (voir `gh pr list`) |
+| **Étape en cours** | 5 — Connexion et synchronisation : code fini, en attente de fusion |
+| **Branche** | `step-05-onboarding` → PR vers `main` en auto-merge (voir `gh pr list`) |
 | **Dernière mise à jour** | 2026-11-29 |
-| **État** | Étapes 1, 2 et 3 fusionnées (PR 5), ainsi que l'assombrissement derrière la barre de navigation ouverte (PR 6). Étape 4 : règles métier pures dans `core:domain` (qualités, nouveaux épisodes, reprise, vitesse, langues, épisode suivant, dernier accès, catégories) + persistance des catégories dans `core:datastore`. 54 nouveaux tests ; couverture de `core:domain` : 100 % des lignes, 91 % des branches (Kover, plancher 80 % vérifié par `testDebugUnitTest`). Rien de nouveau à l'écran. |
-| **Reste pour finir l'étape 4** | CI verte sur la PR → fusion automatique. Si la PR est encore ouverte : `gh pr checks <n>` et corriger. |
-| **Prochaine action** | Étape 5, connexion et synchronisation (`step-05-onboarding`) : écrans Connexion et Synchronisation branchés sur `core:data`. Le propriétaire saisira lui-même ses vrais identifiants dans l'app sur l'émulateur ; ne noter que des mesures (durées, mémoire, volumes), jamais le nom du fournisseur. |
+| **État** | Étapes 1 à 4 fusionnées. Étape 5 : écrans Connexion et Synchronisation, navigation (Navigation 3), synchro dans WorkManager avec progression en direct, planification selon la fréquence, messages d'erreur. Parcours complet vérifié sur l'émulateur avec un serveur Xtream factice (50 000 entrées inventées). |
+| **Reste pour finir l'étape 5** | CI verte sur la PR → fusion automatique. Deux mesures reportées à l'étape 6 (voir l'étape 5 ci-dessous). |
+| **Prochaine action** | Étape 6, accueil, TV en direct et guide (`step-06-browse`). Le propriétaire peut maintenant saisir ses vrais identifiants dans l'app sur l'émulateur ; ne noter que des mesures, jamais le nom du fournisseur. |
 | **Points d'attention** | Un téléphone physique est souvent branché en USB : toujours cibler l'émulateur (`adb -s emulator-5554`, `ANDROID_SERIAL=emulator-5554` pour Gradle). Les mesures sur émulateur ou sur Mac sont optimistes : il faudra les refaire sur une vraie box. L'app ne réagit qu'au clavier / D-pad (pas à la souris ni au toucher) : normal sur TV, à traiter à l'étape 12. |
 
 ---
@@ -173,21 +173,46 @@ Les règles d'interface pure (focus, défilement, écrans) seront testées avec 
 
 ## Étape 5 — Connexion et synchronisation (`step-05-onboarding`)
 
-- [ ] Écrans 01 Connexion (Xtream / lien M3U / fichier local) et 02 Synchronisation (progression par type de contenu)
-- [ ] Synchronisation dans un `CoroutineWorker` (WorkManager), progression exposée en Flow
-- [ ] Ordre de priorité : chaînes d'abord (le direct est utilisable en quelques secondes), puis films et séries ;
-      guide TV dans une tâche séparée. L'app reste utilisable sur l'ancien catalogue pendant la mise à jour.
-- [ ] Planification selon la fréquence choisie : à chaque démarrage, tous les jours, tous les 3 jours, chaque semaine, manuel ;
-      guide TV quotidien séparé ; contraintes réseau
-- [ ] Gestion d'erreurs : identifiants faux, serveur injoignable, compte expiré, réponse invalide
+- [x] Écrans 01 Connexion (Xtream / lien M3U / fichier local) et 02 Synchronisation (progression par type de contenu)
+- [x] Synchronisation dans un `CoroutineWorker` (WorkManager), progression exposée en Flow
+- [x] Ordre de priorité : chaînes d'abord, puis films et séries (appels Xtream désormais **à la suite**) ;
+      l'app reste utilisable sur l'ancien catalogue pendant la mise à jour (chaque lot dans sa transaction).
+      Guide TV : tâche séparée, reportée à l'étape 6 avec l'écran Guide.
+- [x] Planification selon la fréquence choisie (démarrage, 1 j, 3 j, 7 j, manuel) ; synchro au démarrage si la
+      dernière est en retard ; réseau requis sauf fichier local. Guide TV quotidien : étape 6.
+- [x] Gestion d'erreurs : identifiants faux, compte expiré, serveur injoignable, erreur serveur, adresse invalide,
+      réponse qui n'est pas une playlist, fichier illisible. La source est vérifiée **avant** d'enregistrer la playlist.
+- Reportés : panneau « saisir depuis le téléphone » (QR) de la maquette, champ facultatif d'URL du guide (EPG).
 
-**Critères de fin** : tests des ViewModels (Turbine) pour chaque état ; test WorkManager (`work-testing`) ;
-l'UI reste fluide pendant l'import du jeu de 50 000 entrées (vérifié par Macrobenchmark ou trace) ;
-durées de la première synchro et d'une mise à jour sans changement mesurées et notées ici.
+**Critères de fin** : tests des ViewModels (Turbine) ✅ ; test WorkManager (`work-testing`) ✅ ;
+durée de la première synchro mesurée ✅. **Reportés à l'étape 6** : fluidité pendant l'import vérifiée par
+Macrobenchmark (l'émulateur montre des images lentes, voir ci-dessous), et mise à jour sans changement mesurée
+sur l'appareil (le bouton « Mettre à jour » arrive avec l'Accueil ; 0,08 s mesuré sous Robolectric à l'étape 3).
+
+**Mesures** (2026-11-29, émulateur Android TV API 31 sur Mac, serveur factice local, 10 000 chaînes + 25 000 films
++ 15 000 séries, 40 catégories chacun ; build `benchmark` optimisé R8 ; à refaire sur une vraie box) :
+
+| Mesure | Résultat |
+|---|---|
+| Synchro complète (tâche WorkManager) | 6,6 à 14 s selon les essais (5 essais) |
+| Direct utilisable après « Se connecter » | 5 à 10 s |
+| Tas Java pendant et après la synchro | 14 à 22 Mo (budget 180 Mo) |
+| Images pendant la synchro (`gfxinfo`) | médiane 20–29 ms, P95 73–97 ms ; 0 échéance manquée selon le compteur moderne ; au repos : 5–6 ms |
+| Build debug, pour comparaison | synchro ≈ 56 s : ne jamais mesurer les performances sur le build debug |
+
+Les images lentes pendant la synchro viennent de la concurrence pour le processeur (pas du ramasse-miettes : un seul
+GC pendant la synchro). Piste si la vraie box confirme : threads de synchro en priorité basse.
 
 ## Étape 6 — Accueil, TV en direct, guide (`step-06-browse`)
 
 - [ ] 03 Accueil : Reprendre, séries avec nouveaux épisodes, ajouts récents — en grilles verticales
+- [ ] Accueil, demande du propriétaire : **dernières nouveautés** (date d'ajout fournie par Xtream, champ `added`)
+      et **films et séries les plus regardés en ce moment**. Les fournisseurs Xtream / M3U ne donnent aucune
+      audience : à décider avec le propriétaire entre (a) les plus regardés **par l'utilisateur** (historique local),
+      (b) les mieux notés (champ `rating` Xtream), (c) une tendance publique externe (ex. TMDB : clé d'API,
+      requêtes vers un service tiers sans aucune donnée utilisateur, rapprochement des titres approximatif).
+- [ ] Reprises de l'étape 5 : synchro du guide TV (tâche séparée, quotidienne) ; Macrobenchmark de fluidité
+      pendant l'import ; mesure d'une mise à jour sans changement via le bouton « Mettre à jour »
 - [ ] 04 TV en direct : catégories à gauche, chaînes en liste, aperçu, programme en cours et suivant
 - [ ] 05 Guide TV : grille horaire (seul défilement horizontal autorisé), Paging par tranche horaire
 - [ ] Zapping haut/bas en plein écran
@@ -275,3 +300,10 @@ zapping ≤ 1 s mesuré ; pas de fuite du lecteur (LeakCanary en debug).
 | 2026-11-29 | Regroupement des qualités : la langue (`FR:`, `\|UK\|`…) reste dans la clé de groupe, pour que « FR: Sport HD » et « UK: Sport HD » ne fusionnent pas. Un nom sans marqueur de qualité compte comme HD. |
 | 2026-11-29 | Catégories personnalisées repérées par leur clé de groupe (stable d'une synchro à l'autre), stockées en JSON dans DataStore par playlist et par type ; une catégorie nouvelle se place après celles que l'utilisateur a rangées. |
 | 2026-11-29 | Kover 0.9.11 via le plugin `nadfriptv.coverage` (plancher 80 % des lignes, vérifié par `testDebugUnitTest`). Il déclenche un avertissement Gradle `Task.getAnt()` (retiré en Gradle 10) : à surveiller dans les PR Dependabot. |
+| 2026-11-29 | Synchro Xtream **séquentielle** (chaînes, puis films, puis séries) au lieu de parallèle : le direct est prêt en premier. Une seule synchro à la fois (`CatalogSyncer` singleton + `Mutex`), lancée par WorkManager (travail unique par playlist, `KEEP`). |
+| 2026-11-29 | HTTP en clair autorisé (`network_security_config.xml`) : les serveurs IPTV sont presque tous en http, sur des hôtes choisis par l'utilisateur. |
+| 2026-11-29 | Navigation 3 (`androidx.navigation3`) avec routes `@Serializable` dans `app` ; ViewModels attachés à chaque écran. |
+| 2026-11-29 | `PlaylistRepository` devient une interface (implémentation Room interne) : les ViewModels se testent avec des fakes. |
+| 2026-11-29 | Champ texte TV (`NpTextField`) : les échos de sa propre saisie renvoyés en retard par le parent sont ignorés (sinon des caractères disparaissaient en tapant vite). |
+| 2026-11-29 | OkHttp créé paresseusement (`dagger.Lazy`) au premier appel réseau : sa création (TLS) bloquait le fil principal 0,8 s à l'ouverture de l'écran Connexion (StrictMode). |
+| 2026-11-29 | Nombres formatés dans la langue de l'interface (`np_number_locale`), pas celle de l'appareil : « 6 500 » même sur une TV en anglais. |

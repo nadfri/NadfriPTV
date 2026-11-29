@@ -1,5 +1,6 @@
 package io.github.nadfri.nadfriptv.core.network.xtream
 
+import dagger.Lazy
 import io.github.nadfri.nadfriptv.core.common.AppDispatchers
 import io.github.nadfri.nadfriptv.core.model.AccountInfo
 import io.github.nadfri.nadfriptv.core.model.ContentType
@@ -42,7 +43,9 @@ const val CATALOG_BATCH_SIZE = 500
 class XtreamClient
     @Inject
     constructor(
-        private val http: OkHttpClient,
+        // Built on first use, on the IO dispatcher: creating it sets up TLS (close to a second on an
+        // old TV), which must never happen on the main thread while a screen opens.
+        private val http: Lazy<OkHttpClient>,
         private val dispatchers: AppDispatchers,
     ) {
         /**
@@ -119,7 +122,7 @@ class XtreamClient
 
         private suspend fun <T> getObject(url: HttpUrl, deserializer: DeserializationStrategy<T>): T =
             withContext(dispatchers.io) {
-                http.open(url).use { response ->
+                http.get().open(url).use { response ->
                     readingErrors {
                         val source = response.body.source()
                         source.skipByteOrderMark()
@@ -134,7 +137,7 @@ class XtreamClient
             map: (D) -> R?,
         ): Flow<List<R>> =
             flow {
-                http.open(url).use { response ->
+                http.get().open(url).use { response ->
                     val source = response.body.source()
                     // An empty catalogue sometimes comes back as `{}` or `null` instead of `[]`.
                     val isArray =

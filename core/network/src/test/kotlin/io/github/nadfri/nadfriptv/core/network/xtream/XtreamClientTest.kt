@@ -30,7 +30,24 @@ class XtreamClientTest {
     @After
     fun tearDown() = server.close()
 
-    private fun TestScope.client() = XtreamClient(OkHttpClient(), testDispatchers(testScheduler))
+    private fun TestScope.client(http: () -> OkHttpClient = ::OkHttpClient) =
+        XtreamClient(
+            http,
+            testDispatchers(testScheduler),
+        )
+
+    @Test
+    fun `the http client is built on the first request, not when the client is created`() =
+        runTest {
+            var built = 0
+            val client = client { OkHttpClient().also { built++ } }
+            assertThat(built).isEqualTo(0)
+            answerFile("xtream/auth_ok.json")
+
+            client.authenticate(connection)
+
+            assertThat(built).isEqualTo(1)
+        }
 
     private fun answer(body: String, code: Int = 200) =
         server.enqueue(

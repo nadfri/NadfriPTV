@@ -46,7 +46,8 @@ n'a **aucune publicité** et aucune limite payante.
 | Base locale | Room (FTS4 pour la recherche) + Paging 3 | Catalogue hors ligne, grilles paginées |
 | Préférences | DataStore (Proto ou Preferences) | Remplace SharedPreferences |
 | Secrets | AES-GCM, clé dans l'Android Keystore, stocké via DataStore (`CredentialStore`) | Identifiants Xtream et liens M3U |
-| Tâches de fond | WorkManager | Mise à jour du catalogue et du guide TV |
+| Tâches de fond | WorkManager (+ `androidx.hilt:hilt-work`) | Mise à jour du catalogue et du guide TV |
+| Navigation | Navigation 3 (`androidx.navigation3`), routes `@Serializable` dans `app` | Pile d'écrans simple, typée |
 | Images | Coil 3, taille de décodage toujours fixée | Mémoire limitée des TV |
 | Injection | Hilt | Standard, compatible tests |
 | Qualité | ktlint + detekt, Android Lint en erreur | Style et règles appliqués en CI |
@@ -89,6 +90,8 @@ Règles d'architecture :
 - Les cas d'usage de `core:domain` sont des fonctions pures ou des classes sans dépendance Android → tests JVM rapides.
 - Dispatchers injectés (jamais `Dispatchers.IO` en dur), pour des tests déterministes.
 - Pas de `GlobalScope`, pas de `runBlocking` hors tests.
+- Rien de coûteux à la création d'un objet injecté sur le fil principal (ex. `OkHttpClient` via `dagger.Lazy`).
+- Mesures de performance sur le build `benchmark` (R8), jamais sur le build debug (≈ 8 fois plus lent).
 - Fichier > 300 lignes ou fonction > 40 lignes = signal de découpage.
 - Composants du système de design préfixés **`Np`** (`NpTheme`, `NpCard`, `NpButton`…), pour ne jamais les confondre
   avec ceux de Material / TV Material. Les écrans n'utilisent que des composants `Np`, jamais `Card` ou `Button` directement.

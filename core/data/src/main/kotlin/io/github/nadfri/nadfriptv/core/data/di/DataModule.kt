@@ -2,6 +2,8 @@ package io.github.nadfri.nadfriptv.core.data.di
 
 import android.content.Context
 import androidx.core.net.toUri
+import androidx.work.WorkManager
+import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -9,7 +11,14 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.nadfri.nadfriptv.core.common.AppDispatchers
 import io.github.nadfri.nadfriptv.core.common.Clock
+import io.github.nadfri.nadfriptv.core.data.repository.CheckedPlaylistConnector
+import io.github.nadfri.nadfriptv.core.data.repository.PlaylistConnector
+import io.github.nadfri.nadfriptv.core.data.repository.PlaylistRepository
+import io.github.nadfri.nadfriptv.core.data.repository.RoomPlaylistRepository
 import io.github.nadfri.nadfriptv.core.data.sync.PlaylistFileOpener
+import io.github.nadfri.nadfriptv.core.data.work.CatalogSyncController
+import io.github.nadfri.nadfriptv.core.data.work.CatalogSyncScheduler
+import io.github.nadfri.nadfriptv.core.data.work.WorkManagerSyncController
 import kotlinx.coroutines.Dispatchers
 import java.io.FileNotFoundException
 import javax.inject.Singleton
@@ -30,7 +39,34 @@ object DataModule {
         @ApplicationContext context: Context,
     ) =
         PlaylistFileOpener { uri ->
-            context.contentResolver.openInputStream(uri.toUri())
-                ?: throw FileNotFoundException("Playlist file not found")
+            try {
+                context.contentResolver.openInputStream(uri.toUri())
+                    ?: throw FileNotFoundException("Playlist file not found")
+            } catch (e: SecurityException) {
+                // The permission to read the picked file was revoked.
+                throw FileNotFoundException("Playlist file no longer readable").apply { initCause(e) }
+            }
         }
+
+    @Provides
+    @Singleton
+    fun workManager(
+        @ApplicationContext context: Context,
+    ): WorkManager = WorkManager.getInstance(context)
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+internal interface DataBindings {
+    @Binds
+    fun syncController(impl: WorkManagerSyncController): CatalogSyncController
+
+    @Binds
+    fun syncScheduler(impl: WorkManagerSyncController): CatalogSyncScheduler
+
+    @Binds
+    fun connector(impl: CheckedPlaylistConnector): PlaylistConnector
+
+    @Binds
+    fun playlists(impl: RoomPlaylistRepository): PlaylistRepository
 }

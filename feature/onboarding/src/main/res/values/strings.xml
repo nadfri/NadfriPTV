@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 01 Connexion -->
+    <string name="onboarding_brand" translatable="false">NadfriPTV</string>
+    <string name="connection_title">Connectez votre playlist</string>
+    <string name="connection_intro">NadfriPTV est un lecteur : il n\'inclut aucune chaîne. Entrez les identifiants fournis par votre abonnement IPTV.</string>
+    <string name="connection_kind_xtream">Xtream Codes</string>
+    <string name="connection_kind_m3u">Lien M3U</string>
+    <string name="connection_kind_file">Fichier local</string>
+    <string name="connection_field_name">Nom de la playlist</string>
+    <string name="connection_field_name_hint">Facultatif</string>
+    <string name="connection_field_server">URL du serveur</string>
+    <string name="connection_field_server_hint">http://serveur:8080</string>
+    <string name="connection_field_username">Nom d\'utilisateur</string>
+    <string name="connection_field_username_hint">identifiant</string>
+    <string name="connection_field_password">Mot de passe</string>
+    <string name="connection_field_m3u">Lien de la playlist M3U</string>
+    <string name="connection_field_m3u_hint">http://…/playlist.m3u</string>
+    <string name="connection_field_file">Fichier de la playlist</string>
+    <string name="connection_pick_file">Choisir un fichier .m3u</string>
+    <string name="connection_file_hint">Sur cette TV ou sur une clé USB.</string>
+    <string name="connection_no_file_picker">Cet appareil n\'a pas de sélecteur de fichiers. Utilisez plutôt un lien M3U.</string>
+    <string name="connection_required">Champ obligatoire</string>
+    <string name="connection_connect">Se connecter</string>
+    <string name="connection_connecting">Connexion…</string>
+    <string name="connection_privacy">Vos identifiants restent sur cet appareil.</string>
+    <string name="connection_key_fields">▲ ▼ champ suivant</string>
+    <string name="connection_key_ok">OK ouvrir le clavier</string>
+    <string name="connection_key_back">Retour quitter</string>
+    <string name="connection_default_name">Ma playlist</string>
+
+    <!-- Errors (connexion and synchronisation) -->
+    <string name="error_invalid_credentials">Nom d\'utilisateur ou mot de passe refusé par le serveur.</string>
+    <string name="error_account_expired">Cet abonnement a expiré. Contactez votre fournisseur.</string>
+    <string name="error_server_unreachable">Serveur injoignable. Vérifiez l\'adresse et la connexion Internet.</string>
+    <string name="error_server_error">Le serveur a rencontré une erreur. Réessayez dans quelques minutes.</string>
+    <string name="error_invalid_address">Adresse introuvable. Vérifiez l\'URL du serveur.</string>
+    <string name="error_not_a_playlist">Cette adresse ne renvoie pas une playlist IPTV.</string>
+    <string name="error_file_unreadable">Impossible de lire ce fichier. Choisissez-le à nouveau.</string>
+    <string name="error_missing_connection">Les informations de connexion sont introuvables. Reconnectez la playlist.</string>
+
+    <!-- 02 Synchronisation -->
+    <string name="sync_playlist">Playlist « %1$s »</string>
+    <string name="sync_title">Préparation de votre bibliothèque</string>
+    <string name="sync_intro">Uniquement la première fois. Ensuite, les mises à jour se font en arrière-plan.</string>
+    <string name="sync_live">Chaînes en direct</string>
+    <string name="sync_movies">Films</string>
+    <string name="sync_series">Séries</string>
+    <string name="sync_waiting">En attente</string>
+    <string name="sync_waiting_network">En attente du réseau…</string>
+    <string name="sync_done_with_categories">%1$s · %2$s</string>
+    <string name="sync_start_watching">Commencer à regarder</string>
+    <string name="sync_continues">Les films et séries continuent de se charger en arrière-plan.</string>
+    <string name="sync_ready">Votre bibliothèque est prête.</string>
+    <string name="sync_live_first">Les chaînes arrivent en premier : vous pourrez regarder la TV en quelques secondes.</string>
+    <string name="sync_retry">Réessayer</string>
+    <plurals name="sync_count_live">
+        <item quantity="one">%s chaîne</item>
+        <item quantity="many">%s de chaînes</item>
+        <item quantity="other">%s chaînes</item>
+    </plurals>
+    <plurals name="sync_count_movies">
+        <item quantity="one">%s film</item>
+        <item quantity="many">%s de films</item>
+        <item quantity="other">%s films</item>
+    </plurals>
+    <plurals name="sync_count_series">
+        <item quantity="one">%s série</item>
+        <item quantity="many">%s de séries</item>
+        <item quantity="other">%s séries</item>
+    </plurals>
+    <plurals name="sync_count_categories">
+        <item quantity="one">%s catégorie</item>
+        <item quantity="many">%s de catégories</item>
+        <item quantity="other">%s catégories</item>
+    </plurals>
+</resources>

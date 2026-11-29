@@ -34,6 +34,7 @@ fun npColors(settings: NpThemeSettings): NpColors {
             onAccent = contentColorOn(accent),
             accentContainer = accent.copy(alpha = 0.24f),
             live = LiveRed,
+            success = SuccessGreen,
         )
     } else {
         NpColors(
@@ -47,6 +48,7 @@ fun npColors(settings: NpThemeSettings): NpColors {
             onAccent = contentColorOn(accent),
             accentContainer = accent.copy(alpha = 0.14f),
             live = LiveRed,
+            success = SuccessGreen,
         )
     }
 }

@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Language tag of this translation: numbers are written the way this language writes them
+         (6 500 in French), whatever the language of the device. Each translation sets its own. -->
+    <string name="np_number_locale">fr</string>
     <string name="np_theme_midnight_amber">Ambre de minuit</string>
     <string name="np_theme_midnight_amber_mood">Chaleureux, par défaut</string>
     <string name="np_theme_northern_lights">Aurore boréale</string>

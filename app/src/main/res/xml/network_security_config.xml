@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  IPTV servers, M3U links and stream URLs are almost always plain http, and the user chooses them:
+  a player that refused cleartext would be unusable. HTTPS sources keep their certificate checks.
+-->
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <!-- No domain list is possible: any host the user types must work. -->
+    <base-config cleartextTrafficPermitted="true" tools:ignore="InsecureBaseConfiguration">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

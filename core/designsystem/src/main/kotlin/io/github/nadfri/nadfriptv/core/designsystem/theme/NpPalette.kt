@@ -78,3 +78,4 @@ enum class NpThemeId(
 }
 
 internal val LiveRed = Color(0xFFFF5D52)
+internal val SuccessGreen = Color(0xFF7FD69B)

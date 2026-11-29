@@ -1,5 +1,6 @@
 package io.github.nadfri.nadfriptv.core.network.m3u
 
+import dagger.Lazy
 import io.github.nadfri.nadfriptv.core.common.AppDispatchers
 import io.github.nadfri.nadfriptv.core.network.CatalogException
 import io.github.nadfri.nadfriptv.core.network.http.open
@@ -21,13 +22,15 @@ import javax.inject.Inject
 class M3uClient
     @Inject
     constructor(
-        private val http: OkHttpClient,
+        // Built on first use, on the IO dispatcher: creating it sets up TLS (close to a second on an
+        // old TV), which must never happen on the main thread while a screen opens.
+        private val http: Lazy<OkHttpClient>,
         private val dispatchers: AppDispatchers,
     ) {
         fun download(url: String): Flow<List<M3uItem>> =
             flow {
                 val httpUrl = url.trim().toHttpUrlOrNull() ?: throw CatalogException.InvalidAddress()
-                http.open(httpUrl).use { response -> emitBatches(response.body.source()) }
+                http.get().open(httpUrl).use { response -> emitBatches(response.body.source()) }
             }.flowOn(dispatchers.io)
 
         /** Reads a local file; [open] is called on the IO dispatcher. */

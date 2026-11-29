@@ -13,13 +13,38 @@ import javax.inject.Inject
 internal class M3uCatalogSync
     @Inject
     constructor(private val tables: CatalogTables) {
-        suspend fun sync(playlistId: Long, entries: Flow<List<M3uItem>>): SyncReport {
+        /** The three types arrive mixed in one file, so they progress together. */
+        suspend fun sync(
+            playlistId: Long,
+            entries: Flow<List<M3uItem>>,
+            listener: SyncProgressListener = SyncProgressListener.None,
+        ): SyncReport {
             val startedAt = System.nanoTime()
+            val progress = ProgressTracker(listener)
             val run = M3uRun(playlistId, tables)
             run.start()
-            entries.collect { run.write(it) }
-            return run.finish(durationMs = { elapsedMs(startedAt) })
+            progress.update { running(run) }
+            entries.collect {
+                run.write(it)
+                progress.update { running(run) }
+            }
+            val report = run.finish(durationMs = { elapsedMs(startedAt) })
+            progress.update {
+                SyncProgress(
+                    live = TypeProgress.Done(report.channels.total, run.groupCount(ContentType.LIVE)),
+                    movies = TypeProgress.Done(report.movies.total, run.groupCount(ContentType.MOVIE)),
+                    series = TypeProgress.Done(report.series.total, run.groupCount(ContentType.SERIES)),
+                )
+            }
+            return report
         }
+
+        private fun running(run: M3uRun) =
+            SyncProgress(
+                live = TypeProgress.Running(run.read(ContentType.LIVE)),
+                movies = TypeProgress.Running(run.read(ContentType.MOVIE)),
+                series = TypeProgress.Running(run.read(ContentType.SERIES)),
+            )
     }
 
 private class M3uRun(private val playlistId: Long, private val tables: CatalogTables) {
@@ -28,6 +53,12 @@ private class M3uRun(private val playlistId: Long, private val tables: CatalogTa
     private val series = tables.series(playlistId)
     private val episodes = tables.episodes(playlistId)
     private val groups = ContentType.entries.associateWith { LinkedHashSet<String>() }
+    private val read = ContentType.entries.associateWith { 0 }.toMutableMap()
+    private val seriesSeen = HashSet<String>()
+
+    fun read(type: ContentType): Int = read.getValue(type)
+
+    fun groupCount(type: ContentType): Int = groups.getValue(type).size
 
     suspend fun start() {
         listOf(channels, movies, series, episodes).forEach { it.start() }
@@ -44,6 +75,10 @@ private class M3uRun(private val playlistId: Long, private val tables: CatalogTa
             },
         )
         batch.forEach { item -> item.group?.let { groups.getValue(item.type).add(it) } }
+        read[ContentType.LIVE] = read.getValue(ContentType.LIVE) + batch.count { it is M3uItem.Live }
+        read[ContentType.MOVIE] = read.getValue(ContentType.MOVIE) + batch.count { it is M3uItem.Movie }
+        batchEpisodes.forEach { seriesSeen.add(it.series.remoteId) }
+        read[ContentType.SERIES] = seriesSeen.size
     }
 
     suspend fun finish(durationMs: () -> Long): SyncReport {
