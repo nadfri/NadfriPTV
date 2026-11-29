@@ -23,7 +23,10 @@ puis reprendre la première case non cochée.
 5. **En fin de session, toujours** : cocher les cases faites, mettre à jour « Où en est le projet »
    (étape, branche, dernier état, prochaine action précise) et ajouter les décisions au journal en bas.
    Un agent qui arrive doit pouvoir reprendre sans relire la conversation précédente.
-6. Une étape n'est **terminée** que si tous ses critères de fin sont remplis ; elle est alors fusionnée dans `main`.
+6. Une étape n'est **terminée** que si tous ses critères de fin sont remplis.
+7. **Fusion** : pousser la branche, ouvrir une PR vers `main`, puis activer l'auto-merge
+   (`gh pr merge <n> --auto --squash`). GitHub fusionne seul quand la CI (`verify`) est verte ; `main` refuse
+   une PR dont la CI échoue. Le propriétaire ne veut pas gérer les fusions : l'agent s'en charge, sans attendre de validation.
 
 ## Où en est le projet
 
@@ -34,7 +37,7 @@ puis reprendre la première case non cochée.
 | **Branche** | `step-01-skeleton`, PR https://github.com/nadfri/NadfriPTV/pull/1 (ouverte, pas encore fusionnée) |
 | **Dernière mise à jour** | 2026-11-29 |
 | **État** | Le projet compile ; vérification complète au vert ; APK release 729 Ko ; l'app se lance sur l'émulateur Android TV `NadfriTV_API31` (écran provisoire) ; démarrage à froid mesuré (~330 ms médiane sur émulateur). |
-| **Reste pour finir l'étape 1** | Vérifier que la CI de la PR 1 est verte (`gh pr checks 1`), la corriger sinon, puis fusionner la PR dans `main` (le propriétaire décide de la fusion). |
+| **Reste pour finir l'étape 1** | La PR 1 est en auto-merge : elle se fusionne seule quand la CI est verte. Si `gh pr view 1` la montre encore ouverte, lire `gh pr checks 1` et corriger la CI. |
 | **Prochaine action** | Une fois l'étape 1 fermée et fusionnée : étape 2, système de design (`step-02-designsystem`). |
 | **Points d'attention** | Un téléphone physique est souvent branché en USB : toujours cibler l'émulateur (`adb -s emulator-5554`, `ANDROID_SERIAL=emulator-5554` pour Gradle). Les mesures sur émulateur (Mac rapide) sont optimistes : il faudra les refaire sur une vraie box. |
 
@@ -223,4 +226,5 @@ zapping ≤ 1 s mesuré ; pas de fuite du lecteur (LeakCanary en debug).
 | 2026-11-29 | `minSdk 24` : Compose 1.13 l'impose (l'objectif API 21 est abandonné). `compileSdk 37.2`, `targetSdk 37`. |
 | 2026-11-29 | detekt **2.0.0-alpha.6** au lieu de 1.23.8 : la 1.23 plante sur le JDK 25 d'Android Studio et ne suit pas Kotlin 2.4. Repasser en 2.0 stable dès sa sortie. |
 | 2026-11-29 | AGP 9 : Kotlin intégré à AGP, pas de plugin `kotlin-android`. Bytecode Java 17. |
+| 2026-11-29 | Fusion des étapes par auto-merge GitHub, CI `verify` obligatoire sur `main`, branche supprimée après fusion. |
 | 2026-11-29 | Émulateur de référence : Android TV API 31 (`NadfriTV_API31`), le plus ancien disponible sur Apple Silicon. |
