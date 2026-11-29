@@ -134,6 +134,11 @@ Pratiques imposées :
 - Branches : `main` stable, une branche par étape du plan (`step-02-data-layer`…).
 - Aucun secret, identifiant de playlist ou URL de fournisseur réel dans le dépôt ni dans les tests.
 - Pas de dépendance ajoutée sans justification (taille de l'APK et performance sur vieilles TV).
+- **Versions toujours récentes** : toute dépendance, plugin Gradle ou action GitHub ajoutée prend la **dernière version
+  stable, vérifiée en ligne** au moment de l'ajout (Maven, Gradle Plugin Portal, page des releases GitHub),
+  jamais une version écrite de mémoire. Dependabot ouvre ensuite une PR par semaine pour les mises à jour.
+- Une PR Dependabot dont la CI échoue (souvent une version majeure) n'est pas fusionnée : un agent l'adapte
+  sur sa branche ou la ferme en notant la raison dans le journal du plan.
 
 ## Ce que l'app ne fait pas
 
