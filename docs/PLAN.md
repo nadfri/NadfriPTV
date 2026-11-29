@@ -30,12 +30,13 @@ puis reprendre la première case non cochée.
 | | |
 |---|---|
 | **Étape en cours** | 1 — Squelette (presque finie) |
-| **Branche** | `step-01-skeleton` (pas encore fusionnée dans `main`) |
+| **Dépôt** | https://github.com/nadfri/NadfriPTV (public) |
+| **Branche** | `step-01-skeleton`, PR https://github.com/nadfri/NadfriPTV/pull/1 (ouverte, pas encore fusionnée) |
 | **Dernière mise à jour** | 2026-11-29 |
 | **État** | Le projet compile ; vérification complète au vert ; APK release 729 Ko ; l'app se lance sur l'émulateur Android TV `NadfriTV_API31` (écran provisoire) ; démarrage à froid mesuré (~330 ms médiane sur émulateur). |
-| **Reste pour finir l'étape 1** | Créer le dépôt GitHub (`nadfri/NadfriPTV`), pousser, voir la CI verte, puis fusionner `step-01-skeleton` dans `main`. |
+| **Reste pour finir l'étape 1** | Vérifier que la CI de la PR 1 est verte (`gh pr checks 1`), la corriger sinon, puis fusionner la PR dans `main` (le propriétaire décide de la fusion). |
 | **Prochaine action** | Une fois l'étape 1 fermée et fusionnée : étape 2, système de design (`step-02-designsystem`). |
-| **Points d'attention** | Un téléphone physique est souvent branché en USB : toujours cibler l'émulateur (`adb -s emulator-5554`, `ANDROID_SERIAL=emulator-5554` pour Gradle). Pas de dépôt distant pour l'instant. Les mesures sur émulateur (Mac rapide) sont optimistes : il faudra les refaire sur une vraie box. |
+| **Points d'attention** | Un téléphone physique est souvent branché en USB : toujours cibler l'émulateur (`adb -s emulator-5554`, `ANDROID_SERIAL=emulator-5554` pour Gradle). Les mesures sur émulateur (Mac rapide) sont optimistes : il faudra les refaire sur une vraie box. |
 
 ---
 
@@ -60,7 +61,7 @@ avec toute l'outillage qualité branché dès le départ. (La barre de navigatio
 - [x] ktlint, detekt 2 (`config/detekt/detekt.yml`), Lint `warningsAsErrors`
 - [x] Règle « un `feature` ne dépend pas d'un autre `feature` » : erreur de build, vérifiée à la main
 - [x] Test Compose + Robolectric de l'écran provisoire (preuve que la chaîne de tests UI fonctionne)
-- [x] CI GitHub Actions écrite (`.github/workflows/ci.yml`) — **pas encore exécutée** (pas de dépôt distant)
+- [x] CI GitHub Actions écrite (`.github/workflows/ci.yml`), lancée sur la PR 1
 - [x] Module `benchmark` avec `StartupBenchmark` (démarrage à froid) — compile, **pas encore exécuté**
 - [x] Installation vérifiée sur l'émulateur Android TV `NadfriTV_API31` (Android 12, API 31) : l'app apparaît dans le lanceur TV et s'ouvre.
       Les images TV API 24 à 30 n'existent pas pour Mac Apple Silicon : API 24 sera testée sur une vraie box.
