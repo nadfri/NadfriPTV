@@ -1,0 +1,46 @@
+package io.github.nadfri.nadfriptv.core.database.di
+
+import android.content.Context
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import io.github.nadfri.nadfriptv.core.database.CatalogDatabase
+import io.github.nadfri.nadfriptv.core.database.RoomTransactionRunner
+import io.github.nadfri.nadfriptv.core.database.TransactionRunner
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object DatabaseModule {
+    @Provides
+    @Singleton
+    fun database(
+        @ApplicationContext context: Context,
+    ): CatalogDatabase = CatalogDatabase.create(context)
+
+    @Provides
+    fun transactionRunner(database: CatalogDatabase): TransactionRunner = RoomTransactionRunner(database)
+
+    @Provides
+    fun playlistDao(database: CatalogDatabase) = database.playlistDao()
+
+    @Provides
+    fun categoryDao(database: CatalogDatabase) = database.categoryDao()
+
+    @Provides
+    fun channelDao(database: CatalogDatabase) = database.channelDao()
+
+    @Provides
+    fun movieDao(database: CatalogDatabase) = database.movieDao()
+
+    @Provides
+    fun seriesDao(database: CatalogDatabase) = database.seriesDao()
+
+    @Provides
+    fun episodeDao(database: CatalogDatabase) = database.episodeDao()
+
+    @Provides
+    fun playbackPositionDao(database: CatalogDatabase) = database.playbackPositionDao()
+}

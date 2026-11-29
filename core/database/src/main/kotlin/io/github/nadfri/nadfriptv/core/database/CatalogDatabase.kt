@@ -1,0 +1,74 @@
+package io.github.nadfri.nadfriptv.core.database
+
+import android.content.Context
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.room.withTransaction
+import io.github.nadfri.nadfriptv.core.database.dao.CategoryDao
+import io.github.nadfri.nadfriptv.core.database.dao.ChannelDao
+import io.github.nadfri.nadfriptv.core.database.dao.EpisodeDao
+import io.github.nadfri.nadfriptv.core.database.dao.MovieDao
+import io.github.nadfri.nadfriptv.core.database.dao.PlaybackPositionDao
+import io.github.nadfri.nadfriptv.core.database.dao.PlaylistDao
+import io.github.nadfri.nadfriptv.core.database.dao.SeriesDao
+import io.github.nadfri.nadfriptv.core.database.entity.CategoryEntity
+import io.github.nadfri.nadfriptv.core.database.entity.ChannelEntity
+import io.github.nadfri.nadfriptv.core.database.entity.ChannelFtsEntity
+import io.github.nadfri.nadfriptv.core.database.entity.EpisodeEntity
+import io.github.nadfri.nadfriptv.core.database.entity.MovieEntity
+import io.github.nadfri.nadfriptv.core.database.entity.MovieFtsEntity
+import io.github.nadfri.nadfriptv.core.database.entity.PlaybackPositionEntity
+import io.github.nadfri.nadfriptv.core.database.entity.PlaylistEntity
+import io.github.nadfri.nadfriptv.core.database.entity.SeriesEntity
+import io.github.nadfri.nadfriptv.core.database.entity.SeriesFtsEntity
+
+/** The local catalogue: the single source of truth the UI reads, filled by the sync. */
+@Database(
+    entities = [
+        PlaylistEntity::class, CategoryEntity::class, ChannelEntity::class, MovieEntity::class,
+        SeriesEntity::class, EpisodeEntity::class, PlaybackPositionEntity::class,
+        ChannelFtsEntity::class, MovieFtsEntity::class, SeriesFtsEntity::class,
+    ],
+    version = 1,
+    exportSchema = true,
+)
+abstract class CatalogDatabase : RoomDatabase() {
+    abstract fun playlistDao(): PlaylistDao
+
+    abstract fun categoryDao(): CategoryDao
+
+    abstract fun channelDao(): ChannelDao
+
+    abstract fun movieDao(): MovieDao
+
+    abstract fun seriesDao(): SeriesDao
+
+    abstract fun episodeDao(): EpisodeDao
+
+    abstract fun playbackPositionDao(): PlaybackPositionDao
+
+    companion object {
+        const val FILE_NAME = "catalog.db"
+
+        /** [name] null gives an in-memory database (tests). */
+        fun create(context: Context, name: String? = FILE_NAME): CatalogDatabase {
+            val builder =
+                if (name == null) {
+                    Room.inMemoryDatabaseBuilder(context, CatalogDatabase::class.java)
+                } else {
+                    Room.databaseBuilder(context, CatalogDatabase::class.java, name)
+                }
+            return builder.build()
+        }
+    }
+}
+
+/** Runs writes atomically without exposing Room to the modules above. */
+interface TransactionRunner {
+    suspend fun <T> inTransaction(block: suspend () -> T): T
+}
+
+class RoomTransactionRunner(private val database: CatalogDatabase) : TransactionRunner {
+    override suspend fun <T> inTransaction(block: suspend () -> T): T = database.withTransaction { block() }
+}
