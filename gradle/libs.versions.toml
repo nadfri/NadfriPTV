@@ -21,6 +21,7 @@ turbine = "1.2.1"
 robolectric = "4.18.1"
 ktlintGradle = "14.2.0"
 detekt = "2.0.0-alpha.6"
+kover = "0.9.11"
 okhttp = "5.5.1"
 kotlinxSerialization = "1.13.0"
 room = "2.8.5"
@@ -70,6 +71,7 @@ hilt-gradle-plugin = { module = "com.google.dagger:hilt-android-gradle-plugin", 
 ktlint-gradle-plugin = { module = "org.jlleitschuh.gradle:ktlint-gradle", version.ref = "ktlintGradle" }
 detekt-gradle-plugin = { module = "dev.detekt:detekt-gradle-plugin", version.ref = "detekt" }
 room-gradle-plugin = { module = "androidx.room:room-gradle-plugin", version.ref = "room" }
+kover-gradle-plugin = { module = "org.jetbrains.kotlinx:kover-gradle-plugin", version.ref = "kover" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -83,6 +85,7 @@ ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }
 detekt = { id = "dev.detekt", version.ref = "detekt" }
+kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
 
 # Convention plugins (build-logic/convention).
 nadfriptv-android-application = { id = "nadfriptv.android.application" }
@@ -93,3 +96,4 @@ nadfriptv-jvm-library = { id = "nadfriptv.jvm.library" }
 nadfriptv-hilt = { id = "nadfriptv.hilt" }
 nadfriptv-android-room = { id = "nadfriptv.android.room" }
 nadfriptv-quality = { id = "nadfriptv.quality" }
+nadfriptv-coverage = { id = "nadfriptv.coverage" }

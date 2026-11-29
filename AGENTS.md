@@ -93,7 +93,8 @@ Règles d'architecture :
 - Composants du système de design préfixés **`Np`** (`NpTheme`, `NpCard`, `NpButton`…), pour ne jamais les confondre
   avec ceux de Material / TV Material. Les écrans n'utilisent que des composants `Np`, jamais `Card` ou `Button` directement.
 - Plugins de convention Gradle : `nadfriptv.android.application`, `nadfriptv.android.library`, `nadfriptv.android.compose`,
-  `nadfriptv.android.feature`, `nadfriptv.android.room`, `nadfriptv.jvm.library`, `nadfriptv.hilt`, `nadfriptv.quality`.
+  `nadfriptv.android.feature`, `nadfriptv.android.room`, `nadfriptv.jvm.library`, `nadfriptv.hilt`, `nadfriptv.quality`,
+  `nadfriptv.coverage` (Kover, plancher 80 %).
   Un module n'écrit jamais lui-même sa config Android ou Kotlin : il applique un plugin de convention.
 
 ## Budget de performance (appareil de référence : box Android TV 9, 1,5 à 2 Go de RAM, SoC Amlogic S905X)

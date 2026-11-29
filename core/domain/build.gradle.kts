@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.nadfriptv.jvm.library)
+    alias(libs.plugins.nadfriptv.coverage)
 }
 
 dependencies {
