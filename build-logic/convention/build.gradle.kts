@@ -26,6 +26,7 @@ dependencies {
     compileOnly(libs.ktlint.gradle.plugin)
     compileOnly(libs.detekt.gradle.plugin)
     compileOnly(libs.room.gradle.plugin)
+    compileOnly(libs.kover.gradle.plugin)
 }
 
 gradlePlugin {
@@ -57,6 +58,10 @@ gradlePlugin {
         register("hilt") {
             id = "nadfriptv.hilt"
             implementationClass = "HiltConventionPlugin"
+        }
+        register("coverage") {
+            id = "nadfriptv.coverage"
+            implementationClass = "CoverageConventionPlugin"
         }
         register("quality") {
             id = "nadfriptv.quality"

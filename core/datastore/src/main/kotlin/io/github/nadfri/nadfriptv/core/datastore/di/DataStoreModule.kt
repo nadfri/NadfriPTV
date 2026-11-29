@@ -11,6 +11,7 @@ import dagger.hilt.components.SingletonComponent
 import io.github.nadfri.nadfriptv.core.common.AppDispatchers
 import io.github.nadfri.nadfriptv.core.datastore.AesGcmCipher
 import io.github.nadfri.nadfriptv.core.datastore.AndroidKeystoreKey
+import io.github.nadfri.nadfriptv.core.datastore.CategorySettingsDataSource
 import io.github.nadfri.nadfriptv.core.datastore.CredentialStore
 import io.github.nadfri.nadfriptv.core.datastore.UserPreferencesDataSource
 import kotlinx.coroutines.CoroutineScope
@@ -31,6 +32,18 @@ object DataStoreModule {
         UserPreferencesDataSource(
             PreferenceDataStoreFactory.create(scope = CoroutineScope(dispatchers.io + SupervisorJob())) {
                 context.preferencesDataStoreFile("user_preferences")
+            },
+        )
+
+    @Provides
+    @Singleton
+    fun categorySettings(
+        @ApplicationContext context: Context,
+        dispatchers: AppDispatchers,
+    ) =
+        CategorySettingsDataSource(
+            PreferenceDataStoreFactory.create(scope = CoroutineScope(dispatchers.io + SupervisorJob())) {
+                context.preferencesDataStoreFile("category_settings")
             },
         )
 
