@@ -1,11 +1,34 @@
 # Plan de réalisation — NadfriPTV (Android TV)
 
-Point de départ de chaque session : lire `AGENTS.md`, puis reprendre **la première étape non cochée**.
-Chaque étape se fait sur sa branche (`step-NN-nom`), se termine par la commande de vérification
-(`./gradlew ktlintCheck detekt lint testDebugUnitTest`) au vert, puis est fusionnée dans `main`.
+Point de départ de chaque session : lire `AGENTS.md`, puis la section **« Où en est le projet »** ci-dessous,
+puis reprendre la première case non cochée.
 
-Une étape n'est **terminée** que si tous ses critères de fin sont remplis. Cocher la case dans ce fichier
-dans le commit de fusion, et noter en dessous ce qui a été décidé ou reporté.
+## Comment travailler (pour chaque agent)
+
+1. `git status` et `git log --oneline -5` : vérifier la branche et le dernier commit.
+2. Lire « Où en est le projet » : étape en cours, branche, ce qui reste, points bloquants.
+3. Une étape = une branche `step-NN-nom`. Commits petits et testés.
+4. Avant chaque commit, la commande de vérification doit passer :
+   ```bash
+   export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+   ./gradlew ktlintCheck detekt lint testDebugUnitTest
+   ```
+5. **En fin de session, toujours** : cocher les cases faites, mettre à jour « Où en est le projet »
+   (étape, branche, dernier état, prochaine action précise) et ajouter les décisions au journal en bas.
+   Un agent qui arrive doit pouvoir reprendre sans relire la conversation précédente.
+6. Une étape n'est **terminée** que si tous ses critères de fin sont remplis ; elle est alors fusionnée dans `main`.
+
+## Où en est le projet
+
+| | |
+|---|---|
+| **Étape en cours** | 1 — Squelette (presque finie) |
+| **Branche** | `step-01-skeleton` (pas encore fusionnée dans `main`) |
+| **Dernière mise à jour** | 2026-11-29 |
+| **État** | Le projet compile ; vérification complète au vert ; APK release 729 Ko ; l'app se lance (émulateur téléphone API 37) et affiche un écran provisoire. |
+| **Reste pour finir l'étape 1** | Tester sur un émulateur **Android TV** (aucune image TV installée sur le Mac : en télécharger une via le SDK Manager, API 34 TV) ; mesurer le démarrage à froid avec `:benchmark` ; pousser sur GitHub et voir la CI verte. |
+| **Prochaine action** | Une fois l'étape 1 fermée et fusionnée : étape 2, système de design (`step-02-designsystem`). |
+| **Points d'attention** | Un téléphone physique est souvent branché en USB : toujours cibler l'émulateur avec `adb -s emulator-5554`. Pas de dépôt distant pour l'instant. |
 
 ---
 
@@ -17,30 +40,37 @@ dans le commit de fusion, et noter en dessous ce qui a été décidé ou report�
 
 ## Étape 1 — Squelette du projet (`step-01-skeleton`)
 
-Objectif : un projet multi-module qui compile, se lance sur un émulateur Android TV et affiche un écran vide
-avec la barre de navigation, avec toute l'outillage qualité branché dès le départ.
+Objectif : un projet multi-module qui compile, se lance sur Android TV et affiche un écran provisoire,
+avec toute l'outillage qualité branché dès le départ. (La barre de navigation arrive à l'étape 2.)
 
-- [ ] Wrapper Gradle, `settings.gradle.kts`, version catalog `gradle/libs.versions.toml`
-- [ ] `build-logic/` : plugins de convention `nadfriptv.android.application`, `nadfriptv.android.library`,
-      `nadfriptv.android.compose`, `nadfriptv.android.feature`, `nadfriptv.jvm.library`, `nadfriptv.hilt`
-- [ ] Modules vides créés selon l'arborescence d'`AGENTS.md` (`core:*`, `feature:*`, `benchmark`)
-- [ ] `app` : manifeste TV (`LEANBACK_LAUNCHER`, bannière 320 × 180, `touchscreen required=false`),
-      Hilt, StrictMode en debug, R8 complet en release
-- [ ] ktlint, detekt (config dans `config/detekt/`), Lint `warningsAsErrors`
-- [ ] Règle de dépendances entre modules vérifiée (un `feature` ne dépend pas d'un autre `feature`)
-- [ ] CI GitHub Actions : vérification + `assembleRelease` sur chaque PR
-- [ ] Module `benchmark` avec un premier test de démarrage à froid
+- [x] Wrapper Gradle 9.9.3, `settings.gradle.kts`, version catalog `gradle/libs.versions.toml`
+- [x] `build-logic/` : plugins `nadfriptv.android.application`, `.android.library`, `.android.compose`,
+      `.android.feature`, `.jvm.library`, `.hilt`, `.quality` (SDK centralisés dans `AndroidSdk.kt`)
+- [x] Modules créés selon l'arborescence d'`AGENTS.md` (`core:*`, `feature:*`, `benchmark`), vides sauf
+      `core:designsystem` (couleurs + `NpTheme` minimal) et `app`
+- [x] `app` : manifeste TV (`LEANBACK_LAUNCHER`, bannière, `touchscreen required=false`, aucune sauvegarde cloud),
+      Hilt, StrictMode en debug, R8 + réduction des ressources en release, type de build `benchmark`
+- [x] ktlint, detekt 2 (`config/detekt/detekt.yml`), Lint `warningsAsErrors`
+- [x] Règle « un `feature` ne dépend pas d'un autre `feature` » : erreur de build, vérifiée à la main
+- [x] Test Compose + Robolectric de l'écran provisoire (preuve que la chaîne de tests UI fonctionne)
+- [x] CI GitHub Actions écrite (`.github/workflows/ci.yml`) — **pas encore exécutée** (pas de dépôt distant)
+- [x] Module `benchmark` avec `StartupBenchmark` (démarrage à froid) — compile, **pas encore exécuté**
+- [ ] Installation vérifiée sur un émulateur Android TV (API 24 et API 34)
+- [ ] Démarrage à froid mesuré (release, `:benchmark:connectedBenchmarkAndroidTest`) et noté ici
+- [ ] CI verte sur GitHub
 
-**Critères de fin** : `./gradlew build` passe ; l'app s'installe sur un émulateur Android TV API 21 et API 34 ;
-la CI est verte ; le démarrage à froid est mesuré et noté ici.
+**Critères de fin** : vérification au vert ✅ ; `assembleRelease` ✅ ; app lancée sur émulateur Android TV ;
+CI verte ; démarrage à froid mesuré et noté ici.
+
+Mesures : démarrage debug sur émulateur téléphone API 37 = 1 056 ms (indicatif seulement, build debug).
 
 ## Étape 2 — Système de design TV (`step-02-designsystem`)
 
-- [ ] Thème `NadfriTheme` : couleurs, typographie (Space Grotesk titres, Inter texte, embarquées en `res/font`),
+- [ ] Thème `NpTheme` : couleurs, typographie (Space Grotesk titres, Inter texte, embarquées en `res/font`),
       formes, espacements, marges de sécurité 48 dp / 27 dp
 - [ ] 8 thèmes de couleur + couleur d'accent personnalisée + contraste élevé (voir `SPEC-UX.md` § Thèmes)
-- [ ] Composants focusables : `NadfriCard` (affiche), `NadfriChannelRow`, `NadfriButton`, `NadfriPill`, `NadfriSwitch`,
-      `NadfriRadioRow`, `NadfriNavRail` (réduite 56 dp / ouverte 160 dp)
+- [ ] Composants focusables : `NpCard` (affiche), `NpChannelRow`, `NpButton`, `NpPill`, `NpSwitch`,
+      `NpRadioRow`, `NpNavRail` (réduite 56 dp / ouverte 160 dp)
 - [ ] Indication de focus unique : échelle 1,06 + anneau d'accent, sans décaler le texte voisin
 - [ ] Option « animations réduites » lue depuis les préférences
 - [ ] Écran de démonstration des composants (debug uniquement)
@@ -173,3 +203,7 @@ zapping ≤ 1 s mesuré ; pas de fuite du lecteur (LeakCanary en debug).
 | 2026-11-29 | Langue de l'app prioritaire pour l'audio ; sous-titres FR auto si audio non FR. |
 | 2026-11-29 | Fréquence de mise à jour réglable (démarrage / 1 j / 3 j / 7 j / manuel), guide TV quotidien. |
 | 2026-11-29 | Nom de l'app : **NadfriPTV**, identifiant `io.github.nadfri.nadfriptv`. |
+| 2026-11-29 | Préfixe `Np` pour les composants du système de design (évite les conflits avec Material). |
+| 2026-11-29 | `minSdk 24` : Compose 1.13 l'impose (l'objectif API 21 est abandonné). `compileSdk 37.2`, `targetSdk 37`. |
+| 2026-11-29 | detekt **2.0.0-alpha.6** au lieu de 1.23.8 : la 1.23 plante sur le JDK 25 d'Android Studio et ne suit pas Kotlin 2.4. Repasser en 2.0 stable dès sa sortie. |
+| 2026-11-29 | AGP 9 : Kotlin intégré à AGP, pas de plugin `kotlin-android`. Bytecode Java 17. |
