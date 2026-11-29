@@ -15,6 +15,7 @@ https://claude.ai/artifact/Cfmr5SAorVZKBkwWzZc8nN). En cas de doute entre la maq
 - Format de conception 1920 × 1080 px = 960 × 540 dp (× 2). Marges de sécurité 96 × 54 px (48 × 27 dp).
 - Texte minimum 22 px (11 sp) ; texte courant 24–26 px.
 - Barre de navigation à gauche : réduite 112 px (icônes), ouverte 320 px (icônes + libellés) quand elle a le focus.
+  Ouverte, elle passe par-dessus le contenu (rien ne se décale) et le contenu derrière est assombri.
   Entrées : Recherche, Accueil, TV en direct, Guide TV, Films, Séries, Ma liste, Paramètres.
 
 ## 2. Couleurs et typographie (thème par défaut « Ambre de minuit »)
