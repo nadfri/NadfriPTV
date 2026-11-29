@@ -35,23 +35,13 @@ puis reprendre la première case non cochée.
 | | |
 |---|---|
 | **Dépôt** | https://github.com/nadfri/NadfriPTV (public) |
-| **Étape en cours** | 3 — Couche données : code fini, en attente de fusion |
-| **Branche** | `step-03-data-layer` → PR vers `main` en auto-merge (voir `gh pr list`) |
+| **Étape en cours** | 4 — Logique métier : code fini, en attente de fusion |
+| **Branche** | `step-04-domain` → PR vers `main` en auto-merge (voir `gh pr list`) |
 | **Dernière mise à jour** | 2026-11-29 |
-| **État** | Étapes 1 et 2 fusionnées. Étape 3 : modèles, lecteurs M3U et Xtream en flux, base Room avec recherche, préférences, identifiants chiffrés et synchronisation différentielle, écrits et testés (65 nouveaux tests). Rien de visible à l'écran : l'app n'utilise pas encore ces données. |
-| **Reste pour finir l'étape 3** | CI verte sur la PR → fusion automatique. Si la PR est encore ouverte : `gh pr checks <n>` et corriger. |
-| **Prochaine action** | Étape 4, logique métier (`step-04-domain`) : regroupement des qualités, nouveaux épisodes, reprise. |
-| **Points d'attention** | Un téléphone physique est souvent branché en USB : toujours cibler l'émulateur (`adb -s emulator-5554`, `ANDROID_SERIAL=emulator-5554` pour Gradle). Les mesures sur émulateur ou sur Mac sont optimistes : il faudra les refaire sur une vraie box. |
-
----|---|
-| **Étape en cours** | 1 — Squelette (presque finie) |
-| **Dépôt** | https://github.com/nadfri/NadfriPTV (public) |
-| **Branche** | `step-01-skeleton`, PR https://github.com/nadfri/NadfriPTV/pull/1 (ouverte, pas encore fusionnée) |
-| **Dernière mise à jour** | 2026-11-29 |
-| **État** | Le projet compile ; vérification complète au vert ; APK release 729 Ko ; l'app se lance sur l'émulateur Android TV `NadfriTV_API31` (écran provisoire) ; démarrage à froid mesuré (~330 ms médiane sur émulateur). |
-| **Reste pour finir l'étape 1** | La PR 1 est en auto-merge : elle se fusionne seule quand la CI est verte. Si `gh pr view 1` la montre encore ouverte, lire `gh pr checks 1` et corriger la CI. |
-| **Prochaine action** | Une fois l'étape 1 fermée et fusionnée : étape 2, système de design (`step-02-designsystem`). |
-| **Points d'attention** | Un téléphone physique est souvent branché en USB : toujours cibler l'émulateur (`adb -s emulator-5554`, `ANDROID_SERIAL=emulator-5554` pour Gradle). Les mesures sur émulateur (Mac rapide) sont optimistes : il faudra les refaire sur une vraie box. |
+| **État** | Étapes 1, 2 et 3 fusionnées (PR 5), ainsi que l'assombrissement derrière la barre de navigation ouverte (PR 6). Étape 4 : règles métier pures dans `core:domain` (qualités, nouveaux épisodes, reprise, vitesse, langues, épisode suivant, dernier accès, catégories) + persistance des catégories dans `core:datastore`. 54 nouveaux tests ; couverture de `core:domain` : 100 % des lignes, 91 % des branches (Kover, plancher 80 % vérifié par `testDebugUnitTest`). Rien de nouveau à l'écran. |
+| **Reste pour finir l'étape 4** | CI verte sur la PR → fusion automatique. Si la PR est encore ouverte : `gh pr checks <n>` et corriger. |
+| **Prochaine action** | Étape 5, connexion et synchronisation (`step-05-onboarding`) : écrans Connexion et Synchronisation branchés sur `core:data`. Le propriétaire saisira lui-même ses vrais identifiants dans l'app sur l'émulateur ; ne noter que des mesures (durées, mémoire, volumes), jamais le nom du fournisseur. |
+| **Points d'attention** | Un téléphone physique est souvent branché en USB : toujours cibler l'émulateur (`adb -s emulator-5554`, `ANDROID_SERIAL=emulator-5554` pour Gradle). Les mesures sur émulateur ou sur Mac sont optimistes : il faudra les refaire sur une vraie box. L'app ne réagit qu'au clavier / D-pad (pas à la souris ni au toucher) : normal sur TV, à traiter à l'étape 12. |
 
 ---
 
@@ -163,20 +153,23 @@ lecture du guide XMLTV (étape 6) ; interfaces + fakes des repositories pour les
 
 Cas d'usage purs dans `core:domain`, testés à ≥ 80 %.
 
-- [ ] **Regroupement des qualités** : retirer les marqueurs (`SD`, `HD`, `FHD`, `UHD`, `4K`, `HEVC`, `H265`, `|FR|`, `FR:`…)
+- [x] **Regroupement des qualités** : retirer les marqueurs (`SD`, `HD`, `FHD`, `UHD`, `4K`, `HEVC`, `H265`, `|FR|`, `FR:`…)
       des noms de catégories et de chaînes, normaliser (accents, casse, espaces), fusionner les variantes.
       Lecture : qualité préférée, sinon la meilleure disponible.
-- [ ] **Nouveaux épisodes** : comparer les épisodes connus et reçus d'une série suivie, produire la pastille
+- [x] **Nouveaux épisodes** : comparer les épisodes connus et reçus d'une série suivie, produire la pastille
       (règles exactes dans `SPEC-UX.md` § Pastilles), expiration 14 jours, effacement au lancement de l'épisode
-- [ ] **Reprise** : position enregistrée par contenu, seuil « vu » à 95 %, pas de reprise sous 30 s
-- [ ] **Vitesse mémorisée** par série et par film
-- [ ] **Langues par défaut** : piste audio = langue de l'app si disponible ; sous-titres français activés
+- [x] **Reprise** : position enregistrée par contenu, seuil « vu » à 95 %, pas de reprise sous 30 s
+- [x] **Vitesse mémorisée** par série et par film
+- [x] **Langues par défaut** : piste audio = langue de l'app si disponible ; sous-titres français activés
       si l'audio n'est pas en français
-- [ ] **Épisode suivant** : calcul à travers les saisons
-- [ ] **Tri « dernier accès »** et historique
-- [ ] Catégories : renommer, masquer, réordonner (persisté)
+- [x] **Épisode suivant** : calcul à travers les saisons
+- [x] **Tri « dernier accès »** et historique
+- [x] Catégories : renommer, masquer, réordonner (persisté)
 
 **Critères de fin** : chaque règle de `SPEC-UX.md` a au moins un test qui la nomme ; couverture ≥ 80 % mesurée (Kover).
+
+**Fait** : tests nommés « spec 3/4/5/8 - … » ; Kover : 100 % des lignes, 91 % des branches de `core:domain`.
+Les règles d'interface pure (focus, défilement, écrans) seront testées avec leurs écrans aux étapes 5 à 10.
 
 ## Étape 5 — Connexion et synchronisation (`step-05-onboarding`)
 
@@ -279,3 +272,6 @@ zapping ≤ 1 s mesuré ; pas de fuite du lecteur (LeakCanary en debug).
 | 2026-11-29 | Identifiants : AES-GCM avec clé Android Keystore + DataStore, car EncryptedSharedPreferences est obsolète. La base ne contient aucune information de connexion ; les liens de flux M3U, eux, restent en clair dans la base privée (non sauvegardée) : les chiffrer coûterait trop cher à 50 000 entrées. |
 | 2026-11-29 | Synchro différentielle par empreinte de contenu (`contentHash`) et identifiant fournisseur ; tables FTS remplies par la synchro, pas par des triggers Room. |
 | 2026-11-29 | Émulateur de référence : Android TV API 31 (`NadfriTV_API31`), le plus ancien disponible sur Apple Silicon. |
+| 2026-11-29 | Regroupement des qualités : la langue (`FR:`, `\|UK\|`…) reste dans la clé de groupe, pour que « FR: Sport HD » et « UK: Sport HD » ne fusionnent pas. Un nom sans marqueur de qualité compte comme HD. |
+| 2026-11-29 | Catégories personnalisées repérées par leur clé de groupe (stable d'une synchro à l'autre), stockées en JSON dans DataStore par playlist et par type ; une catégorie nouvelle se place après celles que l'utilisateur a rangées. |
+| 2026-11-29 | Kover 0.9.11 via le plugin `nadfriptv.coverage` (plancher 80 % des lignes, vérifié par `testDebugUnitTest`). Il déclenche un avertissement Gradle `Task.getAnt()` (retiré en Gradle 10) : à surveiller dans les PR Dependabot. |
