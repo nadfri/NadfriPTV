@@ -16,4 +16,6 @@ data class NpColors(
     val onAccent: Color,
     val accentContainer: Color,
     val live: Color,
+    /** Finished steps (sync rows). */
+    val success: Color,
 )

@@ -1,0 +1,232 @@
+package io.github.nadfri.nadfriptv.core.designsystem.component
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.BasicSecureTextField
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.SoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
+import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
+import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+
+/**
+ * Text field for the remote (SPEC-UX screen 01): ▲ ▼ move between fields without opening the
+ * keyboard, ◀ ▶ leave the field once the cursor reaches its edge, OK opens the keyboard, and the
+ * keyboard's « Suivant » goes to the next field. [value] stays the source of truth: setting it
+ * from outside (a pasted link filling several fields) updates the field.
+ */
+@Composable
+fun NpTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    placeholder: String = "",
+    isPassword: Boolean = false,
+    keyboardType: KeyboardType = KeyboardType.Uri,
+    error: String? = null,
+    imeAction: ImeAction = ImeAction.Next,
+    onDone: () -> Unit = {},
+) {
+    val state = rememberSyncedState(value, onValueChange)
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val colors = NpTheme.colors
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceS)) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (focused) colors.accent else colors.textSecondary,
+        )
+        InnerField(
+            state = state,
+            interaction = interaction,
+            isPassword = isPassword,
+            keyboardOptions =
+                KeyboardOptions(
+                    keyboardType = if (isPassword) KeyboardType.Password else keyboardType,
+                    imeAction = imeAction,
+                    autoCorrectEnabled = false,
+                    showKeyboardOnFocus = false,
+                ),
+            onKeyboardAction = { performDefault -> if (imeAction == ImeAction.Done) onDone() else performDefault() },
+            decorator = fieldDecorator(state, placeholder, focused, hasError = error != null),
+        )
+        if (error != null) {
+            Text(error, style = MaterialTheme.typography.bodySmall, color = colors.live)
+        }
+    }
+}
+
+/**
+ * The field's own state, kept in step with [value]. Texts this field reported itself come back
+ * from the parent later, sometimes after the user typed more: such an echo must never replace the
+ * text. Only a value from elsewhere does. The initial value counts as reported, so a key typed
+ * before the first frame is never wiped by it.
+ */
+@Composable
+private fun rememberSyncedState(
+    value: String,
+    onValueChange: (String) -> Unit,
+): TextFieldState {
+    val state = rememberTextFieldState(value)
+    val latestOnChange by rememberUpdatedState(onValueChange)
+    val reported = remember { ArrayDeque<String>().apply { add(value) } }
+    LaunchedEffect(value) {
+        if (value !in reported && value != state.text.toString()) {
+            reported.clear()
+            state.setTextAndPlaceCursorAtEnd(value)
+        }
+    }
+    LaunchedEffect(state) {
+        snapshotFlow { state.text.toString() }.collect { text ->
+            reported.addLast(text)
+            if (reported.size > MAX_PENDING_ECHOES) reported.removeFirst()
+            latestOnChange(text)
+        }
+    }
+    return state
+}
+
+@Composable
+private fun InnerField(
+    state: TextFieldState,
+    interaction: MutableInteractionSource,
+    isPassword: Boolean,
+    keyboardOptions: KeyboardOptions,
+    onKeyboardAction: KeyboardActionHandler,
+    decorator: TextFieldDecorator,
+) {
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val modifier =
+        Modifier
+            .fillMaxWidth()
+            .onPreviewKeyEvent { event ->
+                event.type == KeyEventType.KeyDown && remoteKey(event.key, state, focusManager, keyboard)
+            }
+    val textStyle = MaterialTheme.typography.bodyLarge.copy(color = NpTheme.colors.textPrimary)
+    val cursor = SolidColor(NpTheme.colors.accent)
+    if (isPassword) {
+        BasicSecureTextField(
+            state = state,
+            modifier = modifier,
+            textStyle = textStyle,
+            keyboardOptions = keyboardOptions,
+            onKeyboardAction = onKeyboardAction,
+            interactionSource = interaction,
+            cursorBrush = cursor,
+            decorator = decorator,
+        )
+    } else {
+        BasicTextField(
+            state = state,
+            modifier = modifier,
+            textStyle = textStyle,
+            keyboardOptions = keyboardOptions,
+            onKeyboardAction = onKeyboardAction,
+            lineLimits = TextFieldLineLimits.SingleLine,
+            interactionSource = interaction,
+            cursorBrush = cursor,
+            decorator = decorator,
+        )
+    }
+}
+
+@Composable
+private fun fieldDecorator(
+    state: TextFieldState,
+    placeholder: String,
+    focused: Boolean,
+    hasError: Boolean,
+): TextFieldDecorator {
+    val colors = NpTheme.colors
+    val ringColor =
+        when {
+            focused -> colors.accent
+            hasError -> colors.live
+            else -> colors.surface2
+        }
+    val placeholderStyle = MaterialTheme.typography.bodyLarge
+    return TextFieldDecorator { inner ->
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(FieldHeight)
+                    .background(if (focused) colors.surface2 else colors.surface1, NpDimens.LargeShape)
+                    .border(if (focused) 1.5.dp else 1.dp, ringColor, NpDimens.LargeShape)
+                    .padding(horizontal = NpDimens.SpaceL),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            if (state.text.isEmpty() && placeholder.isNotEmpty()) {
+                Text(placeholder, style = placeholderStyle, color = colors.textTertiary)
+            }
+            inner()
+        }
+    }
+}
+
+/** Remote keys on a text field; returns true when the key was used. */
+private fun remoteKey(
+    key: Key,
+    state: TextFieldState,
+    focusManager: FocusManager,
+    keyboard: SoftwareKeyboardController?,
+): Boolean {
+    val selection = state.selection
+    return when (key) {
+        Key.DirectionUp -> focusManager.moveFocus(FocusDirection.Up)
+        Key.DirectionDown -> focusManager.moveFocus(FocusDirection.Down)
+        Key.DirectionLeft -> selection.collapsed && selection.start == 0 && focusManager.moveFocus(FocusDirection.Left)
+        Key.DirectionRight ->
+            selection.collapsed && selection.end == state.text.length && focusManager.moveFocus(FocusDirection.Right)
+        Key.DirectionCenter -> {
+            keyboard?.show()
+            true
+        }
+        else -> false
+    }
+}
+
+private val FieldHeight = 44.dp
+
+/** Echoes still in flight while typing; a handful is plenty, even with a fast keyboard. */
+private const val MAX_PENDING_ECHOES = 32

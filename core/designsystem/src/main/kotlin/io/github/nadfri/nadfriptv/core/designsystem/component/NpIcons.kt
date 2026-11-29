@@ -49,6 +49,10 @@ object NpIcons {
     }
     val Check by lazy { stroke("Check", "M20 6 9 17l-5-5", width = 3f) }
     val Play by lazy { fill("Play", "M7 4v16l13-8z") }
+    val ArrowRight by lazy { stroke("ArrowRight", "M5 12h14M13 6l6 6-6 6", width = 2.4f) }
+    val Refresh by lazy { stroke("Refresh", "M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5", width = 2.4f) }
+    val Clock by lazy { stroke("Clock", "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2", width = 2.4f) }
+    val File by lazy { stroke("File", "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5") }
 
     private fun stroke(
         name: String,
