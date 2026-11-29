@@ -1,0 +1,18 @@
+﻿#EXTM3U url-tvg="http://epg.example.test/guide.xml"
+#EXTINF:-1 tvg-id="news.fr" tvg-name="Info 24" tvg-logo="http://img.example.test/info.png" group-title="FR | Info, Actu",Info 24 HD
+http://stream.example.test/live/user/pass/1001.ts
+#EXTINF:-1 tvg-id=sport.fr tvg-chno=7 group-title='Sport',Sport 1
+#EXTVLCOPT:http-user-agent=Player
+http://stream.example.test/live/user/pass/1002.ts
+#EXTINF:0,Radio sans attributs
+#EXTGRP:Radios
+http://stream.example.test/radio/1003.mp3
+
+# commentaire
+http://stream.example.test/live/user/pass/1004.m3u8
+#EXTINF:-1 tvg-name="Nom seul" group-title="Cinema",
+http://stream.example.test/movie/user/pass/2001.mkv
+#EXTINF:-1 tvg-logo="http://img.example.test/s.jpg" group-title="Series FR",La Serie S01 E02
+http://stream.example.test/series/user/pass/3001.mp4
+#EXTINF:-1 group-title="Series FR",La Serie - S01E03
+http://stream.example.test/series/user/pass/3002.mp4

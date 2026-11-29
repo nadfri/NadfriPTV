@@ -1,0 +1,4 @@
+[
+ {"num":1,"name":"La Serie","series_id":3001,"cover":"http://img.example.test/serie.jpg","plot":"...","cast":"","director":"","genre":"Drame","releaseDate":"2019-05-01","last_modified":"1700000200","rating":"8","rating_5based":4,"backdrop_path":["http://img.example.test/b.jpg"],"youtube_trailer":"","episode_run_time":"45","category_id":"20"},
+ {"num":2,"name":"Serie Sans Date","series_id":"3002","cover":null,"rating":"0","last_modified":"0","category_id":"20"}
+]
