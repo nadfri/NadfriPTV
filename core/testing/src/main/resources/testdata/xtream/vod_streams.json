@@ -1,0 +1,5 @@
+[
+ {"num":1,"name":"Le Film (2021)","stream_type":"movie","stream_id":2001,"stream_icon":"http://img.example.test/film.jpg","rating":"7.4","rating_5based":3.7,"added":"1700000100","category_id":"10","container_extension":"mkv","custom_sid":null,"direct_source":"","year":"2021"},
+ {"num":2,"name":"Autre Film","stream_id":"2002","stream_icon":"","rating":"","added":"","category_id":"10","container_extension":"mp4"},
+ {"num":3,"name":"Note avec virgule","stream_id":2003,"rating":"6,5","category_id":"11","container_extension":"mp4"}
+]

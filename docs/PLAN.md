@@ -35,13 +35,13 @@ puis reprendre la première case non cochée.
 | | |
 |---|---|
 | **Dépôt** | https://github.com/nadfri/NadfriPTV (public) |
-| **Étape en cours** | 2 — Système de design : code fini, en attente de fusion |
-| **Branche** | `step-02-designsystem` → PR vers `main` en auto-merge (voir `gh pr list`) |
+| **Étape en cours** | 3 — Couche données : code fini, en attente de fusion |
+| **Branche** | `step-03-data-layer` → PR vers `main` en auto-merge (voir `gh pr list`) |
 | **Dernière mise à jour** | 2026-11-29 |
-| **État** | Étape 1 fusionnée (CI verte). Étape 2 : thèmes, polices, composants `Np` et barre de navigation écrits et testés (18 tests), vérifiés à la télécommande sur l'émulateur TV via le **Catalogue Np** (debug). |
-| **Reste pour finir l'étape 2** | CI verte sur la PR → fusion automatique. Si la PR est encore ouverte : `gh pr checks <n>` et corriger. |
-| **Prochaine action** | Étape 3, couche données (`step-03-data-layer`) : modèles, parseur M3U, client Xtream, Room. |
-| **Points d'attention** | Un téléphone physique est souvent branché en USB : toujours cibler l'émulateur (`adb -s emulator-5554`, `ANDROID_SERIAL=emulator-5554` pour Gradle). Les mesures sur émulateur (Mac rapide) sont optimistes : il faudra les refaire sur une vraie box. |
+| **État** | Étapes 1 et 2 fusionnées. Étape 3 : modèles, lecteurs M3U et Xtream en flux, base Room avec recherche, préférences, identifiants chiffrés et synchronisation différentielle, écrits et testés (65 nouveaux tests). Rien de visible à l'écran : l'app n'utilise pas encore ces données. |
+| **Reste pour finir l'étape 3** | CI verte sur la PR → fusion automatique. Si la PR est encore ouverte : `gh pr checks <n>` et corriger. |
+| **Prochaine action** | Étape 4, logique métier (`step-04-domain`) : regroupement des qualités, nouveaux épisodes, reprise. |
+| **Points d'attention** | Un téléphone physique est souvent branché en USB : toujours cibler l'émulateur (`adb -s emulator-5554`, `ANDROID_SERIAL=emulator-5554` pour Gradle). Les mesures sur émulateur ou sur Mac sont optimistes : il faudra les refaire sur une vraie box. |
 
 ---|---|
 | **Étape en cours** | 1 — Squelette (presque finie) |
@@ -119,29 +119,45 @@ Reste pour plus tard : brancher les préférences de thème sur DataStore (étap
 
 Le cœur du projet. Tout en JVM pur sauf Room.
 
-- [ ] `core:model` : `Playlist`, `Category`, `Channel`, `Movie`, `Series`, `Season`, `Episode`, `EpgProgram`,
-      `PlaybackPosition`, `Quality`
-- [ ] `core:network` : client Xtream (`player_api.php` : authentification, catégories, `get_live_streams`,
-      `get_vod_streams`, `get_vod_info`, `get_series`, `get_series_info`, `get_short_epg`, `xmltv.php`)
-- [ ] Parseur M3U / M3U8 (`#EXTINF`, `tvg-id`, `tvg-logo`, `group-title`) en flux ligne à ligne
-- [ ] Parsing JSON en flux (`Json.decodeToSequence`) : un catalogue de 50 000 entrées ne doit jamais être chargé d'un bloc
-- [ ] `core:database` : entités, DAO, index, table FTS4 pour la recherche, insertion par lots de 500 dans une transaction
-- [ ] **Synchronisation rapide** (les apps concurrentes mettent 1 à 2 min ; objectif : 10 à 25 s la première fois,
-      quelques secondes ensuite) :
-      - appels Xtream **en parallèle** (chaînes, films, séries en même temps), gzip activé ;
-      - JSON lu **en flux** et inséré au fil de l'eau, jamais le catalogue entier en mémoire ;
-      - **mise à jour différentielle** : comparer avec la base, n'écrire que les ajouts, modifications et suppressions
-        (jamais « tout effacer puis tout réécrire ») ;
-      - premier import : index et table FTS **reconstruits après** l'insertion, pas pendant ;
-      - fiches détaillées (`get_vod_info`, `get_series_info`) chargées **à la demande**, jamais pendant la synchro.
-- [ ] `core:datastore` : préférences (langue, qualité préférée, fréquence de mise à jour, thème, lecteur par défaut)
-- [ ] Stockage chiffré des identifiants de playlist
-- [ ] `core:data` : repositories, la base comme source de vérité, synchronisation incrémentale
-- [ ] Jeux de données de test anonymisés dans `core:testing` (petit, moyen, 50 000 entrées)
+- [x] `core:model` : `Playlist`, `PlaylistConnection` (secrets masqués dans `toString`), `Category`, `Channel`, `Movie`,
+      `MovieDetails`, `Series`, `Season`, `Episode`, `EpgProgram`, `PlaybackPosition`, `Quality`, `UserPreferences`
+- [x] `core:network` : `XtreamClient` (`player_api.php` : authentification, catégories, `get_live_streams`,
+      `get_vod_streams`, `get_vod_info`, `get_series`, `get_series_info`, `get_short_epg`) ; URL `xmltv.php` construite
+      (`XtreamUrls.xmltv`), sa lecture viendra avec le guide (étape 6)
+- [x] Parseur M3U / M3U8 en flux ligne à ligne (`M3uParser`, `ExtInfParser`) + tri direct / film / épisode (`M3uClassifier`)
+- [x] Parsing JSON en flux (`Json.decodeToSequence`), émis par lots de 500 ; champs Xtream tolérants (`12`, `"12"`, `""`, `[]`)
+- [x] `core:database` : entités, DAO, index, tables FTS4 (`unicode61`, sans accents), une transaction par lot de 500,
+      schéma exporté dans `core/database/schemas/`
+- [x] **Synchronisation rapide** (`core:data/sync`) :
+      - appels Xtream **en parallèle** (chaînes, films, séries en même temps), gzip géré par OkHttp ;
+      - JSON lu **en flux** et inséré au fil de l'eau ;
+      - **mise à jour différentielle** (`CatalogDiffer`) : seuls les ajouts, changements et suppressions sont écrits,
+        les identifiants de lignes restent stables (favoris et reprises survivent à une mise à jour) ;
+      - suppressions faites seulement si toute la source a été lue (un téléchargement coupé ne vide rien) ;
+      - premier import : table FTS **construite en une fois à la fin** ; les index SQL restent en place (mesuré, voir
+        ci-dessous : inutile de les recréer) ;
+      - fiches et épisodes Xtream chargés **à la demande** (`CatalogSyncer.syncEpisodes`, `PlaybackRepository.movieDetails`).
+- [x] `core:datastore` : préférences (`UserPreferencesDataSource`, valeurs par défaut de SPEC-UX § 7)
+- [x] Stockage chiffré des identifiants (`CredentialStore` : AES-256-GCM, clé dans l'Android Keystore, fichier à part)
+- [x] `core:data` : `PlaylistRepository`, `CatalogRepository` (lecture + recherche), `PlaybackRepository`, `CatalogSyncer`
+- [x] Jeux de données de test anonymisés dans `core:testing` (`testdata/`, `CatalogGenerator` jusqu'à 50 000 entrées)
 
-**Critères de fin** : tests du parseur M3U (cas tordus : attributs manquants, guillemets, BOM, fins de ligne CRLF) ;
-tests Xtream sur réponses enregistrées ; import de 50 000 entrées en test mesuré (temps et mémoire notés ici) ;
-tests de DAO et de migration sur Room en mémoire.
+**Critères de fin** : parseur M3U testé sur les cas tordus (BOM, CRLF, CR seul, guillemets simples, virgules, titre
+absent, page HTML) ✅ ; Xtream testé sur réponses enregistrées et serveur factice ✅ ; import de 50 000 entrées mesuré ✅ ;
+DAO testés sur Room en mémoire ✅ ; migrations : aucune en v1, le test viendra avec la v2 (schéma déjà exporté) ; CI verte ⏳.
+
+**Mesures** (`LargeImportTest`, Robolectric sur Mac M-series ; à refaire sur une vraie box) :
+
+| Cas | Durée | Tas max. pendant le test |
+|---|---|---|
+| Premier import, 50 000 entrées (30 000 chaînes, 15 000 films, 5 000 séries) | 1,5 s | 167 Mo* |
+| Nouvelle synchro sans changement | 0,08 s | 138 Mo* |
+
+\* Inclut les ~10 Mo de JSON factice gardés en mémoire par le test et le serveur factice, et Robolectric lui-même :
+pas représentatif de l'app. La mémoire réelle sera mesurée sur l'émulateur TV à l'étape 5.
+
+Reste pour plus tard : `Paging 3` sur les grandes listes (étape 6, avec les écrans) ; cache des fiches films (étape 7) ;
+lecture du guide XMLTV (étape 6) ; interfaces + fakes des repositories pour les tests de ViewModels (étape 5).
 
 ## Étape 4 — Logique métier (`step-04-domain`)
 
@@ -259,4 +275,7 @@ zapping ≤ 1 s mesuré ; pas de fuite du lecteur (LeakCanary en debug).
 | 2026-11-29 | Polices embarquées (≈ 1,5 Mo) plutôt que téléchargeables : pas de Play Services sur Fire TV. |
 | 2026-11-29 | La barre de navigation ouverte passe **par-dessus** le contenu (`NpNavigationScaffold`) : aucun recalcul de mise en page quand elle prend le focus. |
 | 2026-11-29 | Tests Compose sous Robolectric en `graphicsMode=NATIVE` : vraies tailles de texte, donc navigation D-pad fiable. |
+| 2026-11-29 | Réseau : OkHttp seul, sans Retrofit (quelques GET dont le corps est lu en flux) : une dépendance de moins. |
+| 2026-11-29 | Identifiants : AES-GCM avec clé Android Keystore + DataStore, car EncryptedSharedPreferences est obsolète. La base ne contient aucune information de connexion ; les liens de flux M3U, eux, restent en clair dans la base privée (non sauvegardée) : les chiffrer coûterait trop cher à 50 000 entrées. |
+| 2026-11-29 | Synchro différentielle par empreinte de contenu (`contentHash`) et identifiant fournisseur ; tables FTS remplies par la synchro, pas par des triggers Room. |
 | 2026-11-29 | Émulateur de référence : Android TV API 31 (`NadfriTV_API31`), le plus ancien disponible sur Apple Silicon. |

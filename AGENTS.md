@@ -42,10 +42,10 @@ n'a **aucune publicité** et aucune limite payante.
 | Langage | Kotlin 2.x, coroutines + Flow | Standard Android |
 | UI | Jetpack Compose + `androidx.tv:tv-material` | Focus D-pad natif, composants TV |
 | Lecture vidéo | AndroidX **Media3 / ExoPlayer** (+ extension FFmpeg si besoin de codecs audio) | HLS, TS, MPEG-DASH, pistes audio/sous-titres, vitesse |
-| Réseau | OkHttp + Retrofit + kotlinx.serialization (**parsing en flux**, jamais tout en mémoire) | Catalogues Xtream de plusieurs dizaines de Mo |
+| Réseau | OkHttp + kotlinx.serialization (**parsing en flux**, jamais tout en mémoire), sans Retrofit | Catalogues Xtream de plusieurs dizaines de Mo |
 | Base locale | Room (FTS4 pour la recherche) + Paging 3 | Catalogue hors ligne, grilles paginées |
 | Préférences | DataStore (Proto ou Preferences) | Remplace SharedPreferences |
-| Secrets | EncryptedSharedPreferences / Keystore | Identifiants Xtream |
+| Secrets | AES-GCM, clé dans l'Android Keystore, stocké via DataStore (`CredentialStore`) | Identifiants Xtream et liens M3U |
 | Tâches de fond | WorkManager | Mise à jour du catalogue et du guide TV |
 | Images | Coil 3, taille de décodage toujours fixée | Mémoire limitée des TV |
 | Injection | Hilt | Standard, compatible tests |
@@ -93,8 +93,8 @@ Règles d'architecture :
 - Composants du système de design préfixés **`Np`** (`NpTheme`, `NpCard`, `NpButton`…), pour ne jamais les confondre
   avec ceux de Material / TV Material. Les écrans n'utilisent que des composants `Np`, jamais `Card` ou `Button` directement.
 - Plugins de convention Gradle : `nadfriptv.android.application`, `nadfriptv.android.library`, `nadfriptv.android.compose`,
-  `nadfriptv.android.feature`, `nadfriptv.jvm.library`, `nadfriptv.hilt`, `nadfriptv.quality`. Un module n'écrit
-  jamais lui-même sa config Android ou Kotlin : il applique un plugin de convention.
+  `nadfriptv.android.feature`, `nadfriptv.android.room`, `nadfriptv.jvm.library`, `nadfriptv.hilt`, `nadfriptv.quality`.
+  Un module n'écrit jamais lui-même sa config Android ou Kotlin : il applique un plugin de convention.
 
 ## Budget de performance (appareil de référence : box Android TV 9, 1,5 à 2 Go de RAM, SoC Amlogic S905X)
 

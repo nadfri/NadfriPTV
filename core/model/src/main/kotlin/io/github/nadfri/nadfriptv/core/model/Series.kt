@@ -1,0 +1,27 @@
+package io.github.nadfri.nadfriptv.core.model
+
+data class Series(
+    val id: Long,
+    val playlistId: Long,
+    val name: String,
+    val categoryRemoteId: String?,
+    val posterUrl: String?,
+    /** Rating out of 10, when the provider gives one. */
+    val rating: Float?,
+    val year: Int?,
+    /** Last change announced by the provider, in epoch milliseconds: a hint that episodes were added. */
+    val lastModifiedAt: Long?,
+)
+
+data class Season(val number: Int, val episodeCount: Int)
+
+data class Episode(
+    val id: Long,
+    val seriesId: Long,
+    val season: Int,
+    val number: Int,
+    val title: String,
+    val durationSeconds: Int?,
+    val plot: String?,
+    val stream: StreamLocator,
+)

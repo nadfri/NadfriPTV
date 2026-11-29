@@ -1,0 +1,20 @@
+package io.github.nadfri.nadfriptv.core.database.dao
+
+import androidx.room.Dao
+import androidx.room.Query
+import androidx.room.Upsert
+import io.github.nadfri.nadfriptv.core.database.entity.PlaybackPositionEntity
+import io.github.nadfri.nadfriptv.core.model.ContentType
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface PlaybackPositionDao {
+    @Upsert
+    suspend fun save(position: PlaybackPositionEntity)
+
+    @Query("SELECT * FROM playback_positions WHERE contentType = :type AND contentId = :contentId")
+    suspend fun get(type: ContentType, contentId: Long): PlaybackPositionEntity?
+
+    @Query("SELECT * FROM playback_positions ORDER BY updatedAt DESC LIMIT :limit")
+    fun observeRecent(limit: Int): Flow<List<PlaybackPositionEntity>>
+}
