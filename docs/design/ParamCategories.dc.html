@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Paramètres · Catégories</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C10}
+a{color:#FFB547}a:hover{color:#FFCB7D}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1080px; display: flex; background: #0A0C10; color: #F2F4F8; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+  <dc-import name="NavRail" active="settings" expanded="{{ false }}" hint-size="112px,1080px"></dc-import>
+  <main style="flex: 1; box-sizing: border-box; padding: 0 96px 0 56px; display: flex; gap: 56px; min-width: 0">
+    <dc-import name="ParamMenu" active="categories" hint-size="400px,900px"></dc-import>
+
+    <div style="flex: 1; min-width: 0; padding-top: 124px; display: flex; flex-direction: column; gap: 22px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <div role="tablist" aria-label="Section" style="display: flex; gap: 6px; background: #12151C; border-radius: 34px; padding: 6px">
+          <button role="tab" aria-selected="true" style="height: 56px; padding: 0 26px; border: 0; border-radius: 28px; background: #F2F4F8; color: #0A0C10; font: 600 22px Inter, sans-serif">TV en direct</button>
+          <button role="tab" aria-selected="false" style="height: 56px; padding: 0 26px; border: 0; border-radius: 28px; background: transparent; color: #A9B0BE; font: 600 22px Inter, sans-serif">Films</button>
+          <button role="tab" aria-selected="false" style="height: 56px; padding: 0 26px; border: 0; border-radius: 28px; background: transparent; color: #A9B0BE; font: 600 22px Inter, sans-serif">Séries</button>
+        </div>
+        <button style="height: 56px; padding: 0 24px; border: 0; border-radius: 28px; background: #12151C; color: #A9B0BE; font: 600 21px Inter, sans-serif">Réinitialiser l'ordre</button>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+        <div style="padding: 20px 24px; border-radius: 20px; background: #12151C; display: flex; align-items: center; gap: 24px">
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 24px; font-weight: 600">Regrouper les qualités</span>
+            <span style="font-size: 19px; color: #A9B0BE">SPORT SD, SPORT HD, SPORT 4K → Sport</span>
+          </span>
+          <button role="switch" aria-checked="true" aria-label="Regrouper les qualités" style="width: 88px; height: 48px; border: 0; border-radius: 24px; background: {{accent}}; position: relative; padding: 0; flex-shrink: 0"><span style="position: absolute; top: 6px; left: 46px; width: 36px; height: 36px; border-radius: 18px; background: #1A1205"></span></button>
+        </div>
+        <button style="padding: 20px 24px; border: 0; border-radius: 20px; background: #12151C; color: #F2F4F8; display: flex; align-items: center; gap: 24px; text-align: left; font-family: Inter, sans-serif">
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 24px; font-weight: 600">Qualité préférée</span>
+            <span style="font-size: 19px; color: #A9B0BE">Sinon, la meilleure disponible</span>
+          </span>
+          <span style="display: inline-flex; align-items: center; gap: 10px; font-size: 23px; font-weight: 700; color: #D5D9E0">FHD<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7C8494" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span>
+        </button>
+      </div>
+
+      <ol aria-label="Ordre des catégories" style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
+        <sc-for list="{{cats}}" as="c" hint-placeholder-count="8">
+          <li style="height: 72px; box-sizing: border-box; padding: 0 16px 0 20px; border-radius: 18px; background: {{c.bg}}; outline: {{c.ring}}; outline-offset: 3px; display: flex; align-items: center; gap: 20px; opacity: {{c.op}}; transform: {{c.lift}}; box-shadow: {{c.shadow}}">
+            <span aria-hidden="true" style="width: 28px; color: {{c.handleFg}}; font-size: 26px; font-weight: 800; text-align: center">{{c.handle}}</span>
+            <span style="width: 40px; font-size: 21px; font-weight: 600; color: #7C8494; font-variant-numeric: tabular-nums">{{c.pos}}</span>
+            <span style="flex: 1; display: flex; align-items: baseline; gap: 14px; min-width: 0">
+              <span style="font-size: 25px; font-weight: 600">{{c.name}}</span>
+              <span style="font-size: 19px; color: #7C8494; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.src}}</span>
+            </span>
+            <span style="font-size: 20px; color: #A9B0BE; width: 110px; text-align: right">{{c.count}}</span>
+            <button aria-label="Renommer {{c.name}}" style="width: 52px; height: 52px; border: 0; border-radius: 26px; background: rgba(255,255,255,0.06); color: #D5D9E0; display: inline-flex; align-items: center; justify-content: center">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>
+            </button>
+            <button aria-label="{{c.eyeLabel}}" style="width: 52px; height: 52px; border: 0; border-radius: 26px; background: rgba(255,255,255,0.06); color: {{c.eyeFg}}; display: inline-flex; align-items: center; justify-content: center">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{c.eye}}"></path></svg>
+            </button>
+          </li>
+        </sc-for>
+      </ol>
+      <div style="display: flex; gap: 32px; font-size: 21px; color: #7C8494">
+        <span><b style="color: #A9B0BE">OK</b> saisir puis <b style="color: #A9B0BE">▲ ▼</b> déplacer</span>
+        <span><b style="color: #A9B0BE">▶</b> renommer · masquer</span>
+        <span>Les catégories masquées restent dans la recherche</span>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FFB547","options":["#FFB547","#5BC8FF","#B6F36A","#FF7AB6"]},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#FFB547';
+    const eyeOn = 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z';
+    const eyeOff = 'M3 3l18 18M10.6 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2';
+    const defs = [
+      ['★ Favoris', 'épinglée en tête', '14', 'fixed'],
+      ['Sport', 'regroupe SPORT SD · HD · FHD · 4K', '46', 'moving'],
+      ['Info', 'regroupe INFO HD · FHD', '32', ''],
+      ['Cinéma', 'renommée · d’origine « FR | CINEMA »', '58', ''],
+      ['Enfants', 'regroupe KIDS HD · FHD', '24', ''],
+      ['Documentaires', '', '37', ''],
+      ['Musique', '', '19', 'hidden'],
+      ['Radio', '', '64', 'hidden']
+    ];
+    const cats = defs.map(([name, src, count, st], i) => ({
+      name, src, count, pos: String(i + 1),
+      handle: st === 'fixed' ? '' : (st === 'moving' ? '↕' : '⋮⋮'),
+      handleFg: st === 'moving' ? accent : '#4A505C',
+      bg: st === 'moving' ? '#222733' : '#12151C',
+      ring: st === 'moving' ? ('4px solid ' + accent) : 'none',
+      lift: st === 'moving' ? 'scale(1.02)' : 'none',
+      shadow: st === 'moving' ? '0 20px 40px rgba(0,0,0,0.5)' : 'none',
+      op: st === 'hidden' ? '0.5' : '1',
+      eye: st === 'hidden' ? eyeOff : eyeOn,
+      eyeFg: st === 'hidden' ? '#7C8494' : '#D5D9E0',
+      eyeLabel: st === 'hidden' ? ('Afficher ' + name) : ('Masquer ' + name),
+      count: count + ' ch.'
+    }));
+    return { accent, cats };
+  }
+}
+</script>
+</body>
+</html>

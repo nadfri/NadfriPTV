@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Connexion à une playlist</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C10}
+a{color:#FFB547}a:hover{color:#FFCB7D}
+input{font-family:Inter,system-ui,sans-serif}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1080px; display: flex; background: #0A0C10; color: #F2F4F8; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+
+  <aside style="width: 760px; box-sizing: border-box; padding: 72px 96px; background: #12151C; display: flex; flex-direction: column; gap: 56px">
+    <div style="display: flex; align-items: center; gap: 16px">
+      <div style="width: 56px; height: 56px; border-radius: 16px; background: {{accent}}; display: flex; align-items: center; justify-content: center">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="#1A1205" aria-hidden="true"><path d="M7 4v16l13-8z"></path></svg>
+      </div>
+      <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 44px; letter-spacing: -0.02em">flux</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 20px">
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 64px; line-height: 1.02; letter-spacing: -0.03em">Connectez votre playlist</h1>
+      <p style="margin: 0; font-size: 26px; line-height: 1.45; color: #A9B0BE">Flux est un lecteur : il n'inclut aucune chaîne. Entrez les identifiants fournis par votre abonnement IPTV.</p>
+    </div>
+
+    <div style="display: flex; gap: 32px; align-items: center; background: #1A1E27; border-radius: 28px; padding: 32px; margin-top: auto">
+      <div role="img" aria-label="QR code à scanner avec votre téléphone" style="width: 200px; height: 200px; border-radius: 16px; background: #F2F4F8; flex-shrink: 0; position: relative">
+        <div style="position: absolute; left: 18px; top: 18px; width: 52px; height: 52px; border: 10px solid #0A0C10; box-sizing: border-box; border-radius: 6px"></div>
+        <div style="position: absolute; right: 18px; top: 18px; width: 52px; height: 52px; border: 10px solid #0A0C10; box-sizing: border-box; border-radius: 6px"></div>
+        <div style="position: absolute; left: 18px; bottom: 18px; width: 52px; height: 52px; border: 10px solid #0A0C10; box-sizing: border-box; border-radius: 6px"></div>
+        <div style="position: absolute; left: 88px; top: 88px; width: 24px; height: 24px; background: #0A0C10; border-radius: 4px"></div>
+        <div style="position: absolute; right: 30px; bottom: 30px; width: 40px; height: 40px; background: #0A0C10; border-radius: 4px"></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <span style="font-size: 30px; font-weight: 600; line-height: 1.2">Plus rapide : saisissez depuis votre téléphone</span>
+        <span style="font-size: 22px; line-height: 1.4; color: #A9B0BE">Scannez le code, remplissez le formulaire sur le téléphone, la TV se connecte toute seule.</span>
+      </div>
+    </div>
+  </aside>
+
+  <main style="flex: 1; box-sizing: border-box; padding: 72px 120px; display: flex; flex-direction: column; gap: 40px; justify-content: center">
+    <div role="tablist" aria-label="Type de connexion" style="display: flex; gap: 8px; background: #12151C; border-radius: 40px; padding: 8px; align-self: flex-start">
+      <button role="tab" aria-selected="true" style="height: 64px; padding: 0 36px; border: 0; border-radius: 32px; background: #F2F4F8; color: #0A0C10; font: 600 24px Inter, sans-serif">Xtream Codes</button>
+      <button role="tab" aria-selected="false" style="height: 64px; padding: 0 36px; border: 0; border-radius: 32px; background: transparent; color: #A9B0BE; font: 600 24px Inter, sans-serif">Lien M3U</button>
+      <button role="tab" aria-selected="false" style="height: 64px; padding: 0 36px; border: 0; border-radius: 32px; background: transparent; color: #A9B0BE; font: 600 24px Inter, sans-serif">Fichier local</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 40px">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <label for="f-name" style="font-size: 22px; font-weight: 600; color: #A9B0BE">Nom de la playlist</label>
+        <input id="f-name" value="Salon" onChange="{{noop}}" style="height: 88px; box-sizing: border-box; border-radius: 20px; border: 2px solid transparent; background: #1A1E27; color: #F2F4F8; font-size: 28px; padding: 0 28px; outline: none">
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <label for="f-epg" style="font-size: 22px; font-weight: 600; color: #A9B0BE">Guide TV (EPG) · optionnel</label>
+        <input id="f-epg" value="" placeholder="Fourni automatiquement par le serveur" onChange="{{noop}}" style="height: 88px; box-sizing: border-box; border-radius: 20px; border: 2px solid transparent; background: #1A1E27; color: #F2F4F8; font-size: 28px; padding: 0 28px; outline: none">
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px; grid-column: span 2">
+        <label for="f-url" style="font-size: 22px; font-weight: 600; color: {{accent}}">URL du serveur</label>
+        <input id="f-url" value="http://serveur-exemple.net:8080" onChange="{{noop}}" style="height: 96px; box-sizing: border-box; border-radius: 20px; border: 3px solid {{accent}}; background: #222733; color: #F2F4F8; font-size: 30px; padding: 0 28px; outline: none; box-shadow: 0 0 0 8px rgba(255,181,71,0.16)">
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <label for="f-user" style="font-size: 22px; font-weight: 600; color: #A9B0BE">Nom d'utilisateur</label>
+        <input id="f-user" value="" placeholder="identifiant" onChange="{{noop}}" style="height: 88px; box-sizing: border-box; border-radius: 20px; border: 2px solid transparent; background: #1A1E27; color: #F2F4F8; font-size: 28px; padding: 0 28px; outline: none">
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <label for="f-pass" style="font-size: 22px; font-weight: 600; color: #A9B0BE">Mot de passe</label>
+        <input id="f-pass" type="password" value="" placeholder="••••••••" onChange="{{noop}}" style="height: 88px; box-sizing: border-box; border-radius: 20px; border: 2px solid transparent; background: #1A1E27; color: #F2F4F8; font-size: 28px; padding: 0 28px; outline: none">
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 24px; align-items: center">
+      <a href="Synchronisation.dc.html" style="height: 88px; padding: 0 56px; border-radius: 44px; background: rgba(255,255,255,0.10); color: #F2F4F8; font-size: 28px; font-weight: 700; display: inline-flex; align-items: center; gap: 16px; text-decoration: none">Se connecter
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </a>
+      <span style="font-size: 22px; color: #A9B0BE">Vos identifiants restent sur cet appareil.</span>
+    </div>
+
+    <div style="display: flex; gap: 40px; font-size: 22px; color: #7C8494; margin-top: 16px">
+      <span><b style="color: #A9B0BE">▲ ▼</b> champ suivant</span>
+      <span><b style="color: #A9B0BE">OK</b> ouvrir le clavier</span>
+      <span><b style="color: #A9B0BE">Retour</b> quitter</span>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FFB547","options":["#FFB547","#5BC8FF","#B6F36A","#FF7AB6"]},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { accent: this.props.accent ?? '#FFB547', noop: () => {} };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Réglages de lecture</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:#FFB547}a:hover{color:#FFCB7D}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1080px; position: relative; background: #1B2830; color: #F2F4F8; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+  <div aria-hidden="true" style="position: absolute; inset: 0">
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 420px; background: #142027"></div>
+    <div style="position: absolute; left: 1100px; top: 200px; width: 380px; height: 380px; border-radius: 50%; background: #2A3E48"></div>
+  </div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0,0,0,0.55)"></div>
+  <span style="position: absolute; left: 96px; bottom: 96px; max-width: 700px; font-size: 34px; font-weight: 600; line-height: 1.35; color: #F2F4F8; background: rgba(0,0,0,0.6); padding: 8px 16px; border-radius: 8px">— Tu as vu le registre ? Il n'est pas à jour.</span>
+
+  <aside aria-label="Réglages de lecture" style="position: absolute; right: 0; top: 0; bottom: 0; width: 1080px; box-sizing: border-box; padding: 54px 96px 54px 56px; background: #12151C; display: flex; flex-direction: column; gap: 36px; box-shadow: -40px 0 80px rgba(0,0,0,0.5)">
+    <div style="display: flex; justify-content: space-between; align-items: baseline">
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 44px; letter-spacing: -0.02em">Réglages de lecture</h1>
+      <span style="font-size: 22px; color: #7C8494"><b style="color: #A9B0BE">Retour</b> fermer</span>
+    </div>
+
+    <div style="display: flex; gap: 40px; flex: 1; min-height: 0">
+      <div style="width: 400px; flex-shrink: 0; display: flex; flex-direction: column; gap: 8px">
+        <sc-for list="{{settings}}" as="s" hint-placeholder-count="6">
+          <button style="height: 92px; border: 0; border-radius: 20px; padding: 0 22px; display: flex; align-items: center; gap: 18px; background: {{s.bg}}; color: #F2F4F8; text-align: left; font-family: Inter, sans-serif">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="{{s.ic}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="{{s.d}}"></path></svg>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+              <span style="font-size: 24px; font-weight: 600">{{s.label}}</span>
+              <span style="font-size: 21px; color: {{s.valFg}}">{{s.value}}</span>
+            </span>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7C8494" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+          </button>
+        </sc-for>
+      </div>
+
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 28px; min-width: 0">
+        <div role="radiogroup" aria-label="Sous-titres" style="display: flex; flex-direction: column; gap: 8px">
+          <sc-for list="{{subs}}" as="o" hint-placeholder-count="5">
+            <button role="radio" aria-checked="{{o.checked}}" style="height: 80px; border: 0; border-radius: 18px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; background: {{o.bg}}; color: #F2F4F8; font: 600 24px Inter, sans-serif; outline: {{o.ring}}; outline-offset: 3px">
+              <span style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px"><span>{{o.label}}</span><span style="font-size: 19px; font-weight: 500; color: #7C8494">{{o.sub}}</span></span>
+              <sc-if value="{{o.sel}}" hint-placeholder-val="{{ false }}">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="{{accentRef}}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+              </sc-if>
+            </button>
+          </sc-for>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 14px">
+          <span style="font-size: 22px; font-weight: 600; color: #A9B0BE">Taille du texte</span>
+          <div style="display: flex; gap: 10px">
+            <button style="height: 60px; padding: 0 26px; border: 0; border-radius: 30px; background: #1A1E27; color: #D5D9E0; font: 600 22px Inter, sans-serif">Petit</button>
+            <button style="height: 60px; padding: 0 26px; border: 0; border-radius: 30px; background: #F2F4F8; color: #0A0C10; font: 600 22px Inter, sans-serif">Moyen</button>
+            <button style="height: 60px; padding: 0 26px; border: 0; border-radius: 30px; background: #1A1E27; color: #D5D9E0; font: 600 22px Inter, sans-serif">Grand</button>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 14px">
+          <span style="font-size: 22px; font-weight: 600; color: #A9B0BE">Synchronisation</span>
+          <div style="display: flex; gap: 10px; align-items: center">
+            <button aria-label="Avancer les sous-titres de 0,5 seconde" style="width: 60px; height: 60px; border: 0; border-radius: 30px; background: #1A1E27; color: #D5D9E0; font: 700 28px Inter, sans-serif">−</button>
+            <span style="min-width: 120px; text-align: center; font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums">0,0 s</span>
+            <button aria-label="Retarder les sous-titres de 0,5 seconde" style="width: 60px; height: 60px; border: 0; border-radius: 30px; background: #1A1E27; color: #D5D9E0; font: 700 28px Inter, sans-serif">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FFB547","options":["#FFB547","#5BC8FF","#B6F36A","#FF7AB6"]},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#FFB547';
+    const defs = [
+      ['Piste audio', 'Français · 5.1', 'M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14'],
+      ['Sous-titres', 'Français', 'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM7 15h4M13 15h4M7 11h2M11 11h6'],
+      ['Vitesse', '1,25× · gardée pour cette série','M12 14l4-4M3.34 19a10 10 0 1 1 17.32 0'],
+      ['Qualité', 'Auto (1080p)', 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM7 9v6M11 9v6M7 12h4M14 9h2a3 3 0 0 1 0 6h-2z'],
+      ['Format d\'image', 'Ajuster · Remplir · Zoom · 16:9 · 4:3','M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3'],
+      ['Lire avec…','Continuer dans VLC, MX Player…','M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6']
+    ];
+    const settings = defs.map(([label, value, d], i) => ({
+      label, value, d,
+      bg: i === 1 ? 'rgba(255,181,71,0.14)' : 'transparent',
+      ic: i === 1 ? accent : '#A9B0BE',
+      valFg: i === 1 ? accent : '#A9B0BE'
+    }));
+    const subDefs = [['Français', 'Langue de l’app · proposé en premier'], ['Français — sourds et malentendants', 'Intégré au fichier'], ['Anglais', 'Intégré au fichier'], ['Désactivés', 'Si l’audio est déjà en français'], ['Charger un fichier .srt…', 'Depuis le stockage ou une clé USB']];
+    const subs = subDefs.map(([label, sub], i) => ({
+      label, sub,
+      sel: i === 0,
+      checked: i === 0 ? 'true' : 'false',
+      bg: i === 2 ? '#222733' : (i === 0 ? '#1A1E27' : 'transparent'),
+      ring: i === 2 ? ('4px solid ' + accent) : 'none'
+    }));
+    return { accent, accentRef: accent, settings, subs };
+  }
+}
+</script>
+</body>
+</html>

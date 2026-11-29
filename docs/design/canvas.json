@@ -1,0 +1,309 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Accueil.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "title": "03 · Accueil",
+      "w": 1920,
+      "x": 0,
+      "y": 1480
+    },
+    "ChoixLecteur.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "title": "12 · Choisir le lecteur",
+      "w": 1920,
+      "x": 6000,
+      "y": 4440
+    },
+    "Connexion.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "title": "01 · Connexion (Xtream / M3U)",
+      "w": 1920,
+      "x": 2400,
+      "y": 0
+    },
+    "FicheFilm.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "title": "07 · Fiche film",
+      "w": 1920,
+      "x": 2000,
+      "y": 2960
+    },
+    "Films.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "title": "06 · Films — catalogue",
+      "w": 1920,
+      "x": 0,
+      "y": 2960
+    },
+    "Guide.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "title": "05 · Guide TV (EPG)",
+      "w": 1920,
+      "x": 4000,
+      "y": 1480
+    },
+    "Lecteur.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "title": "09 · Lecteur — commandes (après OK / flèche)",
+      "w": 1920,
+      "x": 0,
+      "y": 4440
+    },
+    "Live.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "title": "04 · TV en direct",
+      "w": 1920,
+      "x": 2000,
+      "y": 1480
+    },
+    "MaListe.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "title": "14 · Ma liste (favoris & historique)",
+      "w": 1920,
+      "x": 4000,
+      "y": 5920
+    },
+    "Main.dc.html": {
+      "h": 1080,
+      "title": "00 · Fondations & système de design",
+      "w": 1920,
+      "x": 0,
+      "y": 0
+    },
+    "NavRail.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "title": "Composant · Barre de navigation",
+      "w": 320,
+      "x": 2000,
+      "y": 0
+    },
+    "ParamCategories.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "title": "17 · Paramètres — catégories",
+      "w": 1920,
+      "x": 4000,
+      "y": 7400
+    },
+    "ParamGeneral.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "title": "15 · Paramètres — langue & mise à jour",
+      "w": 1920,
+      "x": 0,
+      "y": 7400
+    },
+    "ParamMenu.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "Composant · Menu des paramètres",
+      "w": 400,
+      "x": 10000,
+      "y": 7400
+    },
+    "ParamTestDebit.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "title": "19 · Paramètres — test de connexion",
+      "w": 1920,
+      "x": 8000,
+      "y": 7400
+    },
+    "ParamThemes.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "title": "18 · Paramètres — thèmes",
+      "w": 1920,
+      "x": 6000,
+      "y": 7400
+    },
+    "Parametres.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "title": "16 · Paramètres — lecteurs",
+      "w": 1920,
+      "x": 2000,
+      "y": 7400
+    },
+    "Recherche.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "title": "13 · Recherche (clavier Android)",
+      "w": 1920,
+      "x": 0,
+      "y": 5920
+    },
+    "RechercheVocale.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "title": "13b · Recherche vocale",
+      "w": 1920,
+      "x": 2000,
+      "y": 5920
+    },
+    "ReglagesLecture.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "title": "10 · Lecteur — réglages",
+      "w": 1920,
+      "x": 2000,
+      "y": 4440
+    },
+    "Reprise.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "title": "11 · Reprendre la lecture",
+      "w": 1920,
+      "x": 4000,
+      "y": 4440
+    },
+    "Serie.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "title": "08 · Fiche série & épisodes",
+      "w": 1920,
+      "x": 4000,
+      "y": 2960
+    },
+    "Synchronisation.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "title": "02 · Synchronisation",
+      "w": 1920,
+      "x": 4400,
+      "y": 0
+    },
+    "LecteurPlein.dc.html": {
+      "x": 9000,
+      "y": 4440,
+      "w": 1920,
+      "h": 1080,
+      "title": "09a · Lecteur — en lecture, commandes masquées",
+      "is_interactive": true
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-29T17:30:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "row0",
+    "row1",
+    "row2",
+    "row3",
+    "row4",
+    "row5",
+    "newEpisodes",
+    "externalResume"
+  ],
+  "notes": {
+    "externalResume": {
+      "color": "blue",
+      "size": 40,
+      "text": "Reprise avec un lecteur externe\n\n1. Flux ouvre VLC / MX Player directement à la position enregistrée.\n2. Au retour, VLC et MX Player renvoient la position exacte → enregistrée.\n3. Autre lecteur qui ne renvoie rien → position estimée (départ + temps passé hors de Flux), proposée à l'ajustement dans la fenêtre de reprise.\n\nLa vitesse choisie est gardée par série / par film, d'une session à l'autre.",
+      "w": 900,
+      "x": 8000,
+      "y": 4440
+    },
+    "newEpisodes": {
+      "color": "orange",
+      "size": 40,
+      "text": "Pastilles « nouveau » (séries suivies)\n\n• 1 épisode → « É5 disponible »\n• 2 à 9 épisodes → « 3 nouveaux épisodes »\n• Nouvelle saison → « Saison 4 disponible » (prioritaire sur le nombre d'épisodes)\n• Saison et épisodes à la fois → « Saison 3 + 1 épisode »\n\nAffichées sur : Accueil, Ma liste (+ filtre Nouveautés), fiche série (pastille + point sur l'onglet de la saison).\nDisparaissent quand l'épisode est lancé, ou après 14 jours.\nDétection : à chaque mise à jour, on compare la liste des épisodes avec celle enregistrée la fois précédente.",
+      "w": 900,
+      "x": 6000,
+      "y": 2960
+    },
+    "row0": {
+      "kind": "title1",
+      "maxW": 6320,
+      "text": "Fondations · Démarrage",
+      "w": 240,
+      "x": 0,
+      "y": -280
+    },
+    "row1": {
+      "kind": "title1",
+      "maxW": 5920,
+      "text": "Naviguer · Accueil, direct, guide",
+      "w": 240,
+      "x": 0,
+      "y": 1200
+    },
+    "row2": {
+      "kind": "title1",
+      "maxW": 5920,
+      "text": "Catalogue · Films & séries",
+      "w": 240,
+      "x": 0,
+      "y": 2680
+    },
+    "row3": {
+      "kind": "title1",
+      "maxW": 7920,
+      "text": "Lecture · Commandes, réglages, reprise, lecteur externe",
+      "w": 240,
+      "x": 0,
+      "y": 4160
+    },
+    "row4": {
+      "kind": "title1",
+      "maxW": 5920,
+      "text": "Outils · Recherche, voix, ma liste",
+      "w": 240,
+      "x": 0,
+      "y": 5640
+    },
+    "row5": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Paramètres · Langue, lecteurs, catégories, thèmes, test de connexion",
+      "w": 240,
+      "x": 0,
+      "y": 7120
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "NavRail.dc.html",
+    "Connexion.dc.html",
+    "Synchronisation.dc.html",
+    "Accueil.dc.html",
+    "Live.dc.html",
+    "Guide.dc.html",
+    "Films.dc.html",
+    "FicheFilm.dc.html",
+    "Serie.dc.html",
+    "LecteurPlein.dc.html",
+    "Lecteur.dc.html",
+    "ReglagesLecture.dc.html",
+    "Reprise.dc.html",
+    "ChoixLecteur.dc.html",
+    "Recherche.dc.html",
+    "RechercheVocale.dc.html",
+    "MaListe.dc.html",
+    "ParamGeneral.dc.html",
+    "Parametres.dc.html",
+    "ParamCategories.dc.html",
+    "ParamThemes.dc.html",
+    "ParamTestDebit.dc.html",
+    "ParamMenu.dc.html"
+  ],
+  "pages": [],
+  "title": "Lecteur IPTV — UI/UX Android TV"
+}

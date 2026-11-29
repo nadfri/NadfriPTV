@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Recherche vocale</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C10}
+a{color:#FFB547}a:hover{color:#FFCB7D}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1080px; position: relative; display: flex; background: #0A0C10; color: #F2F4F8; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+  <dc-import name="NavRail" active="search" expanded="{{ false }}" hint-size="112px,1080px"></dc-import>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(6,7,10,0.9)"></div>
+
+  <div role="dialog" aria-modal="true" aria-labelledby="voice-title" style="position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 44px">
+    <div style="position: relative; width: 360px; height: 360px; display: flex; align-items: center; justify-content: center">
+      <div aria-hidden="true" style="position: absolute; inset: 0; border-radius: 50%; background: rgba(255,181,71,0.08)"></div>
+      <div aria-hidden="true" style="position: absolute; inset: 50px; border-radius: 50%; background: rgba(255,181,71,0.16)"></div>
+      <a href="Recherche.dc.html" aria-label="Arrêter l'écoute" style="position: relative; width: 168px; height: 168px; border-radius: 84px; background: {{accent}}; color: #1A1205; display: flex; align-items: center; justify-content: center; outline: 4px solid {{accent}}; outline-offset: 8px">
+        <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3"></path></svg>
+      </a>
+    </div>
+
+    <div aria-hidden="true" style="display: flex; gap: 10px; align-items: center; height: 64px">
+      <sc-for list="{{bars}}" as="b" hint-placeholder-count="15">
+        <span style="width: 10px; height: {{b.h}}px; border-radius: 5px; background: {{b.c}}"></span>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 16px">
+      <h1 id="voice-title" style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: {{accent}}">Je vous écoute…</h1>
+      <p aria-live="polite" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 64px; font-weight: 700; letter-spacing: -0.03em">« les veilleurs du <span style="color: #7C8494">…</span> »</p>
+    </div>
+
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; font-size: 24px; color: #A9B0BE">
+      <span>Essayez : « Info 24 » · « films d'animation » · « Les Veilleurs du Nord saison 2 »</span>
+      <span style="font-size: 21px; color: #7C8494">Bouton micro de la télécommande ou de l'écran · reconnaissance vocale d'Android</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FFB547","options":["#FFB547","#5BC8FF","#B6F36A","#FF7AB6"]},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#FFB547';
+    const hs = [12, 22, 38, 54, 40, 26, 48, 64, 44, 30, 52, 36, 20, 28, 14];
+    const bars = hs.map((h, i) => ({ h, c: i >= 4 && i <= 11 ? accent : '#4A505C' }));
+    return { accent, bars };
+  }
+}
+</script>
+</body>
+</html>

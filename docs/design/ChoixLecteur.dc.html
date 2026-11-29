@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Choisir le lecteur</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C10}
+a{color:#FFB547}a:hover{color:#FFCB7D}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1080px; position: relative; background: #1B2830; color: #F2F4F8; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+  <div aria-hidden="true" style="position: absolute; inset: 0">
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 420px; background: #142027"></div>
+    <div style="position: absolute; left: 1100px; top: 200px; width: 380px; height: 380px; border-radius: 50%; background: #2A3E48"></div>
+  </div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(6,7,10,0.82)"></div>
+
+  <div role="dialog" aria-modal="true" aria-labelledby="player-title" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 1000px; box-sizing: border-box; padding: 48px; border-radius: 36px; background: #12151C; box-shadow: 0 40px 120px rgba(0,0,0,0.6); display: flex; flex-direction: column; gap: 28px">
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <h1 id="player-title" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 48px; letter-spacing: -0.03em">Lire avec…</h1>
+      <span style="font-size: 24px; color: #A9B0BE">Ligne de fuite · 4K HDR</span>
+    </div>
+
+    <div role="radiogroup" aria-label="Lecteurs disponibles" style="display: flex; flex-direction: column; gap: 10px">
+      <sc-for list="{{players}}" as="p" hint-placeholder-count="4">
+        <button role="radio" aria-checked="{{p.checked}}" style="height: 104px; border: 0; border-radius: 22px; padding: 0 24px; display: flex; align-items: center; gap: 24px; background: {{p.bg}}; color: #F2F4F8; text-align: left; outline: {{p.ring}}; outline-offset: 3px; opacity: {{p.op}}; font-family: Inter, sans-serif">
+          <span style="width: 64px; height: 64px; border-radius: 16px; background: {{p.tone}}; color: {{p.toneFg}}; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 24px; flex-shrink: 0">{{p.mono}}</span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 28px; font-weight: 600">{{p.name}}</span>
+            <span style="font-size: 21px; color: #A9B0BE">{{p.desc}}</span>
+          </span>
+          <sc-if value="{{p.sel}}" hint-placeholder-val="{{ false }}">
+            <span style="height: 40px; padding: 0 14px; border-radius: 20px; background: rgba(255,181,71,0.16); color: {{accentRef}}; font-size: 19px; font-weight: 700; display: inline-flex; align-items: center">Par défaut</span>
+          </sc-if>
+        </button>
+      </sc-for>
+    </div>
+
+    <label style="display: flex; align-items: center; gap: 18px; font-size: 24px; color: #D5D9E0">
+      <input type="checkbox" checked="{{ true }}" onChange="{{noop}}" style="width: 32px; height: 32px; accent-color: {{accent}}; margin: 0">
+      Toujours utiliser ce lecteur pour les films
+    </label>
+    <p style="margin: 0; font-size: 21px; line-height: 1.45; color: #7C8494">Quel que soit le lecteur, Flux l'ouvre à l'endroit où vous vous étiez arrêté et récupère la position quand vous revenez. VLC et MX Player la transmettent exactement ; pour les autres, Flux l'estime d'après le temps passé dans le lecteur et vous propose de l'ajuster.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FFB547","options":["#FFB547","#5BC8FF","#B6F36A","#FF7AB6"]},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#FFB547';
+    const defs = [
+      ['F', 'Lecteur Flux (intégré)', 'Reprise, vitesse, qualité, sous-titres, pistes audio', accent, '#1A1205', 'sel'],
+      ['V', 'VLC', 'Démarre à 47:12 · reprise exacte au retour', '#5A4A22', '#F2F4F8', 'focus'],
+      ['MX', 'MX Player', 'Démarre à 47:12 · reprise exacte au retour', '#2A3B5C', '#F2F4F8', ''],
+      ['J', 'Autre lecteur', 'Démarre à 47:12 · reprise estimée au retour', '#3E3E48', '#F2F4F8', '']
+    ];
+    const players = defs.map(([mono, name, desc, tone, toneFg, st]) => ({
+      mono, name, desc, tone, toneFg,
+      sel: st === 'sel',
+      checked: st === 'sel' ? 'true' : 'false',
+      bg: st === 'focus' ? '#222733' : (st === 'sel' ? '#1A1E27' : 'transparent'),
+      ring: st === 'focus' ? ('4px solid ' + accent) : 'none',
+      op: st === 'off' ? '0.6' : '1'
+    }));
+    return { accent, accentRef: accent, players, noop: () => {} };
+  }
+}
+</script>
+</body>
+</html>

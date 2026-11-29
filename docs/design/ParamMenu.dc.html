@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Menu des paramètres</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<nav aria-label="Rubriques des paramètres" style="width: 400px; box-sizing: border-box; padding-top: 54px; display: flex; flex-direction: column; gap: 6px; background: #0A0C10; color: #F2F4F8; font-family: Inter, system-ui, sans-serif; flex-shrink: 0">
+  <h1 style="margin: 0 0 22px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 48px; letter-spacing: -0.02em">Paramètres</h1>
+  <sc-for list="{{items}}" as="it" hint-placeholder-count="10">
+    <a href="{{it.href}}" style="height: 70px; border-radius: 18px; padding: 0 22px; display: flex; align-items: center; gap: 18px; background: {{it.bg}}; color: {{it.fg}}; font-size: 24px; font-weight: 600; text-decoration: none">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="{{it.d}}"></path></svg>{{it.name}}
+    </a>
+  </sc-for>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["general","playlists","player","categories","themes","subs","guide","test","parental","about"],"default":"general"},"$preview":{"width":400,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = this.props.active ?? 'general';
+    const defs = [
+      ['general', 'Langue & mise à jour', 'ParamGeneral.dc.html', 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20'],
+      ['playlists', 'Playlists', '#', 'M3 6h18M3 12h12M3 18h8M19 15v6M16 18h6'],
+      ['player', 'Lecteurs', 'Parametres.dc.html', 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM10 8v8l6-4z'],
+      ['categories', 'Catégories', 'ParamCategories.dc.html', 'M3 6h13M3 12h9M3 18h13M18 9l3 3-3 3'],
+      ['themes', 'Thèmes', 'ParamThemes.dc.html', 'M12 3a9 9 0 1 0 9 9c0-.5-.5-1-1-1h-3a3 3 0 0 1-3-3V4c0-.5-.5-1-1-1zM7.5 10.5h.01M10.5 7h.01M7.5 14.5h.01'],
+      ['subs', 'Sous-titres', '#', 'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM7 15h4M13 15h4M7 11h2M11 11h6'],
+      ['guide', 'Guide TV', '#', 'M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 10h18M8 2v4M16 2v4'],
+      ['test', 'Test de connexion', 'ParamTestDebit.dc.html', 'M12 14l4-4M3.34 19a10 10 0 1 1 17.32 0'],
+      ['parental', 'Contrôle parental', '#', 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'],
+      ['about', 'À propos', '#', 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01']
+    ];
+    const items = defs.map(([id, name, href, d]) => ({
+      name, href, d,
+      bg: id === active ? 'rgba(255,181,71,0.14)' : 'transparent',
+      fg: id === active ? '#FFB547' : '#D5D9E0'
+    }));
+    return { items };
+  }
+}
+</script>
+</body>
+</html>

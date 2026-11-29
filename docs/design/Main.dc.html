@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Flux · Fondations</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C10}
+a{color:#FFB547}a:hover{color:#FFCB7D}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1080px; box-sizing: border-box; padding: 72px 96px; background: #0A0C10; color: #F2F4F8; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 48px; overflow: hidden">
+
+  <header style="display: flex; align-items: flex-end; justify-content: space-between; gap: 48px">
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; align-items: center; gap: 16px">
+        <div style="width: 48px; height: 48px; border-radius: 14px; background: {{accent}}; display: flex; align-items: center; justify-content: center">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="#1A1205" aria-hidden="true"><path d="M7 4v16l13-8z"></path></svg>
+        </div>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 40px; letter-spacing: -0.02em">flux</span>
+      </div>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 72px; line-height: 1; letter-spacing: -0.03em">Fondations de l'interface TV</h1>
+      <p style="margin: 0; font-size: 28px; color: #A9B0BE; max-width: 1100px; line-height: 1.4">Lecteur IPTV pensé pour la télécommande : lisible à 3 mètres, un seul élément focalisé à la fois, aucune impasse de navigation.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; align-items: flex-end; font-size: 22px; color: #A9B0BE; font-weight: 500">
+      <span>Canevas 1920 × 1080 px (= 960 × 540 dp × 2)</span>
+      <span>Marge de sécurité 96 px × 54 px</span>
+      <span>Texte minimum 22 px · corps 26 px</span>
+      <span style="color: {{accent}}; font-weight: 700">Règle : aucun défilement horizontal, grilles et listes verticales</span>
+    </div>
+  </header>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; flex: 1; min-height: 0">
+
+    <section style="background: #12151C; border-radius: 28px; padding: 40px; display: flex; flex-direction: column; gap: 24px">
+      <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 600">Couleurs</h2>
+      <sc-for list="{{swatches}}" as="s" hint-placeholder-count="7">
+        <div style="display: flex; align-items: center; gap: 20px">
+          <div style="width: 72px; height: 72px; border-radius: 18px; background: {{s.hex}}; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.10); flex-shrink: 0"></div>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 26px; font-weight: 600">{{s.name}}</span>
+            <span style="font-size: 22px; color: #A9B0BE">{{s.hex}} · {{s.use}}</span>
+          </div>
+        </div>
+      </sc-for>
+    </section>
+
+    <section style="background: #12151C; border-radius: 28px; padding: 40px; display: flex; flex-direction: column; gap: 28px">
+      <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 600">Typographie</h2>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 72px; font-weight: 700; letter-spacing: -0.03em; line-height: 1">Affiche 72</span>
+        <span style="font-size: 22px; color: #A9B0BE">Space Grotesk 700 · titres de fiche, héros</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 48px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.05">Titre de page 48</span>
+        <span style="font-size: 22px; color: #A9B0BE">Space Grotesk 600 · en-têtes d'écran</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 34px; font-weight: 600">Rangée 34</span>
+        <span style="font-size: 22px; color: #A9B0BE">Inter 600 · titres de rangées</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 26px; line-height: 1.45">Corps 26 — synopsis, descriptions et listes, interligne 1,45.</span>
+        <span style="font-size: 22px; color: #A9B0BE">Inter 400</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 22px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #A9B0BE">Légende 22</span>
+        <span style="font-size: 22px; color: #A9B0BE">Inter 600 · métadonnées, badges</span>
+      </div>
+    </section>
+
+    <section style="background: #12151C; border-radius: 28px; padding: 40px; display: flex; flex-direction: column; gap: 28px">
+      <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 600">Focus &amp; télécommande</h2>
+      <div style="display: flex; gap: 40px; align-items: flex-end">
+        <div style="display: flex; flex-direction: column; gap: 14px; align-items: center">
+          <div style="width: 150px; height: 225px; border-radius: 16px; background: #2A3B5C"></div>
+          <span style="font-size: 22px; color: #A9B0BE">Repos</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 14px; align-items: center">
+          <div style="width: 150px; height: 225px; border-radius: 16px; background: #2A3B5C; outline: 4px solid {{accent}}; outline-offset: 5px; transform: scale(1.08); box-shadow: 0 24px 60px rgba(0,0,0,0.6)"></div>
+          <span style="font-size: 22px; color: {{accent}}; font-weight: 600">Focus · ×1,08 + anneau</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 16px; flex: 1">
+          <span style="height: 64px; border-radius: 32px; background: rgba(255,255,255,0.10); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 600">Bouton</span>
+          <span style="height: 64px; border-radius: 32px; background: {{accent}}; color: #1A1205; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700">Bouton focus</span>
+        </div>
+      </div>
+      <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 16px; font-size: 24px; line-height: 1.35">
+        <sc-for list="{{rules}}" as="r" hint-placeholder-count="5">
+          <li style="display: flex; gap: 16px"><span style="min-width: 108px; height: 40px; padding: 0 12px; box-sizing: border-box; border-radius: 10px; background: #1A1E27; font-size: 20px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; color: #F2F4F8">{{r.key}}</span><span style="color: #D5D9E0">{{r.text}}</span></li>
+        </sc-for>
+      </ul>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FFB547","options":["#FFB547","#5BC8FF","#B6F36A","#FF7AB6"]},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#FFB547';
+    return {
+      accent,
+      swatches: [
+        { name: 'Fond', hex: '#0A0C10', use: 'arrière-plan' },
+        { name: 'Surface', hex: '#12151C', use: 'panneaux, listes' },
+        { name: 'Surface haute', hex: '#1A1E27', use: 'cartes, champs' },
+        { name: 'Texte', hex: '#F2F4F8', use: 'titres, corps' },
+        { name: 'Texte secondaire', hex: '#A9B0BE', use: 'métadonnées' },
+        { name: 'Focus', hex: accent, use: 'seul élément actif' },
+        { name: 'Direct', hex: '#FF5D52', use: 'badge EN DIRECT, ligne « maintenant »' }
+      ],
+      rules: [
+        { key: '◀ ▶', text: 'éléments d\'une rangée' },
+        { key: '▲ ▼', text: 'rangée suivante / précédente' },
+        { key: 'OK', text: 'ouvrir, lire · appui long : ajouter aux favoris' },
+        { key: 'Retour', text: 'remonte d\'un niveau, jamais de sortie surprise' },
+        { key: 'Menu', text: 'réglages contextuels (lecteur, tri)' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

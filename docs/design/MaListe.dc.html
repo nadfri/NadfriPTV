@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Ma liste</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C10}
+a{color:#FFB547}a:hover{color:#FFCB7D}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1080px; display: flex; background: #0A0C10; color: #F2F4F8; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+  <dc-import name="NavRail" active="list" expanded="{{ false }}" hint-size="112px,1080px"></dc-import>
+
+  <main style="flex: 1; box-sizing: border-box; padding: 54px 96px 0 56px; display: flex; flex-direction: column; gap: 36px; min-width: 0">
+    <header style="display: flex; align-items: center; justify-content: space-between">
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 48px; letter-spacing: -0.02em">Ma liste</h1>
+      <div role="tablist" aria-label="Filtrer" style="display: flex; gap: 8px; background: #12151C; border-radius: 36px; padding: 6px">
+        <sc-for list="{{filters}}" as="f" hint-placeholder-count="4">
+          <button role="tab" aria-selected="{{f.sel}}" style="height: 60px; padding: 0 28px; border: 0; border-radius: 30px; background: {{f.bg}}; color: {{f.fg}}; font: 600 22px Inter, sans-serif">{{f.name}}</button>
+        </sc-for>
+      </div>
+    </header>
+
+    <section style="display: flex; flex-direction: column; gap: 20px">
+      <h2 style="margin: 0; font-size: 34px; font-weight: 600">Favoris <span style="color: #7C8494; font-weight: 500">· 23</span></h2>
+      <div style="display: flex; gap: 28px">
+        <sc-for list="{{favs}}" as="c" hint-placeholder-count="5">
+          <a href="{{c.href}}" style="width: 300px; flex-shrink: 0; display: flex; flex-direction: column; gap: 18px; text-decoration: none; color: #F2F4F8; transform: {{c.scale}}">
+            <div style="width: 300px; height: 169px; border-radius: 18px; background: {{c.tone}}; position: relative; overflow: hidden; outline: {{c.ring}}; outline-offset: 5px">
+              <span style="position: absolute; left: 12px; top: 12px; height: 32px; padding: 0 10px; border-radius: 8px; background: rgba(10,12,16,0.72); font-size: 18px; font-weight: 700; display: flex; align-items: center; color: {{c.badgeFg}}">{{c.type}}</span>
+              <sc-if value="{{c.isNew}}" hint-placeholder-val="{{ false }}">
+                <span style="position: absolute; right: 12px; top: 12px; height: 32px; padding: 0 12px; border-radius: 16px; background: {{accentRef}}; color: #1A1205; font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 7px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #1A1205"></span>{{c.newLabel}}</span>
+              </sc-if>
+              <span style="position: absolute; left: 18px; bottom: 16px; font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; letter-spacing: -0.02em">{{c.title}}</span>
+            </div>
+            <span style="font-size: 21px; color: #7C8494">{{c.meta}}</span>
+          </a>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <h2 style="margin: 0; font-size: 34px; font-weight: 600">Historique</h2>
+        <button style="height: 56px; padding: 0 24px; border: 0; border-radius: 28px; background: #12151C; color: #A9B0BE; font: 600 21px Inter, sans-serif">Effacer l'historique</button>
+      </div>
+      <sc-for list="{{history}}" as="h" hint-placeholder-count="4">
+        <a href="Reprise.dc.html" style="height: 92px; box-sizing: border-box; padding: 0 20px 0 12px; border-radius: 20px; background: #12151C; display: flex; align-items: center; gap: 24px; text-decoration: none; color: #F2F4F8">
+          <span style="width: 120px; height: 68px; border-radius: 12px; background: {{h.tone}}; flex-shrink: 0"></span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0">
+            <span style="font-size: 26px; font-weight: 600">{{h.title}}</span>
+            <span style="font-size: 21px; color: #A9B0BE">{{h.type}}</span>
+          </span>
+          <span style="width: 240px; display: flex; flex-direction: column; gap: 8px; align-items: flex-end">
+            <span style="font-size: 21px; color: #A9B0BE">{{h.state}}</span>
+            <span style="width: 200px; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.14)"><span style="display: block; height: 6px; width: {{h.pct}}%; border-radius: 3px; background: {{h.bar}}"></span></span>
+          </span>
+          <span style="width: 180px; text-align: right; font-size: 21px; color: #7C8494">{{h.when}}</span>
+        </a>
+      </sc-for>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FFB547","options":["#FFB547","#5BC8FF","#B6F36A","#FF7AB6"]},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#FFB547';
+    const filters = ['Tout', 'Nouveautés · 3', 'Chaînes', 'Films', 'Séries'].map((name, i) => ({ name, sel: i === 0 ? 'true' : 'false', bg: i === 0 ? '#F2F4F8' : 'transparent', fg: i === 0 ? '#0A0C10' : '#A9B0BE' }));
+    const favDefs = [
+      ['Les Veilleurs du Nord', 'SÉRIE', 'S2 É4 en cours · É5 ajouté hier', '#22474F', 'Serie.dc.html', 'É5'],
+      ['Basse Fréquence', 'SÉRIE', 'Saison 4 · 8 épisodes', '#2A3B5C', 'Serie.dc.html', 'Saison 4'],
+      ['Atlas', 'SÉRIE', 'É7 à É9 ajoutés', '#4A3560', 'Serie.dc.html', '3 épisodes'],
+      ['Stade 1', 'CHAÎNE', 'En direct · Coupe d\'Europe', '#1F3B2C', 'Live.dc.html', ''],
+      ['Ligne de fuite', 'FILM', 'Reprendre à 47:12', '#5C2E2E', 'FicheFilm.dc.html', '']
+    ];
+    const favs = favDefs.map(([title, type, meta, tone, href, nl], i) => ({
+      title, type, meta, tone, href,
+      isNew: nl !== '', newLabel: nl,
+      badgeFg: type === 'CHAÎNE' ? '#FF8A80' : '#D5D9E0',
+      ring: i === 0 ? ('4px solid ' + accent) : 'none',
+      scale: i === 0 ? 'scale(1.05)' : 'none'
+    }));
+    const hDefs = [
+      ['Ligne de fuite', 'Film', 'Arrêté à 47:12', 38, 'Hier, 23:08', '#5C2E2E'],
+      ['Les Veilleurs du Nord · S2 É4', 'Série', 'Il reste 18 min', 64, 'Hier, 21:40', '#22474F'],
+      ['Stade 1', 'Chaîne en direct', 'Regardé 1 h 12', 100, 'Jeu., 20:45', '#1F3B2C'],
+      ['Le Dernier Phare', 'Film', 'Il reste 9 min', 91, 'Mar., 22:15', '#5A4A22']
+    ];
+    const history = hDefs.map(([title, type, state, pct, when, tone]) => ({
+      title, type, state, pct, when, tone,
+      bar: type === 'Chaîne en direct' ? '#7C8494' : accent
+    }));
+    return { accent, accentRef: accent, filters, favs, history };
+  }
+}
+</script>
+</body>
+</html>

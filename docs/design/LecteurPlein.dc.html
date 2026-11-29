@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Lecteur vidéo · commandes masquées</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:#FFB547}a:hover{color:#FFCB7D}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1080px; position: relative; background: #1B2830; color: #F2F4F8; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+  <a href="Lecteur.dc.html" aria-label="Afficher les commandes (OK ou flèche)" style="position: absolute; inset: 0; display: block; color: inherit; text-decoration: none">
+    <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 420px; background: #142027"></div>
+    <div aria-hidden="true" style="position: absolute; left: 1100px; top: 200px; width: 380px; height: 380px; border-radius: 50%; background: #2A3E48"></div>
+    <div aria-hidden="true" style="position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); font-size: 22px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(242,244,248,0.35)">Vidéo en lecture · plein écran</div>
+  </a>
+
+  <aside aria-label="Épisode suivant" style="position: absolute; right: 96px; bottom: 96px; width: 640px; box-sizing: border-box; padding: 22px; border-radius: 26px; background: rgba(18,21,28,0.94); display: flex; gap: 22px; align-items: center; box-shadow: 0 24px 60px rgba(0,0,0,0.5)">
+    <div style="width: 216px; height: 122px; flex-shrink: 0; border-radius: 14px; background: #1F3B44; position: relative; overflow: hidden">
+      <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" style="position: absolute; left: 50%; top: 50%; margin: -32px 0 0 -32px"><circle cx="32" cy="32" r="28" fill="rgba(10,12,16,0.6)" stroke="rgba(255,255,255,0.2)" stroke-width="5"></circle><circle cx="32" cy="32" r="28" fill="none" stroke="{{accent}}" stroke-width="5" stroke-linecap="round" stroke-dasharray="175.9" stroke-dashoffset="70" transform="rotate(-90 32 32)"></circle><text x="32" y="40" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#F2F4F8">6</text></svg>
+    </div>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0">
+      <span style="font-size: 20px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: {{accent}}">Épisode suivant dans 6 s</span>
+      <span style="font-size: 27px; font-weight: 600">É5 · Le Signal</span>
+      <div style="display: flex; gap: 12px; margin-top: 6px">
+        <a href="Lecteur.dc.html" style="height: 56px; padding: 0 22px; border-radius: 28px; background: {{accent}}; color: #1A1205; font-size: 21px; font-weight: 700; display: inline-flex; align-items: center; text-decoration: none; outline: 4px solid {{accent}}; outline-offset: 4px">Lire maintenant</a>
+        <button style="height: 56px; padding: 0 22px; border: 0; border-radius: 28px; background: transparent; color: #A9B0BE; font: 600 21px Inter, sans-serif; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.18)">Annuler</button>
+      </div>
+    </div>
+  </aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FFB547","options":["#FFB547","#5BC8FF","#B6F36A","#FF7AB6"]},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { accent: this.props.accent ?? '#FFB547' };
+  }
+}
+</script>
+</body>
+</html>

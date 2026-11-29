@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>TV en direct</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C10}
+a{color:#FFB547}a:hover{color:#FFCB7D}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1080px; display: flex; background: #0A0C10; color: #F2F4F8; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+  <dc-import name="NavRail" active="live" expanded="{{ false }}" hint-size="112px,1080px"></dc-import>
+
+  <main style="flex: 1; box-sizing: border-box; padding: 54px 96px 54px 56px; display: flex; gap: 40px; min-width: 0">
+
+    <section aria-label="Catégories" style="width: 340px; flex-shrink: 0; display: flex; flex-direction: column; gap: 8px">
+      <h1 style="margin: 0 0 24px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 48px; letter-spacing: -0.02em">TV en direct</h1>
+      <sc-for list="{{cats}}" as="c" hint-placeholder-count="9">
+        <button style="height: 64px; border: 0; border-radius: 16px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; background: {{c.bg}}; color: {{c.fg}}; font: 600 24px Inter, sans-serif; text-align: left">
+          <span>{{c.name}}</span><span style="font-size: 20px; font-weight: 500; color: {{c.countFg}}">{{c.count}}</span>
+        </button>
+      </sc-for>
+      <a href="ParamCategories.dc.html" style="margin-top: 12px; height: 64px; border-radius: 16px; padding: 0 20px; display: flex; align-items: center; gap: 14px; background: #12151C; color: #D5D9E0; font-size: 22px; font-weight: 600; text-decoration: none">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h13M3 12h9M3 18h13M18 9l3 3-3 3"></path></svg>
+        Organiser les catégories
+      </a>
+    </section>
+
+    <section aria-label="Chaînes" style="width: 720px; flex-shrink: 0; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 78px; display: flex; align-items: center; justify-content: space-between">
+        <span style="font-size: 26px; font-weight: 600">Sport <span style="color: #7C8494; font-weight: 500">· 46 chaînes</span></span>
+        <div role="radiogroup" aria-label="Qualité" style="display: flex; gap: 6px; background: #12151C; border-radius: 28px; padding: 5px">
+          <sc-for list="{{quals}}" as="q" hint-placeholder-count="5">
+            <button role="radio" aria-checked="{{q.sel}}" style="height: 46px; padding: 0 16px; border: 0; border-radius: 23px; background: {{q.bg}}; color: {{q.fg}}; font: 700 19px Inter, sans-serif">{{q.name}}</button>
+          </sc-for>
+        </div>
+      </div>
+      <sc-for list="{{channels}}" as="ch" hint-placeholder-count="8">
+        <a href="Lecteur.dc.html" style="height: 100px; flex-shrink: 0; border-radius: 20px; padding: 0 20px; display: flex; align-items: center; gap: 18px; text-decoration: none; color: #F2F4F8; background: {{ch.bg}}; outline: {{ch.ring}}; outline-offset: 3px">
+          <span style="width: 48px; font-size: 22px; font-weight: 600; color: #7C8494; font-variant-numeric: tabular-nums">{{ch.num}}</span>
+          <span style="width: 96px; height: 60px; border-radius: 12px; background: {{ch.tone}}; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px; flex-shrink: 0">{{ch.logo}}</span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0">
+            <span style="display: flex; align-items: center; gap: 10px; min-width: 0">
+              <span style="font-size: 25px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ch.name}}</span>
+              <sc-if value="{{ch.fav}}" hint-placeholder-val="{{ false }}">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="{{accentRef}}" role="img" aria-label="Favori" style="flex-shrink: 0"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>
+              </sc-if>
+            </span>
+            <span style="font-size: 21px; color: #A9B0BE; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ch.now}}</span>
+          </span>
+          <span style="display: flex; gap: 6px; flex-shrink: 0">
+            <sc-for list="{{ch.q}}" as="b" hint-placeholder-count="3">
+              <span style="height: 30px; padding: 0 8px; border-radius: 7px; font-size: 16px; font-weight: 800; display: inline-flex; align-items: center; background: {{b.bg}}; color: {{b.fg}}">{{b.name}}</span>
+            </sc-for>
+          </span>
+        </a>
+      </sc-for>
+    </section>
+
+    <section aria-label="Aperçu" style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 26px; padding-top: 88px">
+      <div style="width: 100%; aspect-ratio: 16 / 9; border-radius: 24px; background: #1F3B2C; position: relative; overflow: hidden">
+        <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 45%; background: #2B5139"></div>
+        <div aria-hidden="true" style="position: absolute; left: 50%; top: 30%; width: 4px; height: 70%; background: rgba(255,255,255,0.35)"></div>
+        <span style="position: absolute; left: 20px; top: 20px; height: 38px; padding: 0 12px; border-radius: 10px; background: #FF5D52; color: #1A0503; font-size: 19px; font-weight: 800; letter-spacing: 0.06em; display: flex; align-items: center; gap: 8px"><span style="width: 10px; height: 10px; border-radius: 5px; background: #1A0503"></span>EN DIRECT</span>
+        <span style="position: absolute; right: 20px; top: 20px; height: 38px; padding: 0 12px; border-radius: 10px; background: rgba(10,12,16,0.75); font-size: 19px; font-weight: 800; display: flex; align-items: center">FHD</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <span style="font-size: 22px; font-weight: 600; color: {{accent}}">Maintenant · 20:45 – 22:30</span>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 36px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1">Coupe d'Europe — demi-finale retour</span>
+        <div style="height: 8px; border-radius: 4px; background: rgba(255,255,255,0.14)"><div style="height: 8px; width: 54%; border-radius: 4px; background: {{accent}}"></div></div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 20px; padding: 18px 22px; border-radius: 18px; background: #12151C">
+        <span style="font-size: 22px; font-weight: 600; color: #A9B0BE">Ensuite · 22:30</span>
+        <span style="font-size: 24px; font-weight: 600">Le Grand Débrief</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px 28px; font-size: 22px; color: #7C8494; margin-top: auto">
+        <span><b style="color: #A9B0BE">OK</b> plein écran</span>
+        <span><b style="color: #A9B0BE">OK long</b> ★ favori</span>
+        <span><b style="color: #A9B0BE">▶</b> guide</span>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FFB547","options":["#FFB547","#5BC8FF","#B6F36A","#FF7AB6"]},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#FFB547';
+    const catDefs = [['★ Favoris', 14], ['Récentes', 8], ['Sport', 46], ['Info', 32], ['Cinéma', 58], ['Enfants', 24], ['Documentaires', 37], ['Musique', 19], ['France', 112]];
+    const cats = catDefs.map(([name, count], i) => ({
+      name, count,
+      bg: i === 2 ? 'rgba(255,181,71,0.14)' : 'transparent',
+      fg: i === 2 ? accent : '#D5D9E0',
+      countFg: i === 2 ? accent : '#7C8494'
+    }));
+    const PREF = 'FHD';
+    const quals = ['Auto', 'SD', 'HD', 'FHD', '4K'].map((name) => ({
+      name, sel: name === PREF ? 'true' : 'false',
+      bg: name === PREF ? '#F2F4F8' : 'transparent',
+      fg: name === PREF ? '#0A0C10' : '#A9B0BE'
+    }));
+    const ch = [
+      ['201', 'S1', 'Stade 1', 'Coupe d\'Europe — demi-finale', '#1F3B2C', true, ['HD', 'FHD', '4K']],
+      ['202', 'AR', 'Arena Sport', 'Tennis · Masters, quart de finale', '#2A3B5C', false, ['SD', 'HD', 'FHD']],
+      ['203', 'S+', 'Sport Plus', 'Rugby — Le Multiplex', '#5C2E2E', true, ['HD', 'FHD']],
+      ['204', 'MX', 'Moteurs', 'Rallye · étape spéciale 12', '#5A4A22', false, ['SD', 'HD']],
+      ['205', 'OL', 'Olympia', 'Athlétisme · meeting en salle', '#4A3560', false, ['FHD', '4K']],
+      ['206', 'GL', 'Golf Live', 'Open d\'hiver · 3e tour', '#22474F', false, ['HD']],
+      ['207', 'CY', 'Cyclo TV', 'Rediffusion · classiques', '#3E3E48', false, ['SD', 'HD']],
+      ['208', 'NA', 'Nautic', 'Voile · la course au large', '#22474F', false, ['HD', 'FHD']]
+    ];
+    const pick = (list) => list.includes(PREF) ? PREF : list[list.length - 1];
+    const channels = ch.map(([num, logo, name, now, tone, fav, qs], i) => {
+      const used = pick(qs);
+      return {
+        num, logo, name, now, tone, fav,
+        q: qs.map((n) => ({ name: n, bg: n === used ? 'rgba(242,244,248,0.92)' : 'rgba(255,255,255,0.08)', fg: n === used ? '#0A0C10' : '#7C8494' })),
+        bg: i === 0 ? '#222733' : 'transparent',
+        ring: i === 0 ? ('4px solid ' + accent) : 'none'
+      };
+    });
+    return { accent, accentRef: accent, cats, quals, channels };
+  }
+}
+</script>
+</body>
+</html>

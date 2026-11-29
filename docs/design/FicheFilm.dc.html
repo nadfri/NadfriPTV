@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fiche film</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C10}
+a{color:#FFB547}a:hover{color:#FFCB7D}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1080px; position: relative; background: #0A0C10; color: #F2F4F8; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+  <div aria-hidden="true" style="position: absolute; right: 0; top: 0; width: 1200px; height: 780px; background: #4A2626; overflow: hidden">
+    <div style="position: absolute; right: 220px; top: 120px; width: 360px; height: 360px; border-radius: 50%; background: #6B3434"></div>
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 300px; background: #3A1E1E"></div>
+    <div style="position: absolute; right: 96px; top: 54px; font-size: 20px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(242,244,248,0.55)">Image de fond · TMDB</div>
+  </div>
+  <div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 1920px; height: 780px; background: linear-gradient(90deg, #0A0C10 0%, #0A0C10 36%, rgba(10,12,16,0.7) 56%, rgba(10,12,16,0) 82%)"></div>
+  <div aria-hidden="true" style="position: absolute; left: 0; top: 560px; width: 1920px; height: 220px; background: linear-gradient(180deg, rgba(10,12,16,0) 0%, #0A0C10 100%)"></div>
+
+  <a href="Films.dc.html" style="position: absolute; left: 96px; top: 54px; height: 52px; padding: 0 20px 0 12px; border-radius: 26px; background: rgba(255,255,255,0.08); color: #D5D9E0; font-size: 22px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; text-decoration: none">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Films
+  </a>
+
+  <section style="position: absolute; left: 96px; top: 140px; width: 1000px; display: flex; flex-direction: column; gap: 22px">
+    <span style="font-size: 22px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #A9B0BE">Film · Thriller</span>
+    <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 96px; line-height: 0.95; letter-spacing: -0.035em">Ligne de fuite</h1>
+    <div style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 24px; color: #D5D9E0">
+      <span>2025</span><span style="color: #7C8494">·</span><span>2 h 04</span><span style="color: #7C8494">·</span>
+      <span style="display: inline-flex; align-items: center; gap: 8px"><svg width="22" height="22" viewBox="0 0 24 24" fill="{{accent}}" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>7,4 TMDB</span>
+      <sc-for list="{{badges}}" as="b" hint-placeholder-count="4">
+        <span style="height: 36px; padding: 0 10px; border-radius: 8px; border: 2px solid rgba(242,244,248,0.35); font-size: 18px; font-weight: 700; display: inline-flex; align-items: center; color: #D5D9E0">{{b}}</span>
+      </sc-for>
+    </div>
+    <p style="margin: 0; font-size: 26px; line-height: 1.5; color: #D5D9E0; max-width: 900px">Une convoyeuse de fonds découvre que la cargaison de sa dernière tournée n'est pas celle déclarée. Commence alors une course de nuit à travers la ville, où personne ne veut la voir arriver.</p>
+    <div style="display: flex; gap: 48px; font-size: 22px">
+      <div style="display: flex; flex-direction: column; gap: 6px"><span style="color: #7C8494; font-weight: 600">Réalisation</span><span style="color: #D5D9E0">Inès Varga</span></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><span style="color: #7C8494; font-weight: 600">Avec</span><span style="color: #D5D9E0">Lou Arden, Malik Sorel, Jeanne Perrot</span></div>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 20px; margin-top: 8px">
+      <div style="width: 360px; height: 8px; border-radius: 4px; background: rgba(255,255,255,0.18)"><div style="width: 38%; height: 8px; border-radius: 4px; background: {{accent}}"></div></div>
+      <span style="font-size: 22px; color: #A9B0BE">Arrêté à 47:12 · il reste 1 h 16</span>
+    </div>
+
+    <div style="display: flex; gap: 18px; align-items: center">
+      <a href="Reprise.dc.html" style="height: 80px; padding: 0 42px; border-radius: 40px; background: {{accent}}; color: #1A1205; font-size: 28px; font-weight: 700; display: inline-flex; align-items: center; gap: 14px; text-decoration: none; outline: 4px solid {{accent}}; outline-offset: 5px">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"></path></svg>Reprendre
+      </a>
+      <a href="Lecteur.dc.html" style="height: 80px; padding: 0 36px; border-radius: 40px; background: rgba(255,255,255,0.12); color: #F2F4F8; font-size: 26px; font-weight: 600; display: inline-flex; align-items: center; text-decoration: none">Depuis le début</a>
+      <button style="height: 80px; padding: 0 32px; border: 0; border-radius: 40px; background: rgba(255,255,255,0.12); color: #F2F4F8; font: 600 26px Inter, sans-serif">Bande-annonce</button>
+      <button aria-label="Retirer de Ma liste" style="width: 80px; height: 80px; border: 0; border-radius: 40px; background: rgba(255,255,255,0.12); color: {{accent}}; display: inline-flex; align-items: center; justify-content: center">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"></path></svg>
+      </button>
+      <a href="ChoixLecteur.dc.html" aria-label="Lire avec un autre lecteur" style="width: 80px; height: 80px; border-radius: 40px; background: rgba(255,255,255,0.12); color: #F2F4F8; display: inline-flex; align-items: center; justify-content: center">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+      </a>
+    </div>
+  </section>
+
+  <section style="position: absolute; left: 96px; right: 0; top: 836px; display: flex; flex-direction: column; gap: 20px">
+    <h2 style="margin: 0; font-size: 30px; font-weight: 600; color: #D5D9E0">Dans la même veine</h2>
+    <div style="display: flex; gap: 28px">
+      <sc-for list="{{similar}}" as="s" hint-placeholder-count="5">
+        <a href="FicheFilm.dc.html" style="width: 320px; height: 180px; flex-shrink: 0; border-radius: 18px; background: {{s.tone}}; position: relative; overflow: hidden; color: #F2F4F8; text-decoration: none">
+          <span style="position: absolute; left: 20px; bottom: 18px; font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; letter-spacing: -0.02em">{{s.title}}</span>
+        </a>
+      </sc-for>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FFB547","options":["#FFB547","#5BC8FF","#B6F36A","#FF7AB6"]},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      accent: this.props.accent ?? '#FFB547',
+      badges: ['4K', 'HDR', '5.1', '-12'],
+      similar: [
+        { title: 'Silence radio', tone: '#2A3B5C' },
+        { title: 'Point de bascule', tone: '#3E3E48' },
+        { title: 'Kilomètre zéro', tone: '#5A4A22' },
+        { title: 'Contre-jour', tone: '#22474F' },
+        { title: 'Haute Mer', tone: '#2F4A3A' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

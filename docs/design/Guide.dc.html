@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Guide TV</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C10}
+a{color:#FFB547}a:hover{color:#FFCB7D}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1080px; display: flex; background: #0A0C10; color: #F2F4F8; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+  <dc-import name="NavRail" active="guide" expanded="{{ false }}" hint-size="112px,1080px"></dc-import>
+
+  <main style="flex: 1; box-sizing: border-box; padding: 54px 96px 0 56px; display: flex; flex-direction: column; gap: 32px; min-width: 0">
+
+    <section style="display: flex; gap: 48px; align-items: stretch; height: 300px">
+      <div style="width: 480px; flex-shrink: 0; border-radius: 24px; background: #2A3B5C; position: relative; overflow: hidden">
+        <div aria-hidden="true" style="position: absolute; left: -60px; bottom: -80px; width: 300px; height: 300px; border-radius: 50%; background: #34497A"></div>
+        <span style="position: absolute; left: 20px; top: 20px; font-size: 20px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(242,244,248,0.6)">Vignette EPG</span>
+      </div>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 14px; min-width: 0">
+        <div style="display: flex; align-items: center; gap: 16px">
+          <span style="font-size: 22px; font-weight: 600; color: {{accent}}">Info 24 · 21:30 – 22:30</span>
+          <span style="height: 34px; padding: 0 12px; border-radius: 8px; background: #FF5D52; color: #1A0503; font-size: 18px; font-weight: 800; letter-spacing: 0.06em; display: inline-flex; align-items: center">EN COURS</span>
+        </div>
+        <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 56px; letter-spacing: -0.03em; line-height: 1.02">Le Journal du soir</h1>
+        <p style="margin: 0; font-size: 24px; line-height: 1.45; color: #A9B0BE; max-width: 900px">L'essentiel de l'actualité, reportages et invités en plateau.</p>
+        <div style="display: flex; gap: 20px; margin-top: auto">
+          <a href="Lecteur.dc.html" style="height: 72px; padding: 0 36px; border-radius: 36px; background: rgba(255,255,255,0.12); color: #F2F4F8; font-size: 26px; font-weight: 700; display: inline-flex; align-items: center; gap: 12px; text-decoration: none">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"></path></svg>Regarder
+          </a>
+          <button style="height: 72px; padding: 0 36px; border: 0; border-radius: 36px; background: rgba(255,255,255,0.12); color: #F2F4F8; font: 600 26px Inter, sans-serif; display: inline-flex; align-items: center; gap: 12px">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>Me rappeler
+          </button>
+        </div>
+      </div>
+      <div role="tablist" aria-label="Jour" style="display: flex; flex-direction: column; gap: 10px; flex-shrink: 0">
+        <button role="tab" aria-selected="true" style="height: 60px; padding: 0 28px; border: 0; border-radius: 30px; background: #F2F4F8; color: #0A0C10; font: 600 22px Inter, sans-serif">Aujourd'hui</button>
+        <button role="tab" aria-selected="false" style="height: 60px; padding: 0 28px; border: 0; border-radius: 30px; background: #12151C; color: #A9B0BE; font: 600 22px Inter, sans-serif">Demain</button>
+        <button role="tab" aria-selected="false" style="height: 60px; padding: 0 28px; border: 0; border-radius: 30px; background: #12151C; color: #A9B0BE; font: 600 22px Inter, sans-serif">Dans 2 jours</button>
+      </div>
+    </section>
+
+    <section aria-label="Grille des programmes" style="position: relative; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; height: 44px; align-items: center">
+        <span style="width: 260px; flex-shrink: 0; font-size: 22px; font-weight: 600; color: #A9B0BE">Sam. 29 nov.</span>
+        <div style="position: relative; flex: 1; height: 44px">
+          <sc-for list="{{ticks}}" as="t" hint-placeholder-count="5">
+            <span style="position: absolute; left: {{t.left}}px; top: 8px; font-size: 22px; font-weight: 600; color: #A9B0BE; font-variant-numeric: tabular-nums">{{t.label}}</span>
+          </sc-for>
+        </div>
+      </div>
+
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+        <div style="display: flex; height: 92px; gap: 0">
+          <div style="width: 248px; margin-right: 12px; flex-shrink: 0; border-radius: 16px; background: #12151C; display: flex; align-items: center; gap: 16px; padding: 0 16px; box-sizing: border-box">
+            <span style="width: 72px; height: 52px; border-radius: 10px; background: {{r.tone}}; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px; flex-shrink: 0">{{r.logo}}</span>
+            <span style="font-size: 22px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.name}}</span>
+          </div>
+          <div style="position: relative; flex: 1; height: 92px">
+            <sc-for list="{{r.progs}}" as="p" hint-placeholder-count="3">
+              <div style="position: absolute; top: 0; left: {{p.left}}px; width: {{p.w}}px; height: 92px; box-sizing: border-box; border-radius: 16px; padding: 14px 18px; background: {{p.bg}}; outline: {{p.ring}}; outline-offset: 3px; display: flex; flex-direction: column; justify-content: center; gap: 6px; overflow: hidden">
+                <span style="font-size: 22px; font-weight: 600; color: {{p.fg}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.title}}</span>
+                <span style="font-size: 19px; color: #7C8494; white-space: nowrap; font-variant-numeric: tabular-nums">{{p.time}}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+
+      <div aria-hidden="true" style="position: absolute; left: {{nowLeft}}px; top: 36px; bottom: -40px; width: 3px; background: #FF5D52"></div>
+      <span style="position: absolute; left: {{nowLabelLeft}}px; top: 0; height: 36px; padding: 0 10px; border-radius: 8px; background: #FF5D52; color: #1A0503; font-size: 19px; font-weight: 800; display: flex; align-items: center; font-variant-numeric: tabular-nums">21:42</span>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FFB547","options":["#FFB547","#5BC8FF","#B6F36A","#FF7AB6"]},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#FFB547';
+    const W = 1396, SPAN = 150, px = W / SPAN, NOW = 102;
+    const fmt = (m) => { const t = 20 * 60 + m; const h = Math.floor(t / 60), mm = t % 60; return h + ':' + String(mm).padStart(2, '0'); };
+    const ticks = [0, 30, 60, 90, 120].map((m) => ({ left: Math.round(m * px), label: fmt(m) }));
+    const data = [
+      ['I24', 'Info 24', '#5C2E2E', [[-30, 60, 'Le 20 h'], [60, 90, 'Le Journal du soir', true], [120, 60, 'Débat de la nuit']]],
+      ['S1', 'Stade 1', '#1F3B2C', [[-15, 150, 'Coupe d\'Europe — demi-finale'], [135, 60, 'Le Grand Débrief']]],
+      ['CN', 'Ciné Nuit', '#4A3560', [[-40, 95, 'Les Années de sel'], [55, 125, 'Ligne de fuite']]],
+      ['DX', 'Découverte', '#22474F', [[0, 50, 'Planète bleue'], [50, 50, 'Volcans'], [100, 60, 'Les Grandes Migrations']]],
+      ['KD', 'Kido', '#5A4A22', [[-10, 40, 'Pixel & Plume'], [30, 30, 'La Bande à Léo'], [60, 30, 'Mini Labo'], [90, 70, 'Film : Le Renard bleu']]],
+      ['MZ', 'Muzik', '#2A3B5C', [[-20, 80, 'Live session'], [60, 120, 'Top 50 de la semaine']]],
+      ['HS', 'Histoire', '#3E3E48', [[-30, 120, 'Les Bâtisseurs'], [90, 90, 'Empires oubliés']]]
+    ];
+    const rows = data.map(([logo, name, tone, list]) => ({
+      logo, name, tone,
+      progs: list.map(([s, d, title, focus]) => {
+        const a = Math.max(0, s), b = Math.min(SPAN, s + d);
+        const past = s + d <= NOW;
+        const live = s <= NOW && s + d > NOW;
+        return {
+          title,
+          time: fmt(s) + ' – ' + fmt(s + d),
+          left: Math.round(a * px),
+          w: Math.round((b - a) * px) - 10,
+          bg: focus ? '#2A3040' : (live ? '#1A1E27' : '#12151C'),
+          fg: past ? '#7C8494' : '#F2F4F8',
+          ring: focus ? ('4px solid ' + accent) : 'none'
+        };
+      })
+    }));
+    const nowLeft = 260 + Math.round(NOW * px);
+    return { accent, ticks, rows, nowLeft, nowLabelLeft: nowLeft - 34 };
+  }
+}
+</script>
+</body>
+</html>

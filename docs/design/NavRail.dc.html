@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Barre de navigation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<nav aria-label="Navigation principale" style="width: {{railW}}px; height: 1080px; box-sizing: border-box; padding: 54px 24px; background: {{railBg}}; color: #F2F4F8; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 40px; flex-shrink: 0; border-right: 1px solid rgba(255,255,255,0.06)">
+  <div style="display: flex; align-items: center; gap: 14px; height: 64px; padding-left: 8px">
+    <div style="width: 48px; height: 48px; border-radius: 14px; background: #FFB547; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="#1A1205" aria-hidden="true"><path d="M7 4v16l13-8z"></path></svg>
+    </div>
+    <sc-if value="{{expanded}}" hint-placeholder-val="{{ true }}">
+      <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 34px; letter-spacing: -0.02em">flux</span>
+    </sc-if>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px; flex: 1">
+    <sc-for list="{{items}}" as="it" hint-placeholder-count="8">
+      <a href="{{it.href}}" aria-label="{{it.label}}" style="height: 64px; border-radius: 18px; padding: 0 16px; display: flex; align-items: center; gap: 20px; text-decoration: none; background: {{it.bg}}; color: {{it.fg}}; outline: {{it.ring}}; outline-offset: 2px">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="{{it.d}}"></path></svg>
+        <sc-if value="{{expanded}}" hint-placeholder-val="{{ true }}">
+          <span style="font-size: 26px; font-weight: 600; white-space: nowrap">{{it.label}}</span>
+        </sc-if>
+      </a>
+    </sc-for>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 16px; padding-left: 8px">
+    <div style="width: 48px; height: 48px; border-radius: 24px; background: #2F4A3A; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 22px; flex-shrink: 0">M</div>
+    <sc-if value="{{expanded}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 2px; white-space: nowrap">
+        <span style="font-size: 22px; font-weight: 600">Ma playlist</span>
+        <span style="font-size: 20px; color: #A9B0BE">Expire le [DATE]</span>
+      </div>
+    </sc-if>
+  </div>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["search","home","live","guide","films","series","list","settings"],"default":"home"},"expanded":{"editor":"boolean","default":true},"focused":{"editor":"enum","options":["none","search","home","live","guide","films","series","list","settings"],"default":"none"},"$preview":{"width":320,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = this.props.active ?? 'home';
+    const expanded = this.props.expanded ?? true;
+    const focused = this.props.focused ?? 'none';
+    const defs = [
+      { id: 'search', label: 'Rechercher', href: 'Recherche.dc.html', d: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3' },
+      { id: 'home', label: 'Accueil', href: 'Accueil.dc.html', d: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z' },
+      { id: 'live', label: 'TV en direct', href: 'Live.dc.html', d: 'M4 7h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM17 2l-5 5-5-5' },
+      { id: 'guide', label: 'Guide TV', href: 'Guide.dc.html', d: 'M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 10h18M8 2v4M16 2v4M8 14h3M13 14h3M8 18h3' },
+      { id: 'films', label: 'Films', href: 'Films.dc.html', d: 'M4 2h16a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5' },
+      { id: 'series', label: 'Séries', href: 'Serie.dc.html', d: 'M12 2 22 7 12 12 2 7zM2 17l10 5 10-5M2 12l10 5 10-5' },
+      { id: 'list', label: 'Ma liste', href: 'MaListe.dc.html', d: 'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z' },
+      { id: 'settings', label: 'Paramètres', href: 'Parametres.dc.html', d: 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6' }
+    ];
+    const items = defs.map((x) => {
+      const isActive = x.id === active;
+      const isFocus = x.id === focused;
+      return {
+        ...x,
+        bg: isFocus ? '#FFB547' : (isActive ? 'rgba(255,181,71,0.14)' : 'transparent'),
+        fg: isFocus ? '#1A1205' : (isActive ? '#FFB547' : '#A9B0BE'),
+        ring: 'none'
+      };
+    });
+    return {
+      expanded,
+      railW: expanded ? 320 : 112,
+      railBg: expanded ? '#0F1218' : '#0A0C10',
+      items
+    };
+  }
+}
+</script>
+</body>
+</html>

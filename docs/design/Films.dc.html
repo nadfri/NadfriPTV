@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Films</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C10}
+a{color:#FFB547}a:hover{color:#FFCB7D}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1080px; display: flex; background: #0A0C10; color: #F2F4F8; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+  <dc-import name="NavRail" active="films" expanded="{{ false }}" hint-size="112px,1080px"></dc-import>
+
+  <main style="flex: 1; box-sizing: border-box; padding: 54px 96px 0 56px; display: flex; gap: 40px; min-width: 0">
+    <section aria-label="Catégories" style="width: 340px; flex-shrink: 0; display: flex; flex-direction: column; gap: 8px">
+      <h1 style="margin: 0 0 24px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 48px; letter-spacing: -0.02em">Films</h1>
+      <sc-for list="{{cats}}" as="c" hint-placeholder-count="10">
+        <button style="height: 64px; border: 0; border-radius: 16px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; background: {{c.bg}}; color: {{c.fg}}; font: 600 24px Inter, sans-serif; text-align: left">
+          <span>{{c.name}}</span><span style="font-size: 20px; font-weight: 500; color: {{c.countFg}}">{{c.count}}</span>
+        </button>
+      </sc-for>
+      <a href="ParamCategories.dc.html" style="margin-top: 12px; height: 64px; border-radius: 16px; padding: 0 20px; display: flex; align-items: center; gap: 14px; background: #12151C; color: #D5D9E0; font-size: 22px; font-weight: 600; text-decoration: none">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h13M3 12h9M3 18h13M18 9l3 3-3 3"></path></svg>
+        Organiser les catégories
+      </a>
+    </section>
+
+    <section aria-label="Catalogue" style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+      <header style="height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+        <span style="font-size: 26px; font-weight: 600">Thriller <span style="color: #7C8494; font-weight: 500">· 412 films</span></span>
+        <div style="display: flex; gap: 14px; align-items: center">
+          <div role="radiogroup" aria-label="Qualité" style="display: flex; gap: 6px; background: #12151C; border-radius: 28px; padding: 5px">
+            <sc-for list="{{quals}}" as="q" hint-placeholder-count="5">
+              <button role="radio" aria-checked="{{q.sel}}" style="height: 46px; padding: 0 16px; border: 0; border-radius: 23px; background: {{q.bg}}; color: {{q.fg}}; font: 700 19px Inter, sans-serif">{{q.name}}</button>
+            </sc-for>
+          </div>
+          <button style="height: 56px; padding: 0 22px; border: 0; border-radius: 28px; background: #12151C; color: #D5D9E0; font: 600 21px Inter, sans-serif; display: inline-flex; align-items: center; gap: 10px">Ajout récent
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+          </button>
+        </div>
+      </header>
+
+      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 36px 28px">
+        <sc-for list="{{posters}}" as="p" hint-placeholder-count="10">
+          <a href="FicheFilm.dc.html" style="display: flex; flex-direction: column; gap: 18px; text-decoration: none; color: #F2F4F8; transform: {{p.scale}}; position: relative; z-index: {{p.z}}">
+            <div style="width: 100%; aspect-ratio: 2 / 3; border-radius: 18px; background: {{p.tone}}; position: relative; overflow: hidden; outline: {{p.ring}}; outline-offset: 5px; box-shadow: {{p.shadow}}">
+              <div aria-hidden="true" style="position: absolute; left: 50%; top: 22%; width: 160px; height: 160px; margin-left: -80px; border-radius: 50%; background: rgba(255,255,255,0.08)"></div>
+              <span style="position: absolute; left: 18px; right: 18px; bottom: 22px; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em">{{p.title}}</span>
+              <span style="position: absolute; left: 12px; top: 12px; display: flex; gap: 6px">
+                <sc-for list="{{p.q}}" as="b" hint-placeholder-count="2">
+                  <span style="height: 30px; padding: 0 8px; border-radius: 7px; background: rgba(10,12,16,0.75); font-size: 16px; font-weight: 800; display: inline-flex; align-items: center; color: {{b.fg}}">{{b.name}}</span>
+                </sc-for>
+              </span>
+              <sc-if value="{{p.pct}}" hint-placeholder-val="{{ false }}">
+                <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: rgba(0,0,0,0.45)"><div style="height: 8px; width: {{p.pct}}%; background: {{accentRef}}"></div></div>
+              </sc-if>
+            </div>
+            <span style="font-size: 21px; color: {{p.metaFg}}; font-weight: {{p.metaW}}">{{p.meta}}</span>
+          </a>
+        </sc-for>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FFB547","options":["#FFB547","#5BC8FF","#B6F36A","#FF7AB6"]},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#FFB547';
+    const catDefs = [['Ajoutés récemment', 120], ['En cours', 6], ['Action', 830], ['Comédie', 940], ['Drame', 1210], ['Thriller', 412], ['Science-fiction', 305], ['Animation', 288], ['Documentaire', 196], ['Français', 1530]];
+    const SEL = 5;
+    const cats = catDefs.map(([name, count], i) => ({
+      name, count,
+      bg: i === SEL ? 'rgba(255,181,71,0.14)' : 'transparent',
+      fg: i === SEL ? accent : '#D5D9E0',
+      countFg: i === SEL ? accent : '#7C8494'
+    }));
+    const PREF = 'Auto';
+    const quals = ['Auto', 'SD', 'HD', 'FHD', '4K'].map((name) => ({
+      name, sel: name === PREF ? 'true' : 'false',
+      bg: name === PREF ? '#F2F4F8' : 'transparent',
+      fg: name === PREF ? '#0A0C10' : '#A9B0BE'
+    }));
+    const tones = ['#5C2E2E', '#2A3B5C', '#2F4A3A', '#4A3560', '#5A4A22', '#22474F', '#3E3E48', '#6A3A1F'];
+    const items = [
+      ['Ligne de fuite', '2025 · 2 h 04', ['FHD', '4K'], 38], ['Silence radio', '2023 · 1 h 52', ['HD', 'FHD'], 0], ['Point de bascule', '2025 · 1 h 58', ['4K'], 0],
+      ['Contre-jour', '2025 · 1 h 41', ['FHD'], 0], ['Haute Tension', '2022 · 1 h 47', ['HD'], 0],
+      ['Nuit blanche', '2024 · 1 h 39', ['FHD', '4K'], 0], ['Le Témoin', '2023 · 2 h 10', ['HD', 'FHD'], 0], ['Double Fond', '2025 · 1 h 55', ['FHD'], 0],
+      ['Angle mort', '2024 · 1 h 44', ['SD', 'HD'], 0], ['L\'Inconnue', '2022 · 1 h 50', ['FHD'], 0]
+    ];
+    const F = 1;
+    const posters = items.map(([title, meta, q, pct], i) => ({
+      title, meta, pct,
+      q: q.map((n, j) => ({ name: n, fg: j === q.length - 1 ? '#F2F4F8' : '#A9B0BE' })),
+      tone: tones[i % tones.length],
+      scale: i === F ? 'scale(1.06)' : 'none',
+      z: i === F ? '2' : '1',
+      ring: i === F ? ('4px solid ' + accent) : 'none',
+      shadow: i === F ? '0 28px 60px rgba(0,0,0,0.6)' : 'none',
+      metaFg: i === F ? '#F2F4F8' : '#7C8494',
+      metaW: i === F ? '600' : '500'
+    }));
+    return { accent, accentRef: accent, cats, quals, posters };
+  }
+}
+</script>
+</body>
+</html>

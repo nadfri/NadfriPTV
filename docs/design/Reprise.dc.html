@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Reprendre la lecture</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C10}
+a{color:#FFB547}a:hover{color:#FFCB7D}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1080px; position: relative; background: #0A0C10; color: #F2F4F8; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+  <div aria-hidden="true" style="position: absolute; right: 0; top: 0; width: 1200px; height: 780px; background: #4A2626">
+    <div style="position: absolute; right: 220px; top: 120px; width: 360px; height: 360px; border-radius: 50%; background: #6B3434"></div>
+  </div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(6,7,10,0.82)"></div>
+
+  <div role="dialog" aria-modal="true" aria-labelledby="reprise-title" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 960px; box-sizing: border-box; padding: 48px; border-radius: 36px; background: #12151C; box-shadow: 0 40px 120px rgba(0,0,0,0.6); display: flex; flex-direction: column; gap: 32px">
+    <div style="display: flex; gap: 36px; align-items: center">
+      <div style="width: 352px; height: 198px; flex-shrink: 0; border-radius: 20px; background: #4A2626; position: relative; overflow: hidden">
+        <div aria-hidden="true" style="position: absolute; right: 40px; top: 30px; width: 120px; height: 120px; border-radius: 50%; background: #6B3434"></div>
+        <span style="position: absolute; left: 14px; bottom: 14px; height: 36px; padding: 0 12px; border-radius: 10px; background: rgba(10,12,16,0.8); font-size: 20px; font-weight: 700; display: flex; align-items: center; font-variant-numeric: tabular-nums">47:12</span>
+        <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: rgba(0,0,0,0.45)"><div style="height: 8px; width: 38%; background: {{accent}}"></div></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <span style="font-size: 22px; font-weight: 600; color: #A9B0BE">Ligne de fuite</span>
+        <h1 id="reprise-title" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 52px; letter-spacing: -0.03em; line-height: 1.02">Reprendre où vous vous êtes arrêté ?</h1>
+        <span style="font-size: 24px; color: #A9B0BE">Arrêté à 47:12 sur 2:04:03 · dans VLC, hier à 23:08</span>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 20px">
+      <a href="Lecteur.dc.html" style="flex: 1; height: 88px; border-radius: 44px; background: {{accent}}; color: #1A1205; font-size: 28px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 14px; text-decoration: none; outline: 4px solid {{accent}}; outline-offset: 5px">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"></path></svg>Reprendre à 47:12
+      </a>
+      <a href="Lecteur.dc.html" style="flex: 1; height: 88px; border-radius: 44px; background: rgba(255,255,255,0.10); color: #F2F4F8; font-size: 28px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 14px; text-decoration: none">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"></path></svg>Depuis le début
+      </a>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 22px; color: #7C8494">
+      <span style="display: inline-flex; align-items: center; gap: 12px">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#232836" stroke-width="4"></circle><circle cx="18" cy="18" r="15" fill="none" stroke="{{accent}}" stroke-width="4" stroke-dasharray="94.2" stroke-dashoffset="37.7" stroke-linecap="round" transform="rotate(-90 18 18)"></circle></svg>
+        Reprise automatique dans 6 s
+      </span>
+      <span>Reprend dans le lecteur choisi, intégré ou externe</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FFB547","options":["#FFB547","#5BC8FF","#B6F36A","#FF7AB6"]},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { accent: this.props.accent ?? '#FFB547' };
+  }
+}
+</script>
+</body>
+</html>

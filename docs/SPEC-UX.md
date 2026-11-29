@@ -1,0 +1,122 @@
+# Spécification UX — Flux sur Android TV
+
+Issue de la maquette validée le 2026-11-29 (sources dans `docs/design/`, maquette en ligne :
+https://claude.ai/artifact/Cfmr5SAorVZKBkwWzZc8nN). En cas de doute entre la maquette et ce document,
+**ce document fait foi** ; signaler l'écart.
+
+## 1. Règles générales
+
+- **Un seul élément focalisé à la fois**, toujours visible : échelle ~1,06 + anneau de 2 dp à la couleur d'accent,
+  décalé de 2 dp. Le zoom s'applique à la carte entière (affiche + titre) pour ne jamais recouvrir le texte voisin ;
+  l'anneau entoure seulement l'affiche.
+- **Aucun défilement horizontal**, sauf la grille horaire du guide TV. Pas de rangées « carrousel ».
+- Navigation 100 % D-pad : OK = valider, Retour = revenir / fermer, flèches = déplacer le focus. Le focus revient
+  là où il était quand on revient sur un écran.
+- Format de conception 1920 × 1080 px = 960 × 540 dp (× 2). Marges de sécurité 96 × 54 px (48 × 27 dp).
+- Texte minimum 22 px (11 sp) ; texte courant 24–26 px.
+- Barre de navigation à gauche : réduite 112 px (icônes), ouverte 320 px (icônes + libellés) quand elle a le focus.
+  Entrées : Recherche, Accueil, TV en direct, Guide TV, Films, Séries, Ma liste, Paramètres.
+
+## 2. Couleurs et typographie (thème par défaut « Ambre de minuit »)
+
+| Rôle | Valeur |
+|---|---|
+| Fond | `#0A0C10` |
+| Surface 1 / 2 | `#12151C` / `#1A1E27` |
+| Texte / secondaire / tertiaire | `#F2F4F8` / `#A9B0BE` / `#7C8494` |
+| Accent (focus, actions) | `#FFB547` |
+| Direct | `#FF5D52` |
+| Titres | Space Grotesk 600 |
+| Texte | Inter 400–700 |
+
+### Thèmes
+
+Ambre de minuit `#FFB547` (défaut) · Aurore boréale `#5EF2B8` · Lagon `#4CC9F0` · Braise `#FF7A45` ·
+Lavande de minuit `#B79CFF` · Néon rose `#FF6FB5` · Dune `#E8C27A` · Graphite (accent neutre clair).
+Plus : couleur d'accent personnalisée, mode contraste élevé, animations réduites.
+
+## 3. Écrans
+
+| N° | Écran | Fichier maquette | Points clés |
+|---|---|---|---|
+| 00 | Fondations | `Main.dc.html` | Couleurs, typo, focus, règles |
+| — | Barre de navigation | `NavRail.dc.html` | Réduite / ouverte |
+| 01 | Connexion | `Connexion.dc.html` | Xtream (serveur, utilisateur, mot de passe), lien M3U, fichier local |
+| 02 | Synchronisation | `Synchronisation.dc.html` | Progression par type (chaînes, films, séries, guide) |
+| 03 | Accueil | `Accueil.dc.html` | Reprendre, nouveaux épisodes, ajouts récents ; tri par dernier accès ; bouton mettre à jour |
+| 04 | TV en direct | `Live.dc.html` | Catégories à gauche (qualités fusionnées), liste des chaînes, aperçu + programme |
+| 05 | Guide TV | `Guide.dc.html` | Grille horaire ◀ ▶ (exception au défilement horizontal) |
+| 06 | Films | `Films.dc.html` | Catégories à gauche, grille d'affiches verticale |
+| 07 | Fiche film | `FicheFilm.dc.html` | Lire / Reprendre, Ma liste, Lire avec…, résumé, distribution |
+| 08 | Fiche série | `Serie.dc.html` | Pastille « nouveau » dans la rangée des actions, onglets de saison avec point, épisodes |
+| 09a | Lecteur, commandes masquées | `LecteurPlein.dc.html` | Image seule |
+| 09 | Lecteur, commandes | `Lecteur.dc.html` | Voir § 5 |
+| 10 | Réglages de lecture | `ReglagesLecture.dc.html` | Panneau latéral droit |
+| 11 | Reprendre la lecture | `Reprise.dc.html` | Reprendre / Depuis le début, compte à rebours 6 s |
+| 12 | Choisir le lecteur | `ChoixLecteur.dc.html` | Interne, VLC, MX Player, autres ; « toujours utiliser » |
+| 13 | Recherche | `Recherche.dc.html` | Clavier système Android (AZERTY) + micro |
+| 13b | Recherche vocale | `RechercheVocale.dc.html` | Écoute en cours, transcription |
+| 14 | Ma liste | `MaListe.dc.html` | Favoris + historique, filtre Nouveautés |
+| 15 | Paramètres — langue et mise à jour | `ParamGeneral.dc.html` | Voir § 7 |
+| 16 | Paramètres — lecteurs | `Parametres.dc.html` | Lecteur par défaut, ajouter un lecteur externe |
+| 17 | Paramètres — catégories | `ParamCategories.dc.html` | Renommer, masquer, réordonner, qualité préférée |
+| 18 | Paramètres — thèmes | `ParamThemes.dc.html` | 8 thèmes + options |
+| 19 | Paramètres — test de connexion | `ParamTestDebit.dc.html` | Débit, latence, verdict |
+| — | Menu des paramètres | `ParamMenu.dc.html` | Composant partagé des écrans 15–19 |
+
+## 4. Pastilles « nouveaux épisodes » (séries suivies)
+
+Détection : à chaque mise à jour, comparer les identifiants d'épisodes enregistrés à ceux reçus.
+
+| Cas | Texte |
+|---|---|
+| 1 nouvel épisode | « É5 disponible » |
+| 2 à 9 épisodes | « 3 nouveaux épisodes » |
+| 10 épisodes ou plus | « 12 nouveaux épisodes » |
+| Nouvelle saison (prioritaire) | « Saison 4 disponible » |
+| Nouvelle saison + épisodes d'une saison existante | « Saison 3 + 1 épisode » |
+
+- Affichées sur l'Accueil, Ma liste (+ filtre Nouveautés) et la fiche série (pastille + point sur l'onglet de saison).
+- Disparaissent quand l'épisode concerné est lancé, ou au bout de 14 jours.
+- Désactivables dans Paramètres › Mise à jour.
+
+## 5. Lecteur intégré
+
+- Les commandes n'apparaissent **que** sur OK ou une flèche ; elles disparaissent après 5 s sans touche.
+- Barre : épisode précédent, −30 s, lecture/pause, +30 s, épisode suivant ; puis piste audio (drapeau),
+  sous-titres (drapeau), vitesse, qualité, format d'image (icône seule), « Lire avec… ».
+  **Audio avant sous-titres.**
+- Épisode suivant automatique : carte avec compte à rebours de 10 s pendant le générique.
+- Reprise : fenêtre « Reprendre à 34:12 / Depuis le début », lancement automatique au bout de 6 s.
+- Vitesse (0,5× à 2×) mémorisée par série et par film, d'une session à l'autre.
+- Format d'image : Ajuster, Remplir, Zoom, 16:9, 4:3.
+
+### Langues par défaut
+
+- Piste audio : la langue de l'app en premier si elle existe ; dans la liste, cette langue est placée en tête.
+- Sous-titres : si l'audio choisi n'est pas en français (langue de l'app), activer les sous-titres français s'ils existent ;
+  sinon désactivés. Même règle d'ordre dans la liste.
+- Choix manuel de l'utilisateur mémorisé pour le contenu.
+
+## 6. Lecteurs externes et reprise
+
+1. Flux ouvre le lecteur externe directement à la position enregistrée.
+2. VLC (`org.videolan.vlc`) et MX Player renvoient la position au retour → enregistrée telle quelle.
+   Extras à vérifier dans leur documentation au moment du codage (VLC : `position` en entrée, `extra_position` /
+   `extra_duration` en sortie ; MX Player : `position` + `return_result`, renvoie `position` / `duration`).
+3. Autre lecteur qui ne renvoie rien → position estimée = départ + temps passé hors de Flux, proposée
+   à l'ajustement dans la fenêtre de reprise.
+
+## 7. Paramètres — mise à jour du contenu
+
+- Bouton « Mettre à jour maintenant » + date et volume de la dernière mise à jour.
+- Fréquence automatique : À chaque démarrage · Tous les jours (défaut) · Tous les 3 jours · Chaque semaine · Jamais (manuel).
+- Guide TV : réglage séparé, quotidien par défaut.
+- Interrupteur « Signaler les nouveaux épisodes ».
+
+## 8. Catégories et qualités
+
+- Les variantes de qualité d'une même catégorie ou chaîne (SD, HD, FHD, 4K, HEVC…) sont fusionnées en une seule entrée.
+- Paramètre « qualité préférée » ; à la lecture, on prend la préférée, sinon la meilleure disponible ;
+  le choix reste modifiable dans Réglages › Qualité.
+- Catégories : renommer, masquer, réordonner (Live, Films et Séries séparément).

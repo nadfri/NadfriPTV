@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Synchronisation de la bibliothèque</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C10}
+a{color:#FFB547}a:hover{color:#FFCB7D}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1080px; box-sizing: border-box; padding: 54px 96px; background: #0A0C10; color: #F2F4F8; font-family: Inter, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; overflow: hidden">
+  <div style="width: 1080px; display: flex; flex-direction: column; gap: 48px">
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <span style="font-size: 22px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #A9B0BE">Playlist « Salon »</span>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 64px; line-height: 1.02; letter-spacing: -0.03em">Préparation de votre bibliothèque</h1>
+      <p style="margin: 0; font-size: 26px; line-height: 1.45; color: #A9B0BE">Uniquement la première fois. Ensuite, la mise à jour se fait en silence au démarrage.</p>
+    </div>
+
+    <div style="background: #12151C; border-radius: 28px; padding: 16px 40px; display: flex; flex-direction: column">
+      <sc-for list="{{steps}}" as="s" hint-placeholder-count="4">
+        <div style="display: flex; align-items: center; gap: 28px; padding: 28px 0; border-bottom: {{s.border}}">
+          <div style="width: 56px; height: 56px; border-radius: 28px; background: {{s.dotBg}}; color: {{s.dotFg}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{s.icon}}"></path></svg>
+          </div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 14px">
+            <div style="display: flex; justify-content: space-between; align-items: baseline">
+              <span style="font-size: 30px; font-weight: 600">{{s.label}}</span>
+              <span style="font-size: 24px; color: {{s.metaColor}}; font-weight: 500">{{s.meta}}</span>
+            </div>
+            <div style="height: 8px; border-radius: 4px; background: #232836; overflow: hidden">
+              <div style="height: 8px; width: {{s.pct}}%; background: {{s.bar}}; border-radius: 4px"></div>
+            </div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; gap: 24px; align-items: center">
+      <a href="Accueil.dc.html" style="height: 88px; padding: 0 48px; border-radius: 44px; background: {{accent}}; color: #1A1205; font-size: 28px; font-weight: 700; display: inline-flex; align-items: center; text-decoration: none; outline: 4px solid {{accent}}; outline-offset: 5px">Commencer à regarder</a>
+      <span style="font-size: 22px; color: #A9B0BE; max-width: 460px; line-height: 1.4">Les films et séries continuent de se charger en arrière-plan.</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FFB547","options":["#FFB547","#5BC8FF","#B6F36A","#FF7AB6"]},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#FFB547';
+    const check = 'M20 6 9 17l-5-5';
+    const spin = 'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5';
+    const wait = 'M12 6v6l4 2';
+    const mk = (label, meta, pct, state, last) => ({
+      label, meta, pct,
+      icon: state === 'done' ? check : (state === 'run' ? spin : wait),
+      dotBg: state === 'done' ? 'rgba(127,214,155,0.16)' : (state === 'run' ? 'rgba(255,181,71,0.16)' : '#1A1E27'),
+      dotFg: state === 'done' ? '#7FD69B' : (state === 'run' ? accent : '#7C8494'),
+      bar: state === 'done' ? '#7FD69B' : accent,
+      metaColor: state === 'wait' ? '#7C8494' : '#A9B0BE',
+      border: last ? 'none' : '1px solid rgba(255,255,255,0.06)'
+    });
+    return {
+      accent,
+      steps: [
+        mk('Chaînes en direct', '1 248 chaînes · 42 catégories', 100, 'done', false),
+        mk('Films', '4 310 sur 6 900', 62, 'run', false),
+        mk('Séries', 'En attente', 0, 'wait', false),
+        mk('Guide TV · 7 jours', 'En attente', 0, 'wait', true)
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

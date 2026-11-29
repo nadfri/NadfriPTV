@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Accueil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C10}
+a{color:#FFB547}a:hover{color:#FFCB7D}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1080px; display: flex; background: #0A0C10; color: #F2F4F8; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+  <dc-import name="NavRail" active="home" expanded="{{ false }}" hint-size="112px,1080px"></dc-import>
+
+  <main style="flex: 1; position: relative; overflow: hidden">
+    <div aria-hidden="true" style="position: absolute; right: 0; top: 0; width: 1240px; height: 640px; background: #1D3C44; overflow: hidden">
+      <div style="position: absolute; right: 180px; top: 90px; width: 400px; height: 400px; border-radius: 50%; background: #2B5761"></div>
+      <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 240px; background: #15303A"></div>
+    </div>
+    <div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 1808px; height: 640px; background: linear-gradient(90deg, #0A0C10 0%, #0A0C10 30%, rgba(10,12,16,0.75) 52%, rgba(10,12,16,0) 80%)"></div>
+    <div aria-hidden="true" style="position: absolute; left: 0; top: 440px; width: 1808px; height: 200px; background: linear-gradient(180deg, rgba(10,12,16,0) 0%, #0A0C10 100%)"></div>
+
+    <div style="position: absolute; right: 96px; top: 54px; display: flex; align-items: center; gap: 16px">
+      <span style="font-size: 22px; color: #D5D9E0; background: rgba(10,12,16,0.6); padding: 10px 16px; border-radius: 12px">Mis à jour il y a 3 h</span>
+      <button style="height: 64px; padding: 0 26px 0 20px; border: 0; border-radius: 32px; background: rgba(10,12,16,0.7); color: #F2F4F8; font: 600 22px Inter, sans-serif; display: inline-flex; align-items: center; gap: 12px; box-shadow: inset 0 0 0 2px rgba(242,244,248,0.25)">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"></path></svg>Mettre à jour
+      </button>
+    </div>
+
+    <section style="position: absolute; left: 96px; top: 110px; width: 900px; display: flex; flex-direction: column; gap: 22px">
+      <span style="font-size: 22px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: {{accent}}">Dernier regardé · il y a 25 min</span>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 84px; line-height: 0.98; letter-spacing: -0.03em">Les Veilleurs du Nord</h1>
+      <div style="display: flex; gap: 20px; align-items: center; font-size: 26px; color: #D5D9E0">
+        <span>Saison 2 · Épisode 4 « Brume »</span>
+        <span style="width: 6px; height: 6px; border-radius: 3px; background: #7C8494"></span>
+        <span>Il reste 18 min</span>
+      </div>
+      <div style="width: 560px; height: 8px; border-radius: 4px; background: rgba(255,255,255,0.18)">
+        <div style="width: 64%; height: 8px; border-radius: 4px; background: {{accent}}"></div>
+      </div>
+      <div style="display: flex; gap: 20px; margin-top: 12px">
+        <a href="Reprise.dc.html" style="height: 80px; padding: 0 44px; border-radius: 40px; background: {{accent}}; color: #1A1205; font-size: 28px; font-weight: 700; display: inline-flex; align-items: center; gap: 14px; text-decoration: none; outline: 4px solid {{accent}}; outline-offset: 5px">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"></path></svg>Reprendre
+        </a>
+        <a href="Lecteur.dc.html" style="height: 80px; padding: 0 40px; border-radius: 40px; background: rgba(255,255,255,0.12); color: #F2F4F8; font-size: 28px; font-weight: 600; display: inline-flex; align-items: center; text-decoration: none">Depuis le début</a>
+        <a href="Serie.dc.html" aria-label="Voir la fiche" style="width: 80px; height: 80px; border-radius: 40px; background: rgba(255,255,255,0.12); color: #F2F4F8; display: inline-flex; align-items: center; justify-content: center">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01"></path></svg>
+        </a>
+      </div>
+    </section>
+
+    <section style="position: absolute; left: 96px; right: 96px; top: 640px; display: flex; flex-direction: column; gap: 22px">
+      <div style="display: flex; align-items: baseline; gap: 18px">
+        <h2 style="margin: 0; font-size: 34px; font-weight: 600">Continuer à regarder</h2>
+        <span style="font-size: 22px; color: #7C8494">du plus récent au plus ancien</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px">
+        <sc-for list="{{resume}}" as="c" hint-placeholder-count="4">
+          <a href="{{c.href}}" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; color: #F2F4F8">
+            <div style="width: 100%; aspect-ratio: 16 / 9; border-radius: 18px; background: {{c.tone}}; position: relative; overflow: hidden">
+              <div aria-hidden="true" style="position: absolute; right: -40px; top: -40px; width: 180px; height: 180px; border-radius: 50%; background: rgba(255,255,255,0.07)"></div>
+              <sc-if value="{{c.isNew}}" hint-placeholder-val="{{ false }}">
+                <span style="position: absolute; left: 14px; top: 14px; height: 34px; padding: 0 12px; border-radius: 17px; background: {{accentRef}}; color: #1A1205; font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #1A1205"></span>{{c.newLabel}}</span>
+              </sc-if>
+              <span style="position: absolute; left: 20px; bottom: 24px; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -0.02em">{{c.title}}</span>
+              <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: rgba(0,0,0,0.45)"><div style="height: 8px; width: {{c.pct}}%; background: {{accentRef}}"></div></div>
+            </div>
+            <span style="display: flex; justify-content: space-between; gap: 12px; font-size: 21px"><span style="color: #A9B0BE">{{c.meta}}</span><span style="color: #7C8494; white-space: nowrap">{{c.when}}</span></span>
+          </a>
+        </sc-for>
+        <a href="MaListe.dc.html" style="aspect-ratio: 16 / 9; border-radius: 18px; background: #12151C; color: #D5D9E0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-decoration: none; font-size: 24px; font-weight: 600; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.08)">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+          Tout l'historique
+        </a>
+      </div>
+    </section>
+
+    <section style="position: absolute; left: 96px; top: 1010px; right: 0">
+      <h2 style="margin: 0; font-size: 34px; font-weight: 600; color: #A9B0BE">Chaînes favorites</h2>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FFB547","options":["#FFB547","#5BC8FF","#B6F36A","#FF7AB6"]},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#FFB547';
+    return {
+      accent,
+      accentRef: accent,
+      resume: [
+        { title: 'Atlas', meta: 'S1 É6 · 31 min restantes', when: 'Il y a 2 h', pct: 22, tone: '#4A3560', isNew: true, newLabel: '3 nouveaux épisodes', href: 'Serie.dc.html' },
+        { title: 'Ligne de fuite', meta: 'Film · 1 h 16 restante', when: 'Hier', pct: 38, tone: '#5C2E2E', isNew: false, newLabel: '', href: 'Reprise.dc.html' },
+        { title: 'Basse Fréquence', meta: 'S3 É1 · 44 min restantes', when: 'Mar.', pct: 12, tone: '#2A3B5C', isNew: true, newLabel: 'Saison 4 disponible', href: 'Serie.dc.html' },
+        { title: 'Le Dernier Phare', meta: 'Film · 9 min restantes', when: '18 nov.', pct: 91, tone: '#5A4A22', isNew: false, newLabel: '', href: 'Reprise.dc.html' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
