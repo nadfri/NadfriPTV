@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Repeated from main so Lint checks this manifest on its own; merged identically. -->
+    <uses-feature
+        android:name="android.software.leanback"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.touchscreen"
+        android:required="false" />
+
+    <application>
+        <!-- Debug only: gallery of the Np design system (plan step 2). -->
+        <activity
+            android:name=".catalog.DesignCatalogActivity"
+            android:banner="@drawable/tv_banner"
+            android:exported="true"
+            android:label="@string/catalog_title">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

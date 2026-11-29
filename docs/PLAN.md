@@ -34,6 +34,16 @@ puis reprendre la première case non cochée.
 
 | | |
 |---|---|
+| **Dépôt** | https://github.com/nadfri/NadfriPTV (public) |
+| **Étape en cours** | 2 — Système de design : code fini, en attente de fusion |
+| **Branche** | `step-02-designsystem` → PR vers `main` en auto-merge (voir `gh pr list`) |
+| **Dernière mise à jour** | 2026-11-29 |
+| **État** | Étape 1 fusionnée (CI verte). Étape 2 : thèmes, polices, composants `Np` et barre de navigation écrits et testés (18 tests), vérifiés à la télécommande sur l'émulateur TV via le **Catalogue Np** (debug). |
+| **Reste pour finir l'étape 2** | CI verte sur la PR → fusion automatique. Si la PR est encore ouverte : `gh pr checks <n>` et corriger. |
+| **Prochaine action** | Étape 3, couche données (`step-03-data-layer`) : modèles, parseur M3U, client Xtream, Room. |
+| **Points d'attention** | Un téléphone physique est souvent branché en USB : toujours cibler l'émulateur (`adb -s emulator-5554`, `ANDROID_SERIAL=emulator-5554` pour Gradle). Les mesures sur émulateur (Mac rapide) sont optimistes : il faudra les refaire sur une vraie box. |
+
+---|---|
 | **Étape en cours** | 1 — Squelette (presque finie) |
 | **Dépôt** | https://github.com/nadfri/NadfriPTV (public) |
 | **Branche** | `step-01-skeleton`, PR https://github.com/nadfri/NadfriPTV/pull/1 (ouverte, pas encore fusionnée) |
@@ -71,10 +81,9 @@ avec toute l'outillage qualité branché dès le départ. (La barre de navigatio
 - [x] Installation vérifiée sur l'émulateur Android TV `NadfriTV_API31` (Android 12, API 31) : l'app apparaît dans le lanceur TV et s'ouvre.
       Les images TV API 24 à 30 n'existent pas pour Mac Apple Silicon : API 24 sera testée sur une vraie box.
 - [x] Démarrage à froid mesuré (build `benchmark`, voir Mesures ci-dessous)
-- [ ] CI verte sur GitHub
+- [x] CI verte sur GitHub (PR 1, 4 min) et fusion dans `main`
 
-**Critères de fin** : vérification au vert ✅ ; `assembleRelease` ✅ ; app lancée sur émulateur Android TV ✅ ;
-démarrage à froid mesuré ✅ ; CI verte ⏳.
+**Critères de fin** : tous remplis ✅ — étape 1 terminée le 2026-11-29.
 
 Mesures (2026-11-29, émulateur Android TV API 31 sur Mac, `StartupBenchmark`, 5 itérations, temps jusqu'au premier affichage) :
 
@@ -87,17 +96,24 @@ Budget : ≤ 1 500 ms. Chiffres d'émulateur sur un Mac puissant, à refaire sur
 
 ## Étape 2 — Système de design TV (`step-02-designsystem`)
 
-- [ ] Thème `NpTheme` : couleurs, typographie (Space Grotesk titres, Inter texte, embarquées en `res/font`),
-      formes, espacements, marges de sécurité 48 dp / 27 dp
-- [ ] 8 thèmes de couleur + couleur d'accent personnalisée + contraste élevé (voir `SPEC-UX.md` § Thèmes)
-- [ ] Composants focusables : `NpCard` (affiche), `NpChannelRow`, `NpButton`, `NpPill`, `NpSwitch`,
-      `NpRadioRow`, `NpNavRail` (réduite 56 dp / ouverte 160 dp)
-- [ ] Indication de focus unique : échelle 1,06 + anneau d'accent, sans décaler le texte voisin
-- [ ] Option « animations réduites » lue depuis les préférences
-- [ ] Écran de démonstration des composants (debug uniquement)
+Tout est dans `core/designsystem` ; démo dans `app/src/debug/.../catalog` (lanceur TV « Catalogue Np », debug seulement).
 
-**Critères de fin** : tests Compose de focus (D-pad haut/bas/gauche/droite) sur chaque composant ;
-captures d'écran comparées à la maquette ; aucun texte en dur.
+- [x] `NpTheme(settings)` : couleurs, typographie (Space Grotesk titres, Inter texte, embarquées dans `res/font`,
+      licences dans `docs/licenses/`), `NpDimens` (marges 48 × 27 dp, espacements, formes)
+- [x] 8 thèmes (`NpThemeId`) + couleur d'accent personnalisée + contraste élevé (`npColors`, contraste WCAG testé
+      pour chaque thème)
+- [x] Composants : `NpButton`, `NpPill`, `NpCard` (affiche, pastille, barre de reprise), `NpChannelRow`, `NpRadioRow`,
+      `NpSwitch` (ligne entière focusable), `NpNavRail` + `NpNavigationScaffold`, icônes `NpIcons`
+- [x] Focus unique : zoom 1,06 + anneau d'accent dessiné à l'extérieur (`npFocusRing`), sans décaler le texte voisin.
+      Les lignes pleine largeur (chaînes, réglages) ne zooment pas : fond éclairci + anneau
+- [x] `npClickable` : focusable partout, OK / Entrée déclenche au relâchement, jamais sur l'appui qui a ouvert l'écran
+- [x] Option « animations réduites » (`NpThemeSettings.reducedMotion`) : plus de zoom ni d'animation
+- [x] Écran de démonstration (debug) : vérifié à la télécommande sur l'émulateur TV, captures dans `docs/screenshots/`
+
+**Critères de fin** : tests de focus D-pad sur chaque composant ✅ (Robolectric, rendu natif) ; captures comparées
+à la maquette ✅ ; aucun texte en dur ✅ ; CI verte ⏳.
+
+Reste pour plus tard : brancher les préférences de thème sur DataStore (étape 10) ; images réelles des affiches (étape 7).
 
 ## Étape 3 — Couche données (`step-03-data-layer`)
 
@@ -110,6 +126,14 @@ Le cœur du projet. Tout en JVM pur sauf Room.
 - [ ] Parseur M3U / M3U8 (`#EXTINF`, `tvg-id`, `tvg-logo`, `group-title`) en flux ligne à ligne
 - [ ] Parsing JSON en flux (`Json.decodeToSequence`) : un catalogue de 50 000 entrées ne doit jamais être chargé d'un bloc
 - [ ] `core:database` : entités, DAO, index, table FTS4 pour la recherche, insertion par lots de 500 dans une transaction
+- [ ] **Synchronisation rapide** (les apps concurrentes mettent 1 à 2 min ; objectif : 10 à 25 s la première fois,
+      quelques secondes ensuite) :
+      - appels Xtream **en parallèle** (chaînes, films, séries en même temps), gzip activé ;
+      - JSON lu **en flux** et inséré au fil de l'eau, jamais le catalogue entier en mémoire ;
+      - **mise à jour différentielle** : comparer avec la base, n'écrire que les ajouts, modifications et suppressions
+        (jamais « tout effacer puis tout réécrire ») ;
+      - premier import : index et table FTS **reconstruits après** l'insertion, pas pendant ;
+      - fiches détaillées (`get_vod_info`, `get_series_info`) chargées **à la demande**, jamais pendant la synchro.
 - [ ] `core:datastore` : préférences (langue, qualité préférée, fréquence de mise à jour, thème, lecteur par défaut)
 - [ ] Stockage chiffré des identifiants de playlist
 - [ ] `core:data` : repositories, la base comme source de vérité, synchronisation incrémentale
@@ -142,12 +166,15 @@ Cas d'usage purs dans `core:domain`, testés à ≥ 80 %.
 
 - [ ] Écrans 01 Connexion (Xtream / lien M3U / fichier local) et 02 Synchronisation (progression par type de contenu)
 - [ ] Synchronisation dans un `CoroutineWorker` (WorkManager), progression exposée en Flow
+- [ ] Ordre de priorité : chaînes d'abord (le direct est utilisable en quelques secondes), puis films et séries ;
+      guide TV dans une tâche séparée. L'app reste utilisable sur l'ancien catalogue pendant la mise à jour.
 - [ ] Planification selon la fréquence choisie : à chaque démarrage, tous les jours, tous les 3 jours, chaque semaine, manuel ;
       guide TV quotidien séparé ; contraintes réseau
 - [ ] Gestion d'erreurs : identifiants faux, serveur injoignable, compte expiré, réponse invalide
 
 **Critères de fin** : tests des ViewModels (Turbine) pour chaque état ; test WorkManager (`work-testing`) ;
-l'UI reste fluide pendant l'import du jeu de 50 000 entrées (vérifié par Macrobenchmark ou trace).
+l'UI reste fluide pendant l'import du jeu de 50 000 entrées (vérifié par Macrobenchmark ou trace) ;
+durées de la première synchro et d'une mise à jour sans changement mesurées et notées ici.
 
 ## Étape 6 — Accueil, TV en direct, guide (`step-06-browse`)
 
@@ -229,4 +256,7 @@ zapping ≤ 1 s mesuré ; pas de fuite du lecteur (LeakCanary en debug).
 | 2026-11-29 | detekt **2.0.0-alpha.6** au lieu de 1.23.8 : la 1.23 plante sur le JDK 25 d'Android Studio et ne suit pas Kotlin 2.4. Repasser en 2.0 stable dès sa sortie. |
 | 2026-11-29 | AGP 9 : Kotlin intégré à AGP, pas de plugin `kotlin-android`. Bytecode Java 17. |
 | 2026-11-29 | Fusion des étapes par auto-merge GitHub, CI `verify` obligatoire sur `main`, branche supprimée après fusion. |
+| 2026-11-29 | Polices embarquées (≈ 1,5 Mo) plutôt que téléchargeables : pas de Play Services sur Fire TV. |
+| 2026-11-29 | La barre de navigation ouverte passe **par-dessus** le contenu (`NpNavigationScaffold`) : aucun recalcul de mise en page quand elle prend le focus. |
+| 2026-11-29 | Tests Compose sous Robolectric en `graphicsMode=NATIVE` : vraies tailles de texte, donc navigation D-pad fiable. |
 | 2026-11-29 | Émulateur de référence : Android TV API 31 (`NadfriTV_API31`), le plus ancien disponible sur Apple Silicon. |

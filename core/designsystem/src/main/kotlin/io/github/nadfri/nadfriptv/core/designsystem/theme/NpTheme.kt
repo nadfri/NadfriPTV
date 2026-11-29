@@ -2,40 +2,60 @@ package io.github.nadfri.nadfriptv.core.designsystem.theme
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.darkColorScheme
 
-private val LocalNpColors = staticCompositionLocalOf { NpColors() }
+/** Motion preferences. [reduced] = « animations réduites » in settings: no scale, no animated transitions. */
+@Immutable
+data class NpMotion(
+    val reduced: Boolean,
+)
 
-/**
- * Root theme of the app. Step 1 provides the default colours only;
- * typography, shapes and the 8 themes come in plan step 2.
- */
+private val LocalNpColors = staticCompositionLocalOf { npColors(NpThemeSettings()) }
+private val LocalNpMotion = staticCompositionLocalOf { NpMotion(reduced = false) }
+
+/** Root theme. Every screen is wrapped in it once, in :app. */
 @Composable
 fun NpTheme(
-    colors: NpColors = NpColors(),
+    settings: NpThemeSettings = NpThemeSettings(),
     content: @Composable () -> Unit,
 ) {
+    val colors = remember(settings) { npColors(settings) }
+    val motion = remember(settings.reducedMotion) { NpMotion(settings.reducedMotion) }
     val scheme =
-        darkColorScheme(
-            primary = colors.accent,
-            onPrimary = colors.onAccent,
-            background = colors.background,
-            onBackground = colors.textPrimary,
-            surface = colors.surface1,
-            onSurface = colors.textPrimary,
-            onSurfaceVariant = colors.textSecondary,
-        )
-    CompositionLocalProvider(LocalNpColors provides colors) {
-        MaterialTheme(colorScheme = scheme, content = content)
+        remember(colors) {
+            darkColorScheme(
+                primary = colors.accent,
+                onPrimary = colors.onAccent,
+                background = colors.background,
+                onBackground = colors.textPrimary,
+                surface = colors.surface1,
+                onSurface = colors.textPrimary,
+                surfaceVariant = colors.surface2,
+                onSurfaceVariant = colors.textSecondary,
+            )
+        }
+    CompositionLocalProvider(LocalNpColors provides colors, LocalNpMotion provides motion) {
+        MaterialTheme(colorScheme = scheme, typography = NpTypography) {
+            CompositionLocalProvider(LocalContentColor provides colors.textPrimary, content = content)
+        }
     }
 }
 
+/** Accessors for the current theme values, e.g. `NpTheme.colors.accent`. */
 object NpTheme {
     val colors: NpColors
         @Composable
         @ReadOnlyComposable
         get() = LocalNpColors.current
+
+    val motion: NpMotion
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalNpMotion.current
 }

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="np_theme_midnight_amber">Ambre de minuit</string>
+    <string name="np_theme_midnight_amber_mood">Chaleureux, par défaut</string>
+    <string name="np_theme_northern_lights">Aurore boréale</string>
+    <string name="np_theme_northern_lights_mood">Vert d’eau sur nuit polaire</string>
+    <string name="np_theme_lagoon">Lagon</string>
+    <string name="np_theme_lagoon_mood">Bleu tropical, très lisible</string>
+    <string name="np_theme_ember">Braise</string>
+    <string name="np_theme_ember_mood">Orangé, ambiance cinéma</string>
+    <string name="np_theme_midnight_lavender">Lavande de minuit</string>
+    <string name="np_theme_midnight_lavender_mood">Violet doux, reposant</string>
+    <string name="np_theme_neon_pink">Néon rose</string>
+    <string name="np_theme_neon_pink_mood">Vif, façon salle d’arcade</string>
+    <string name="np_theme_dune">Dune</string>
+    <string name="np_theme_dune_mood">Sable doré sur brun profond</string>
+    <string name="np_theme_graphite">Graphite</string>
+    <string name="np_theme_graphite_mood">Monochrome, zéro distraction</string>
+</resources>
