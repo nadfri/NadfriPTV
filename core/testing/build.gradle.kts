@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     api(projects.core.model)
+    api(projects.core.common)
     api(libs.junit4)
     api(libs.truth)
     api(libs.turbine)

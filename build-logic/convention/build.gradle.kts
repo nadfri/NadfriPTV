@@ -25,6 +25,7 @@ dependencies {
     compileOnly(libs.hilt.gradle.plugin)
     compileOnly(libs.ktlint.gradle.plugin)
     compileOnly(libs.detekt.gradle.plugin)
+    compileOnly(libs.room.gradle.plugin)
 }
 
 gradlePlugin {
@@ -48,6 +49,10 @@ gradlePlugin {
         register("jvmLibrary") {
             id = "nadfriptv.jvm.library"
             implementationClass = "JvmLibraryConventionPlugin"
+        }
+        register("androidRoom") {
+            id = "nadfriptv.android.room"
+            implementationClass = "AndroidRoomConventionPlugin"
         }
         register("hilt") {
             id = "nadfriptv.hilt"

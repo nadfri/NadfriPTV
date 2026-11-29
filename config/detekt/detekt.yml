@@ -11,6 +11,8 @@ complexity:
     ignoreAnnotated: ['Composable']
   TooManyFunctions:
     ignoreAnnotatedFunctions: ['Preview']
+    # A Room DAO is a list of queries, one per need; splitting it would only scatter the SQL.
+    ignoreAnnotated: ['Dao']
 
 naming:
   # Compose convention: NpButton.kt holds NpButton() plus its small NpButtonStyle enum.
