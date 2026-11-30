@@ -28,5 +28,9 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        // The theme's window background only covers the launch, before the first frame. Afterwards
+        // the box above paints the screen (in the chosen palette); keeping both would make the GPU
+        // fill every pixel twice at every frame, which a small TV box feels while scrolling.
+        window.setBackgroundDrawable(null)
     }
 }
