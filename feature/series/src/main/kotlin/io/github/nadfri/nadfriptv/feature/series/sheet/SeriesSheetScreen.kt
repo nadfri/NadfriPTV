@@ -30,6 +30,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpNumberFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+import io.github.nadfri.nadfriptv.core.model.PlayStart
 import io.github.nadfri.nadfriptv.core.ui.FavoriteButton
 import io.github.nadfri.nadfriptv.core.ui.SheetBackdrop
 import io.github.nadfri.nadfriptv.core.ui.SheetFacts
@@ -38,7 +39,7 @@ import io.github.nadfri.nadfriptv.feature.series.R
 @Immutable
 data class SeriesSheetActions(
     /** Plays an episode; true starts it from the beginning instead of where the user stopped. */
-    val onPlay: (episodeId: Long, fromStart: Boolean) -> Unit = { _, _ -> },
+    val onPlay: (episodeId: Long, start: PlayStart) -> Unit = { _, _ -> },
     val onSelectSeason: (Int) -> Unit = {},
     val onToggleFavorite: () -> Unit = {},
 )
@@ -119,7 +120,7 @@ private fun Actions(
         if (play != null) {
             NpButton(
                 playLabel(play),
-                onClick = { actions.onPlay(play.episodeId, false) },
+                onClick = { actions.onPlay(play.episodeId, PlayStart.RESUME) },
                 modifier = Modifier.focusRequester(playFocus),
                 style = NpButtonStyle.Primary,
                 icon = NpIcons.Play,
@@ -128,7 +129,7 @@ private fun Actions(
         if (play != null && play.resumable) {
             NpButton(
                 stringResource(R.string.series_sheet_from_start),
-                onClick = { actions.onPlay(play.episodeId, true) },
+                onClick = { actions.onPlay(play.episodeId, PlayStart.BEGINNING) },
             )
         }
         FavoriteButton(

@@ -6,12 +6,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.nadfri.nadfriptv.core.model.PlayStart
 
-/** Sheet of one series; [onPlay] starts an episode (true from the beginning). */
+/** Sheet of one series; [onPlay] starts an episode from where [PlayStart] says. */
 @Composable
 fun SeriesSheetRoute(
     seriesId: Long,
-    onPlay: (episodeId: Long, fromStart: Boolean) -> Unit,
+    onPlay: (episodeId: Long, start: PlayStart) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SeriesSheetViewModel =
         hiltViewModel<SeriesSheetViewModel, SeriesSheetViewModel.Factory>(key = "series-$seriesId") {

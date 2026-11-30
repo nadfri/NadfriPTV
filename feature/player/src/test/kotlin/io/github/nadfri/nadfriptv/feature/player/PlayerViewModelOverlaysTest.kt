@@ -1,0 +1,170 @@
+package io.github.nadfri.nadfriptv.feature.player
+
+import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.domain.playback.ExternalResult
+import io.github.nadfri.nadfriptv.core.model.ContentType
+import io.github.nadfri.nadfriptv.core.model.PlayStart
+import io.github.nadfri.nadfriptv.core.model.Quality
+import io.github.nadfri.nadfriptv.core.testing.MainDispatcherRule
+import io.github.nadfri.nadfriptv.core.testing.repository.TestTitles
+import io.github.nadfri.nadfriptv.feature.player.PlayerTestFixture.Companion.OTHER
+import io.github.nadfri.nadfriptv.feature.player.PlayerTestFixture.Companion.VLC
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import org.junit.Rule
+import org.junit.Test
+
+/** Live TV, external players and the windows over the picture. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class PlayerViewModelOverlaysTest {
+    @get:Rule
+    val main = MainDispatcherRule()
+
+    private val fixture = PlayerTestFixture()
+    private val engine = fixture.engine
+
+    private fun TestScope.open(request: PlayRequest): PlayerViewModel {
+        val viewModel = fixture.viewModel(request)
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        runCurrent()
+        return viewModel
+    }
+
+    @Test
+    fun `a channel plays its preferred quality and zaps through its merged category`() =
+        runTest {
+            val viewModel = open(PlayRequest.Channel(11))
+            val state = viewModel.uiState.value
+            assertThat(state.title).isEqualTo("Canal Un")
+            assertThat(state.live).isTrue()
+            assertThat(state.qualities.map { it.quality }).containsExactly(Quality.FHD, Quality.HD).inOrder()
+            assertThat(state.qualities.single { it.selected }.key).isEqualTo(QualityKey.Variant(11))
+
+            viewModel.onEvent(PlayerEvent.Skip(1))
+            runCurrent()
+            assertThat(engine.opened.last().url).isEqualTo("http://stream.test/live/20")
+            assertThat(viewModel.uiState.value.title).isEqualTo("Canal Deux")
+            // Zapping back from the first channel wraps to the last one.
+            viewModel.onEvent(PlayerEvent.Skip(-1))
+            runCurrent()
+            viewModel.onEvent(PlayerEvent.Skip(-1))
+            runCurrent()
+            assertThat(viewModel.uiState.value.title).isEqualTo("Canal Trois")
+            // Each zap is traced for the zapping benchmark.
+            assertThat(engine.zaps).isEqualTo(3)
+        }
+
+    @Test
+    fun `another quality of a channel is another stream`() =
+        runTest {
+            val viewModel = open(PlayRequest.Channel(11))
+            viewModel.onEvent(PlayerEvent.SelectQuality(QualityKey.Variant(10)))
+            runCurrent()
+            assertThat(engine.opened.last().url).isEqualTo("http://stream.test/live/10")
+            assertThat(fixture.repository.saved).isEmpty()
+        }
+
+    @Test
+    fun `the player chosen by default opens at the position and VLC hands it back`() =
+        runTest {
+            fixture.installed = listOf(VLC)
+            fixture.repository.setDefaultPlayer(VLC.packageName)
+            fixture.titles.positions.value = listOf(TestTitles.position(ContentType.MOVIE, 1, 2_832_000, 7_443_000))
+            val viewModel = open(PlayRequest.Movie(1, PlayStart.RESUME))
+
+            assertThat(engine.opened).isEmpty()
+            val launch = viewModel.uiState.value.externalLaunch!!
+            assertThat(launch.app).isEqualTo(VLC)
+            assertThat(launch.startMs).isEqualTo(2_832_000)
+            viewModel.onEvent(PlayerEvent.ExternalLaunched)
+            viewModel.onEvent(PlayerEvent.ExternalReturned(ExternalResult.Reported(3_000_000, 7_443_000)))
+            runCurrent()
+
+            assertThat(
+                fixture.repository.saved
+                    .last()
+                    .positionMs,
+            ).isEqualTo(3_000_000)
+            assertThat(viewModel.uiState.value.exit).isTrue()
+        }
+
+    @Test
+    fun `another player gives an estimate to adjust before it is saved`() =
+        runTest {
+            fixture.installed = listOf(OTHER)
+            val viewModel = open(PlayRequest.Movie(1, PlayStart.BEGINNING))
+            fixture.playing(durationMs = 7_200_000, positionMs = 600_000)
+            runCurrent()
+            viewModel.onEvent(PlayerEvent.ChoosePlayer(OTHER, always = false))
+            runCurrent()
+            assertThat(
+                viewModel.uiState.value.externalLaunch
+                    ?.startMs,
+            ).isEqualTo(600_000)
+            assertThat(fixture.repository.preferences.value.defaultPlayerPackage).isNull()
+
+            fixture.now += 300_000
+            viewModel.onEvent(PlayerEvent.ExternalReturned(ExternalResult.Unreported))
+            runCurrent()
+            assertThat(viewModel.uiState.value.overlay)
+                .isEqualTo(PlayerOverlay.Resume(900_000, 7_200_000, null, estimated = true))
+            viewModel.onEvent(PlayerEvent.AdjustResume(-30_000))
+            viewModel.onEvent(PlayerEvent.ResumeHere)
+            runCurrent()
+            assertThat(
+                fixture.repository.saved
+                    .last()
+                    .positionMs,
+            ).isEqualTo(870_000)
+            assertThat(viewModel.uiState.value.exit).isTrue()
+        }
+
+    @Test
+    fun `always using a player makes it the default`() =
+        runTest {
+            fixture.installed = listOf(VLC)
+            val viewModel = open(PlayRequest.Movie(1, PlayStart.BEGINNING))
+            viewModel.onEvent(PlayerEvent.OpenChooser)
+            runCurrent()
+            assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.Chooser(listOf(VLC), null))
+            viewModel.onEvent(PlayerEvent.ChoosePlayer(VLC, always = true))
+            runCurrent()
+            assertThat(fixture.repository.preferences.value.defaultPlayerPackage).isEqualTo(VLC.packageName)
+        }
+
+    @Test
+    fun `controls appear on a key and hide after 5 s`() =
+        runTest {
+            val viewModel = open(PlayRequest.Movie(1, PlayStart.BEGINNING))
+            viewModel.onEvent(PlayerEvent.KeyPressed)
+            runCurrent()
+            assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.Controls)
+            advanceTimeBy(4_000)
+            viewModel.onEvent(PlayerEvent.KeyPressed)
+            advanceTimeBy(4_000)
+            assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.Controls)
+            advanceTimeBy(1_100)
+            assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.None)
+        }
+
+    @Test
+    fun `Back closes a settings list, then the panel, then leaves`() =
+        runTest {
+            val viewModel = open(PlayRequest.Movie(1, PlayStart.BEGINNING))
+            viewModel.onEvent(PlayerEvent.OpenSettings(SettingsSection.SPEED))
+            viewModel.onEvent(PlayerEvent.Back)
+            runCurrent()
+            assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.Settings(null))
+            viewModel.onEvent(PlayerEvent.Back)
+            runCurrent()
+            assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.None)
+            viewModel.onEvent(PlayerEvent.Back)
+            runCurrent()
+            assertThat(viewModel.uiState.value.exit).isTrue()
+            assertThat(engine.stopped).isEqualTo(1)
+        }
+}

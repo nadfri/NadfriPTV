@@ -13,10 +13,13 @@ import io.github.nadfri.nadfriptv.core.model.UserPreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 
-/** Only the session matters to the screens beyond Home, Live and Guide. */
+/** The session, and live categories and channels for the screens that zap (the player). */
 class FakeBrowseRepository : BrowseRepository {
     override val session = MutableStateFlow<BrowseSession?>(null)
+    val liveCategories = MutableStateFlow<List<Category>>(emptyList())
+    val liveChannels = MutableStateFlow<List<Channel>>(emptyList())
 
     fun signIn(playlistId: Long = PLAYLIST_ID, preferences: UserPreferences = UserPreferences()) {
         session.value = BrowseSession(Playlist(playlistId, "Maison", PlaylistKind.XTREAM, lastSyncAt = 1), preferences)
@@ -24,11 +27,12 @@ class FakeBrowseRepository : BrowseRepository {
 
     override fun home(playlistId: Long, rowSize: Int): Flow<HomeContent> = flowOf(HomeContent())
 
-    override fun liveCategories(playlistId: Long): Flow<List<Category>> = flowOf(emptyList())
+    override fun liveCategories(playlistId: Long): Flow<List<Category>> = liveCategories
 
     override fun liveCategorySettings(playlistId: Long): Flow<CategorySettings> = flowOf(CategorySettings())
 
-    override fun channels(playlistId: Long, categoryRemoteIds: List<String>): Flow<List<Channel>> = flowOf(emptyList())
+    override fun channels(playlistId: Long, categoryRemoteIds: List<String>): Flow<List<Channel>> =
+        liveChannels.map { list -> list.filter { it.categoryRemoteId in categoryRemoteIds } }
 
     override fun guide(playlistId: Long, epgChannelIds: List<String>, from: Long, to: Long): Flow<List<EpgProgram>> =
         flowOf(emptyList())

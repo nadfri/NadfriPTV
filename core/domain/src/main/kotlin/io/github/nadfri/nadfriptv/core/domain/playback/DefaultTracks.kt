@@ -1,5 +1,6 @@
 package io.github.nadfri.nadfriptv.core.domain.playback
 
+import io.github.nadfri.nadfriptv.core.model.TrackChoice
 import java.util.Locale
 
 /** An audio or subtitle track as the player lists it. */
@@ -9,7 +10,7 @@ data class MediaTrack(val id: String, val language: String?)
 data class TrackSelection(val audio: MediaTrack?, val subtitles: MediaTrack?)
 
 /** What the user picked by hand for a content, remembered and applied first (SPEC-UX § 5). */
-data class RememberedTracks(val audioLanguage: String?, val subtitleLanguage: String?, val subtitlesOff: Boolean)
+typealias RememberedTracks = TrackChoice
 
 /**
  * Default audio and subtitles (SPEC-UX § 5, « Langues par défaut »):

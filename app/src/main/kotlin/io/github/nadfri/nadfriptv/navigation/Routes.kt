@@ -1,6 +1,7 @@
 package io.github.nadfri.nadfriptv.navigation
 
 import androidx.navigation3.runtime.NavKey
+import io.github.nadfri.nadfriptv.core.model.PlayStart
 import kotlinx.serialization.Serializable
 
 /** Typed routes of the app. Features never see each other: only :app knows them all. */
@@ -34,10 +35,22 @@ data class MovieSheetRoute(val movieId: Long) : NavKey
 @Serializable
 data class SeriesSheetRoute(val seriesId: Long) : NavKey
 
-/** A place not built yet: a rail tab, or what a card opens (sheet, player). */
+/** The player, full screen: a movie, an episode of [seriesId], or a live channel. */
+@Serializable
+data class PlayerRoute(
+    val kind: PlayKind,
+    val id: Long,
+    val seriesId: Long = 0,
+    val start: PlayStart = PlayStart.BEGINNING,
+) : NavKey
+
+@Serializable
+enum class PlayKind { MOVIE, EPISODE, CHANNEL }
+
+/** A rail tab not built yet. */
 @Serializable
 data class ComingSoonRoute(val place: Upcoming) : NavKey
 
-/** Places still to build, with the tab that shows them ([MainTab]) when they have one. */
+/** Places still to build, with the tab that shows them ([MainTab]). */
 @Serializable
-enum class Upcoming { SEARCH, SETTINGS, PLAYER }
+enum class Upcoming { SEARCH, SETTINGS }
