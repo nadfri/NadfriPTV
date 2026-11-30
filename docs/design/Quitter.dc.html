@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Quitter</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C10}
+a{color:#FFB547}a:hover{color:#FFCB7D}
+</style>
+<div style="width: 1920px; height: 1080px; position: relative; background: #0A0C10; color: #F2F4F8; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+  <div style="position: absolute; inset: 0; background: rgba(5,6,9,0.72)"></div>
+  <div role="dialog" aria-labelledby="exit-title" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 760px; padding: 56px; box-sizing: border-box; border-radius: 32px; background: #151922; display: flex; flex-direction: column; gap: 40px">
+    <h1 id="exit-title" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 48px; letter-spacing: -0.02em">Quitter NadfriPTV ?</h1>
+    <div style="display: flex; gap: 20px">
+      <button style="height: 76px; padding: 0 40px; border: 0; border-radius: 38px; background: {{accent}}; color: #1A1205; font: 700 26px Inter, sans-serif; box-shadow: 0 0 0 4px #0A0C10, 0 0 0 8px {{accent}}">Rester</button>
+      <button style="height: 76px; padding: 0 40px; border: 0; border-radius: 38px; background: rgba(255,255,255,0.12); color: #F2F4F8; font: 600 26px Inter, sans-serif">Quitter</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FFB547","options":["#FFB547","#5BC8FF","#B6F36A","#FF7AB6"]},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { accent: this.props.accent ?? '#FFB547' };
+  }
+}
+</script>
+</body>
+</html>
