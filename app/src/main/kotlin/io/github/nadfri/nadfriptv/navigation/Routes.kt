@@ -10,6 +10,19 @@ data object ConnectionRoute : NavKey
 @Serializable
 data class SyncRoute(val playlistId: Long) : NavKey
 
-/** Placeholder until the Home screen (plan step 6). */
 @Serializable
 data object HomeRoute : NavKey
+
+@Serializable
+data object LiveRoute : NavKey
+
+@Serializable
+data object GuideRoute : NavKey
+
+/** A place not built yet: a rail tab, or what a card opens (sheet, player). */
+@Serializable
+data class ComingSoonRoute(val place: Upcoming) : NavKey
+
+/** Places still to build, with the tab that shows them ([MainTab]) when they have one. */
+@Serializable
+enum class Upcoming { SEARCH, MOVIES, SERIES, MY_LIST, SETTINGS, DETAILS, PLAYER }

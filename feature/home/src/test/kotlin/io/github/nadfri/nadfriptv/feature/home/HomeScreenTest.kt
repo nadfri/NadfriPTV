@@ -1,0 +1,116 @@
+package io.github.nadfri.nadfriptv.feature.home
+
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
+import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class HomeScreenTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val hero =
+        ResumeCard(
+            HomeTarget.Episode(7, 70),
+            "Atlas",
+            EpisodeLabel(2, 4, "Brume"),
+            posterUrl = null,
+            rating = 7.9f,
+            progress = 0.6f,
+            remainingMs = 18 * 60_000L,
+            watchedAt = NOW - 25 * 60_000L,
+        )
+
+    private fun poster(id: Long, rating: Float? = null) = PosterCard(HomeTarget.Movie(id), "Film $id", null, rating)
+
+    private fun show(
+        state: HomeUiState,
+        onPlay: (HomeTarget, Boolean) -> Unit = { _, _ -> },
+        onOpen: (HomeTarget) -> Unit = {},
+        onUpdate: () -> Unit = {},
+    ) {
+        compose.setContent { NpTheme { HomeScreen(state, onUpdate, onOpen, onPlay) } }
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    private fun press(key: Key) = compose.onRoot().performKeyInput { pressKey(key) }
+
+    @Test
+    fun opensOnResumeThenTheRowsAreReachedWithDown() {
+        var played: Pair<HomeTarget, Boolean>? = null
+        var opened: HomeTarget? = null
+        show(
+            HomeUiState(
+                loading = false,
+                lastSyncAt = NOW - 3 * 3_600_000L,
+                now = NOW,
+                resume = listOf(hero),
+                newest = listOf(poster(1), poster(2, rating = 7.44f)),
+            ),
+            onPlay = { target, fromStart -> played = target to fromStart },
+            onOpen = { opened = it },
+        )
+
+        compose.onNodeWithText("Mis à jour il y a 3 h").assertExists()
+        compose.onNodeWithText("Dernier regardé · il y a 25 min").assertExists()
+        compose.onNodeWithText("Saison 2 · Épisode 4 « Brume »").assertExists()
+        compose.onNodeWithText("Il reste 18 min").assertExists()
+        compose.onNodeWithText("7,4").assertExists()
+        compose.onNodeWithText("Reprendre").assertIsFocused()
+        press(Key.DirectionCenter)
+        assertThat(played).isEqualTo(HomeTarget.Episode(7, 70) to false)
+
+        // Down goes to the card right under the button, the second one (the poster takes the left).
+        press(Key.DirectionDown)
+        press(Key.DirectionCenter)
+        assertThat(opened).isEqualTo(HomeTarget.Movie(2))
+    }
+
+    @Test
+    fun withoutHistoryTheFirstNewTitleHasTheFocus() {
+        show(HomeUiState(loading = false, now = NOW, newest = listOf(poster(1)), topRated = listOf(poster(2, 9f))))
+
+        compose.onNodeWithText("Film 1").assertIsFocused()
+        compose.onNodeWithText("Nouveautés").assertExists()
+        compose.onNodeWithText("Les mieux notés").assertExists()
+    }
+
+    @Test
+    fun updateLineShowsTheSyncAndHidesTheButtonWhileItRuns() {
+        var updates = 0
+        show(HomeUiState(loading = false, lastSyncAt = null, now = NOW), onUpdate = { updates++ })
+        compose.onNodeWithText("Pas encore mis à jour").assertExists()
+        compose.onNodeWithText("Mettre à jour").performKeyInputOk()
+        assertThat(updates).isEqualTo(1)
+        compose.onNodeWithText("Aucun film", substring = true).assertExists()
+    }
+
+    @Test
+    fun updatingHidesTheButton() {
+        show(HomeUiState(loading = false, now = NOW, updating = true))
+        compose.onNodeWithText("Mise à jour en cours…").assertExists()
+        compose.onNodeWithText("Mettre à jour").assertDoesNotExist()
+    }
+
+    private fun SemanticsNodeInteraction.performKeyInputOk() {
+        requestFocus()
+        press(Key.DirectionCenter)
+    }
+
+    private companion object {
+        const val NOW = 100_000_000L
+    }
+}

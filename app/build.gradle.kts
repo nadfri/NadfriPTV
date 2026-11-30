@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.nadfriptv.android.compose)
     alias(libs.plugins.nadfriptv.hilt)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.androidx.baselineprofile)
 }
 
 android {
@@ -29,12 +30,28 @@ android {
     }
 }
 
+// The Baseline Profile plugin adds a non-minified copy of release to record the profile; sign it like
+// the benchmark build so it installs over it on the emulator.
+android.buildTypes.matching { it.name == "nonMinifiedRelease" }.configureEach {
+    signingConfig = android.signingConfigs.getByName("debug")
+}
+
+baselineProfile {
+    // Profiles are recorded by hand on the TV emulator (see docs/PLAN.md), never during a normal build.
+    automaticGenerationDuringBuild = false
+    // One profile for every build type, benchmark included.
+    mergeIntoMain = true
+}
+
 dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.core.data)
     implementation(projects.core.datastore)
     implementation(projects.core.common)
     implementation(projects.feature.onboarding)
+    implementation(projects.feature.home)
+    implementation(projects.feature.live)
+    implementation(projects.feature.epg)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
@@ -44,6 +61,10 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.profileinstaller)
+    baselineProfile(projects.benchmark)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+    implementation(libs.okhttp)
 }
 
 dependencies {

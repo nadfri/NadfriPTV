@@ -9,8 +9,11 @@ import okhttp3.Response
 import okio.BufferedSource
 import okio.ByteString.Companion.decodeHex
 import java.io.IOException
+import java.io.InputStream
+import java.util.zip.GZIPInputStream
 
 private val UTF8_BOM = "efbbbf".decodeHex()
+private val GZIP_MAGIC = "1f8b".decodeHex()
 
 /** Blocking GET (call it on the IO dispatcher). The caller closes the returned response. */
 internal fun OkHttpClient.open(url: HttpUrl): Response {
@@ -53,3 +56,7 @@ internal fun BufferedSource.startsWithJsonArray(): Boolean {
     }
     return false
 }
+
+/** The body as a stream, unzipped when the server sent a `.gz` file without saying so (common for guides). */
+internal fun BufferedSource.unzippedStream(): InputStream =
+    if (rangeEquals(0, GZIP_MAGIC)) GZIPInputStream(inputStream()) else inputStream()

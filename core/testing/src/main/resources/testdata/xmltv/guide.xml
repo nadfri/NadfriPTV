@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE tv SYSTEM "xmltv.dtd">
+<tv generator-info-name="example.test">
+  <channel id="ch1.fr"><display-name>Chaîne 1</display-name></channel>
+  <programme start="20261130180000 +0100" stop="20261130190000 +0100" channel="ch1.fr">
+    <title lang="fr">Le Journal &amp; la météo</title>
+    <title lang="en">News</title>
+    <desc lang="fr"><![CDATA[Toute l'actualité.]]></desc>
+    <category lang="fr">Info</category>
+  </programme>
+  <programme start="20261130190000 +0100" stop="20261130200000 +0100" channel="ch1.fr">
+    <title>Série du soir</title>
+  </programme>
+  <programme start="20261130180000 +0100" stop="20261130190000 +0100" channel="unknown.uk">
+    <title>Not in the playlist</title>
+  </programme>
+  <programme start="broken" stop="20261130190000 +0100" channel="ch1.fr"><title>Bad date</title></programme>
+  <programme start="20261130200000 +0100" stop="20261130210000 +0100" channel="ch1.fr"><desc>No title</desc></programme>
+</tv>

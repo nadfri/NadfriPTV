@@ -11,13 +11,16 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.nadfri.nadfriptv.core.common.AppDispatchers
 import io.github.nadfri.nadfriptv.core.common.Clock
+import io.github.nadfri.nadfriptv.core.data.repository.BrowseRepository
 import io.github.nadfri.nadfriptv.core.data.repository.CheckedPlaylistConnector
 import io.github.nadfri.nadfriptv.core.data.repository.PlaylistConnector
 import io.github.nadfri.nadfriptv.core.data.repository.PlaylistRepository
+import io.github.nadfri.nadfriptv.core.data.repository.RoomBrowseRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomPlaylistRepository
 import io.github.nadfri.nadfriptv.core.data.sync.PlaylistFileOpener
 import io.github.nadfri.nadfriptv.core.data.work.CatalogSyncController
 import io.github.nadfri.nadfriptv.core.data.work.CatalogSyncScheduler
+import io.github.nadfri.nadfriptv.core.data.work.GuideRefresher
 import io.github.nadfri.nadfriptv.core.data.work.WorkManagerSyncController
 import kotlinx.coroutines.Dispatchers
 import java.io.FileNotFoundException
@@ -65,8 +68,14 @@ internal interface DataBindings {
     fun syncScheduler(impl: WorkManagerSyncController): CatalogSyncScheduler
 
     @Binds
+    fun guideRefresher(impl: WorkManagerSyncController): GuideRefresher
+
+    @Binds
     fun connector(impl: CheckedPlaylistConnector): PlaylistConnector
 
     @Binds
     fun playlists(impl: RoomPlaylistRepository): PlaylistRepository
+
+    @Binds
+    fun browse(impl: RoomBrowseRepository): BrowseRepository
 }

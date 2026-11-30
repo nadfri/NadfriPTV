@@ -1,0 +1,37 @@
+package io.github.nadfri.nadfriptv.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import io.github.nadfri.nadfriptv.R
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpNavItem
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpNavigationScaffold
+
+/** A main screen with the navigation rail on its left. */
+@Composable
+internal fun MainShell(
+    selected: MainTab,
+    onSelect: (MainTab) -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val labels = MainTab.entries.map { stringResource(it.label) }
+    val items =
+        remember(labels) {
+            MainTab.entries.mapIndexed {
+                index,
+                tab,
+                ->
+                NpNavItem(tab.name, labels[index], tab.icon)
+            }
+        }
+    NpNavigationScaffold(
+        items = items,
+        selectedId = selected.name,
+        onSelect = { item -> onSelect(MainTab.valueOf(item.id)) },
+        appName = stringResource(R.string.app_name),
+        modifier = modifier,
+        content = content,
+    )
+}

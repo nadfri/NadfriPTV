@@ -43,7 +43,10 @@ class StartViewModel
                         playlist.lastSyncAt == null -> SyncRoute(playlist.id)
                         else -> HomeRoute
                     }
-                if (playlist?.lastSyncAt != null) scheduler.onAppStart(playlist, prefs.catalogUpdate, clock.now())
+                if (playlist?.lastSyncAt != null) {
+                    scheduler.onAppStart(playlist, prefs.catalogUpdate, clock.now())
+                    scheduler.onAppStartGuide(playlist, prefs.guideUpdate)
+                }
             }
         }
     }

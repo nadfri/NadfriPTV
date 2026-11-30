@@ -1,0 +1,58 @@
+package io.github.nadfri.nadfriptv.core.data.repository
+
+import io.github.nadfri.nadfriptv.core.database.dao.EpisodeDao
+import io.github.nadfri.nadfriptv.core.database.dao.MovieDao
+import io.github.nadfri.nadfriptv.core.database.dao.PlaybackPositionDao
+import io.github.nadfri.nadfriptv.core.database.dao.SeriesDao
+import io.github.nadfri.nadfriptv.core.model.ContentType
+import io.github.nadfri.nadfriptv.core.model.HistoryEntry
+import io.github.nadfri.nadfriptv.core.model.PlaybackPosition
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+
+/**
+ * What the user played lately, with the movie or episode it refers to. The rules (what counts as
+ * « in progress », the order) stay in `core:domain`; this only joins positions to the catalogue.
+ */
+class WatchHistoryRepository
+    @Inject
+    internal constructor(
+        private val positions: PlaybackPositionDao,
+        private val movies: MovieDao,
+        private val series: SeriesDao,
+        private val episodes: EpisodeDao,
+    ) {
+        /**
+         * The [scan] latest positions of the playlist, latest first. An episode's position is stored
+         * as [ContentType.SERIES] with the episode id. Positions whose content left the catalogue
+         * (removed by the provider) are skipped.
+         */
+        fun recent(playlistId: Long, scan: Int = DEFAULT_SCAN): Flow<List<HistoryEntry>> =
+            positions.observeRecent(scan).map { list ->
+                list.mapNotNull { entity ->
+                    val position = entity.toModel()
+                    when (position.contentType) {
+                        ContentType.MOVIE ->
+                            movies.get(position.contentId)?.takeIf { it.playlistId == playlistId }?.let {
+                                HistoryEntry.MovieEntry(it.toModel(), position)
+                            }
+                        ContentType.SERIES -> episodeEntry(playlistId, position)
+                        ContentType.LIVE -> null
+                    }
+                }
+            }
+
+        private suspend fun episodeEntry(
+            playlistId: Long,
+            position: PlaybackPosition,
+        ): HistoryEntry.EpisodeEntry? {
+            val episode = episodes.get(position.contentId) ?: return null
+            val show = series.get(episode.seriesId)?.takeIf { it.playlistId == playlistId }
+            return show?.let { HistoryEntry.EpisodeEntry(it.toModel(), episode.toModel(), position) }
+        }
+
+        private companion object {
+            const val DEFAULT_SCAN = 100
+        }
+    }

@@ -37,6 +37,15 @@ interface SeriesDao : CatalogTableDao<SeriesEntity>, SearchIndexDao {
     )
     fun observeByCategory(playlistId: Long, categoryRemoteId: String): Flow<List<SeriesEntity>>
 
+    @Query("SELECT * FROM series WHERE playlistId = :playlistId ORDER BY lastModifiedAt DESC, id DESC LIMIT :limit")
+    fun observeRecentlyUpdated(playlistId: Long, limit: Int): Flow<List<SeriesEntity>>
+
+    @Query(
+        """SELECT * FROM series WHERE playlistId = :playlistId AND rating > 0
+        ORDER BY rating DESC, lastModifiedAt DESC, id DESC LIMIT :limit""",
+    )
+    fun observeTopRated(playlistId: Long, limit: Int): Flow<List<SeriesEntity>>
+
     @Query("SELECT * FROM series WHERE id = :id")
     suspend fun get(id: Long): SeriesEntity?
 

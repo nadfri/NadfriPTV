@@ -1,0 +1,119 @@
+package io.github.nadfri.nadfriptv.feature.home
+
+import app.cash.turbine.test
+import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.data.repository.BrowseSession
+import io.github.nadfri.nadfriptv.core.data.repository.HomeContent
+import io.github.nadfri.nadfriptv.core.data.sync.SyncError
+import io.github.nadfri.nadfriptv.core.data.sync.SyncProgress
+import io.github.nadfri.nadfriptv.core.data.work.SyncStatus
+import io.github.nadfri.nadfriptv.core.model.ContentType
+import io.github.nadfri.nadfriptv.core.model.Episode
+import io.github.nadfri.nadfriptv.core.model.HistoryEntry
+import io.github.nadfri.nadfriptv.core.model.Movie
+import io.github.nadfri.nadfriptv.core.model.PlaybackPosition
+import io.github.nadfri.nadfriptv.core.model.Playlist
+import io.github.nadfri.nadfriptv.core.model.PlaylistKind
+import io.github.nadfri.nadfriptv.core.model.Series
+import io.github.nadfri.nadfriptv.core.model.StreamLocator
+import io.github.nadfri.nadfriptv.core.model.UserPreferences
+import io.github.nadfri.nadfriptv.core.testing.MainDispatcherRule
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import org.junit.Rule
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class HomeViewModelTest {
+    @get:Rule
+    val main = MainDispatcherRule()
+
+    private val salon = Playlist(id = 3, name = "Salon", kind = PlaylistKind.XTREAM, lastSyncAt = 1_000)
+    private val browse = FakeBrowse()
+    private val sync = FakeSync()
+
+    private fun viewModel() = HomeViewModel(browse, sync) { NOW }
+
+    private fun movie(id: Long, rating: Float? = null) =
+        Movie(id, 3, "Film $id", null, "http://example.test/$id.jpg", rating, null, id, StreamLocator.Direct("x"))
+
+    @Test
+    fun `without an active playlist the screen is empty, not loading`() =
+        runTest {
+            viewModel().uiState.test {
+                assertThat(awaitItem().loading).isTrue()
+                val state = awaitItem()
+                assertThat(state.loading).isFalse()
+                assertThat(state.isEmpty).isTrue()
+            }
+        }
+
+    @Test
+    fun `rows come from the active playlist, the hero is the latest resumable item`() =
+        runTest {
+            browse.session.value = BrowseSession(salon, UserPreferences(activePlaylistId = 3))
+            val series = Series(7, 3, "Atlas", null, null, 7.9f, null, 5)
+            val episode = Episode(70, 7, season = 2, number = 4, "Brume", 3_000, null, StreamLocator.Direct("x"))
+            browse.home.value =
+                HomeContent(
+                    history =
+                        listOf(
+                            HistoryEntry.EpisodeEntry(
+                                series,
+                                episode,
+                                PlaybackPosition(ContentType.SERIES, 70, 1_920_000, 3_000_000, updatedAt = NOW - 1),
+                            ),
+                            HistoryEntry.MovieEntry(
+                                movie(1),
+                                PlaybackPosition(ContentType.MOVIE, 1, 5_000, 6_000_000, updatedAt = NOW - 2),
+                            ),
+                        ),
+                    newMovies = listOf(movie(1), movie(2)),
+                    topMovies = listOf(movie(2, rating = 8.5f), movie(1, rating = 0f)),
+                )
+
+            viewModel().uiState.test {
+                skipItems(1)
+                val state = awaitItem()
+                assertThat(state.lastSyncAt).isEqualTo(1_000)
+                assertThat(state.now).isEqualTo(NOW)
+                val hero = state.resume.single()
+                assertThat(hero.target).isEqualTo(HomeTarget.Episode(seriesId = 7, episodeId = 70))
+                assertThat(hero.episode).isEqualTo(EpisodeLabel(2, 4, "Brume"))
+                assertThat(hero.remainingMs).isEqualTo(1_080_000)
+                assertThat(hero.progress).isWithin(0.001f).of(0.64f)
+                assertThat(state.newest.map { it.target }).containsExactly(HomeTarget.Movie(2), HomeTarget.Movie(1))
+                assertThat(state.topRated.single().rating).isEqualTo(8.5f)
+            }
+            assertThat(browse.homeRequests).containsExactly(3L to ROW_SIZE)
+        }
+
+    @Test
+    fun `update now syncs the active playlist and the line follows the sync`() =
+        runTest {
+            browse.session.value = BrowseSession(salon, UserPreferences(activePlaylistId = 3))
+            val viewModel = viewModel()
+
+            viewModel.uiState.test {
+                skipItems(1)
+                assertThat(awaitItem().updating).isFalse()
+
+                viewModel.onUpdateNow()
+                advanceUntilIdle()
+                assertThat(sync.started.map { it.id }).containsExactly(3L)
+
+                sync.status.value = SyncStatus.Running(SyncProgress())
+                assertThat(awaitItem().updating).isTrue()
+
+                sync.status.value = SyncStatus.Failed(SyncError.SERVER_UNREACHABLE, SyncProgress())
+                val failed = awaitItem()
+                assertThat(failed.updating).isFalse()
+                assertThat(failed.updateFailed).isTrue()
+            }
+        }
+
+    private companion object {
+        const val NOW = 10_000_000L
+    }
+}

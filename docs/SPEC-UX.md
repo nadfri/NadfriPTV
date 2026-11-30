@@ -121,3 +121,14 @@ Détection : à chaque mise à jour, comparer les identifiants d'épisodes enreg
 - Paramètre « qualité préférée » ; à la lecture, on prend la préférée, sinon la meilleure disponible ;
   le choix reste modifiable dans Réglages › Qualité.
 - Catégories : renommer, masquer, réordonner (Live, Films et Séries séparément).
+
+## 9. Notes, nouveautés et tri (films et séries)
+
+Décidé avec le propriétaire le 2026-11-30.
+
+- **Badge de note** sur chaque affiche de film et de série : note du fournisseur sur 10, une décimale
+  (« 7,8 »), dans un coin de l'affiche. Pas de badge quand le fournisseur ne donne pas de note (ou une note à 0).
+- **Accueil** : rangée « Nouveautés » (films par date d'ajout, séries par dernière mise à jour) et rangée
+  « Les mieux notés ». Les fournisseurs ne donnent aucune audience : l'app n'affiche jamais « les plus regardés ».
+- **Tri** des grilles Films et Séries : **Plus récents** (par défaut), **Mieux notés**, **A → Z**.
+  Les éléments sans date ou sans note passent en fin de liste. Le tri choisi est mémorisé.

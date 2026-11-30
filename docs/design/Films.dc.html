@@ -41,9 +41,11 @@ a{color:#FFB547}a:hover{color:#FFCB7D}
               <button role="radio" aria-checked="{{q.sel}}" style="height: 46px; padding: 0 16px; border: 0; border-radius: 23px; background: {{q.bg}}; color: {{q.fg}}; font: 700 19px Inter, sans-serif">{{q.name}}</button>
             </sc-for>
           </div>
-          <button style="height: 56px; padding: 0 22px; border: 0; border-radius: 28px; background: #12151C; color: #D5D9E0; font: 600 21px Inter, sans-serif; display: inline-flex; align-items: center; gap: 10px">Ajout récent
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
-          </button>
+          <div role="radiogroup" aria-label="Trier par" style="display: flex; gap: 6px; background: #12151C; border-radius: 28px; padding: 5px">
+            <sc-for list="{{sorts}}" as="t" hint-placeholder-count="3">
+              <button role="radio" aria-checked="{{t.sel}}" style="height: 46px; padding: 0 18px; border: 0; border-radius: 23px; background: {{t.bg}}; color: {{t.fg}}; font: 700 19px Inter, sans-serif">{{t.name}}</button>
+            </sc-for>
+          </div>
         </div>
       </header>
 
@@ -58,6 +60,9 @@ a{color:#FFB547}a:hover{color:#FFCB7D}
                   <span style="height: 30px; padding: 0 8px; border-radius: 7px; background: rgba(10,12,16,0.75); font-size: 16px; font-weight: 800; display: inline-flex; align-items: center; color: {{b.fg}}">{{b.name}}</span>
                 </sc-for>
               </span>
+<sc-if value="{{p.hasRating}}" hint-placeholder-val="{{ false }}">
+                <span role="img" aria-label="Note {{p.rating}} sur 10" style="position: absolute; right: 12px; top: 12px; height: 34px; padding: 0 10px; border-radius: 8px; background: rgba(10,12,16,0.8); color: #F2F4F8; font-size: 19px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px">{{p.rating}}</span>
+              </sc-if>
               <sc-if value="{{p.pct}}" hint-placeholder-val="{{ false }}">
                 <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: rgba(0,0,0,0.45)"><div style="height: 8px; width: {{p.pct}}%; background: {{accentRef}}"></div></div>
               </sc-if>
@@ -90,14 +95,16 @@ class Component extends DCLogic {
     }));
     const tones = ['#5C2E2E', '#2A3B5C', '#2F4A3A', '#4A3560', '#5A4A22', '#22474F', '#3E3E48', '#6A3A1F'];
     const items = [
-      ['Ligne de fuite', '2025 · 2 h 04', ['FHD', '4K'], 38], ['Silence radio', '2023 · 1 h 52', ['HD', 'FHD'], 0], ['Point de bascule', '2025 · 1 h 58', ['4K'], 0],
-      ['Contre-jour', '2025 · 1 h 41', ['FHD'], 0], ['Haute Tension', '2022 · 1 h 47', ['HD'], 0],
-      ['Nuit blanche', '2024 · 1 h 39', ['FHD', '4K'], 0], ['Le Témoin', '2023 · 2 h 10', ['HD', 'FHD'], 0], ['Double Fond', '2025 · 1 h 55', ['FHD'], 0],
-      ['Angle mort', '2024 · 1 h 44', ['SD', 'HD'], 0], ['L\'Inconnue', '2022 · 1 h 50', ['FHD'], 0]
+      ['Ligne de fuite', '2025 · 2 h 04', ['FHD', '4K'], 38, 7.4], ['Silence radio', '2023 · 1 h 52', ['HD', 'FHD'], 0, 6.8], ['Point de bascule', '2025 · 1 h 58', ['4K'], 0, 8.1],
+      ['Contre-jour', '2025 · 1 h 41', ['FHD'], 0, 6.2], ['Haute Tension', '2022 · 1 h 47', ['HD'], 0, 5.9],
+      ['Nuit blanche', '2024 · 1 h 39', ['FHD', '4K'], 0, 0], ['Le Témoin', '2023 · 2 h 10', ['HD', 'FHD'], 0, 7.0], ['Double Fond', '2025 · 1 h 55', ['FHD'], 0, 6.5],
+      ['Angle mort', '2024 · 1 h 44', ['SD', 'HD'], 0, 0], ['L\'Inconnue', '2022 · 1 h 50', ['FHD'], 0, 7.7]
     ];
     const F = 1;
-    const posters = items.map(([title, meta, q, pct], i) => ({
+    const posters = items.map(([title, meta, q, pct, rate], i) => ({
       title, meta, pct,
+      hasRating: rate > 0,
+      rating: rate > 0 ? rate.toFixed(1).replace('.', ',') : '',
       q: q.map((n, j) => ({ name: n, fg: j === q.length - 1 ? '#F2F4F8' : '#A9B0BE' })),
       tone: tones[i % tones.length],
       scale: i === F ? 'scale(1.06)' : 'none',
@@ -107,7 +114,13 @@ class Component extends DCLogic {
       metaFg: i === F ? '#F2F4F8' : '#7C8494',
       metaW: i === F ? '600' : '500'
     }));
-    return { accent, accentRef: accent, cats, quals, posters };
+    const SORT = 'Plus récents';
+    const sorts = ['Plus récents', 'Mieux notés', 'A → Z'].map((name) => ({
+      name, sel: name === SORT ? 'true' : 'false',
+      bg: name === SORT ? '#F2F4F8' : 'transparent',
+      fg: name === SORT ? '#0A0C10' : '#A9B0BE'
+    }));
+    return { accent, accentRef: accent, cats, quals, sorts, posters };
   }
 }
 </script>

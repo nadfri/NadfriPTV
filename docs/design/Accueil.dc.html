@@ -68,6 +68,9 @@ a{color:#FFB547}a:hover{color:#FFCB7D}
               <sc-if value="{{c.isNew}}" hint-placeholder-val="{{ false }}">
                 <span style="position: absolute; left: 14px; top: 14px; height: 34px; padding: 0 12px; border-radius: 17px; background: {{accentRef}}; color: #1A1205; font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #1A1205"></span>{{c.newLabel}}</span>
               </sc-if>
+<sc-if value="{{c.hasRating}}" hint-placeholder-val="{{ false }}">
+                <span role="img" aria-label="Note {{c.rating}} sur 10" style="position: absolute; right: 12px; top: 12px; height: 34px; padding: 0 10px; border-radius: 8px; background: rgba(10,12,16,0.8); color: #F2F4F8; font-size: 19px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px">{{c.rating}}</span>
+              </sc-if>
               <span style="position: absolute; left: 20px; bottom: 24px; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -0.02em">{{c.title}}</span>
               <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: rgba(0,0,0,0.45)"><div style="height: 8px; width: {{c.pct}}%; background: {{accentRef}}"></div></div>
             </div>
@@ -95,10 +98,10 @@ class Component extends DCLogic {
       accent,
       accentRef: accent,
       resume: [
-        { title: 'Atlas', meta: 'S1 É6 · 31 min restantes', when: 'Il y a 2 h', pct: 22, tone: '#4A3560', isNew: true, newLabel: '3 nouveaux épisodes', href: 'Serie.dc.html' },
-        { title: 'Ligne de fuite', meta: 'Film · 1 h 16 restante', when: 'Hier', pct: 38, tone: '#5C2E2E', isNew: false, newLabel: '', href: 'Reprise.dc.html' },
-        { title: 'Basse Fréquence', meta: 'S3 É1 · 44 min restantes', when: 'Mar.', pct: 12, tone: '#2A3B5C', isNew: true, newLabel: 'Saison 4 disponible', href: 'Serie.dc.html' },
-        { title: 'Le Dernier Phare', meta: 'Film · 9 min restantes', when: '18 nov.', pct: 91, tone: '#5A4A22', isNew: false, newLabel: '', href: 'Reprise.dc.html' }
+        { title: 'Atlas', hasRating: true, rating: '7,9', meta: 'S1 É6 · 31 min restantes', when: 'Il y a 2 h', pct: 22, tone: '#4A3560', isNew: true, newLabel: '3 nouveaux épisodes', href: 'Serie.dc.html' },
+        { title: 'Ligne de fuite', hasRating: true, rating: '7,4', meta: 'Film · 1 h 16 restante', when: 'Hier', pct: 38, tone: '#5C2E2E', isNew: false, newLabel: '', href: 'Reprise.dc.html' },
+        { title: 'Basse Fréquence', hasRating: true, rating: '8,3', meta: 'S3 É1 · 44 min restantes', when: 'Mar.', pct: 12, tone: '#2A3B5C', isNew: true, newLabel: 'Saison 4 disponible', href: 'Serie.dc.html' },
+        { title: 'Le Dernier Phare', hasRating: false, rating: '', meta: 'Film · 9 min restantes', when: '18 nov.', pct: 91, tone: '#5A4A22', isNew: false, newLabel: '', href: 'Reprise.dc.html' }
       ]
     };
   }

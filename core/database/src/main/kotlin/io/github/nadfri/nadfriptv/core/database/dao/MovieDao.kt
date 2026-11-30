@@ -40,6 +40,12 @@ interface MovieDao : CatalogTableDao<MovieEntity>, SearchIndexDao {
     @Query("SELECT * FROM movies WHERE playlistId = :playlistId ORDER BY addedAt DESC, id DESC LIMIT :limit")
     fun observeRecentlyAdded(playlistId: Long, limit: Int): Flow<List<MovieEntity>>
 
+    @Query(
+        """SELECT * FROM movies WHERE playlistId = :playlistId AND rating > 0
+        ORDER BY rating DESC, addedAt DESC, id DESC LIMIT :limit""",
+    )
+    fun observeTopRated(playlistId: Long, limit: Int): Flow<List<MovieEntity>>
+
     @Query("SELECT * FROM movies WHERE id = :id")
     suspend fun get(id: Long): MovieEntity?
 

@@ -19,7 +19,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.tv.material3.MaterialTheme
@@ -37,6 +39,8 @@ import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
  *
  * @param badge optional pill on the poster, e.g. « 3 nouveaux épisodes ».
  * @param progress resume progress in 0..1, shown as a bar at the bottom of the poster.
+ * @param rating provider rating already formatted (« 7,4 »), shown top right (SPEC-UX § 9).
+ * @param format [NpCardFormat.Wide] (16:9) for « Continuer à regarder », posters elsewhere.
  * @param poster the image slot (Coil arrives in plan step 7); empty = neutral surface.
  */
 @Composable
@@ -47,6 +51,8 @@ fun NpCard(
     subtitle: String? = null,
     badge: String? = null,
     progress: Float? = null,
+    rating: String? = null,
+    format: NpCardFormat = NpCardFormat.Poster,
     poster: @Composable BoxScope.() -> Unit = {},
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -55,13 +61,13 @@ fun NpCard(
     Column(
         modifier =
             modifier
-                .width(NpDimens.PosterWidth)
+                .width(format.width)
                 .zIndex(if (focused) 1f else 0f)
                 .scaleFrom(animateFocusScale(focused))
                 .npClickable(interaction, Role.Button, onClick),
         verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceS),
     ) {
-        PosterBox(focused = focused, badge = badge, progress = progress, poster = poster)
+        PosterBox(focused, format, PosterDecor(badge, rating, progress), poster)
         CardTexts(title = title, subtitle = subtitle)
     }
 }
@@ -69,27 +75,50 @@ fun NpCard(
 @Composable
 private fun PosterBox(
     focused: Boolean,
-    badge: String?,
-    progress: Float?,
+    format: NpCardFormat,
+    decor: PosterDecor,
     poster: @Composable BoxScope.() -> Unit,
 ) {
     val colors = NpTheme.colors
     Box(
         modifier =
             Modifier
-                .size(NpDimens.PosterWidth, NpDimens.PosterHeight)
+                .size(format.width, format.height)
                 .npFocusRing(focused, NpDimens.MediumShape, colors.accent)
                 .clip(NpDimens.MediumShape)
                 .background(colors.surface2),
     ) {
         poster()
-        if (badge != null) {
-            NpPill(text = badge, modifier = Modifier.align(Alignment.TopStart).padding(NpDimens.SpaceS))
-        }
-        if (progress != null) {
-            ProgressBar(progress, Modifier.align(Alignment.BottomStart))
-        }
+        decor.badge?.let { NpPill(text = it, modifier = Modifier.align(Alignment.TopStart).padding(NpDimens.SpaceS)) }
+        decor.rating?.let { RatingBadge(it, Modifier.align(Alignment.TopEnd).padding(NpDimens.SpaceS - 2.dp)) }
+        decor.progress?.let { ProgressBar(it, Modifier.align(Alignment.BottomStart)) }
     }
+}
+
+/** Shape of a card: a 2:3 poster (films, series) or a 16:9 still (« Continuer à regarder »). */
+enum class NpCardFormat(val width: Dp, val height: Dp) {
+    Poster(NpDimens.PosterWidth, NpDimens.PosterHeight),
+    Wide(NpDimens.WideCardWidth, NpDimens.WideCardHeight),
+}
+
+private class PosterDecor(val badge: String?, val rating: String?, val progress: Float?)
+
+/** Rating on a dark chip, no icon (validated on the mockup). */
+@Composable
+private fun RatingBadge(
+    rating: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text = rating,
+        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+        color = NpTheme.colors.textPrimary,
+        maxLines = 1,
+        modifier =
+            modifier
+                .background(NpTheme.colors.background.copy(alpha = 0.8f), NpDimens.SmallShape)
+                .padding(horizontal = 5.dp, vertical = 2.dp),
+    )
 }
 
 @Composable

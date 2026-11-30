@@ -4,6 +4,7 @@ import io.github.nadfri.nadfriptv.buildlogic.library
 import io.github.nadfri.nadfriptv.buildlogic.pluginId
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import com.android.build.api.dsl.CommonExtension
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
 
@@ -14,6 +15,10 @@ class AndroidRoomConventionPlugin : Plugin<Project> {
         pluginManager.apply(libs.pluginId("room"))
         extensions.configure<RoomExtension> {
             schemaDirectory("$projectDir/schemas")
+        }
+        // Migration tests run under Robolectric and read the exported schemas as test assets.
+        extensions.configure(CommonExtension::class.java) {
+            sourceSets.getByName("test").assets.directories.add("$projectDir/schemas")
         }
         dependencies {
             add("implementation", libs.library("room-runtime"))

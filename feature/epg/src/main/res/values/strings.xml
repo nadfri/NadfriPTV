@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_title">Guide TV</string>
+    <string name="guide_today">Aujourd\'hui</string>
+    <string name="guide_tomorrow">Demain</string>
+    <string name="guide_in_two_days">Dans 2 jours</string>
+    <string name="guide_time_range">%1$s – %2$s</string>
+    <string name="guide_channel_time">%1$s · %2$s</string>
+    <string name="guide_on_air">EN COURS</string>
+    <string name="guide_hint">OK : regarder la chaîne · ◀ ▶ au bord de la grille : changer d\'heure</string>
+    <string name="guide_no_programme">Pas de programme</string>
+    <string name="guide_empty">Aucune chaîne dans cette catégorie.</string>
+    <string name="guide_pick">Choisissez un programme pour voir son résumé.</string>
+</resources>

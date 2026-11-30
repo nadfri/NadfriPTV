@@ -17,9 +17,13 @@ puis reprendre la première case non cochée.
    ```bash
    ~/Library/Android/sdk/emulator/emulator -avd NadfriTV_API31 &
    ANDROID_SERIAL=emulator-5554 ./gradlew :app:installDebug
-   ANDROID_SERIAL=emulator-5554 ./gradlew :benchmark:connectedBenchmarkAndroidTest \
-     -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR
+   ANDROID_SERIAL=emulator-5554 ./gradlew :benchmark:connectedBenchmarkReleaseAndroidTest \
+     -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR \
+     -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true
    ```
+   Les parcours de mesure (`benchmark/…/Journeys.kt`) ajoutent eux-mêmes la playlist factice si l'app est vierge :
+   lancer d'abord le serveur Xtream factice sur le Mac (port 8085, identifiants de test `demo`), joignable depuis
+   l'émulateur en `10.0.2.2`. Sans `leaveApksInstalledAfterRun`, Gradle désinstalle l'app (et ses données) après les tests.
 5. **En fin de session, toujours** : cocher les cases faites, mettre à jour « Où en est le projet »
    (étape, branche, dernier état, prochaine action précise) et ajouter les décisions au journal en bas.
    Un agent qui arrive doit pouvoir reprendre sans relire la conversation précédente.
@@ -35,12 +39,12 @@ puis reprendre la première case non cochée.
 | | |
 |---|---|
 | **Dépôt** | https://github.com/nadfri/NadfriPTV (public) |
-| **Étape en cours** | 5 — Connexion et synchronisation : code fini, en attente de fusion |
-| **Branche** | `step-05-onboarding` → PR vers `main` en auto-merge (voir `gh pr list`) |
-| **Dernière mise à jour** | 2026-11-29 |
-| **État** | Étapes 1 à 4 fusionnées. Étape 5 : écrans Connexion et Synchronisation, navigation (Navigation 3), synchro dans WorkManager avec progression en direct, planification selon la fréquence, messages d'erreur. Parcours complet vérifié sur l'émulateur avec un serveur Xtream factice (50 000 entrées inventées). |
-| **Reste pour finir l'étape 5** | CI verte sur la PR → fusion automatique. Deux mesures reportées à l'étape 6 (voir l'étape 5 ci-dessous). |
-| **Prochaine action** | Étape 6, accueil, TV en direct et guide (`step-06-browse`). Le propriétaire peut maintenant saisir ses vrais identifiants dans l'app sur l'émulateur ; ne noter que des mesures, jamais le nom du fournisseur. |
+| **Étape en cours** | 6 — Accueil, TV en direct, guide : code fini, en attente de fusion |
+| **Branche** | `step-06-browse` → PR vers `main` en auto-merge (voir `gh pr list`) |
+| **Dernière mise à jour** | 2026-11-30 |
+| **État** | Étapes 1 à 5 fusionnées. Étape 6 : Accueil (Reprendre, Nouveautés, Les mieux notés, bouton « Mettre à jour »), TV en direct (catégories fusionnées, qualité préférée, programme en cours et suivant), Guide TV (grille par demi-heure sur 3 jours, fiche du programme), barre de navigation ; les autres onglets affichent « Bientôt disponible ». Défilement mesuré par Macrobenchmark, dans le budget. |
+| **Reste pour finir l'étape 6** | CI verte sur la PR → fusion automatique. Baseline Profile **non généré** : l'émulateur API 31 ne le permet pas sans `adb root` (voir l'étape 6). |
+| **Prochaine action** | Étape 7, films et séries (`step-07-vod`). |
 | **Points d'attention** | Un téléphone physique est souvent branché en USB : toujours cibler l'émulateur (`adb -s emulator-5554`, `ANDROID_SERIAL=emulator-5554` pour Gradle). Les mesures sur émulateur ou sur Mac sont optimistes : il faudra les refaire sur une vraie box. L'app ne réagit qu'au clavier / D-pad (pas à la souris ni au toucher) : normal sur TV, à traiter à l'étape 12. |
 
 ---
@@ -205,24 +209,45 @@ GC pendant la synchro). Piste si la vraie box confirme : threads de synchro en p
 
 ## Étape 6 — Accueil, TV en direct, guide (`step-06-browse`)
 
-- [ ] 03 Accueil : Reprendre, séries avec nouveaux épisodes, ajouts récents — en grilles verticales
-- [ ] Accueil, demande du propriétaire : **dernières nouveautés** (date d'ajout fournie par Xtream, champ `added`)
-      et **films et séries les plus regardés en ce moment**. Les fournisseurs Xtream / M3U ne donnent aucune
-      audience : à décider avec le propriétaire entre (a) les plus regardés **par l'utilisateur** (historique local),
-      (b) les mieux notés (champ `rating` Xtream), (c) une tendance publique externe (ex. TMDB : clé d'API,
-      requêtes vers un service tiers sans aucune donnée utilisateur, rapprochement des titres approximatif).
-- [ ] Reprises de l'étape 5 : synchro du guide TV (tâche séparée, quotidienne) ; Macrobenchmark de fluidité
-      pendant l'import ; mesure d'une mise à jour sans changement via le bouton « Mettre à jour »
-- [ ] 04 TV en direct : catégories à gauche, chaînes en liste, aperçu, programme en cours et suivant
-- [ ] 05 Guide TV : grille horaire (seul défilement horizontal autorisé), Paging par tranche horaire
-- [ ] Zapping haut/bas en plein écran
+- [x] 03 Accueil : Reprendre et ajouts récents, en rangées courtes (6 affiches, 7 reprises) dans une liste verticale.
+      « Séries avec nouveaux épisodes » reportée à l'étape 7 (il faut d'abord charger les épisodes des séries suivies).
+- [x] Accueil, demande du propriétaire (décidé le 2026-11-30, SPEC-UX § 9) : rangées **Nouveautés** (films par
+      date d'ajout, séries par dernière mise à jour) et **Les mieux notés** (note Xtream sur 10). Aucune audience
+      n'existe chez les fournisseurs : « les plus regardés » = les mieux notés. Nombre d'éléments par rangée : non
+      tranché, le propriétaire jugera à l'usage.
+- [x] Reprises de l'étape 5 : synchro du guide TV (XMLTV du fournisseur, tâche séparée, quotidienne) ; mise à jour
+      sans changement mesurée via le bouton « Mettre à jour ». Fluidité **pendant** l'import : non mesurée par
+      Macrobenchmark (les parcours le permettent désormais), à faire à l'étape 11.
+- [x] 04 TV en direct : catégories à gauche, chaînes en liste, aperçu, programme en cours et suivant.
+      Vidéo dans l'aperçu : étape 8.
+- [x] 05 Guide TV : grille horaire (seul défilement horizontal autorisé), fenêtre de 3 h qui avance par demi-heure,
+      3 jours. Requête par fenêtre horaire et par chaînes affichées (pas de Paging : quelques centaines de cases).
+- [ ] Zapping haut/bas en plein écran : **reporté à l'étape 8** (il faut le lecteur).
+- Reportés : guide d'une playlist M3U (`url-tvg`), retour du focus sur l'élément quitté en revenant sur un écran,
+  nombre de chaînes par catégorie dans la colonne de gauche.
 
-**Critères de fin** : tests de navigation au D-pad ; Macrobenchmark de défilement sur la liste des chaînes
-(0 image > 32 ms en P95) ; Baseline Profile régénéré.
+**Critères de fin** : tests de navigation au D-pad ✅ ; Macrobenchmark de défilement sur la liste des chaînes
+(0 image > 32 ms en P95) ✅ ; Baseline Profile régénéré ❌ **bloqué** : la collecte exige API 33+ ou `adb root`,
+et l'émulateur de référence est en API 31. Le générateur (`BaselineProfileGenerator`) et le branchement Gradle
+sont prêts ; à lancer dès qu'un émulateur API 33+ ou une box rootée est disponible (demander au propriétaire).
+
+**Mesures** (2026-11-30, émulateur Android TV API 31 sur Mac, serveur factice : 10 000 chaînes en 4 qualités,
+25 000 films, 15 000 séries, guide de 3 jours ; build `benchmark` optimisé R8 ; à refaire sur une vraie box) :
+
+| Mesure | Résultat |
+|---|---|
+| Défilement de la liste des chaînes (40 × ▼, 5 essais, `FrameTimingMetric`) | temps CPU par image : médiane 7,3 ms, P95 19,6 ms, P99 25 ms (373 images) ; dépassement d'échéance P95 3,4 ms |
+| Même mesure, compilation partielle (sans profil disponible) | médiane 7,5 ms, P95 19,4 ms, P99 23 ms |
+| Mise à jour sans changement (« Mettre à jour ») | 4,4 à 4,6 s |
+| Synchro du guide (≈ 160 000 programmes, 2 500 chaînes) | 1,1 s |
+| Tas Java en navigation | ≈ 11 Mo (budget 180 Mo) |
+| Démarrage à froid (`am start`, TotalTime) | 252 ms |
 
 ## Étape 7 — Films et séries (`step-07-vod`)
 
 - [ ] 06 Films : catégories à gauche, grille paginée d'affiches (Paging 3 + Coil, décodage 240 × 360)
+- [ ] Films et séries : badge de note sur 10 sur chaque affiche ; tri **Plus récents** (défaut), **Mieux notés**,
+      **A → Z** (SPEC-UX § 9), index SQL adaptés pour paginer chaque tri sans lenteur
 - [ ] 07 Fiche film, 08 Fiche série (saisons en onglets, épisodes, pastilles, point sur l'onglet de saison)
 - [ ] Fiches enrichies : d'abord les infos du fournisseur (`get_vod_info`), TMDB en option (clé saisie par l'utilisateur,
       jamais dans le dépôt)
@@ -307,3 +332,10 @@ zapping ≤ 1 s mesuré ; pas de fuite du lecteur (LeakCanary en debug).
 | 2026-11-29 | Champ texte TV (`NpTextField`) : les échos de sa propre saisie renvoyés en retard par le parent sont ignorés (sinon des caractères disparaissaient en tapant vite). |
 | 2026-11-29 | OkHttp créé paresseusement (`dagger.Lazy`) au premier appel réseau : sa création (TLS) bloquait le fil principal 0,8 s à l'ouverture de l'écran Connexion (StrictMode). |
 | 2026-11-29 | Nombres formatés dans la langue de l'interface (`np_number_locale`), pas celle de l'appareil : « 6 500 » même sur une TV en anglais. |
+| 2026-11-30 | « Les plus regardés » remplacé par **les mieux notés** (note du fournisseur) : Xtream et M3U ne donnent aucune audience, et aucun service externe n'est ajouté. Badge de note sur 10 et tri Plus récents / Mieux notés / A → Z pour les films et les séries. |
+| 2026-11-30 | Base en version 2 (table des programmes du guide). Guide téléchargé par son propre client (`XmltvClient`, lu en flux et filtré sur les chaînes connues), dépôt `GuideRepository` séparé du catalogue. |
+| 2026-11-30 | `BrowseRepository` : une interface unique pour ce que lisent Accueil, Direct et Guide, testée avec des fakes dans chaque module `feature`. `LiveSelection` (domaine) partagé par le Direct et le Guide. |
+| 2026-11-30 | Guide : on ne remonte pas avant l'heure en cours (`MIN_OFFSET = 0`), 3 jours vers l'avant. Le libellé du jour suit le milieu de la fenêtre affichée. |
+| 2026-11-30 | Images : Coil 3.6.3 avec le client OkHttp de l'app (créé paresseusement), cache mémoire à 15 % ; `NpRemoteImage` décode toujours à la taille affichée. |
+| 2026-11-30 | Baseline Profile : plugin `androidx.baselineprofile` 1.5.0, génération manuelle (`automaticGenerationDuringBuild = false`), profil fusionné dans `main`. |
+| 2026-11-30 | Mesures : l'horloge de l'émulateur retarde d'environ 10 h 30 sur le Mac ; le serveur factice commence donc son guide 15 h plus tôt plutôt que de modifier l'émulateur. Les parcours Macrobenchmark passent par le D-pad et `input text` (le toucher ne déclenche pas les boutons de l'app) ; défilement mesuré sans mode de démarrage, car `COLD` tue l'app entre la préparation et la mesure. |

@@ -45,6 +45,20 @@ class CatalogRepository
         fun recentlyAddedMovies(playlistId: Long, limit: Int): Flow<List<Movie>> =
             movies.observeRecentlyAdded(playlistId, limit).map { list -> list.map { it.toModel() } }
 
+        /** Channels of several categories at once: the quality variants of one category shown as one. */
+        fun channels(playlistId: Long, categoryRemoteIds: List<String>): Flow<List<Channel>> =
+            channels.observeByCategories(playlistId, categoryRemoteIds).map { list -> list.map { it.toModel() } }
+
+        fun topRatedMovies(playlistId: Long, limit: Int): Flow<List<Movie>> =
+            movies.observeTopRated(playlistId, limit).map { list -> list.map { it.toModel() } }
+
+        /** Series by last provider update: new episodes bring a series back to the top. */
+        fun recentlyUpdatedSeries(playlistId: Long, limit: Int): Flow<List<Series>> =
+            series.observeRecentlyUpdated(playlistId, limit).map { list -> list.map { it.toModel() } }
+
+        fun topRatedSeries(playlistId: Long, limit: Int): Flow<List<Series>> =
+            series.observeTopRated(playlistId, limit).map { list -> list.map { it.toModel() } }
+
         fun series(playlistId: Long, categoryRemoteId: String): Flow<List<Series>> =
             series.observeByCategory(playlistId, categoryRemoteId).map { list -> list.map { it.toModel() } }
 

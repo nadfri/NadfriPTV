@@ -4,14 +4,19 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
 import io.github.nadfri.nadfriptv.core.common.AppDispatchers
 import io.github.nadfri.nadfriptv.core.common.Clock
+import io.github.nadfri.nadfriptv.core.data.repository.BrowseRepository
 import io.github.nadfri.nadfriptv.core.data.repository.CatalogRepository
 import io.github.nadfri.nadfriptv.core.data.repository.CheckedPlaylistConnector
+import io.github.nadfri.nadfriptv.core.data.repository.GuideRepository
 import io.github.nadfri.nadfriptv.core.data.repository.PlaybackRepository
 import io.github.nadfri.nadfriptv.core.data.repository.PlaylistConnector
 import io.github.nadfri.nadfriptv.core.data.repository.PlaylistRepository
+import io.github.nadfri.nadfriptv.core.data.repository.RoomBrowseRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomPlaylistRepository
+import io.github.nadfri.nadfriptv.core.data.repository.WatchHistoryRepository
 import io.github.nadfri.nadfriptv.core.data.sync.CatalogSyncer
 import io.github.nadfri.nadfriptv.core.data.sync.CatalogTables
+import io.github.nadfri.nadfriptv.core.data.sync.GuideSyncer
 import io.github.nadfri.nadfriptv.core.data.sync.M3uCatalogSync
 import io.github.nadfri.nadfriptv.core.data.sync.PlaylistFileOpener
 import io.github.nadfri.nadfriptv.core.data.sync.XtreamCatalogSync
@@ -20,10 +25,12 @@ import io.github.nadfri.nadfriptv.core.data.work.SyncStatus
 import io.github.nadfri.nadfriptv.core.database.CatalogDatabase
 import io.github.nadfri.nadfriptv.core.database.RoomTransactionRunner
 import io.github.nadfri.nadfriptv.core.datastore.AesGcmCipher
+import io.github.nadfri.nadfriptv.core.datastore.CategorySettingsDataSource
 import io.github.nadfri.nadfriptv.core.datastore.CredentialStore
 import io.github.nadfri.nadfriptv.core.datastore.UserPreferencesDataSource
 import io.github.nadfri.nadfriptv.core.model.Playlist
 import io.github.nadfri.nadfriptv.core.network.m3u.M3uClient
+import io.github.nadfri.nadfriptv.core.network.xmltv.XmltvClient
 import io.github.nadfri.nadfriptv.core.network.xtream.XtreamClient
 import io.github.nadfri.nadfriptv.core.testing.CatalogGenerator
 import io.github.nadfri.nadfriptv.core.testing.TestResources
@@ -86,6 +93,15 @@ class DataFixture(scope: CoroutineScope, folder: File, dispatchers: AppDispatche
             fileOpener,
             clock,
         )
+    val guide =
+        GuideSyncer(
+            credentials,
+            database.channelDao(),
+            database.epgDao(),
+            XmltvClient({ http }, dispatchers),
+            RoomTransactionRunner(database),
+            clock,
+        )
     val playlists: PlaylistRepository = RoomPlaylistRepository(database.playlistDao(), credentials, clock)
     val catalog =
         CatalogRepository(
@@ -95,10 +111,28 @@ class DataFixture(scope: CoroutineScope, folder: File, dispatchers: AppDispatche
             database.seriesDao(),
             database.episodeDao(),
         )
+    val history =
+        WatchHistoryRepository(
+            database.playbackPositionDao(),
+            database.movieDao(),
+            database.seriesDao(),
+            database.episodeDao(),
+        )
     val playback = PlaybackRepository(credentials, database.playbackPositionDao(), xtreamClient)
     val preferences =
         UserPreferencesDataSource(
             PreferenceDataStoreFactory.create(scope = scope) { File(folder, "prefs.preferences_pb") },
+        )
+    val browse: BrowseRepository =
+        RoomBrowseRepository(
+            preferences,
+            CategorySettingsDataSource(
+                PreferenceDataStoreFactory.create(scope = scope) { File(folder, "categories.preferences_pb") },
+            ),
+            playlists,
+            catalog,
+            history,
+            GuideRepository(database.epgDao()),
         )
     val syncRequests = mutableListOf<Playlist>()
     private val recordingSync =

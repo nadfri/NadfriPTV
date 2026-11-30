@@ -28,6 +28,7 @@ class CatalogSyncWorkerTest {
     @get:Rule
     val folder = TemporaryFolder()
     private var fixture: DataFixture? = null
+    private val guideRequests = mutableListOf<Long>()
 
     @After
     fun tearDown() {
@@ -47,7 +48,11 @@ class CatalogSyncWorkerTest {
                         appContext: Context,
                         workerClassName: String,
                         workerParameters: WorkerParameters,
-                    ): ListenableWorker = CatalogSyncWorker(appContext, workerParameters, data.syncer)
+                    ): ListenableWorker =
+                        CatalogSyncWorker(appContext, workerParameters, data.syncer) {
+                            guideRequests +=
+                                it
+                        }
                 },
             ).build()
 
@@ -63,6 +68,7 @@ class CatalogSyncWorkerTest {
             assertThat(result).isInstanceOf(ListenableWorker.Result.Success::class.java)
             val progress = SyncWorkData.readProgress(result.outputData)
             assertThat((progress.live as TypeProgress.Done).items).isEqualTo(30)
+            assertThat(guideRequests).containsExactly(id)
         }
 
     @Test
@@ -76,6 +82,7 @@ class CatalogSyncWorkerTest {
 
             assertThat(result).isInstanceOf(ListenableWorker.Result.Failure::class.java)
             assertThat(SyncWorkData.readError(result.outputData)).isEqualTo(SyncError.ACCOUNT_EXPIRED)
+            assertThat(guideRequests).isEmpty()
         }
 
     @Test

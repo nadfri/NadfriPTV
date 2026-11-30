@@ -1,0 +1,130 @@
+package io.github.nadfri.nadfriptv.feature.live
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpCategoryRow
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpChannelRow
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpRemoteImage
+import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
+import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+
+/**
+ * TV en direct (SPEC-UX screen 04), without state: categories, channels of the selected category,
+ * and the preview of the focused channel. Three vertical columns; nothing scrolls sideways.
+ */
+@Composable
+fun LiveScreen(
+    state: LiveUiState,
+    onSelectCategory: (String) -> Unit,
+    onFocusChannel: (String) -> Unit,
+    onPlay: (channelId: Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val firstChannel = remember { FocusRequester() }
+    Row(
+        modifier
+            .fillMaxSize()
+            .padding(horizontal = NpDimens.SpaceXl, vertical = NpDimens.SafeVertical),
+        horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl),
+    ) {
+        CategoryColumn(state, onSelectCategory, Modifier.width(CategoryWidth).fillMaxHeight())
+        ChannelColumn(state, onFocusChannel, onPlay, firstChannel, Modifier.width(ChannelWidth).fillMaxHeight())
+        state.preview?.let { LivePreview(it, Modifier.weight(1f)) }
+    }
+    val hasChannels = state.channels.isNotEmpty()
+    LaunchedEffect(hasChannels) {
+        // Land on the first channel when the screen opens: watching is what people come for.
+        if (hasChannels) firstChannel.requestFocus()
+    }
+}
+
+@Composable
+private fun CategoryColumn(
+    state: LiveUiState,
+    onSelect: (String) -> Unit,
+    modifier: Modifier,
+) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL)) {
+        Text(
+            stringResource(R.string.live_title),
+            style = MaterialTheme.typography.headlineLarge,
+            color = NpTheme.colors.textPrimary,
+        )
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs)) {
+            items(state.categories, key = { it.key }, contentType = { "category" }) { category ->
+                NpCategoryRow(
+                    category.name,
+                    selected = category.key == state.selectedCategory,
+                    onClick = { onSelect(category.key) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChannelColumn(
+    state: LiveUiState,
+    onFocus: (String) -> Unit,
+    onPlay: (Long) -> Unit,
+    firstChannel: FocusRequester,
+    modifier: Modifier,
+) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL)) {
+        val title =
+            state.selectedName?.let {
+                pluralStringResource(R.plurals.live_channel_count, state.channels.size, it, state.channels.size)
+            }
+        Text(title.orEmpty(), style = MaterialTheme.typography.headlineMedium, color = NpTheme.colors.textSecondary)
+        if (!state.loading && state.channels.isEmpty()) {
+            val empty = if (state.categories.isEmpty()) R.string.live_empty else R.string.live_empty_category
+            Text(stringResource(empty), style = MaterialTheme.typography.bodyLarge, color = NpTheme.colors.textTertiary)
+        }
+        LazyColumn(
+            verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
+            contentPadding = PaddingValues(vertical = NpDimens.SpaceXs),
+        ) {
+            items(state.channels, key = { it.key }, contentType = { "channel" }) { channel ->
+                val first = channel.key == state.channels.first().key
+                NpChannelRow(
+                    name = channel.name,
+                    onClick = { onPlay(channel.channelId) },
+                    modifier =
+                        Modifier
+                            .then(if (first) Modifier.focusRequester(firstChannel) else Modifier)
+                            .onFocusChanged { if (it.isFocused) onFocus(channel.key) },
+                    number = channel.number?.toString(),
+                    program = channel.current?.title,
+                    progress = channel.progress,
+                    logo = { NpRemoteImage(channel.logoUrl, LogoWidth, LogoHeight, contentScale = ContentScale.Fit) },
+                )
+            }
+        }
+    }
+}
+
+private val CategoryWidth = 180.dp
+private val ChannelWidth = 340.dp
+private val LogoWidth = 40.dp
+private val LogoHeight = 28.dp
