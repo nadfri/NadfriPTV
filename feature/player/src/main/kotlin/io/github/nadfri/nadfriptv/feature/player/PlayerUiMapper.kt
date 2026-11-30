@@ -32,6 +32,7 @@ internal fun playerUiState(model: PlayerModel, engine: EngineSnapshot, appLangua
     return PlayerUiState(
         loading = model.loading,
         problem = model.problem ?: state.error?.takeIf { state.status == PlayerStatus.ERROR }?.toProblem(),
+        problemCode = state.httpCode.takeIf { model.problem == null && state.status == PlayerStatus.ERROR },
         title = playable?.title.orEmpty(),
         episode = playable?.episode,
         live = playable?.live == true,
@@ -111,6 +112,7 @@ private fun qualityOptions(playable: Playable?, state: PlayerState): List<Qualit
 private fun PlayerError.toProblem() =
     when (this) {
         PlayerError.NETWORK -> PlayerProblem.NETWORK
+        PlayerError.REFUSED -> PlayerProblem.REFUSED
         PlayerError.UNSUPPORTED -> PlayerProblem.UNSUPPORTED
         PlayerError.OTHER -> PlayerProblem.OTHER
     }

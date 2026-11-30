@@ -129,6 +129,16 @@ class PlayerScreenTest {
     }
 
     @Test
+    fun `a stream refused by the server shows its code and Retour leaves`() {
+        show(episode.copy(problem = PlayerProblem.REFUSED, problemCode = 503))
+        compose.onNodeWithText("code 503", substring = true).assertIsDisplayed()
+        press(Key.DirectionRight)
+        press(Key.DirectionRight)
+        press(Key.DirectionCenter)
+        assertThat(events).containsExactly(PlayerEvent.Back)
+    }
+
+    @Test
     fun `a stream the device cannot read offers another player`() {
         show(episode.copy(problem = PlayerProblem.UNSUPPORTED))
         compose.onNodeWithText("Réessayer").assertIsFocused()

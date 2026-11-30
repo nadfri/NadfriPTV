@@ -10,6 +10,8 @@ import io.github.nadfri.nadfriptv.core.player.external.ExternalPlayerApp
 data class PlayerUiState(
     val loading: Boolean = true,
     val problem: PlayerProblem? = null,
+    /** HTTP status of a [PlayerProblem.REFUSED] stream. */
+    val problemCode: Int? = null,
     val title: String = "",
     val episode: EpisodeLabel? = null,
     val live: Boolean = false,
@@ -35,7 +37,7 @@ data class PlayerUiState(
     val exit: Boolean = false,
 )
 
-enum class PlayerProblem { NOT_FOUND, NO_CONNECTION, NETWORK, UNSUPPORTED, OTHER }
+enum class PlayerProblem { NOT_FOUND, NO_CONNECTION, NETWORK, REFUSED, UNSUPPORTED, OTHER }
 
 @Immutable
 data class EpisodeLabel(val season: Int, val number: Int, val title: String)

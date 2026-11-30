@@ -66,7 +66,7 @@ fun PlayerScreen(
 private fun Overlays(state: PlayerUiState, onEvent: (PlayerEvent) -> Unit, languageTag: String) {
     val problem = state.problem
     when {
-        problem != null -> ProblemMessage(problem, onEvent)
+        problem != null -> ProblemMessage(problem, state.problemCode, onEvent)
         state.loading || state.buffering && state.overlay == PlayerOverlay.None -> Loading()
     }
     if (problem != null) return
