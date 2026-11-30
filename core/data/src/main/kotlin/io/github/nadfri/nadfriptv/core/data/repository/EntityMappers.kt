@@ -2,6 +2,7 @@ package io.github.nadfri.nadfriptv.core.data.repository
 
 import io.github.nadfri.nadfriptv.core.database.entity.CategoryEntity
 import io.github.nadfri.nadfriptv.core.database.entity.ChannelEntity
+import io.github.nadfri.nadfriptv.core.database.entity.EpgProgramEntity
 import io.github.nadfri.nadfriptv.core.database.entity.EpisodeEntity
 import io.github.nadfri.nadfriptv.core.database.entity.MovieEntity
 import io.github.nadfri.nadfriptv.core.database.entity.PlaybackPositionEntity
@@ -9,6 +10,7 @@ import io.github.nadfri.nadfriptv.core.database.entity.PlaylistEntity
 import io.github.nadfri.nadfriptv.core.database.entity.SeriesEntity
 import io.github.nadfri.nadfriptv.core.model.Category
 import io.github.nadfri.nadfriptv.core.model.Channel
+import io.github.nadfri.nadfriptv.core.model.EpgProgram
 import io.github.nadfri.nadfriptv.core.model.Episode
 import io.github.nadfri.nadfriptv.core.model.Movie
 import io.github.nadfri.nadfriptv.core.model.PlaybackPosition
@@ -74,3 +76,5 @@ internal fun PlaybackPositionEntity.toModel() =
 
 internal fun PlaybackPosition.toEntity() =
     PlaybackPositionEntity(contentType, contentId, positionMs, durationMs, updatedAt)
+
+internal fun EpgProgramEntity.toModel() = EpgProgram(epgChannelId, startAt, endAt, title, description)

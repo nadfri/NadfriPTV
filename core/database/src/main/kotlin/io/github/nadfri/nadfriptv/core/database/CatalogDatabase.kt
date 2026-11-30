@@ -1,12 +1,14 @@
 package io.github.nadfri.nadfriptv.core.database
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.withTransaction
 import io.github.nadfri.nadfriptv.core.database.dao.CategoryDao
 import io.github.nadfri.nadfriptv.core.database.dao.ChannelDao
+import io.github.nadfri.nadfriptv.core.database.dao.EpgDao
 import io.github.nadfri.nadfriptv.core.database.dao.EpisodeDao
 import io.github.nadfri.nadfriptv.core.database.dao.MovieDao
 import io.github.nadfri.nadfriptv.core.database.dao.PlaybackPositionDao
@@ -15,6 +17,7 @@ import io.github.nadfri.nadfriptv.core.database.dao.SeriesDao
 import io.github.nadfri.nadfriptv.core.database.entity.CategoryEntity
 import io.github.nadfri.nadfriptv.core.database.entity.ChannelEntity
 import io.github.nadfri.nadfriptv.core.database.entity.ChannelFtsEntity
+import io.github.nadfri.nadfriptv.core.database.entity.EpgProgramEntity
 import io.github.nadfri.nadfriptv.core.database.entity.EpisodeEntity
 import io.github.nadfri.nadfriptv.core.database.entity.MovieEntity
 import io.github.nadfri.nadfriptv.core.database.entity.MovieFtsEntity
@@ -28,10 +31,12 @@ import io.github.nadfri.nadfriptv.core.database.entity.SeriesFtsEntity
     entities = [
         PlaylistEntity::class, CategoryEntity::class, ChannelEntity::class, MovieEntity::class,
         SeriesEntity::class, EpisodeEntity::class, PlaybackPositionEntity::class,
-        ChannelFtsEntity::class, MovieFtsEntity::class, SeriesFtsEntity::class,
+        ChannelFtsEntity::class, MovieFtsEntity::class, SeriesFtsEntity::class, EpgProgramEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
+    // 2: TV guide table, sort indexes for the home rows (newest series, top rated).
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 abstract class CatalogDatabase : RoomDatabase() {
     abstract fun playlistDao(): PlaylistDao
@@ -47,6 +52,8 @@ abstract class CatalogDatabase : RoomDatabase() {
     abstract fun episodeDao(): EpisodeDao
 
     abstract fun playbackPositionDao(): PlaybackPositionDao
+
+    abstract fun epgDao(): EpgDao
 
     companion object {
         const val FILE_NAME = "catalog.db"

@@ -56,6 +56,7 @@ data class ChannelEntity(
         Index(value = ["playlistId", "remoteId"], unique = true),
         Index(value = ["playlistId", "categoryRemoteId"]),
         Index(value = ["playlistId", "addedAt"]),
+        Index(value = ["playlistId", "rating"]),
     ],
 )
 data class MovieEntity(
@@ -79,6 +80,8 @@ data class MovieEntity(
     indices = [
         Index(value = ["playlistId", "remoteId"], unique = true),
         Index(value = ["playlistId", "categoryRemoteId"]),
+        Index(value = ["playlistId", "lastModifiedAt"]),
+        Index(value = ["playlistId", "rating"]),
     ],
 )
 data class SeriesEntity(

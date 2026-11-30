@@ -14,4 +14,7 @@ dependencies {
     testImplementation(projects.core.testing)
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.turbine)
+    // The XMLTV reader uses Android's pull parser.
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
 }

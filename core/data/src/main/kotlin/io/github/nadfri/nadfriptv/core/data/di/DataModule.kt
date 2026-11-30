@@ -18,6 +18,7 @@ import io.github.nadfri.nadfriptv.core.data.repository.RoomPlaylistRepository
 import io.github.nadfri.nadfriptv.core.data.sync.PlaylistFileOpener
 import io.github.nadfri.nadfriptv.core.data.work.CatalogSyncController
 import io.github.nadfri.nadfriptv.core.data.work.CatalogSyncScheduler
+import io.github.nadfri.nadfriptv.core.data.work.GuideRefresher
 import io.github.nadfri.nadfriptv.core.data.work.WorkManagerSyncController
 import kotlinx.coroutines.Dispatchers
 import java.io.FileNotFoundException
@@ -63,6 +64,9 @@ internal interface DataBindings {
 
     @Binds
     fun syncScheduler(impl: WorkManagerSyncController): CatalogSyncScheduler
+
+    @Binds
+    fun guideRefresher(impl: WorkManagerSyncController): GuideRefresher
 
     @Binds
     fun connector(impl: CheckedPlaylistConnector): PlaylistConnector

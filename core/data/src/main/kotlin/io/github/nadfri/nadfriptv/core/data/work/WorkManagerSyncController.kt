@@ -18,7 +18,7 @@ import javax.inject.Inject
 
 internal class WorkManagerSyncController
     @Inject
-    constructor(private val workManager: WorkManager) : CatalogSyncController, CatalogSyncScheduler {
+    constructor(private val workManager: WorkManager) : CatalogSyncController, CatalogSyncScheduler, GuideRefresher {
         override fun syncNow(playlist: Playlist) {
             val request =
                 OneTimeWorkRequestBuilder<CatalogSyncWorker>()
@@ -53,6 +53,42 @@ internal class WorkManagerSyncController
             schedule(playlist, frequency)
             if (SyncPolicy.syncOnStart(frequency, playlist.lastSyncAt, now)) syncNow(playlist)
         }
+
+        override fun refreshGuide(playlistId: Long) {
+            val request =
+                OneTimeWorkRequestBuilder<GuideSyncWorker>()
+                    .setInputData(SyncWorkData.input(playlistId, background = true))
+                    .setConstraints(networkRequired)
+                    .build()
+            workManager.enqueueUniqueWork(guideName(playlistId), ExistingWorkPolicy.REPLACE, request)
+        }
+
+        override fun onAppStartGuide(playlist: Playlist, frequency: UpdateFrequency) {
+            val days = SyncPolicy.periodDays(frequency)
+            if (days == null) {
+                workManager.cancelUniqueWork(guidePeriodicName(playlist.id))
+            } else {
+                val request =
+                    PeriodicWorkRequestBuilder<GuideSyncWorker>(days.toLong(), TimeUnit.DAYS)
+                        .setInputData(SyncWorkData.input(playlist.id, background = true))
+                        .setConstraints(networkRequired)
+                        .setInitialDelay(days.toLong(), TimeUnit.DAYS)
+                        .build()
+                workManager.enqueueUniquePeriodicWork(
+                    guidePeriodicName(playlist.id),
+                    ExistingPeriodicWorkPolicy.UPDATE,
+                    request,
+                )
+            }
+            if (frequency == UpdateFrequency.ON_START) refreshGuide(playlist.id)
+        }
+
+        private val networkRequired =
+            Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+
+        private fun guideName(playlistId: Long) = "guide-sync-$playlistId"
+
+        private fun guidePeriodicName(playlistId: Long) = "guide-sync-periodic-$playlistId"
 
         /** A local file needs no network; a link or a server does. */
         private fun constraintsFor(playlist: Playlist) =

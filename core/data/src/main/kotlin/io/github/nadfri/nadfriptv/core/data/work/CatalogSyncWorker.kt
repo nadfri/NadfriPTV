@@ -16,6 +16,7 @@ import java.io.IOException
 /**
  * Runs one catalogue sync in the background, reporting progress as it goes. A sync started by the
  * user fails at once so the screen can explain why; a scheduled one retries later on network errors.
+ * A successful sync then asks for a TV guide update, which runs as its own work.
  */
 @HiltWorker
 class CatalogSyncWorker
@@ -24,6 +25,7 @@ class CatalogSyncWorker
         @Assisted context: Context,
         @Assisted params: WorkerParameters,
         private val syncer: CatalogSyncer,
+        private val guide: GuideRefresher,
     ) : CoroutineWorker(context, params) {
         override suspend fun doWork(): Result {
             val playlistId = inputData.getLong(SyncWorkData.KEY_PLAYLIST_ID, NO_PLAYLIST)
@@ -37,6 +39,8 @@ class CatalogSyncWorker
                     last = progress
                     throttle.offer(progress)
                 }
+                // New channels may have new guide ids: the guide follows each catalogue update.
+                guide.refreshGuide(playlistId)
                 Result.success(SyncWorkData.progress(last))
             } catch (e: IOException) {
                 failure(SyncError.of(e), last)

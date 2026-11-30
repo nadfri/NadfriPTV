@@ -37,6 +37,17 @@ interface ChannelDao : CatalogTableDao<ChannelEntity>, SearchIndexDao {
     )
     fun observeByCategory(playlistId: Long, categoryRemoteId: String): Flow<List<ChannelEntity>>
 
+    /** Channels of several categories (the quality variants of one category), in list order. */
+    @Query(
+        """SELECT * FROM channels WHERE playlistId = :playlistId AND categoryRemoteId IN (:categoryRemoteIds)
+        ORDER BY number IS NULL, number, id""",
+    )
+    fun observeByCategories(playlistId: Long, categoryRemoteIds: List<String>): Flow<List<ChannelEntity>>
+
+    /** Guide ids the playlist's channels use: the guide update keeps only their programmes. */
+    @Query("SELECT DISTINCT epgChannelId FROM channels WHERE playlistId = :playlistId AND epgChannelId IS NOT NULL")
+    suspend fun epgChannelIds(playlistId: Long): List<String>
+
     @Query("SELECT * FROM channels WHERE id = :id")
     suspend fun get(id: Long): ChannelEntity?
 

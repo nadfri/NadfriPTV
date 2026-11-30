@@ -32,4 +32,7 @@ interface EpisodeDao : CatalogTableDao<EpisodeEntity> {
 
     @Query("SELECT * FROM episodes WHERE seriesId = :seriesId ORDER BY season, number, id")
     fun observeForSeries(seriesId: Long): Flow<List<EpisodeEntity>>
+
+    @Query("SELECT * FROM episodes WHERE id = :id")
+    suspend fun get(id: Long): EpisodeEntity?
 }

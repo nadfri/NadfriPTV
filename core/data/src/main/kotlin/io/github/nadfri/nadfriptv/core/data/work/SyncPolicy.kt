@@ -9,6 +9,14 @@ interface CatalogSyncScheduler {
 
     /** Called once per launch: (re)schedules, and syncs now when the frequency asks for it. */
     fun onAppStart(playlist: Playlist, frequency: UpdateFrequency, now: Long)
+
+    /** The TV guide has its own frequency (SPEC-UX § 7); « à chaque démarrage » refreshes it now. */
+    fun onAppStartGuide(playlist: Playlist, frequency: UpdateFrequency)
+}
+
+/** Asks for a TV guide update, e.g. right after a catalogue sync brought new channels. */
+fun interface GuideRefresher {
+    fun refreshGuide(playlistId: Long)
 }
 
 /** When automatic updates happen (SPEC-UX § 7). */

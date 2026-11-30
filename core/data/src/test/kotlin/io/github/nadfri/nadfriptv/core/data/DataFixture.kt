@@ -10,8 +10,10 @@ import io.github.nadfri.nadfriptv.core.data.repository.PlaybackRepository
 import io.github.nadfri.nadfriptv.core.data.repository.PlaylistConnector
 import io.github.nadfri.nadfriptv.core.data.repository.PlaylistRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomPlaylistRepository
+import io.github.nadfri.nadfriptv.core.data.repository.WatchHistoryRepository
 import io.github.nadfri.nadfriptv.core.data.sync.CatalogSyncer
 import io.github.nadfri.nadfriptv.core.data.sync.CatalogTables
+import io.github.nadfri.nadfriptv.core.data.sync.GuideSyncer
 import io.github.nadfri.nadfriptv.core.data.sync.M3uCatalogSync
 import io.github.nadfri.nadfriptv.core.data.sync.PlaylistFileOpener
 import io.github.nadfri.nadfriptv.core.data.sync.XtreamCatalogSync
@@ -86,11 +88,28 @@ class DataFixture(scope: CoroutineScope, folder: File, dispatchers: AppDispatche
             fileOpener,
             clock,
         )
+    val guide =
+        GuideSyncer(
+            credentials,
+            database.channelDao(),
+            database.epgDao(),
+            xtreamClient,
+            RoomTransactionRunner(database),
+            clock,
+        )
     val playlists: PlaylistRepository = RoomPlaylistRepository(database.playlistDao(), credentials, clock)
     val catalog =
         CatalogRepository(
             database.categoryDao(),
             database.channelDao(),
+            database.movieDao(),
+            database.seriesDao(),
+            database.episodeDao(),
+            database.epgDao(),
+        )
+    val history =
+        WatchHistoryRepository(
+            database.playbackPositionDao(),
             database.movieDao(),
             database.seriesDao(),
             database.episodeDao(),
