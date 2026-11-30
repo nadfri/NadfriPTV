@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="series_title">Séries</string>
+    <string name="series_empty">Aucune série dans cette playlist.</string>
+    <string name="series_empty_category">Aucune série dans cette catégorie.</string>
+    <plurals name="series_heading">
+        <item quantity="one">%1$s · %2$s série</item>
+        <item quantity="many">%1$s · %2$s de séries</item>
+        <item quantity="other">%1$s · %2$s séries</item>
+    </plurals>
+    <string name="series_sheet_kind">Série</string>
+    <plurals name="series_sheet_seasons">
+        <item quantity="one">%1$d saison</item>
+        <item quantity="many">%1$d de saisons</item>
+        <item quantity="other">%1$d saisons</item>
+    </plurals>
+    <string name="series_sheet_watch">Regarder</string>
+    <string name="series_sheet_resume_episode">Reprendre S%1$d · É%2$d</string>
+    <string name="series_sheet_watch_episode">Regarder S%1$d · É%2$d</string>
+    <string name="series_sheet_from_start">Depuis le début</string>
+    <string name="series_sheet_season">Saison %1$d</string>
+    <string name="series_sheet_specials">Hors-série</string>
+    <string name="series_sheet_episode_number">É%1$d</string>
+    <string name="series_sheet_remaining">il reste %1$s</string>
+    <string name="series_sheet_watched">Vu</string>
+    <string name="series_sheet_episodes_loading">Chargement des épisodes…</string>
+    <string name="series_sheet_no_episodes">Aucun épisode pour le moment.</string>
+    <string name="series_sheet_missing">Cette série n\'est plus proposée par votre fournisseur.</string>
+</resources>

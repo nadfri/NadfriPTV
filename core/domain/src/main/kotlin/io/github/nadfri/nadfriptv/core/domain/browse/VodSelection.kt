@@ -1,0 +1,29 @@
+package io.github.nadfri.nadfriptv.core.domain.browse
+
+import io.github.nadfri.nadfriptv.core.model.Category
+import io.github.nadfri.nadfriptv.core.model.CategorySettings
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+
+/**
+ * The category column of Films or Séries and the chosen category: quality variants merged, the user's
+ * arrangement applied (SPEC-UX § 8), like the live categories.
+ */
+data class VodSelection(
+    val categories: List<MergedCategory> = emptyList(),
+    val selected: MergedCategory? = null,
+) {
+    companion object {
+        /** [selectedKey], or the first category when it is null or gone. */
+        fun of(
+            categories: Flow<List<Category>>,
+            settings: Flow<CategorySettings>,
+            selectedKey: Flow<String?>,
+        ): Flow<VodSelection> =
+            combine(categories, settings, selectedKey) { all, arrangement, key ->
+                val merged = LiveBrowsing.categories(all, arrangement)
+                VodSelection(merged, merged.firstOrNull { it.key == key } ?: merged.firstOrNull())
+            }.distinctUntilChanged()
+    }
+}

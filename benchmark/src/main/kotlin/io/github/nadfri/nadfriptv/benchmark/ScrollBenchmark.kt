@@ -11,7 +11,7 @@ import org.junit.runner.RunWith
 
 /**
  * Scrolling budget: 60 fps, no frame over 32 ms at P95 (AGENTS.md). Moves down the channel list
- * of TV en direct with the remote, as a viewer zaps through a category.
+ * of TV en direct and the poster grid of Films with the remote, as a viewer browses a category.
  */
 @RunWith(AndroidJUnit4::class)
 class ScrollBenchmark {
@@ -41,7 +41,31 @@ class ScrollBenchmark {
             device.waitForIdle()
         }
 
+    @Test
+    fun movieGridWithProfile() = scrollMovies(CompilationMode.Partial(BaselineProfileMode.UseIfAvailable))
+
+    @Test
+    fun movieGridWithoutProfile() = scrollMovies(CompilationMode.None())
+
+    private fun scrollMovies(mode: CompilationMode) =
+        rule.measureRepeated(
+            packageName = APP_PACKAGE,
+            metrics = listOf(FrameTimingMetric()),
+            iterations = 5,
+            startupMode = null,
+            compilationMode = mode,
+            setupBlock = {
+                startOnHome()
+                openMovies()
+            },
+        ) {
+            // 30 rows of 5 posters: past the first pages, so Paging loads more while scrolling.
+            repeat(GRID_STEPS) { device.pressDPadDown() }
+            device.waitForIdle()
+        }
+
     private companion object {
         const val CHANNEL_STEPS = 40
+        const val GRID_STEPS = 30
     }
 }

@@ -5,6 +5,7 @@ import io.github.nadfri.nadfriptv.core.database.dao.FavoriteDao
 import io.github.nadfri.nadfriptv.core.database.entity.FavoriteEntity
 import io.github.nadfri.nadfriptv.core.model.Channel
 import io.github.nadfri.nadfriptv.core.model.ContentType
+import io.github.nadfri.nadfriptv.core.model.HistoryEntry
 import io.github.nadfri.nadfriptv.core.model.Movie
 import io.github.nadfri.nadfriptv.core.model.Series
 import kotlinx.coroutines.flow.Flow
@@ -19,21 +20,30 @@ data class Favorites(
     val channels: List<Channel> = emptyList(),
 )
 
-/** The titles and channels the user keeps in « Ma liste ». An interface so screens are tested with fakes. */
+/**
+ * What « Ma liste » shows: the titles and channels the user keeps, and what they played lately.
+ * An interface so screens are tested with fakes.
+ */
 interface FavoritesRepository {
     fun isFavorite(type: ContentType, contentId: Long): Flow<Boolean>
 
     suspend fun setFavorite(playlistId: Long, type: ContentType, contentId: Long, favorite: Boolean)
 
     fun favorites(playlistId: Long): Flow<Favorites>
+
+    /** Latest playback positions first, with the movie or episode each one refers to. */
+    fun history(playlistId: Long): Flow<List<HistoryEntry>>
 }
 
 internal class RoomFavoritesRepository
     @Inject
     constructor(
         private val favorites: FavoriteDao,
+        private val watched: WatchHistoryRepository,
         private val clock: Clock,
     ) : FavoritesRepository {
+        override fun history(playlistId: Long) = watched.recent(playlistId)
+
         override fun isFavorite(type: ContentType, contentId: Long) = favorites.observeIsFavorite(type, contentId)
 
         override suspend fun setFavorite(playlistId: Long, type: ContentType, contentId: Long, favorite: Boolean) {

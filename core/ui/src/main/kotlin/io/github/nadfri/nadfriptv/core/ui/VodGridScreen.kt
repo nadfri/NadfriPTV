@@ -1,0 +1,190 @@
+package io.github.nadfri.nadfriptv.core.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.itemContentType
+import androidx.paging.compose.itemKey
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpCard
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpCategoryRow
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpRemoteImage
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpTabs
+import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpRatingFormat
+import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
+import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+import io.github.nadfri.nadfriptv.core.model.VodSort
+
+/**
+ * Texts that differ between Films and Séries. [heading] is « Thriller · 412 films », null while
+ * nothing is selected.
+ */
+@Immutable
+data class VodGridTexts(val title: String, val heading: String?, val empty: String)
+
+@Immutable
+data class VodGridActions(
+    val onSelectCategory: (String) -> Unit = {},
+    val onSelectSort: (VodSort) -> Unit = {},
+    val onOpen: (id: Long) -> Unit = {},
+)
+
+/**
+ * Films or Séries (SPEC-UX screen 06), without state: categories on the left, the sort and a vertical
+ * grid of posters on the right. Only the grid scrolls, downwards.
+ */
+@Composable
+fun VodGridScreen(
+    state: VodGridUiState,
+    posters: LazyPagingItems<PosterItem>,
+    texts: VodGridTexts,
+    actions: VodGridActions,
+    modifier: Modifier = Modifier,
+) {
+    val focus = remember { GridFocus() }
+    Row(
+        modifier
+            .fillMaxSize()
+            .padding(start = NpDimens.SpaceXl, end = NpDimens.SpaceXl, top = NpDimens.SafeVertical),
+        horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl),
+    ) {
+        CategoryColumn(state, texts.title, actions.onSelectCategory, Modifier.width(CategoryWidth).fillMaxHeight())
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL)) {
+            Header(state, texts.heading, actions.onSelectSort, focus.sort)
+            if (!state.loading && posters.itemCount == 0) {
+                Text(texts.empty, style = MaterialTheme.typography.bodyLarge, color = NpTheme.colors.textTertiary)
+            }
+            PosterGrid(posters, actions.onOpen, focus)
+        }
+    }
+    val hasPosters = posters.itemCount > 0
+    LaunchedEffect(hasPosters) {
+        // Land on the first poster when the screen opens: choosing a title is what people come for.
+        if (hasPosters) focus.firstPoster.requestFocus()
+    }
+}
+
+@Composable
+private fun CategoryColumn(
+    state: VodGridUiState,
+    title: String,
+    onSelect: (String) -> Unit,
+    modifier: Modifier,
+) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL)) {
+        Text(title, style = MaterialTheme.typography.headlineLarge, color = NpTheme.colors.textPrimary)
+        LazyColumn(
+            verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
+            contentPadding = PaddingValues(bottom = NpDimens.SafeVertical),
+        ) {
+            items(state.categories, key = { it.key }, contentType = { "category" }) { category ->
+                NpCategoryRow(
+                    category.name,
+                    selected = category.key == state.selectedCategory,
+                    onClick = { onSelect(category.key) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Header(
+    state: VodGridUiState,
+    heading: String?,
+    onSelectSort: (VodSort) -> Unit,
+    sortFocus: FocusRequester,
+) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            heading.orEmpty(),
+            style = MaterialTheme.typography.headlineMedium,
+            color = NpTheme.colors.textSecondary,
+            maxLines = 1,
+            modifier = Modifier.weight(1f),
+        )
+        val labels = VodSort.entries.map { stringResource(it.label()) }
+        NpTabs(
+            labels,
+            selectedIndex = state.sort.ordinal,
+            onSelect = { onSelectSort(VodSort.entries[it]) },
+            selectedFocus = sortFocus,
+        )
+    }
+}
+
+@Composable
+private fun PosterGrid(
+    posters: LazyPagingItems<PosterItem>,
+    onOpen: (Long) -> Unit,
+    focus: GridFocus,
+) {
+    val ratings = rememberNpRatingFormat()
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(COLUMNS),
+        // 5 × 120 dp posters and their gaps fit the 672 dp left by the rail and the categories.
+        horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM),
+        verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL),
+        // Room for the focused poster to grow without being cut at the edges.
+        contentPadding = PaddingValues(top = NpDimens.SpaceS, bottom = NpDimens.SafeVertical, end = NpDimens.SpaceS),
+    ) {
+        items(
+            posters.itemCount,
+            key = posters.itemKey { it.id },
+            contentType = posters.itemContentType { "poster" },
+        ) { index ->
+            val poster = posters[index] ?: return@items
+            NpCard(
+                title = poster.title,
+                onClick = { onOpen(poster.id) },
+                modifier =
+                    Modifier
+                        .then(if (index == 0) Modifier.focusRequester(focus.firstPoster) else Modifier)
+                        // ▲ from the first row goes to the sort, which sits on the right above the grid.
+                        .focusProperties { if (index < COLUMNS) up = focus.sort },
+                subtitle = poster.year?.toString(),
+                rating = poster.rating?.let(ratings::format),
+                poster = { NpRemoteImage(poster.posterUrl, NpDimens.PosterWidth, NpDimens.PosterHeight) },
+            )
+        }
+    }
+}
+
+/** Where the screen lands, and where ▲ goes from the first row of posters. */
+private class GridFocus {
+    val firstPoster = FocusRequester()
+    val sort = FocusRequester()
+}
+
+private fun VodSort.label() =
+    when (this) {
+        VodSort.NEWEST -> R.string.vod_sort_newest
+        VodSort.TOP_RATED -> R.string.vod_sort_top_rated
+        VodSort.ALPHABETICAL -> R.string.vod_sort_alphabetical
+    }
+
+private const val COLUMNS = 5
+private val CategoryWidth = 160.dp

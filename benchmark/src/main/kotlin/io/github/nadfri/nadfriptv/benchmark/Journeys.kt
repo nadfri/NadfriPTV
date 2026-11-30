@@ -78,3 +78,10 @@ fun MacrobenchmarkScope.openGuideFromLive() {
     openTab(stepsDown = 1)
     waitForText("Aujourd")
 }
+
+/** Home → Films, waiting for the grid of the first category (« Films 0 · 625 films »). */
+fun MacrobenchmarkScope.openMovies() {
+    waitForText("Nouveautés")
+    openTab(stepsDown = 3)
+    check(device.wait(Until.hasObject(By.textContains(" films")), WAIT_MS)) { "Movie grid never appeared" }
+}

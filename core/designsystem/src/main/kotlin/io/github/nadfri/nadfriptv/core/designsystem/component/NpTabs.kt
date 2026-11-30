@@ -13,6 +13,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -30,6 +32,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 /**
  * A few mutually exclusive choices in a pill (Xtream / M3U / file). It never scrolls: it is meant
  * for 2 to 4 short labels. The selected tab is filled; the focused one gets the ring.
+ * [selectedFocus] lets a screen send the focus to the selected tab (« ▲ » from a grid, for instance).
  */
 @Composable
 fun NpTabs(
@@ -37,6 +40,7 @@ fun NpTabs(
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    selectedFocus: FocusRequester? = null,
 ) {
     Row(
         modifier =
@@ -46,7 +50,8 @@ fun NpTabs(
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
     ) {
         labels.forEachIndexed { index, label ->
-            NpTab(label, selected = index == selectedIndex, onClick = { onSelect(index) })
+            val selected = index == selectedIndex
+            NpTab(label, selected, onClick = { onSelect(index) }, selectedFocus.takeIf { selected })
         }
     }
 }
@@ -56,6 +61,7 @@ private fun NpTab(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
+    focus: FocusRequester?,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -63,6 +69,7 @@ private fun NpTab(
     Box(
         modifier =
             Modifier
+                .then(if (focus != null) Modifier.focusRequester(focus) else Modifier)
                 .zIndex(if (focused) 1f else 0f)
                 .scaleFrom(animateFocusScale(focused))
                 .npFocusRing(focused, NpDimens.PillShape, colors.accent)

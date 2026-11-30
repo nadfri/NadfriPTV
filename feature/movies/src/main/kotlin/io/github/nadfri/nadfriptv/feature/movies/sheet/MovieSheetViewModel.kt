@@ -1,0 +1,97 @@
+package io.github.nadfri.nadfriptv.feature.movies.sheet
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.nadfri.nadfriptv.core.data.repository.FavoritesRepository
+import io.github.nadfri.nadfriptv.core.data.repository.TitleRepository
+import io.github.nadfri.nadfriptv.core.model.ContentType
+import io.github.nadfri.nadfriptv.core.model.Movie
+import io.github.nadfri.nadfriptv.core.model.MovieDetails
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.io.IOException
+
+/**
+ * Fiche film (SPEC-UX screen 07): the movie from the database at once, then the provider's sheet
+ * (summary, cast, backdrop) when it answers. Without network the sheet stays short but usable.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+@HiltViewModel(assistedFactory = MovieSheetViewModel.Factory::class)
+class MovieSheetViewModel
+    @AssistedInject
+    constructor(
+        @Assisted private val movieId: Long,
+        private val titles: TitleRepository,
+        private val favorites: FavoritesRepository,
+    ) : ViewModel() {
+        private val movie: Flow<Movie?> =
+            titles.movie(movieId).shareIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), 1)
+
+        /** Asked once per movie: null while it loads, and when the provider has none or cannot be reached. */
+        private val details: Flow<MovieDetails?> =
+            movie.distinctUntilChangedBy { it?.id }.flatMapLatest { movie ->
+                if (movie == null) {
+                    flowOf(null)
+                } else {
+                    flow {
+                        emit(null)
+                        emit(loadDetails(movie))
+                    }
+                }
+            }
+
+        private val similar: Flow<List<Movie>> =
+            movie.distinctUntilChangedBy { it?.id }.flatMapLatest { movie ->
+                if (movie == null) flowOf(emptyList()) else titles.similarMovies(movie, SIMILAR_COUNT)
+            }
+
+        val uiState: StateFlow<MovieSheetUiState> =
+            combine(
+                movie,
+                details,
+                titles.position(ContentType.MOVIE, movieId),
+                favorites.isFavorite(ContentType.MOVIE, movieId),
+                similar,
+                ::movieSheetOf,
+            ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), MovieSheetUiState())
+
+        fun onToggleFavorite() {
+            viewModelScope.launch {
+                val movie = movie.first() ?: return@launch
+                favorites.setFavorite(movie.playlistId, ContentType.MOVIE, movieId, !uiState.value.favorite)
+            }
+        }
+
+        private suspend fun loadDetails(movie: Movie): MovieDetails? =
+            try {
+                titles.movieDetails(movie)
+            } catch (_: IOException) {
+                // Offline or provider error: the sheet keeps what the catalogue knows.
+                null
+            }
+
+        @AssistedFactory
+        interface Factory {
+            fun create(movieId: Long): MovieSheetViewModel
+        }
+
+        private companion object {
+            const val STOP_TIMEOUT_MS = 5_000L
+            const val SIMILAR_COUNT = 5
+        }
+    }

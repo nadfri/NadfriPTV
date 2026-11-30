@@ -153,7 +153,7 @@ class DataFixture(scope: CoroutineScope, folder: File, dispatchers: AppDispatche
             playback,
             syncer,
         )
-    val favorites: FavoritesRepository = RoomFavoritesRepository(database.favoriteDao(), clock)
+    val favorites: FavoritesRepository = RoomFavoritesRepository(database.favoriteDao(), history, clock)
     val syncRequests = mutableListOf<Playlist>()
     private val recordingSync =
         object : CatalogSyncController {

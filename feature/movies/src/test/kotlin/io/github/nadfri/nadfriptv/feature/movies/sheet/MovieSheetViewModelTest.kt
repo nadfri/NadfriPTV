@@ -1,0 +1,103 @@
+package io.github.nadfri.nadfriptv.feature.movies.sheet
+
+import app.cash.turbine.test
+import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.model.ContentType
+import io.github.nadfri.nadfriptv.core.model.MovieDetails
+import io.github.nadfri.nadfriptv.core.testing.MainDispatcherRule
+import io.github.nadfri.nadfriptv.core.testing.repository.FakeFavoritesRepository
+import io.github.nadfri.nadfriptv.core.testing.repository.FakeTitleRepository
+import io.github.nadfri.nadfriptv.core.testing.repository.TestTitles
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.junit.Rule
+import org.junit.Test
+import java.io.IOException
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class MovieSheetViewModelTest {
+    @get:Rule
+    val main = MainDispatcherRule(UnconfinedTestDispatcher())
+
+    private val titles =
+        FakeTitleRepository().apply {
+            movies.value =
+                listOf(
+                    TestTitles.movie(1, "Ligne de fuite", "10", rating = 7.4f, year = 2025),
+                    TestTitles.movie(2, "Point de bascule", "10"),
+                    TestTitles.movie(3, "Silence radio", "20"),
+                )
+        }
+    private val favorites = FakeFavoritesRepository()
+
+    private fun viewModel(id: Long = 1) = MovieSheetViewModel(id, titles, favorites)
+
+    private val details =
+        MovieDetails(
+            plot = "Une fuite à travers la ville.",
+            genre = "Thriller",
+            director = "A. Martin",
+            cast = "B. Durand, C. Petit",
+            durationSeconds = 7_200,
+            backdropUrl = "http://example.test/b.jpg",
+            trailerYoutubeId = null,
+            tmdbId = null,
+        )
+
+    @Test
+    fun `the sheet shows the movie, the provider's details and movies of the same category`() =
+        runTest {
+            titles.movieDetails = details
+            viewModel().uiState.test {
+                val state = expectMostRecentItem()
+                assertThat(state.title).isEqualTo("Ligne de fuite")
+                assertThat(state.plot).isEqualTo("Une fuite à travers la ville.")
+                assertThat(state.durationMs).isEqualTo(7_200_000L)
+                assertThat(state.similar.map { it.id }).containsExactly(2L)
+            }
+        }
+
+    @Test
+    fun `without network the sheet keeps what the catalogue knows`() =
+        runTest {
+            titles.failure = IOException("offline")
+            viewModel().uiState.test {
+                val state = expectMostRecentItem()
+                assertThat(state.loading).isFalse()
+                assertThat(state.title).isEqualTo("Ligne de fuite")
+                assertThat(state.plot).isNull()
+            }
+        }
+
+    @Test
+    fun `a movie started earlier offers to resume where it stopped`() =
+        runTest {
+            titles.positions.value = listOf(TestTitles.position(ContentType.MOVIE, 1, 1_800_000, 7_200_000))
+            viewModel().uiState.test {
+                val resume = expectMostRecentItem().resume
+                assertThat(resume?.positionMs).isEqualTo(1_800_000L)
+                assertThat(resume?.remainingMs).isEqualTo(5_400_000L)
+            }
+        }
+
+    @Test
+    fun `a movie the provider removed says so`() =
+        runTest {
+            viewModel(id = 99).uiState.test {
+                assertThat(expectMostRecentItem().missing).isTrue()
+            }
+        }
+
+    @Test
+    fun `the list button adds the movie to Ma liste, then removes it`() =
+        runTest {
+            val model = viewModel()
+            model.uiState.test {
+                model.onToggleFavorite()
+                assertThat(expectMostRecentItem().favorite).isTrue()
+                model.onToggleFavorite()
+                assertThat(expectMostRecentItem().favorite).isFalse()
+            }
+        }
+}

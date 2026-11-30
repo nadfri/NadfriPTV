@@ -27,7 +27,7 @@ class MainShellTest {
     fun theRailOpensAnotherTab() {
         var opened: MainTab? = null
         compose.setContent {
-            NpTheme { MainShell(MainTab.HOME, onSelect = { opened = it }) { ComingSoonScreen(Upcoming.MOVIES) } }
+            NpTheme { MainShell(MainTab.HOME, onSelect = { opened = it }) { ComingSoonScreen(Upcoming.SETTINGS) } }
         }
         compose.onNodeWithText("Bientôt disponible").assertExists()
 

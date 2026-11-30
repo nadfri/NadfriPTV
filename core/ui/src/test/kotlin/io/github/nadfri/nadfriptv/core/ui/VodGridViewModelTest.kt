@@ -1,0 +1,149 @@
+package io.github.nadfri.nadfriptv.core.ui
+
+import androidx.paging.PagingData
+import androidx.paging.map
+import app.cash.turbine.TurbineTestContext
+import app.cash.turbine.test
+import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.model.ContentType
+import io.github.nadfri.nadfriptv.core.model.UserPreferences
+import io.github.nadfri.nadfriptv.core.model.VodSort
+import io.github.nadfri.nadfriptv.core.testing.MainDispatcherRule
+import io.github.nadfri.nadfriptv.core.testing.repository.FakeBrowseRepository
+import io.github.nadfri.nadfriptv.core.testing.repository.FakeVodRepository
+import io.github.nadfri.nadfriptv.core.testing.repository.TestTitles
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import org.junit.Rule
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class VodGridViewModelTest {
+    // Unconfined, as Paging asks for to read a ViewModel's pages with asSnapshot.
+    @get:Rule
+    val main = MainDispatcherRule(UnconfinedTestDispatcher())
+
+    private val browse = FakeBrowseRepository()
+    private val vod =
+        FakeVodRepository(browse).apply {
+            categories.value =
+                listOf(
+                    TestTitles.category(ContentType.MOVIE, "10", "Action HD", 0),
+                    TestTitles.category(ContentType.MOVIE, "11", "Action 4K", 1),
+                    TestTitles.category(ContentType.MOVIE, "20", "Thriller", 2),
+                )
+            movies.value =
+                listOf(
+                    TestTitles.movie(1, "Ligne de fuite", "10", rating = 7.4f, year = 2025),
+                    TestTitles.movie(2, "Point de bascule", "11", rating = 0f),
+                    TestTitles.movie(3, "Silence radio", "20"),
+                )
+        }
+
+    /** The Films grid as a feature module declares it. */
+    private class MoviesGrid(browse: FakeBrowseRepository, private val vod: FakeVodRepository) :
+        VodGridViewModel(ContentType.MOVIE, browse, vod) {
+        override fun pages(query: Query): Flow<PagingData<PosterItem>> =
+            vod.movies(query.playlistId, query.categoryRemoteIds, query.sort).map { page -> page.map { it.toPoster() } }
+    }
+
+    private fun viewModel() = MoviesGrid(browse, vod)
+
+    @Test
+    fun `nothing is read before a playlist is active`() =
+        runTest {
+            val model = viewModel()
+
+            backgroundScope.launch { model.posters.collect {} }
+            runCurrent()
+
+            model.uiState.test {
+                assertThat(awaitItem().categories).isEmpty()
+            }
+            assertThat(vod.pageRequests).isEmpty()
+        }
+
+    @Test
+    fun `merged categories, the first one selected with its count, posters of every variant`() =
+        runTest {
+            browse.signIn()
+            val model = viewModel()
+
+            model.uiState.test {
+                val state = awaitLoaded()
+
+                assertThat(state.categories.map { it.name }).containsExactly("Action", "Thriller").inOrder()
+                assertThat(state.selectedName).isEqualTo("Action")
+                assertThat(state.count).isEqualTo(2)
+                assertThat(state.sort).isEqualTo(VodSort.NEWEST)
+            }
+            backgroundScope.launch { model.posters.collect {} }
+            runCurrent()
+            assertThat(
+                vod.pageRequests.single(),
+            ).isEqualTo(Triple(ContentType.MOVIE, listOf("10", "11"), VodSort.NEWEST))
+        }
+
+    @Test
+    fun `choosing a category reads its titles`() =
+        runTest {
+            browse.signIn()
+            val model = viewModel()
+
+            model.uiState.test {
+                val thriller = awaitLoaded().categories.last().key
+                model.onSelectCategory(thriller)
+
+                assertThat(awaitUntil { it.selectedName == "Thriller" }.count).isEqualTo(1)
+            }
+            backgroundScope.launch { model.posters.collect {} }
+            runCurrent()
+            assertThat(vod.pageRequests.last().second).containsExactly("20")
+        }
+
+    @Test
+    fun `the remembered sort is used and a new one is saved`() =
+        runTest {
+            browse.signIn(preferences = UserPreferences(movieSort = VodSort.ALPHABETICAL))
+            val model = viewModel()
+
+            model.uiState.test {
+                assertThat(awaitLoaded().sort).isEqualTo(VodSort.ALPHABETICAL)
+
+                model.onSelectSort(VodSort.TOP_RATED)
+
+                assertThat(awaitUntil { it.sort == VodSort.TOP_RATED }.sort).isEqualTo(VodSort.TOP_RATED)
+            }
+            backgroundScope.launch { model.posters.collect {} }
+            runCurrent()
+            assertThat(vod.pageRequests.last().third).isEqualTo(VodSort.TOP_RATED)
+            assertThat(
+                browse.session.value
+                    ?.preferences
+                    ?.seriesSort,
+            ).isEqualTo(VodSort.NEWEST)
+        }
+
+    private suspend fun TurbineTestContext<VodGridUiState>.awaitLoaded() = awaitUntil { it.selectedName != null }
+
+    private suspend fun TurbineTestContext<VodGridUiState>.awaitUntil(
+        done: (VodGridUiState) -> Boolean,
+    ): VodGridUiState {
+        var state = awaitItem()
+        while (!done(state)) state = awaitItem()
+        return state
+    }
+
+    @Test
+    fun `a poster hides a zero rating`() {
+        val poster = TestTitles.movie(2, "Point de bascule", rating = 0f, year = 2025).toPoster()
+
+        assertThat(poster.rating).isNull()
+        assertThat(poster.year).isEqualTo(2025)
+    }
+}
