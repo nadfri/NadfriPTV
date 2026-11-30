@@ -2,7 +2,6 @@ package io.github.nadfri.nadfriptv.core.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,6 +32,8 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.NpCard
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpCategoryRow
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpRemoteImage
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpTabs
+import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoom
+import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoomPadding
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpRatingFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
@@ -97,8 +98,9 @@ private fun CategoryColumn(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL)) {
         Text(title, style = MaterialTheme.typography.headlineLarge, color = NpTheme.colors.textPrimary)
         LazyColumn(
+            Modifier.npFocusRoom(),
+            contentPadding = npFocusRoomPadding(bottom = NpDimens.SafeVertical),
             verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
-            contentPadding = PaddingValues(bottom = NpDimens.SafeVertical),
         ) {
             items(state.categories, key = { it.key }, contentType = { "category" }) { category ->
                 NpCategoryRow(
@@ -148,8 +150,9 @@ private fun PosterGrid(
         // 5 × 120 dp posters and their gaps fit the 672 dp left by the rail and the categories.
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM),
         verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL),
+        modifier = Modifier.npFocusRoom(),
         // Room for the focused poster to grow without being cut at the edges.
-        contentPadding = PaddingValues(top = NpDimens.SpaceS, bottom = NpDimens.SafeVertical, end = NpDimens.SpaceS),
+        contentPadding = npFocusRoomPadding(bottom = NpDimens.SafeVertical),
     ) {
         items(
             posters.itemCount,

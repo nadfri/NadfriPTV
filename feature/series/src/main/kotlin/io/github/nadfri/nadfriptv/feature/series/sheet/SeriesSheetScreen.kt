@@ -27,6 +27,8 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.NpButton
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpButtonStyle
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpCategoryRow
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
+import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoom
+import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoomPadding
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpNumberFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
@@ -155,7 +157,8 @@ private fun Seasons(
 ) {
     val numbers = rememberNpNumberFormat()
     LazyColumn(
-        Modifier.width(SeasonWidth).fillMaxHeight(),
+        Modifier.width(SeasonWidth).fillMaxHeight().npFocusRoom(),
+        contentPadding = npFocusRoomPadding(bottom = NpDimens.SafeVertical),
         verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
     ) {
         items(state.seasons, key = { it.number }, contentType = { "season" }) { season ->

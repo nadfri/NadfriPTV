@@ -85,8 +85,22 @@ internal fun GuideGrid(
             ?.programs
             .orEmpty()
             .isNotEmpty()
-    LaunchedEffect(hasPrograms) {
-        if (hasPrograms) firstFocus.requestFocus()
+    LandFocus(hasPrograms, state.loading, firstFocus, categoryFocus)
+}
+
+/** Lands on the first programme; with no guide for these channels, on the category rather than the rail. */
+@Composable
+private fun LandFocus(
+    hasPrograms: Boolean,
+    loading: Boolean,
+    firstProgram: FocusRequester,
+    category: FocusRequester,
+) {
+    LaunchedEffect(hasPrograms, loading) {
+        when {
+            hasPrograms -> firstProgram.requestFocus()
+            !loading -> category.requestFocus()
+        }
     }
 }
 

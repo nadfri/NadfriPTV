@@ -2,7 +2,6 @@ package io.github.nadfri.nadfriptv.feature.live
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,6 +25,8 @@ import androidx.tv.material3.Text
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpCategoryRow
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpChannelRow
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpRemoteImage
+import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoom
+import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoomPadding
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 
@@ -71,7 +72,11 @@ private fun CategoryColumn(
             style = MaterialTheme.typography.headlineLarge,
             color = NpTheme.colors.textPrimary,
         )
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs)) {
+        LazyColumn(
+            Modifier.npFocusRoom(),
+            contentPadding = npFocusRoomPadding(),
+            verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
+        ) {
             items(state.categories, key = { it.key }, contentType = { "category" }) { category ->
                 NpCategoryRow(
                     category.name,
@@ -102,8 +107,9 @@ private fun ChannelColumn(
             Text(stringResource(empty), style = MaterialTheme.typography.bodyLarge, color = NpTheme.colors.textTertiary)
         }
         LazyColumn(
+            Modifier.npFocusRoom(),
+            contentPadding = npFocusRoomPadding(),
             verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
-            contentPadding = PaddingValues(vertical = NpDimens.SpaceXs),
         ) {
             items(state.channels, key = { it.key }, contentType = { "channel" }) { channel ->
                 val first = channel.key == state.channels.first().key

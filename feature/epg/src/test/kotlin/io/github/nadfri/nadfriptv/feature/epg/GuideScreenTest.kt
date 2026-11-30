@@ -44,6 +44,18 @@ class GuideScreenTest {
     private fun press(key: Key) = compose.onRoot().performKeyInput { pressKey(key) }
 
     @Test
+    fun withoutAnyProgrammeTheFocusLandsOnTheSelectedCategory() {
+        val bare =
+            state.copy(
+                categories = listOf(GuideCategory("sport", "Sport"), GuideCategory("info", "Info")),
+                rows = listOf(GuideRow("info", 7, "Info 24", null, emptyList())),
+                focused = null,
+            )
+        compose.setContent { NpTheme { GuideScreen(bare, GuideActions()) } }
+        compose.onNodeWithText("Info").assertIsFocused()
+    }
+
+    @Test
     fun rightOnTheLastProgrammeMovesTheWindowAndOkPlaysTheChannel() {
         val focused = mutableListOf<String>()
         val shifts = mutableListOf<Int>()

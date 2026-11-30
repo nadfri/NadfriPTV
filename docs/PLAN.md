@@ -312,6 +312,25 @@ contrats tirés du wiki VideoLAN « Android Player Intents » et de la page API 
 - [ ] Traduction anglaise de `strings.xml`
 - [ ] Nom définitif, icône, bannière TV
 
+Retouches notées en testant avec une vraie playlist (à traiter ensemble, sur une branche `retouches-…`) :
+
+- [ ] Retour depuis une fiche (série, film) : le focus doit revenir sur la carte d'où l'on est parti, pas sur la
+      première affiche de l'Accueil.
+- [x] Anneau de focus coupé au bord des listes et des grilles (Films, Séries, Direct, Guide, saisons, épisodes) :
+      `npFocusRoom` agrandit la zone de dessin de la liste sans la déplacer.
+- [x] Guide TV sans aucun programme : le focus restait sur la barre de navigation ; il va sur la catégorie choisie.
+- [ ] Écarts avec la maquette : bouton « Retour » en haut à gauche des fiches film et série (absent de l'app),
+      épisodes avec vignette et résumé (l'app n'affiche que titre et durée), colonne des saisons plus étroite
+      (140 dp contre 160), lignes de catégorie plus basses (32 dp contre 40).
+- [ ] Guide TV : une chaîne sans programme n'a aucune case sélectionnable, on ne peut pas la lancer depuis le guide.
+- [ ] Nom de catégorie tronqué « FR ✪ FILMS[ » : piste probable, le retrait des marqueurs de qualité (`ParsedName`)
+      enlève « HD] » de « FILMS[HD] » mais laisse le « [ ». Vérifier le nom brut du fournisseur, ajouter un test.
+- [ ] Favoris des chaînes : aucune catégorie « Favoris » dans TV en direct, et aucun moyen d'ajouter une chaîne aux
+      favoris (reporté à l'étape 7). Prévoir l'ajout (appui long sur OK ou bouton dans le panneau de droite) et une
+      catégorie « Favoris » en tête de liste.
+- [ ] Erreurs 403 / 503 sur les flux d'une vraie playlist alors que la synchro passe : vérifier si le fournisseur
+      bloque l'en-tête `User-Agent: NadfriPTV` (comparer avec curl), et sinon le nombre de connexions de l'abonnement.
+
 ## Étape 12 — Téléphone et tablette (plus tard)
 
 - [ ] Mise en page adaptative (tailles de fenêtre), navigation tactile, mêmes modules `core`
