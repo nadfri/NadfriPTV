@@ -19,7 +19,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -31,11 +30,14 @@ import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoom
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoomPadding
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpNumberFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
-import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.model.PlayStart
 import io.github.nadfri.nadfriptv.core.ui.FavoriteButton
 import io.github.nadfri.nadfriptv.core.ui.SheetBackdrop
+import io.github.nadfri.nadfriptv.core.ui.SheetCredits
 import io.github.nadfri.nadfriptv.core.ui.SheetFacts
+import io.github.nadfri.nadfriptv.core.ui.SheetKind
+import io.github.nadfri.nadfriptv.core.ui.SheetPlot
+import io.github.nadfri.nadfriptv.core.ui.SheetTitle
 import io.github.nadfri.nadfriptv.feature.series.R
 
 @Immutable
@@ -85,28 +87,21 @@ fun SeriesSheetScreen(
 
 @Composable
 private fun Identity(state: SeriesSheetUiState) {
-    val colors = NpTheme.colors
-    Column(verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs)) {
-        Text(
-            listOfNotNull(stringResource(R.string.series_sheet_kind), state.genre).joinToString(" · "),
-            style = MaterialTheme.typography.labelLarge,
-            color = colors.accent,
-        )
-        Text(state.title, style = MaterialTheme.typography.headlineLarge, color = colors.textPrimary, maxLines = 1)
+    Column(verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceS)) {
+        SheetKind(listOfNotNull(stringResource(R.string.series_sheet_kind), state.genre).joinToString(" · "))
+        SheetTitle(state.title, large = false)
         val seasons =
             state.seasons.size.takeIf { it > 0 }?.let {
                 pluralStringResource(R.plurals.series_sheet_seasons, it, it)
             }
-        SheetFacts(listOfNotNull(state.year?.toString(), seasons), state.rating)
-        state.plot?.let {
-            Text(
-                it,
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.textSecondary,
-                maxLines = PLOT_LINES,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        SheetFacts(listOfNotNull(state.year?.toString(), seasons), state.rating, state.badges)
+        state.plot?.let { SheetPlot(it, PLOT_LINES) }
+        SheetCredits(
+            listOfNotNull(
+                state.director?.let { stringResource(R.string.series_sheet_director) to it },
+                state.cast?.let { stringResource(R.string.series_sheet_cast) to it },
+            ),
+        )
     }
 }
 
@@ -183,4 +178,4 @@ internal fun seasonName(number: Int): String =
     }
 
 private const val PLOT_LINES = 2
-private val SeasonWidth = 160.dp
+private val SeasonWidth = 140.dp

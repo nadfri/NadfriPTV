@@ -18,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -33,7 +32,11 @@ import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.ui.FavoriteButton
 import io.github.nadfri.nadfriptv.core.ui.SheetBackdrop
+import io.github.nadfri.nadfriptv.core.ui.SheetCredits
 import io.github.nadfri.nadfriptv.core.ui.SheetFacts
+import io.github.nadfri.nadfriptv.core.ui.SheetKind
+import io.github.nadfri.nadfriptv.core.ui.SheetPlot
+import io.github.nadfri.nadfriptv.core.ui.SheetTitle
 import io.github.nadfri.nadfriptv.core.ui.clockText
 import io.github.nadfri.nadfriptv.core.ui.durationText
 import io.github.nadfri.nadfriptv.feature.movies.R
@@ -88,40 +91,26 @@ fun MovieSheetScreen(
 
 @Composable
 private fun Identity(state: MovieSheetUiState) {
-    val colors = NpTheme.colors
-    Text(
-        listOfNotNull(stringResource(R.string.movie_sheet_kind), state.genre).joinToString(" · "),
-        style = MaterialTheme.typography.labelLarge,
-        color = colors.accent,
-    )
-    Text(state.title, style = MaterialTheme.typography.displaySmall, color = colors.textPrimary, maxLines = 2)
-    SheetFacts(listOfNotNull(state.year?.toString(), state.durationMs?.let { durationText(it) }), state.rating)
-    state.plot?.let {
-        Text(
-            it,
-            style = MaterialTheme.typography.bodyLarge,
-            color = colors.textSecondary,
-            maxLines = PLOT_LINES,
-            overflow = TextOverflow.Ellipsis,
+    Column(verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceS)) {
+        SheetKind(listOfNotNull(stringResource(R.string.movie_sheet_kind), state.genre).joinToString(" · "))
+        SheetTitle(state.title, large = true)
+        SheetFacts(
+            listOfNotNull(state.year?.toString(), state.durationMs?.let { durationText(it) }),
+            state.rating,
+            state.badges,
         )
     }
+    state.plot?.let { SheetPlot(it, PLOT_LINES) }
 }
 
 @Composable
 private fun Credits(state: MovieSheetUiState) {
-    state.director?.let { Credit(stringResource(R.string.movie_sheet_director), it) }
-    state.cast?.let { Credit(stringResource(R.string.movie_sheet_cast), it) }
-}
-
-@Composable
-private fun Credit(
-    label: String,
-    names: String,
-) {
-    Row(horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM)) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = NpTheme.colors.textTertiary)
-        Text(names, style = MaterialTheme.typography.bodyMedium, color = NpTheme.colors.textSecondary, maxLines = 1)
-    }
+    SheetCredits(
+        listOfNotNull(
+            state.director?.let { stringResource(R.string.movie_sheet_director) to it },
+            state.cast?.let { stringResource(R.string.movie_sheet_cast) to it },
+        ),
+    )
 }
 
 @Composable
@@ -191,4 +180,4 @@ private fun Similar(
 private const val PLOT_LINES = 4
 private val PosterWidth = 150.dp
 private val PosterHeight = 225.dp
-private val ProgressWidth = 160.dp
+private val ProgressWidth = 180.dp

@@ -49,6 +49,22 @@ class SeriesSheetViewModelTest {
         }
 
     @Test
+    fun `the provider's tags leave the series and episode names`() =
+        runTest {
+            titles.series.value = listOf(TestTitles.series(1, "FR ★ Les Veilleurs [HD]", year = 2023))
+            titles.episodes.value =
+                listOf(
+                    TestTitles.episode(11, 1, season = 1, number = 1, title = "FR ★ Les Veilleurs - S01E01 - Le phare"),
+                )
+            viewModel().uiState.test {
+                val state = expectMostRecentItem()
+                assertThat(state.title).isEqualTo("Les Veilleurs")
+                assertThat(state.badges).containsExactly("FR", "HD").inOrder()
+                assertThat(state.episodes.single().title).isEqualTo("Le phare")
+            }
+        }
+
+    @Test
     fun `a new series starts at the first episode of the first season`() =
         runTest {
             viewModel().uiState.test {

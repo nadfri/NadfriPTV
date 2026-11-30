@@ -26,4 +26,6 @@
     <string name="series_sheet_episodes_loading">Chargement des épisodes…</string>
     <string name="series_sheet_no_episodes">Aucun épisode pour le moment.</string>
     <string name="series_sheet_missing">Cette série n\'est plus proposée par votre fournisseur.</string>
+    <string name="series_sheet_director">Création</string>
+    <string name="series_sheet_cast">Avec</string>
 </resources>

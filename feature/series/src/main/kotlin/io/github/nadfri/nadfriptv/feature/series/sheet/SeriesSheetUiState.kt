@@ -3,6 +3,7 @@ package io.github.nadfri.nadfriptv.feature.series.sheet
 import androidx.compose.runtime.Immutable
 import io.github.nadfri.nadfriptv.core.domain.episodes.SeriesProgress
 import io.github.nadfri.nadfriptv.core.domain.playback.ResumeRules
+import io.github.nadfri.nadfriptv.core.domain.title.ProviderTitle
 import io.github.nadfri.nadfriptv.core.model.Episode
 import io.github.nadfri.nadfriptv.core.model.PlaybackPosition
 import io.github.nadfri.nadfriptv.core.model.Series
@@ -42,10 +43,13 @@ data class SeriesSheetUiState(
     val missing: Boolean = false,
     val title: String = "",
     val year: Int? = null,
+    /** « FR », « 4K »: what the provider wrote around the title, shown as badges. */
+    val badges: List<String> = emptyList(),
     val rating: Float? = null,
     val backdropUrl: String? = null,
     val genre: String? = null,
     val plot: String? = null,
+    val director: String? = null,
     val cast: String? = null,
     val seasons: List<SeasonItem> = emptyList(),
     val selectedSeason: Int? = null,
@@ -81,14 +85,17 @@ internal fun seriesSheetOf(input: SeriesSheetInput): SeriesSheetUiState {
             ?: resume?.episode?.season
             ?: seasons.firstOrNull()?.number
     val details = input.details
+    val name = ProviderTitle.parse(series.name, series.year)
     return SeriesSheetUiState(
         loading = false,
-        title = series.name,
-        year = series.year,
+        title = name.title,
+        year = name.year,
+        badges = name.badges,
         rating = series.rating?.takeIf { it > 0f },
         backdropUrl = details?.backdropUrl,
         genre = details?.genre?.takeIf { it.isNotBlank() },
         plot = details?.plot?.takeIf { it.isNotBlank() },
+        director = details?.director?.takeIf { it.isNotBlank() },
         cast = details?.cast?.takeIf { it.isNotBlank() },
         seasons = seasons,
         selectedSeason = selected,
@@ -115,7 +122,7 @@ private fun episodesOf(
         EpisodeItem(
             id = episode.id,
             number = episode.number,
-            title = episode.title,
+            title = ProviderTitle.episode(episode.title),
             durationMs = durationMs,
             progress = ResumeRules.progress(position),
             remainingMs = position?.let { remaining(it) },

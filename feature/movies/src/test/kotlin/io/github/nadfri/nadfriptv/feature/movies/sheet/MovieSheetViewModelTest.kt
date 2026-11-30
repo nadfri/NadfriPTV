@@ -59,6 +59,18 @@ class MovieSheetViewModelTest {
         }
 
     @Test
+    fun `the provider's tags around the name become badges and the year`() =
+        runTest {
+            titles.movies.value = listOf(TestTitles.movie(1, "FR ★ Ligne de fuite - 2025 [4K]", "10"))
+            viewModel().uiState.test {
+                val state = expectMostRecentItem()
+                assertThat(state.title).isEqualTo("Ligne de fuite")
+                assertThat(state.year).isEqualTo(2025)
+                assertThat(state.badges).containsExactly("FR", "4K").inOrder()
+            }
+        }
+
+    @Test
     fun `without network the sheet keeps what the catalogue knows`() =
         runTest {
             titles.failure = IOException("offline")
