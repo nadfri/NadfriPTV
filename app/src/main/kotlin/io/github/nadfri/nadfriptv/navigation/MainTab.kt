@@ -1,0 +1,44 @@
+package io.github.nadfri.nadfriptv.navigation
+
+import androidx.annotation.StringRes
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.navigation3.runtime.NavKey
+import io.github.nadfri.nadfriptv.R
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
+
+/** Entries of the navigation rail (SPEC-UX § 1), in their order. */
+enum class MainTab(
+    @param:StringRes val label: Int,
+    val route: NavKey,
+) {
+    SEARCH(R.string.tab_search, ComingSoonRoute(Upcoming.SEARCH)),
+    HOME(R.string.tab_home, HomeRoute),
+    LIVE(R.string.tab_live, LiveRoute),
+    GUIDE(R.string.tab_guide, GuideRoute),
+    MOVIES(R.string.tab_movies, ComingSoonRoute(Upcoming.MOVIES)),
+    SERIES(R.string.tab_series, ComingSoonRoute(Upcoming.SERIES)),
+    MY_LIST(R.string.tab_my_list, ComingSoonRoute(Upcoming.MY_LIST)),
+    SETTINGS(R.string.tab_settings, ComingSoonRoute(Upcoming.SETTINGS)),
+    ;
+
+    val icon: ImageVector
+        get() =
+            when (this) {
+                SEARCH -> NpIcons.Search
+                HOME -> NpIcons.Home
+                LIVE -> NpIcons.Live
+                GUIDE -> NpIcons.Guide
+                MOVIES -> NpIcons.Movies
+                SERIES -> NpIcons.Series
+                MY_LIST -> NpIcons.MyList
+                SETTINGS -> NpIcons.Settings
+            }
+
+    /** Home stays under every other tab, so Back from a tab returns Home, and Back from Home leaves. */
+    val backStack: List<NavKey> get() = if (this == HOME) listOf(HomeRoute) else listOf(HomeRoute, route)
+
+    companion object {
+        /** The tab a route belongs to; null for screens shown without the rail. */
+        fun of(route: NavKey): MainTab? = entries.firstOrNull { it.route == route }
+    }
+}

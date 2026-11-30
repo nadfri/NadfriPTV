@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">NadfriPTV</string>
-    <string name="placeholder_tagline">Lecteur IPTV — en construction</string>
+    <string name="tab_search">Recherche</string>
+    <string name="tab_home">Accueil</string>
+    <string name="tab_live">TV en direct</string>
+    <string name="tab_guide">Guide TV</string>
+    <string name="tab_movies">Films</string>
+    <string name="tab_series">Séries</string>
+    <string name="tab_my_list">Ma liste</string>
+    <string name="tab_settings">Paramètres</string>
+    <string name="coming_soon">Bientôt disponible</string>
+    <string name="coming_soon_details">Fiche du programme</string>
+    <string name="coming_soon_player">Lecteur</string>
 </resources>

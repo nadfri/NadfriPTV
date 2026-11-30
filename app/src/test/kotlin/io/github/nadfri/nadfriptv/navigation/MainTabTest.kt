@@ -1,0 +1,22 @@
+package io.github.nadfri.nadfriptv.navigation
+
+import com.google.common.truth.Truth.assertThat
+import org.junit.Test
+
+class MainTabTest {
+    @Test
+    fun `back from any tab returns home, back from home leaves`() {
+        assertThat(MainTab.HOME.backStack).containsExactly(HomeRoute)
+        assertThat(MainTab.LIVE.backStack).containsExactly(HomeRoute, LiveRoute).inOrder()
+        assertThat(MainTab.MOVIES.backStack).containsExactly(HomeRoute, ComingSoonRoute(Upcoming.MOVIES)).inOrder()
+    }
+
+    @Test
+    fun `the rail follows the spec order and screens opened from cards have no tab`() {
+        assertThat(MainTab.entries.map { it.name })
+            .containsExactly("SEARCH", "HOME", "LIVE", "GUIDE", "MOVIES", "SERIES", "MY_LIST", "SETTINGS")
+            .inOrder()
+        assertThat(MainTab.of(GuideRoute)).isEqualTo(MainTab.GUIDE)
+        assertThat(MainTab.of(ComingSoonRoute(Upcoming.PLAYER))).isNull()
+    }
+}
