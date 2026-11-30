@@ -10,7 +10,7 @@ import io.github.nadfri.nadfriptv.feature.movies.sheet.MovieSheetRoute as MovieS
 import io.github.nadfri.nadfriptv.feature.series.SeriesRoute as SeriesScreenRoute
 import io.github.nadfri.nadfriptv.feature.series.sheet.SeriesSheetRoute as SeriesSheetScreenRoute
 
-/** Films, Séries and Ma liste with the rail; the sheets they open, full screen. */
+/** Films, Séries and Favoris with the rail; the sheets they open, full screen. */
 internal fun EntryProviderScope<NavKey>.vodEntries(
     openTab: (MainTab) -> Unit,
     open: (NavKey) -> Unit,

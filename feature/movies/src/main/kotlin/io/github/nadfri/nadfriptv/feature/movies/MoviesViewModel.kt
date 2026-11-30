@@ -4,6 +4,7 @@ import androidx.paging.PagingData
 import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.nadfri.nadfriptv.core.data.repository.BrowseRepository
+import io.github.nadfri.nadfriptv.core.data.repository.FavoritesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.VodRepository
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.ui.PosterItem
@@ -20,7 +21,8 @@ class MoviesViewModel
     constructor(
         browse: BrowseRepository,
         private val vod: VodRepository,
-    ) : VodGridViewModel(ContentType.MOVIE, browse, vod) {
+        favorites: FavoritesRepository,
+    ) : VodGridViewModel(ContentType.MOVIE, browse, vod, favorites) {
         override fun pages(query: Query): Flow<PagingData<PosterItem>> =
             vod.movies(query.playlistId, query.categoryRemoteIds, query.sort).map { page -> page.map { it.toPoster() } }
     }

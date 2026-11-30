@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -42,6 +43,8 @@ fun NpIconButton(
     modifier: Modifier = Modifier,
     value: String? = null,
     style: NpButtonStyle = NpButtonStyle.Secondary,
+    /** Colour of the icon alone, when it carries a meaning (the pink heart of a favourite). */
+    iconTint: Color? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -63,7 +66,7 @@ fun NpIconButton(
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceS, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(IconSize))
+        Icon(icon, contentDescription = null, tint = iconTint ?: content, modifier = Modifier.size(IconSize))
         if (value != null) {
             Text(text = value, style = MaterialTheme.typography.labelLarge, color = content, maxLines = 1)
         }

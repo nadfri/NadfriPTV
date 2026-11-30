@@ -2,7 +2,7 @@ package io.github.nadfri.nadfriptv.core.domain.history
 
 import io.github.nadfri.nadfriptv.core.model.HistoryEntry
 
-/** The « Historique » of Ma liste (SPEC-UX screen 14). */
+/** The « Historique » of Favoris (SPEC-UX screen 14). */
 object MyListHistory {
     /**
      * One line per movie and per series (its latest episode), latest first, watched ones included:

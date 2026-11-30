@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpBackButton
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpButton
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIconButton
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpRemoteImage
@@ -39,15 +40,17 @@ fun SheetBackdrop(url: String?) {
     }
 }
 
-/** Adds to or removes from « Ma liste »: a round button, as in the mockup. */
+/** Adds to or removes from Favoris: a round button with a pink heart when kept, a grey outline when not. */
 @Composable
 fun FavoriteButton(
     favorite: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val colors = NpTheme.colors
     NpIconButton(
-        icon = if (favorite) NpIcons.Check else NpIcons.MyList,
+        icon = if (favorite) NpIcons.HeartFilled else NpIcons.Heart,
+        iconTint = if (favorite) colors.favorite else colors.textTertiary,
         contentDescription =
             stringResource(
                 if (favorite) R.string.sheet_remove_from_list else R.string.sheet_add_to_list,
@@ -57,13 +60,13 @@ fun FavoriteButton(
     )
 }
 
-/** « Lire avec… »: the choice of another player, a round button. */
+/** « Lire avec… »: the choice of another player, spelt out so it is not mistaken for a link. */
 @Composable
 fun PlayWithButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    NpIconButton(NpIcons.OpenWith, stringResource(R.string.sheet_play_with), onClick, modifier)
+    NpButton(stringResource(R.string.sheet_play_with), onClick, modifier, icon = NpIcons.Screen)
 }
 
 /**

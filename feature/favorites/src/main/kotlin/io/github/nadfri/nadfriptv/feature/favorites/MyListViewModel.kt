@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
-/** Ma liste (SPEC-UX screen 14): what the user keeps and what they played, for the active playlist. */
+/** Favoris (SPEC-UX screen 14): what the user keeps and what they played, for the active playlist. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class MyListViewModel

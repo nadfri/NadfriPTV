@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -19,12 +20,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.nadfri.nadfriptv.core.designsystem.focus.animateFocusScale
@@ -41,6 +44,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
  * @param badge optional pill on the poster, e.g. « 3 nouveaux épisodes ».
  * @param progress resume progress in 0..1, shown as a bar at the bottom of the poster.
  * @param rating provider rating already formatted (« 7,4 »), shown top right (SPEC-UX § 9).
+ * @param favorite a pink heart top left: the user keeps this title in Favoris.
  * @param format [NpCardFormat.Wide] (16:9) for « Continuer à regarder », posters elsewhere.
  * @param poster the image slot (Coil arrives in plan step 7); empty = neutral surface.
  */
@@ -53,6 +57,7 @@ fun NpCard(
     badge: String? = null,
     progress: Float? = null,
     rating: String? = null,
+    favorite: Boolean = false,
     format: NpCardFormat = NpCardFormat.Poster,
     poster: @Composable BoxScope.() -> Unit = {},
 ) {
@@ -67,7 +72,7 @@ fun NpCard(
                 .npClickable(interaction, Role.Button, onClick),
         verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceS),
     ) {
-        PosterBox(focused, format, PosterDecor(badge, rating, progress), poster)
+        PosterBox(focused, format, PosterDecor(badge, rating, progress, favorite), poster)
         CardTexts(title = title, subtitle = subtitle)
     }
 }
@@ -90,7 +95,14 @@ private fun PosterBox(
                 .background(colors.surface2),
     ) {
         poster()
-        decor.badge?.let { NpPill(text = it, modifier = Modifier.align(Alignment.TopStart).padding(NpDimens.SpaceS)) }
+        Row(
+            Modifier.align(Alignment.TopStart).padding(NpDimens.SpaceS - 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (decor.favorite) NpFavoriteMark()
+            decor.badge?.let { NpPill(text = it) }
+        }
         decor.rating?.let { RatingBadge(it, Modifier.align(Alignment.TopEnd).padding(NpDimens.SpaceS - 2.dp)) }
         decor.progress?.let { ProgressBar(it, Modifier.align(Alignment.BottomStart)) }
     }
@@ -104,7 +116,26 @@ enum class NpCardFormat(val width: Dp, val height: Dp) {
     Wide(NpDimens.WideCardWidth, NpDimens.WideCardHeight),
 }
 
-private class PosterDecor(val badge: String?, val rating: String?, val progress: Float?)
+private class PosterDecor(val badge: String?, val rating: String?, val progress: Float?, val favorite: Boolean)
+
+/** Test tag of [NpFavoriteMark]. */
+const val NP_FAVORITE_TAG = "npFavorite"
+
+/** The pink heart of a kept title, on a dark disc so it reads on any poster. */
+@Composable
+fun NpFavoriteMark(modifier: Modifier = Modifier) {
+    val colors = NpTheme.colors
+    Box(
+        modifier
+            .testTag(NP_FAVORITE_TAG)
+            .size(20.dp)
+            .background(colors.background.copy(alpha = 0.8f), NpDimens.PillShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(NpIcons.HeartFilled, contentDescription = null, tint = colors.favorite, modifier = Modifier.size(12.dp))
+    }
+}
+
 
 /** Rating on a dark chip, no icon (validated on the mockup). */
 @Composable

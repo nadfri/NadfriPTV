@@ -6,7 +6,7 @@ import androidx.room.Index
 import io.github.nadfri.nadfriptv.core.model.ContentType
 
 /**
- * A movie, series or channel in « Ma liste ». It points at the catalogue row id, which a sync keeps
+ * A movie, series or channel in Favoris. It points at the catalogue row id, which a sync keeps
  * stable; a row the provider removed simply drops out of the joins that read the list.
  */
 @Entity(

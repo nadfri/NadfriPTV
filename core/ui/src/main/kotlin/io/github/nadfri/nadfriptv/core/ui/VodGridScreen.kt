@@ -78,7 +78,7 @@ fun VodGridScreen(
             if (!state.loading && posters.itemCount == 0) {
                 Text(texts.empty, style = MaterialTheme.typography.bodyLarge, color = NpTheme.colors.textTertiary)
             }
-            PosterGrid(posters, actions.onOpen, focus)
+            PosterGrid(posters, state.favoriteIds, actions.onOpen, focus)
         }
     }
     val hasPosters = posters.itemCount > 0
@@ -141,6 +141,7 @@ private fun Header(
 @Composable
 private fun PosterGrid(
     posters: LazyPagingItems<PosterItem>,
+    favoriteIds: Set<Long>,
     onOpen: (Long) -> Unit,
     focus: GridFocus,
 ) {
@@ -170,6 +171,7 @@ private fun PosterGrid(
                         .focusProperties { if (index < COLUMNS) up = focus.sort },
                 subtitle = poster.year?.toString(),
                 rating = poster.rating?.let(ratings::format),
+                favorite = poster.id in favoriteIds,
                 poster = { NpRemoteImage(poster.posterUrl, NpDimens.PosterWidth, NpDimens.PosterHeight) },
             )
         }

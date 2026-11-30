@@ -6,10 +6,10 @@ import io.github.nadfri.nadfriptv.core.domain.history.MyListHistory
 import io.github.nadfri.nadfriptv.core.domain.playback.ResumeRules
 import io.github.nadfri.nadfriptv.core.model.HistoryEntry
 
-/** The filter tabs of Ma liste, in their order on screen. */
+/** The filter tabs of Favoris, in their order on screen. */
 enum class MyListFilter { ALL, CHANNELS, MOVIES, SERIES }
 
-/** Where a line of Ma liste leads. */
+/** Where a line of Favoris leads. */
 @Immutable
 sealed interface MyListTarget {
     data class Movie(val id: Long) : MyListTarget
@@ -41,7 +41,7 @@ data class HistoryItem(
     val watched: Boolean,
 )
 
-/** Ma liste (SPEC-UX screen 14): favourites, then the history, filtered by type. */
+/** Favoris (SPEC-UX screen 14): favourites, then the history, filtered by type. */
 @Immutable
 data class MyListUiState(
     val loading: Boolean = true,

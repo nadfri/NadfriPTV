@@ -21,6 +21,10 @@ interface FavoriteDao {
     @Query("SELECT EXISTS(SELECT 1 FROM favorites WHERE contentType = :type AND contentId = :contentId)")
     fun observeIsFavorite(type: ContentType, contentId: Long): Flow<Boolean>
 
+    /** What a grid needs to put a heart on the kept titles. */
+    @Query("SELECT contentId FROM favorites WHERE playlistId = :playlistId AND contentType = :type")
+    fun observeIds(playlistId: Long, type: ContentType): Flow<List<Long>>
+
     /** Latest additions first. */
     @Query(
         """SELECT movies.* FROM favorites JOIN movies ON movies.id = favorites.contentId

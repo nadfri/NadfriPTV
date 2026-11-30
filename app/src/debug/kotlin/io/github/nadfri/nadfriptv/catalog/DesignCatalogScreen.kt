@@ -110,6 +110,6 @@ private fun navItems(): List<NpNavItem> =
         NpNavItem("guide", stringResource(R.string.catalog_nav_guide), NpIcons.Guide),
         NpNavItem("movies", stringResource(R.string.catalog_nav_movies), NpIcons.Movies),
         NpNavItem("series", stringResource(R.string.catalog_nav_series), NpIcons.Series),
-        NpNavItem("list", stringResource(R.string.catalog_nav_list), NpIcons.MyList),
+        NpNavItem("list", stringResource(R.string.catalog_nav_list), NpIcons.Heart),
         NpNavItem("settings", stringResource(R.string.catalog_nav_settings), NpIcons.Settings),
     )

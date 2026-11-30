@@ -10,6 +10,7 @@ import io.github.nadfri.nadfriptv.core.model.UserPreferences
 import io.github.nadfri.nadfriptv.core.model.VodSort
 import io.github.nadfri.nadfriptv.core.testing.MainDispatcherRule
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeBrowseRepository
+import io.github.nadfri.nadfriptv.core.testing.repository.FakeFavoritesRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeVodRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.TestTitles
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -46,13 +47,18 @@ class VodGridViewModelTest {
         }
 
     /** The Films grid as a feature module declares it. */
-    private class MoviesGrid(browse: FakeBrowseRepository, private val vod: FakeVodRepository) :
-        VodGridViewModel(ContentType.MOVIE, browse, vod) {
+    private val favorites = FakeFavoritesRepository()
+
+    private class MoviesGrid(
+        browse: FakeBrowseRepository,
+        private val vod: FakeVodRepository,
+        favorites: FakeFavoritesRepository,
+    ) : VodGridViewModel(ContentType.MOVIE, browse, vod, favorites) {
         override fun pages(query: Query): Flow<PagingData<PosterItem>> =
             vod.movies(query.playlistId, query.categoryRemoteIds, query.sort).map { page -> page.map { it.toPoster() } }
     }
 
-    private fun viewModel() = MoviesGrid(browse, vod)
+    private fun viewModel() = MoviesGrid(browse, vod, favorites)
 
     @Test
     fun `nothing is read before a playlist is active`() =
@@ -146,4 +152,16 @@ class VodGridViewModelTest {
         assertThat(poster.rating).isNull()
         assertThat(poster.year).isEqualTo(2025)
     }
+
+    @Test
+    fun `kept movies wear a heart, series kept under the same id do not`() =
+        runTest {
+            browse.signIn()
+            favorites.marked.value = setOf(ContentType.MOVIE to 3L, ContentType.SERIES to 1L)
+            val model = viewModel()
+
+            model.uiState.test {
+                assertThat(awaitLoaded().favoriteIds).containsExactly(3L)
+            }
+        }
 }

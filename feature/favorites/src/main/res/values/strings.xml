@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="my_list_title">Ma liste</string>
+    <string name="my_list_title">Favoris</string>
     <string name="my_list_filter_all">Tout</string>
     <string name="my_list_filter_channels">Chaînes</string>
     <string name="my_list_filter_movies">Films</string>
     <string name="my_list_filter_series">Séries</string>
     <string name="my_list_favorites">Favoris</string>
-    <string name="my_list_favorites_empty">Rien ici pour l\'instant : ajoutez un film ou une série depuis sa fiche avec « Ma liste ».</string>
+    <string name="my_list_favorites_empty">Rien ici pour l\'instant : ajoutez un film ou une série depuis sa fiche avec le cœur, ou une chaîne par un appui long sur OK.</string>
     <string name="my_list_history">Historique</string>
     <string name="my_list_history_empty">Ce que vous regardez apparaîtra ici.</string>
     <string name="my_list_kind_movie">Film</string>

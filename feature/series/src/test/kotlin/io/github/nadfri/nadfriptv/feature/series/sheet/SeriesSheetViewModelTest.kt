@@ -139,7 +139,7 @@ class SeriesSheetViewModelTest {
         }
 
     @Test
-    fun `the list button adds the series to Ma liste`() =
+    fun `the list button adds the series to Favoris`() =
         runTest {
             val model = viewModel()
             model.uiState.test {

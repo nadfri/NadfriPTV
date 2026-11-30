@@ -81,7 +81,7 @@ private fun ButtonsAndPills() {
                 style = NpButtonStyle.Primary,
                 icon = NpIcons.Play,
             )
-            NpButton(stringResource(R.string.catalog_my_list), onClick = {}, icon = NpIcons.MyList)
+            NpButton(stringResource(R.string.catalog_my_list), onClick = {}, icon = NpIcons.Heart)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceS)) {
             NpPill(stringResource(R.string.catalog_new_episodes))

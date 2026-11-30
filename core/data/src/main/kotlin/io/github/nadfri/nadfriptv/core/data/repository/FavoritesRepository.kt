@@ -10,10 +10,11 @@ import io.github.nadfri.nadfriptv.core.model.Movie
 import io.github.nadfri.nadfriptv.core.model.Series
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
-/** « Ma liste », latest additions first. */
+/** The favourites, latest additions first. */
 data class Favorites(
     val movies: List<Movie> = emptyList(),
     val series: List<Series> = emptyList(),
@@ -21,7 +22,7 @@ data class Favorites(
 )
 
 /**
- * What « Ma liste » shows: the titles and channels the user keeps, and what they played lately.
+ * What the Favoris screen shows: the titles and channels the user keeps, and what they played lately.
  * An interface so screens are tested with fakes.
  */
 interface FavoritesRepository {
@@ -30,6 +31,9 @@ interface FavoritesRepository {
     suspend fun setFavorite(playlistId: Long, type: ContentType, contentId: Long, favorite: Boolean)
 
     fun favorites(playlistId: Long): Flow<Favorites>
+
+    /** The ids of the kept titles or channels of one [type], for the hearts on posters and rows. */
+    fun favoriteIds(playlistId: Long, type: ContentType): Flow<Set<Long>>
 
     /** Latest playback positions first, with the movie or episode each one refers to. */
     fun history(playlistId: Long): Flow<List<HistoryEntry>>
@@ -53,6 +57,9 @@ internal class RoomFavoritesRepository
                 favorites.remove(type, contentId)
             }
         }
+
+        override fun favoriteIds(playlistId: Long, type: ContentType): Flow<Set<Long>> =
+            favorites.observeIds(playlistId, type).map { it.toSet() }.distinctUntilChanged()
 
         override fun favorites(playlistId: Long): Flow<Favorites> =
             combine(

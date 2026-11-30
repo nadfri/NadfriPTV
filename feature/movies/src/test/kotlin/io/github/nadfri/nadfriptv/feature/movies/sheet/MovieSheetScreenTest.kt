@@ -55,11 +55,11 @@ class MovieSheetScreenTest {
     }
 
     @Test
-    fun `the list button toggles Ma liste`() {
+    fun `the list button toggles Favoris`() {
         var toggled = 0
         show(state, MovieSheetActions(onToggleFavorite = { toggled++ }))
         press(Key.DirectionRight)
-        compose.onNodeWithContentDescription("Ajouter à Ma liste").assertIsFocused()
+        compose.onNodeWithContentDescription("Ajouter aux favoris").assertIsFocused()
         press(Key.DirectionCenter)
         assertThat(toggled).isEqualTo(1)
     }
@@ -74,7 +74,7 @@ class MovieSheetScreenTest {
         press(Key.DirectionCenter)
         press(Key.DirectionRight)
         press(Key.DirectionRight)
-        compose.onNodeWithContentDescription("Lire avec un autre lecteur").assertIsFocused()
+        compose.onNodeWithText("Lire avec…").assertIsFocused()
         press(Key.DirectionCenter)
         assertThat(asked).containsExactly("abc123", "play with").inOrder()
     }

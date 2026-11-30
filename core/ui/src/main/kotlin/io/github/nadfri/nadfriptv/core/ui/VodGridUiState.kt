@@ -29,6 +29,8 @@ data class VodGridUiState(
     val count: Int = 0,
     val sort: VodSort = VodSort.NEWEST,
     val loading: Boolean = true,
+    /** Titles the user keeps in Favoris: their poster wears a heart. */
+    val favoriteIds: Set<Long> = emptySet(),
 )
 
 fun Movie.toPoster() = PosterItem(id, name, posterUrl, rating?.takeIf { it > 0f }, year)

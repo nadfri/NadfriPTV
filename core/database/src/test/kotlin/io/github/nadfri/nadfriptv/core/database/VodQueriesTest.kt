@@ -18,7 +18,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The category grids of Films and Séries, and « Ma liste ». */
+/** The category grids of Films and Séries, and Favoris. */
 @RunWith(RobolectricTestRunner::class)
 class VodQueriesTest {
     private lateinit var database: CatalogDatabase
@@ -108,6 +108,9 @@ class VodQueriesTest {
                 dao.observeMovies(playlistId).first().map { it.name },
             ).containsExactly("avant", "Zénith").inOrder()
             assertThat(dao.observeIsFavorite(ContentType.MOVIE, ids.getValue("1")).first()).isTrue()
+            assertThat(dao.observeIds(playlistId, ContentType.MOVIE).first())
+                .containsExactly(ids.getValue("1"), ids.getValue("3"))
+            assertThat(dao.observeIds(playlistId, ContentType.SERIES).first()).isEmpty()
 
             dao.remove(ContentType.MOVIE, ids.getValue("1"))
 
