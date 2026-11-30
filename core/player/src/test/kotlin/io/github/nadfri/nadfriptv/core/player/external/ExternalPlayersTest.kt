@@ -31,6 +31,18 @@ class ExternalPlayersTest {
     }
 
     @Test
+    fun `VLC opens in a task of its own and is not asked for a result`() {
+        // Asked for a result inside NadfriPTV's task, VLC's TV interface reopens itself elsewhere
+        // and stops at once (seen on Android TV 14 with VLC 3.7).
+        ExternalPlayers.intents(vlc, url, "Film", 0).forEach { intent ->
+            assertThat(intent.flags and Intent.FLAG_ACTIVITY_NEW_TASK).isNotEqualTo(0)
+        }
+        assertThat(ExternalPlayers.handsBackResult(vlc)).isFalse()
+        assertThat(ExternalPlayers.handsBackResult(mx)).isTrue()
+        assertThat(ExternalPlayers.handsBackResult(other)).isTrue()
+    }
+
+    @Test
     fun `VLC starts at the position, as a long in milliseconds`() {
         val intent = ExternalPlayers.intents(vlc, url, "Ligne de fuite", 2_832_000).first()
         assertThat(intent.action).isEqualTo(Intent.ACTION_VIEW)

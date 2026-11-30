@@ -96,6 +96,24 @@ class StreamRelayTest {
     }
 
     @Test
+    fun `a provider that serves ranges is said to, even when it writes the header wrong`() {
+        // Seen with a real provider: « Accept-Ranges: 0-211992184 ». VLC then cannot seek, and
+        // starts from the beginning instead of the resume position.
+        provider.enqueue(
+            MockResponse
+                .Builder()
+                .code(206)
+                .addHeader("Content-Range", "bytes 0-4/100")
+                .addHeader("Accept-Ranges", "0-100")
+                .body("hello")
+                .build(),
+        )
+        val local = runBlocking { relay.open(provider.url("/movie/user/pass/42.mp4").toString()) }
+
+        get(local, range = "bytes=0-").use { assertThat(it.header("Accept-Ranges")).isEqualTo("bytes") }
+    }
+
+    @Test
     fun `the local address hides the credentials but keeps the file name`() {
         val local = runBlocking { relay.open(provider.url("/movie/user/pass/42.mkv").toString()) }
 

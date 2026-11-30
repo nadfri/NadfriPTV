@@ -59,7 +59,7 @@ internal class LocalStreamRelay
         override suspend fun open(url: String): String {
             close()
             val routes = RelayRoutes(url, UUID.randomUUID().toString())
-            val socket = withContext(dispatchers.io) { ServerSocket(0, BACKLOG, InetAddress.getLoopbackAddress()) }
+            val socket = withContext(dispatchers.io) { ServerSocket(0, BACKLOG, Loopback) }
             val relayScope = CoroutineScope(SupervisorJob() + dispatchers.io)
             synchronized(this) {
                 server = socket
@@ -79,7 +79,7 @@ internal class LocalStreamRelay
                     closeIfIdle()
                 }
             }
-            return "http://127.0.0.1:${socket.localPort}${routes.mainPath}"
+            return "http://$LOOPBACK:${socket.localPort}${routes.mainPath}"
         }
 
         override fun close() {
@@ -143,7 +143,8 @@ internal class LocalStreamRelay
             }
         }
 
-        private fun Response.kept() = RelayHeaders.Kept.mapNotNull { name -> header(name)?.let { name to it } }
+        private fun Response.kept() =
+            RelayHeaders.kept(code) { name -> header(name) }
 
         private fun OutputStream.writeHead(status: String, headers: List<Pair<String, String>>) {
             val head =
@@ -162,6 +163,13 @@ internal class LocalStreamRelay
             private const val CHECK_MS = 30_000L
             private const val BACKLOG = 8
             private const val SOCKET_TIMEOUT_MS = 60_000
+            private const val LOOPBACK = "127.0.0.1"
+
+            /**
+             * IPv4 on purpose: on Android `InetAddress.getLoopbackAddress()` is `::1`, and a player
+             * given 127.0.0.1 was refused.
+             */
+            private val Loopback: InetAddress = InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1))
         }
     }
 
@@ -195,6 +203,20 @@ internal object RelayHeaders {
 
     /** What a player needs to know the size and to seek; nothing that would tie it to the provider. */
     val Kept = listOf("Content-Type", "Content-Length", "Content-Range", "Accept-Ranges", "Last-Modified", "ETag")
+
+    /**
+     * The [Kept] headers of a response. A provider that answers a range (206 or Content-Range)
+     * serves ranges: « Accept-Ranges: bytes » then, whatever it wrote, or players will not seek.
+     */
+    fun kept(code: Int, header: (String) -> String?): List<Pair<String, String>> {
+        val ranges = code == HTTP_PARTIAL || header("Content-Range") != null
+        return Kept.mapNotNull { name ->
+            val value = if (name == "Accept-Ranges" && ranges) "bytes" else header(name)
+            value?.let { name to it }
+        }
+    }
+
+    private const val HTTP_PARTIAL = 206
 
     fun range(headers: List<String>): String? =
         headers.firstNotNullOfOrNull { line ->
