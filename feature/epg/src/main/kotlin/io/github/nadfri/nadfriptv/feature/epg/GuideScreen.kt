@@ -25,6 +25,8 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.NpCategoryRow
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpPill
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpPillStyle
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpTabs
+import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoom
+import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoomPadding
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpClockFormat
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpDayFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
@@ -68,7 +70,11 @@ fun GuideScreen(
                 style = MaterialTheme.typography.headlineLarge,
                 color = NpTheme.colors.textPrimary,
             )
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs)) {
+            LazyColumn(
+                Modifier.npFocusRoom(),
+                contentPadding = npFocusRoomPadding(),
+                verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
+            ) {
                 items(state.categories, key = { it.key }, contentType = { "category" }) { category ->
                     val selected = category.key == state.selectedCategory
                     NpCategoryRow(

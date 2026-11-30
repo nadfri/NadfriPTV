@@ -20,6 +20,9 @@ object NpDimens {
     val FocusRingGap = 2.dp
     const val FOCUS_SCALE = 1.06f
 
+    /** Room kept around lists and grids for the ring and the scale of a focused item at their edge. */
+    val FocusRoom = 12.dp
+
     val ButtonHeight = 40.dp
     val RowHeight = 40.dp
     val ChannelRowHeight = 48.dp
