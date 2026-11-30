@@ -20,5 +20,6 @@ fun LiveRoute(
         onFocusChannel = viewModel::onFocusChannel,
         onPlay = onPlay,
         modifier = modifier,
+        onToggleFavorite = viewModel::onToggleFavorite,
     )
 }

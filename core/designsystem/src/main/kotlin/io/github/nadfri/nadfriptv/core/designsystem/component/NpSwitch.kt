@@ -64,7 +64,7 @@ fun NpSwitch(
                 .npFocusRing(focused, NpDimens.MediumShape, colors.accent)
                 .background(if (focused) colors.surface2 else colors.surface1, NpDimens.MediumShape)
                 .semantics { toggleableState = ToggleableState(checked) }
-                .npClickable(interaction, Role.Switch) { onCheckedChange(!checked) }
+                .npClickable(interaction, Role.Switch, onClick = { onCheckedChange(!checked) })
                 .padding(horizontal = NpDimens.SpaceM, vertical = NpDimens.SpaceS),
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM),
         verticalAlignment = Alignment.CenterVertically,
