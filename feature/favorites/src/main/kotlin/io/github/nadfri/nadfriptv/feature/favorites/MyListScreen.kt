@@ -160,4 +160,4 @@ internal fun kindOf(target: MyListTarget): Int =
     }
 
 /** Six posters of 120 dp fit the width beside the rail. */
-private const val COLUMNS = 6
+private const val COLUMNS = 5

@@ -75,7 +75,7 @@ class VodGridScreenTest {
     }
 
     @Test
-    fun `down moves to the next row of five posters and ok opens it`() {
+    fun `down moves to the next row of four posters and ok opens it`() {
         val opened = mutableListOf<Long>()
         show(posters(7), VodGridActions(onOpen = { opened += it }))
         compose.waitForIdle()
@@ -83,7 +83,7 @@ class VodGridScreenTest {
         press(Key.DirectionDown)
         press(Key.DirectionCenter)
 
-        assertThat(opened).containsExactly(6L)
+        assertThat(opened).containsExactly(5L)
     }
 
     @Test

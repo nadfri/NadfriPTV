@@ -145,7 +145,7 @@ private class ChannelActions(
     val onToggleFavorite: (Long) -> Unit,
 )
 
-private val CategoryWidth = 180.dp
-private val ChannelWidth = 340.dp
+private val CategoryWidth = 160.dp
+private val ChannelWidth = 320.dp
 private val LogoWidth = 40.dp
 private val LogoHeight = 28.dp

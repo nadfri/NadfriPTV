@@ -98,7 +98,11 @@ class LiveViewModel
         fun onToggleFavorite(channelId: Long) {
             val kept = uiState.value.channels.any { it.channelId == channelId && it.favorite }
             viewModelScope.launch {
-                val playlistId = browse.session.first()?.playlist?.id ?: return@launch
+                val playlistId =
+                    browse.session
+                        .first()
+                        ?.playlist
+                        ?.id ?: return@launch
                 favorites.setFavorite(playlistId, ContentType.LIVE, channelId, !kept)
             }
         }

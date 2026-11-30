@@ -34,8 +34,8 @@ object NpDimens {
     val WideCardWidth = 208.dp
     val WideCardHeight = 117.dp
 
-    val NavRailCollapsed = 56.dp
-    val NavRailExpanded = 160.dp
+    /** The rail stays open beside the content. */
+    val NavRailWidth = 150.dp
     val NavItemHeight = 32.dp
     val IconSize = 16.dp
 

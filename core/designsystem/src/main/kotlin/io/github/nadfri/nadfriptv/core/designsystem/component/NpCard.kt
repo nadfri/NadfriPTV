@@ -136,7 +136,6 @@ fun NpFavoriteMark(modifier: Modifier = Modifier) {
     }
 }
 
-
 /** Rating on a dark chip, no icon (validated on the mockup). */
 @Composable
 private fun RatingBadge(

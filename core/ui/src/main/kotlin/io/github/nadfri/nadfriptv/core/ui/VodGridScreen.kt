@@ -148,7 +148,7 @@ private fun PosterGrid(
     val ratings = rememberNpRatingFormat()
     LazyVerticalGrid(
         columns = GridCells.Fixed(COLUMNS),
-        // 5 × 120 dp posters and their gaps fit the 672 dp left by the rail and the categories.
+        // 4 × 120 dp posters and their gaps fit the 578 dp left by the open rail and the categories.
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM),
         verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL),
         modifier = Modifier.npFocusRoom(),
@@ -191,5 +191,5 @@ private fun VodSort.label() =
         VodSort.ALPHABETICAL -> R.string.vod_sort_alphabetical
     }
 
-private const val COLUMNS = 5
+private const val COLUMNS = 4
 private val CategoryWidth = 160.dp
