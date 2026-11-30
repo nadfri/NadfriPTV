@@ -10,10 +10,10 @@ import java.net.URLDecoder
 data class ConnectionForm(
     val kind: PlaylistKind = PlaylistKind.XTREAM,
     val name: String = "",
-    val serverUrl: String = "",
+    val serverUrl: String = ConnectionFormRules.URL_PREFIX,
     val username: String = "",
     val password: String = "",
-    val m3uUrl: String = "",
+    val m3uUrl: String = ConnectionFormRules.URL_PREFIX,
     val fileUri: String? = null,
     val fileName: String? = null,
 )
@@ -22,6 +22,9 @@ enum class FormField { SERVER, USERNAME, PASSWORD, M3U_URL, FILE }
 
 /** Checks and cleans the form before anything is sent to the server. */
 object ConnectionFormRules {
+    /** Typed in advance in the address fields: long to write with a remote. */
+    const val URL_PREFIX = "http://"
+
     private val defaultPorts = mapOf("http" to 80, "https" to 443)
     private val panelPages = listOf("player_api.php", "get.php", "xmltv.php", "panel_api.php")
 
@@ -29,11 +32,11 @@ object ConnectionFormRules {
         when (form.kind) {
             PlaylistKind.XTREAM ->
                 buildSet {
-                    if (form.serverUrl.isBlank()) add(FormField.SERVER)
+                    if (isEmptyUrl(form.serverUrl)) add(FormField.SERVER)
                     if (form.username.isBlank()) add(FormField.USERNAME)
                     if (form.password.isEmpty()) add(FormField.PASSWORD)
                 }
-            PlaylistKind.M3U_URL -> if (form.m3uUrl.isBlank()) setOf(FormField.M3U_URL) else emptySet()
+            PlaylistKind.M3U_URL -> if (isEmptyUrl(form.m3uUrl)) setOf(FormField.M3U_URL) else emptySet()
             PlaylistKind.M3U_FILE -> if (form.fileUri == null) setOf(FormField.FILE) else emptySet()
         }
 
@@ -72,6 +75,18 @@ object ConnectionFormRules {
         panelPages.firstOrNull { url.endsWith("/$it", ignoreCase = true) }?.let { url = url.dropLast(it.length + 1) }
         return url.trimEnd('/')
     }
+
+    /**
+     * The address field starts with [URL_PREFIX]; a link typed or pasted after it that has its own
+     * scheme (`http://https://…`) keeps only that one.
+     */
+    fun withoutDoubledScheme(text: String): String {
+        val rest = text.removePrefix(URL_PREFIX)
+        return if (text.startsWith(URL_PREFIX) && rest.contains("://")) rest else text
+    }
+
+    /** Blank, or nothing but a scheme like the prefilled `http://`. */
+    private fun isEmptyUrl(url: String) = url.trim().substringAfter("://").isEmpty()
 
     /** A full Xtream link pasted in the server field also gives the user name and password. */
     fun xtreamLinkOf(text: String): PlaylistConnection.Xtream? {
