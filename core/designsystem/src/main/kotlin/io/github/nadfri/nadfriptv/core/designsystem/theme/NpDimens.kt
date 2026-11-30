@@ -25,6 +25,8 @@ object NpDimens {
     val ChannelRowHeight = 48.dp
     val PosterWidth = 120.dp
     val PosterHeight = 180.dp
+    val WideCardWidth = 208.dp
+    val WideCardHeight = 117.dp
 
     val NavRailCollapsed = 56.dp
     val NavRailExpanded = 160.dp

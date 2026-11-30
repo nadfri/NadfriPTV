@@ -17,6 +17,19 @@ fun rememberNpNumberFormat(): NumberFormat {
     return remember(tag) { integerFormatFor(tag) }
 }
 
+/** Ratings out of 10 with one decimal, in the interface language (« 7,4 »). */
+@Composable
+fun rememberNpRatingFormat(): NumberFormat {
+    val tag = stringResource(R.string.np_number_locale)
+    return remember(tag) { ratingFormatFor(tag) }
+}
+
+internal fun ratingFormatFor(languageTag: String): NumberFormat =
+    NumberFormat.getNumberInstance(Locale.forLanguageTag(languageTag)).apply {
+        minimumFractionDigits = 1
+        maximumFractionDigits = 1
+    }
+
 internal fun integerFormatFor(languageTag: String): NumberFormat =
     NumberFormat.getIntegerInstance(
         Locale.forLanguageTag(languageTag),

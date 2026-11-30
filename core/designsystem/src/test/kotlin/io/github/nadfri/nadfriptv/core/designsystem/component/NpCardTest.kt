@@ -3,9 +3,11 @@ package io.github.nadfri.nadfriptv.core.designsystem.component
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.requestFocus
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
@@ -54,5 +56,20 @@ class NpCardTest {
 
         compose.onNodeWithText("3 nouveaux épisodes", useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithText("Saison 2", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun spec9ShowsTheRatingOnThePosterOnlyWhenThereIsOne() {
+        compose.setContent {
+            NpTheme {
+                Row {
+                    NpCard(title = "Noté", rating = "7,4", onClick = {})
+                    NpCard(title = "Sans note", format = NpCardFormat.Wide, onClick = {})
+                }
+            }
+        }
+
+        compose.onNodeWithText("7,4", useUnmergedTree = true).assertIsDisplayed()
+        compose.onAllNodesWithText(",", substring = true, useUnmergedTree = true).assertCountEquals(1)
     }
 }
