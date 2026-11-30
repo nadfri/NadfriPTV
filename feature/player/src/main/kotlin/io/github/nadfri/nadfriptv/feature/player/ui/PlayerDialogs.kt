@@ -4,10 +4,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -140,7 +142,12 @@ internal fun NextUpCard(nextUp: NextUpUi, onEvent: (PlayerEvent) -> Unit, modifi
 
 /** What went wrong, and a way to try again. */
 @Composable
-internal fun ProblemMessage(problem: PlayerProblem, onEvent: (PlayerEvent) -> Unit, modifier: Modifier = Modifier) {
+internal fun ProblemMessage(
+    problem: PlayerProblem,
+    code: Int?,
+    onEvent: (PlayerEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(problem) { focus.requestFocus() }
     val text =
@@ -148,34 +155,40 @@ internal fun ProblemMessage(problem: PlayerProblem, onEvent: (PlayerEvent) -> Un
             PlayerProblem.NOT_FOUND -> R.string.player_problem_not_found
             PlayerProblem.NO_CONNECTION -> R.string.player_problem_no_connection
             PlayerProblem.NETWORK -> R.string.player_problem_network
+            PlayerProblem.REFUSED -> R.string.player_problem_refused
             PlayerProblem.UNSUPPORTED -> R.string.player_problem_unsupported
             PlayerProblem.OTHER -> R.string.player_problem_other
         }
     DialogBox(modifier) {
-        Text(stringResource(text), style = MaterialTheme.typography.bodyLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceS)) {
+        Text(stringResource(text, code ?: 0), style = MaterialTheme.typography.bodyLarge)
+        Row(horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM)) {
             NpButton(
                 stringResource(R.string.player_retry),
                 { onEvent(PlayerEvent.Retry) },
                 Modifier.focusRequester(focus),
                 style = NpButtonStyle.Primary,
             )
-            if (problem == PlayerProblem.UNSUPPORTED || problem == PlayerProblem.NETWORK) {
+            if (problem in streamProblems) {
                 NpButton(stringResource(R.string.player_open_with), { onEvent(PlayerEvent.OpenChooser) })
             }
+            NpButton(stringResource(R.string.player_back), { onEvent(PlayerEvent.Back) })
         }
     }
 }
+
+/** Problems of the stream itself, where another player may do better. */
+private val streamProblems = setOf(PlayerProblem.NETWORK, PlayerProblem.REFUSED, PlayerProblem.UNSUPPORTED)
 
 @Composable
 internal fun DialogBox(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Box(modifier.fillMaxSize().background(DialogScrim), contentAlignment = Alignment.Center) {
         Column(
             Modifier
-                .width(480.dp)
+                .widthIn(min = 400.dp, max = 560.dp)
+                .width(IntrinsicSize.Max)
                 .background(NpTheme.colors.surface1, NpDimens.LargeShape)
-                .padding(NpDimens.SpaceXxl),
-            verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceM),
+                .padding(horizontal = NpDimens.SpaceXxl, vertical = NpDimens.SpaceXl),
+            verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL),
             horizontalAlignment = Alignment.Start,
         ) { content() }
     }

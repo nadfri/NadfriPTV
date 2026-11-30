@@ -9,6 +9,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.nadfri.nadfriptv.core.data.repository.PlayerRepository
 import io.github.nadfri.nadfriptv.core.domain.playback.ResumeRules
 import io.github.nadfri.nadfriptv.core.model.PlayStart
+import io.github.nadfri.nadfriptv.core.player.PlayerStatus
 import io.github.nadfri.nadfriptv.core.player.external.InstalledPlayers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -164,6 +165,8 @@ class PlayerViewModel
         }
 
         private fun back() {
+            // With an error on screen, Back leaves at once, whatever is hidden under it.
+            if (model.value.problem != null || engine.state.value.status == PlayerStatus.ERROR) return leave()
             when (val overlay = model.value.overlay) {
                 PlayerOverlay.None, PlayerOverlay.Away, is PlayerOverlay.Resume -> leave()
                 is PlayerOverlay.Settings ->
