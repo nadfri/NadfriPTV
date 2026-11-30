@@ -38,7 +38,7 @@ class MovieSheetScreenTest {
     fun `a movie never started lands on Lecture`() {
         show(state)
         compose.onNodeWithText("Lecture").assertIsFocused()
-        compose.onNodeWithText("Film · Thriller").assertIsDisplayed()
+        compose.onNodeWithText("FILM · THRILLER").assertIsDisplayed()
     }
 
     @Test

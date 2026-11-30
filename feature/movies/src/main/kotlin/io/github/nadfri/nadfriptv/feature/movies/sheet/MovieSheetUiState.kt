@@ -2,6 +2,7 @@ package io.github.nadfri.nadfriptv.feature.movies.sheet
 
 import androidx.compose.runtime.Immutable
 import io.github.nadfri.nadfriptv.core.domain.playback.ResumeRules
+import io.github.nadfri.nadfriptv.core.domain.title.ProviderTitle
 import io.github.nadfri.nadfriptv.core.model.Movie
 import io.github.nadfri.nadfriptv.core.model.MovieDetails
 import io.github.nadfri.nadfriptv.core.model.PlaybackPosition
@@ -23,6 +24,8 @@ data class MovieSheetUiState(
     val missing: Boolean = false,
     val title: String = "",
     val year: Int? = null,
+    /** « FR », « 4K »: what the provider wrote around the title, shown as badges. */
+    val badges: List<String> = emptyList(),
     val rating: Float? = null,
     val durationMs: Long? = null,
     val posterUrl: String? = null,
@@ -48,10 +51,12 @@ internal fun movieSheetOf(
     if (movie == null) return MovieSheetUiState(loading = false, missing = true)
     val durationMs =
         details?.durationSeconds?.takeIf { it > 0 }?.let { it * SECOND_MS } ?: position?.durationMs?.takeIf { it > 0 }
+    val name = ProviderTitle.parse(movie.name, movie.year)
     return MovieSheetUiState(
         loading = false,
-        title = movie.name,
-        year = movie.year,
+        title = name.title,
+        year = name.year,
+        badges = name.badges,
         rating = movie.rating?.takeIf { it > 0f },
         durationMs = durationMs,
         posterUrl = movie.posterUrl,

@@ -40,6 +40,13 @@ class NameParserTest {
     }
 
     @Test
+    fun `a quality in brackets is a quality, even stuck to a word`() {
+        assertThat(NameParser.parse("FR ✪ FILMS[HD]").displayName).isEqualTo("FR ✪ FILMS")
+        assertThat(NameParser.parse("Canal [HD]").quality).isEqualTo(Quality.HD)
+        assertThat(NameParser.parse("Canal [HD]").language).isNull()
+    }
+
+    @Test
     fun `does not touch words that merely contain a marker`() {
         assertThat(display("HDTV Classics")).isEqualTo("HDTV Classics")
         assertThat(display("RMC: Sport")).isEqualTo("RMC: Sport")

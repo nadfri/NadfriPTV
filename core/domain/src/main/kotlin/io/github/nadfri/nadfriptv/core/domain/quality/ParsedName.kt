@@ -34,14 +34,21 @@ object NameParser {
     private val codecTokens = marker("""HEVC|H\.?26[45]|X26[45]|AVC""")
     private val leadingLanguage = Regex("""^\s*[|\[(]?\s*([A-Z]{2})\s*[|\]):]+\s*-?\s*""")
     private val pipedLanguage = Regex("""\|\s*([A-Z]{2,3})\s*\|""")
-    private val bracketedLanguage = Regex("""[\[(]\s*([A-Z]{2})\s*[\])]""")
+
+    /** « [FR] », but not « [HD] » or « [SD] », which are qualities. */
+    private val bracketedLanguage = Regex("""[\[(]\s*(?!HD|SD|4K)([A-Z]{2})\s*[\])]""")
     private val emptyBrackets = Regex("""[\[(]\s*[\])]""")
     private val spaces = Regex("""\s{2,}""")
     private val edgeSeparators = charArrayOf(' ', '|', '-', ':', '_', '.', '/')
 
-    /** A marker standing alone: not part of a longer word ("HDTV", "SDR" are left untouched). */
+    /**
+     * A marker in brackets anywhere (« FILMS[HD] »), or standing alone: not part of a longer word
+     * ("HDTV", "SDR" are left untouched).
+     */
     private fun marker(alternatives: String) =
-        Regex("""(?i)(?<![\p{L}\p{N}])[\[(]?\s*(?:$alternatives)\s*[\])]?(?![\p{L}\p{N}])""")
+        Regex(
+            """(?i)[\[(]\s*(?:$alternatives)\s*[\])]|(?<![\p{L}\p{N}])(?:$alternatives)(?![\p{L}\p{N}])""",
+        )
 
     fun parse(name: String): ParsedName {
         var rest = name
