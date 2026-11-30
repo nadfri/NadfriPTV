@@ -44,14 +44,33 @@ class GuideScreenTest {
     private fun press(key: Key) = compose.onRoot().performKeyInput { pressKey(key) }
 
     @Test
-    fun withoutAnyProgrammeTheFocusLandsOnTheSelectedCategory() {
+    fun aChannelWithoutProgrammeCanStillBeStartedFromTheGuide() {
+        var played: Long? = null
         val bare =
             state.copy(
                 categories = listOf(GuideCategory("sport", "Sport"), GuideCategory("info", "Info")),
                 rows = listOf(GuideRow("info", 7, "Info 24", null, emptyList())),
                 focused = null,
             )
-        compose.setContent { NpTheme { GuideScreen(bare, GuideActions()) } }
+        compose.setContent { NpTheme { GuideScreen(bare, GuideActions(onPlay = { played = it })) } }
+
+        compose.onNodeWithText("Pas de programme").assertIsFocused()
+        press(Key.DirectionCenter)
+        assertThat(played).isEqualTo(7L)
+
+        press(Key.DirectionLeft)
+        compose.onNodeWithText("Info").assertIsFocused()
+    }
+
+    @Test
+    fun withoutAnyChannelTheFocusLandsOnTheSelectedCategory() {
+        val empty =
+            state.copy(
+                categories = listOf(GuideCategory("sport", "Sport"), GuideCategory("info", "Info")),
+                rows = emptyList(),
+                focused = null,
+            )
+        compose.setContent { NpTheme { GuideScreen(empty, GuideActions()) } }
         compose.onNodeWithText("Info").assertIsFocused()
     }
 
