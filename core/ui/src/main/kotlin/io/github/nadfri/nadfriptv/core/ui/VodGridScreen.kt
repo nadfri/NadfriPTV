@@ -1,6 +1,7 @@
 package io.github.nadfri.nadfriptv.core.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -28,10 +29,13 @@ import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpBackdropState
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpCard
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpCategoryRow
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpFocusBackdrop
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpRemoteImage
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpTabs
+import io.github.nadfri.nadfriptv.core.designsystem.component.npBackdropSource
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoom
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoomPadding
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpRatingFormat
@@ -66,19 +70,22 @@ fun VodGridScreen(
     modifier: Modifier = Modifier,
 ) {
     val focus = remember { GridFocus() }
-    Row(
-        modifier
-            .fillMaxSize()
-            .padding(start = NpDimens.SpaceXl, end = NpDimens.SpaceXl, top = NpDimens.SafeVertical),
-        horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl),
-    ) {
-        CategoryColumn(state, texts.title, actions.onSelectCategory, Modifier.width(CategoryWidth).fillMaxHeight())
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL)) {
-            Header(state, texts.heading, actions.onSelectSort, focus.sort)
-            if (!state.loading && posters.itemCount == 0) {
-                Text(texts.empty, style = MaterialTheme.typography.bodyLarge, color = NpTheme.colors.textTertiary)
+    Box(modifier.fillMaxSize()) {
+        NpFocusBackdrop(focus.backdrop)
+        Row(
+            Modifier
+                .fillMaxSize()
+                .padding(start = NpDimens.SpaceXl, end = NpDimens.SpaceXl, top = NpDimens.SafeVertical),
+            horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl),
+        ) {
+            CategoryColumn(state, texts.title, actions.onSelectCategory, Modifier.width(CategoryWidth).fillMaxHeight())
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL)) {
+                Header(state, texts.heading, actions.onSelectSort, focus.sort)
+                if (!state.loading && posters.itemCount == 0) {
+                    Text(texts.empty, style = MaterialTheme.typography.bodyLarge, color = NpTheme.colors.textTertiary)
+                }
+                PosterGrid(posters, state.favoriteIds, actions.onOpen, focus)
             }
-            PosterGrid(posters, state.favoriteIds, actions.onOpen, focus)
         }
     }
     val hasPosters = posters.itemCount > 0
@@ -167,6 +174,7 @@ private fun PosterGrid(
                 modifier =
                     Modifier
                         .then(if (index == 0) Modifier.focusRequester(focus.firstPoster) else Modifier)
+                        .npBackdropSource(focus.backdrop, poster.posterUrl)
                         // ▲ from the first row goes to the sort, which sits on the right above the grid.
                         .focusProperties { if (index < COLUMNS) up = focus.sort },
                 subtitle = poster.year?.toString(),
@@ -178,10 +186,11 @@ private fun PosterGrid(
     }
 }
 
-/** Where the screen lands, and where ▲ goes from the first row of posters. */
+/** Where the screen lands, where ▲ goes from the first row of posters, and the poster behind it all. */
 private class GridFocus {
     val firstPoster = FocusRequester()
     val sort = FocusRequester()
+    val backdrop = NpBackdropState()
 }
 
 private fun VodSort.label() =
