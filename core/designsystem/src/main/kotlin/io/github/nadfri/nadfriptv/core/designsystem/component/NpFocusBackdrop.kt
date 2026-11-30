@@ -3,8 +3,6 @@ package io.github.nadfri.nadfriptv.core.designsystem.component
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -15,13 +13,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import coil3.request.transformations
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import kotlinx.coroutines.delay
 
@@ -43,8 +42,10 @@ fun Modifier.npBackdropSource(
 /**
  * The poster of the focused title behind a screen, blurred and darkened, so the black does not look
  * empty. No real blur (Android 12+ only, and costly on small boxes): the poster is decoded at
- * [BLUR_WIDTH] × [BLUR_HEIGHT] pixels and stretched, which smooths it for almost no memory. It only
- * changes once the focus rests [SETTLE_MS] on a title, so a fast scroll loads nothing.
+ * [BLUR_WIDTH] × [BLUR_HEIGHT] pixels and stretched, which smooths it for almost no memory. The veil is
+ * drawn into that tiny bitmap ([BackdropVeil]), so the screen pays for one opaque image, not two
+ * full-screen layers. It only changes once the focus rests [SETTLE_MS] on a title, so a fast scroll
+ * loads nothing.
  */
 @Composable
 fun NpFocusBackdrop(
@@ -59,33 +60,26 @@ fun NpFocusBackdrop(
         shown = url
     }
     val reduced = NpTheme.motion.reduced
-    val background = NpTheme.colors.background
-    Box(modifier.fillMaxSize()) {
-        Crossfade(shown, animationSpec = if (reduced) snap() else tween(FADE_MS), label = "npFocusBackdrop") {
-            if (!it.isNullOrBlank()) BlurredPoster(it)
-        }
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.horizontalGradient(
-                        0f to background.copy(alpha = VEIL_START),
-                        1f to background.copy(alpha = VEIL_END),
-                    ),
-                ),
-        )
+    val background = NpTheme.colors.background.toArgb()
+    // No poster: nothing is drawn, the app background shows through.
+    Crossfade(shown, modifier.fillMaxSize(), if (reduced) snap() else tween(FADE_MS), label = "npFocusBackdrop") {
+        if (!it.isNullOrBlank()) BlurredPoster(it, background)
     }
 }
 
 @Composable
-private fun BlurredPoster(url: String) {
+private fun BlurredPoster(
+    url: String,
+    background: Int,
+) {
     val context = LocalContext.current
     val request =
-        remember(url) {
+        remember(url, background) {
             ImageRequest
                 .Builder(context)
                 .data(url)
                 .size(BLUR_WIDTH, BLUR_HEIGHT)
+                .transformations(BackdropVeil(background, VEIL_START, VEIL_END))
                 .crossfade(false)
                 .build()
         }

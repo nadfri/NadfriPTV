@@ -58,7 +58,8 @@ fun NpNavigationScaffold(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    Row(modifier.fillMaxSize().background(NpTheme.colors.background)) {
+    // No background of its own: the app paints it once behind every screen.
+    Row(modifier.fillMaxSize()) {
         NpNavRail(items, selectedId, onSelect, appName)
         Box(Modifier.weight(1f).fillMaxHeight()) { content() }
     }
