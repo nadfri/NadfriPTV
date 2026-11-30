@@ -43,6 +43,12 @@ object ProviderTitle {
         return TitleParts(rest.trim().ifEmpty { name.trim() }, year, badges)
     }
 
+    /**
+     * The title under a poster: « DE ★ Wir - 2019 [HD] » → « Wir ». A card is too narrow for the tags,
+     * which the sheet shows as facts and badges.
+     */
+    fun card(name: String): String = parse(name).title
+
     /** « FR ★ Sweet Tooth - S01E01 - Out of the Deep Woods [4K] » → « Out of the Deep Woods ». */
     fun episode(name: String): String {
         val withoutMarker = episodeMarker.replace(name, "")

@@ -88,7 +88,10 @@ private fun PlayerRows(
     }
 }
 
-/** A small square with the initials of a player, the accent for the built-in one. */
+/**
+ * A small square with the initials of a player: the accent for the built-in one, surface2 for the
+ * others, so it stands out from the dialog (surface1).
+ */
 @Composable
 private fun AppBadge(
     text: String,
@@ -98,7 +101,7 @@ private fun AppBadge(
     Box(
         Modifier
             .size(BadgeSize)
-            .background(if (builtIn) colors.accent else colors.surface1, NpDimens.SmallShape),
+            .background(if (builtIn) colors.accent else colors.surface2, NpDimens.SmallShape),
         contentAlignment = Alignment.Center,
     ) {
         Text(

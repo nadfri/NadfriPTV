@@ -26,6 +26,12 @@ class ProviderTitleTest {
     }
 
     @Test
+    fun `a card keeps the title alone`() {
+        assertThat(ProviderTitle.card("DE ★ Wir - 2019 [HD]")).isEqualTo("Wir")
+        assertThat(ProviderTitle.card("Sweet Tooth")).isEqualTo("Sweet Tooth")
+    }
+
+    @Test
     fun `an episode keeps only its own title`() {
         assertThat(ProviderTitle.episode("FR ★ Sweet Tooth - S01E01 - Out of the Deep Woods [4K]"))
             .isEqualTo("Out of the Deep Woods")

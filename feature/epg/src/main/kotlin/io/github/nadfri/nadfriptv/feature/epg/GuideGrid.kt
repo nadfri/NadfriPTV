@@ -79,26 +79,23 @@ internal fun GuideGrid(
             }
         }
     }
-    val hasPrograms =
-        state.rows
-            .firstOrNull()
-            ?.programs
-            .orEmpty()
-            .isNotEmpty()
-    LandFocus(hasPrograms, state.loading, firstFocus, categoryFocus)
+    LandFocus(state.rows.isNotEmpty(), state.loading, firstFocus, categoryFocus)
 }
 
-/** Lands on the first programme; with no guide for these channels, on the category rather than the rail. */
+/**
+ * Lands on the first cell, a programme or « Pas de programme »; with no channel at all, on the
+ * category rather than the rail.
+ */
 @Composable
 private fun LandFocus(
-    hasPrograms: Boolean,
+    hasRows: Boolean,
     loading: Boolean,
-    firstProgram: FocusRequester,
+    firstCell: FocusRequester,
     category: FocusRequester,
 ) {
-    LaunchedEffect(hasPrograms, loading) {
+    LaunchedEffect(hasRows, loading) {
         when {
-            hasPrograms -> firstProgram.requestFocus()
+            hasRows -> firstCell.requestFocus()
             !loading -> category.requestFocus()
         }
     }
@@ -157,13 +154,7 @@ private fun ChannelRow(
             )
         }
         Box(Modifier.width(timeline).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
-            if (row.programs.isEmpty()) {
-                Text(
-                    stringResource(R.string.guide_no_programme),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = NpTheme.colors.textTertiary,
-                )
-            }
+            if (row.programs.isEmpty()) NoProgrammeCell(row, state, timeline, actions, focus)
             row.programs.forEachIndexed { index, program ->
                 ProgramCell(
                     row,
@@ -219,12 +210,46 @@ private fun ProgramCell(
             Modifier
                 .offset(x = timeline * program.left)
                 .width((timeline * program.width - CellGap).coerceAtLeast(MinCellWidth))
-                .then(if (focus.first != null && edges.first) Modifier.focusRequester(focus.first) else Modifier)
-                .focusProperties { if (edges.first) left = focus.categories }
-                .onFocusChanged { if (it.isFocused) actions.onFocusProgram(program.key) }
-                .timeEdges(edges, state, actions.onShift),
+                .gridCell(program.key, edges, state, actions, focus),
     )
 }
+
+/**
+ * A channel without guide data still gets a cell across the whole row, so it can be reached and
+ * started like the others. Its key matches no programme: the panel above shows nothing stale.
+ */
+@Composable
+private fun NoProgrammeCell(
+    row: GuideRow,
+    state: GuideUiState,
+    timeline: Dp,
+    actions: GuideActions,
+    focus: GridFocus,
+) {
+    NpGuideCell(
+        title = stringResource(R.string.guide_no_programme),
+        time = "",
+        airing = NpAiring.Past,
+        onClick = { actions.onPlay(row.channelId) },
+        modifier =
+            Modifier
+                .width(timeline - CellGap)
+                .gridCell("${row.key}$NO_PROGRAMME", Edges(first = true, last = true), state, actions, focus),
+    )
+}
+
+/** Focus wiring shared by every cell: landing, ◀ out to the categories, the panel, the time edges. */
+private fun Modifier.gridCell(
+    key: String,
+    edges: Edges,
+    state: GuideUiState,
+    actions: GuideActions,
+    focus: GridFocus,
+): Modifier =
+    then(if (focus.first != null && edges.first) Modifier.focusRequester(focus.first) else Modifier)
+        .focusProperties { if (edges.first) left = focus.categories }
+        .onFocusChanged { if (it.isFocused) actions.onFocusProgram(key) }
+        .timeEdges(edges, state, actions.onShift)
 
 /** ◀ on the first programme of a row goes back in time, ▶ on the last one forward, while the window can move. */
 private fun Modifier.timeEdges(
@@ -250,3 +275,4 @@ private val CellGap = 4.dp
 private val MinCellWidth = 12.dp
 private val RulerHeight = 18.dp
 private val NowLineWidth = 2.dp
+private const val NO_PROGRAMME = "@none"
