@@ -29,25 +29,33 @@ internal class XmltvParser(
         }
 
     private fun readProgramme(parser: XmlPullParser): EpgProgram? {
-        val channel = parser.getAttributeValue(null, "channel")?.trim()
+        val channel = parser.getAttributeValue(null, "channel")?.trim().orEmpty()
         val start = XmltvTime.parse(parser.getAttributeValue(null, "start"))
         val stop = XmltvTime.parse(parser.getAttributeValue(null, "stop"))
-        if (channel.isNullOrEmpty() || start == null || stop == null || stop <= start || !keep(channel, start, stop)) {
+        val wanted = channel.isNotEmpty() && start != null && stop != null && stop > start
+        if (!wanted || !keep(channel, start, stop)) {
             skip(parser)
             return null
         }
-        var title: String? = null
-        var description: String? = null
+        val texts = readTexts(parser)
+        return texts.title?.let { EpgProgram(channel, start, stop, it, texts.description) }
+    }
+
+    private class Texts(var title: String? = null, var description: String? = null)
+
+    /** The first title and description of the programme the parser is in, up to its end tag. */
+    private fun readTexts(parser: XmlPullParser): Texts {
+        val texts = Texts()
         val depth = parser.depth
         while (!(parser.next() == XmlPullParser.END_TAG && parser.depth == depth)) {
             if (parser.eventType != XmlPullParser.START_TAG) continue
             when (parser.name) {
-                "title" -> title = title ?: parser.nextText().trim().ifEmpty { null }
-                "desc" -> description = description ?: parser.nextText().trim().ifEmpty { null }
+                "title" -> texts.title = texts.title ?: parser.nextText().trim().ifEmpty { null }
+                "desc" -> texts.description = texts.description ?: parser.nextText().trim().ifEmpty { null }
                 else -> skip(parser)
             }
         }
-        return title?.let { EpgProgram(channel, start, stop, it, description) }
+        return texts
     }
 
     /** Skips the element the parser is on, children included. */

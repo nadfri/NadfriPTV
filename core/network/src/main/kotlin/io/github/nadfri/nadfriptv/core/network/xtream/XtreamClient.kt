@@ -17,9 +17,6 @@ import io.github.nadfri.nadfriptv.core.network.http.open
 import io.github.nadfri.nadfriptv.core.network.http.readingErrors
 import io.github.nadfri.nadfriptv.core.network.http.skipByteOrderMark
 import io.github.nadfri.nadfriptv.core.network.http.startsWithJsonArray
-import io.github.nadfri.nadfriptv.core.network.http.unzippedStream
-import io.github.nadfri.nadfriptv.core.network.xmltv.XmltvParser
-import io.github.nadfri.nadfriptv.core.network.xmltv.readingGuide
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
@@ -133,30 +130,6 @@ class XtreamClient
                     }
                 }
             }
-
-        /**
-         * The TV guide (`xmltv.php`), in batches. Only the programmes [keep] accepts are built: the
-         * full guide of a big provider covers thousands of channels the playlist may not even have.
-         */
-        fun guide(
-            connection: PlaylistConnection.Xtream,
-            keep: (epgChannelId: String, startAt: Long, endAt: Long) -> Boolean,
-        ): Flow<List<EpgProgram>> =
-            flow {
-                http.get().open(XtreamUrls.xmltv(connection)).use { response ->
-                    val batches =
-                        readingGuide {
-                            XmltvParser(keep)
-                                .programs(response.body.source().unzippedStream())
-                                .chunked(CATALOG_BATCH_SIZE)
-                                .iterator()
-                        }
-                    while (true) {
-                        val batch = readingGuide { if (batches.hasNext()) batches.next() else null } ?: break
-                        emit(batch)
-                    }
-                }
-            }.flowOn(dispatchers.io)
 
         private fun <D, R : Any> streamList(
             url: HttpUrl,

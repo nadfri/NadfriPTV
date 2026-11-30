@@ -48,8 +48,8 @@ class WatchHistoryRepository
             position: PlaybackPosition,
         ): HistoryEntry.EpisodeEntry? {
             val episode = episodes.get(position.contentId) ?: return null
-            val show = series.get(episode.seriesId)?.takeIf { it.playlistId == playlistId } ?: return null
-            return HistoryEntry.EpisodeEntry(show.toModel(), episode.toModel(), position)
+            val show = series.get(episode.seriesId)?.takeIf { it.playlistId == playlistId }
+            return show?.let { HistoryEntry.EpisodeEntry(it.toModel(), episode.toModel(), position) }
         }
 
         private companion object {

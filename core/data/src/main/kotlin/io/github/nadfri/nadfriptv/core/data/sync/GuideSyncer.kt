@@ -7,7 +7,7 @@ import io.github.nadfri.nadfriptv.core.database.dao.EpgDao
 import io.github.nadfri.nadfriptv.core.database.entity.EpgProgramEntity
 import io.github.nadfri.nadfriptv.core.datastore.CredentialStore
 import io.github.nadfri.nadfriptv.core.model.PlaylistConnection
-import io.github.nadfri.nadfriptv.core.network.xtream.XtreamClient
+import io.github.nadfri.nadfriptv.core.network.xmltv.XmltvClient
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
@@ -26,7 +26,7 @@ class GuideSyncer
         private val credentials: CredentialStore,
         private val channels: ChannelDao,
         private val epg: EpgDao,
-        private val xtream: XtreamClient,
+        private val xmltv: XmltvClient,
         private val transactions: TransactionRunner,
         private val clock: Clock,
     ) {
@@ -45,7 +45,7 @@ class GuideSyncer
                 transactions.inTransaction {
                     epg.deleteForPlaylist(playlistId)
                     if (wanted.isEmpty()) return@inTransaction
-                    xtream
+                    xmltv
                         .guide(connection) { channel, start, end -> end > from && start < to && channel in wanted }
                         .collect { batch ->
                             epg.insertAll(

@@ -3,7 +3,6 @@ package io.github.nadfri.nadfriptv.core.network.xmltv
 import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.model.PlaylistConnection
 import io.github.nadfri.nadfriptv.core.network.CatalogException
-import io.github.nadfri.nadfriptv.core.network.xtream.XtreamClient
 import io.github.nadfri.nadfriptv.core.testing.TestResources
 import io.github.nadfri.nadfriptv.core.testing.testDispatchers
 import kotlinx.coroutines.flow.toList
@@ -42,7 +41,7 @@ class XmltvGuideTest {
     fun `programmes of known channels are read with their first title and description`() =
         runTest {
             answer(guideXml())
-            val client = XtreamClient({ OkHttpClient() }, testDispatchers(testScheduler))
+            val client = XmltvClient({ OkHttpClient() }, testDispatchers(testScheduler))
 
             val programs = client.guide(connection) { channel, _, _ -> channel == "ch1.fr" }.toList().flatten()
 
@@ -59,7 +58,7 @@ class XmltvGuideTest {
             val zipped = Buffer()
             GzipSink(zipped).buffer().use { it.writeAll(guideXml()) }
             answer(zipped)
-            val client = XtreamClient({ OkHttpClient() }, testDispatchers(testScheduler))
+            val client = XmltvClient({ OkHttpClient() }, testDispatchers(testScheduler))
 
             val programs = client.guide(connection) { _, _, _ -> true }.toList().flatten()
 
@@ -70,7 +69,7 @@ class XmltvGuideTest {
     fun `malformed xml is an invalid response`() =
         runTest {
             answer(Buffer().writeUtf8("<tv><programme start=\"20261130180000\" stop"))
-            val client = XtreamClient({ OkHttpClient() }, testDispatchers(testScheduler))
+            val client = XmltvClient({ OkHttpClient() }, testDispatchers(testScheduler))
 
             val failure = runCatching { client.guide(connection) { _, _, _ -> true }.toList() }.exceptionOrNull()
 

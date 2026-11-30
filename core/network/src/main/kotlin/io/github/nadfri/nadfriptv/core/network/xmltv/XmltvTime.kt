@@ -9,17 +9,31 @@ internal object XmltvTime {
     fun parse(text: String?): Long? {
         val value = text?.trim().orEmpty()
         val digits = value.takeWhile { it.isDigit() }
-        if (digits.length < MIN_DIGITS) return null
-        val year = digits.substring(0, 4).toInt()
-        val month = digits.substring(4, 6).toInt()
-        val day = digits.substring(6, 8).toInt()
-        val hour = digits.substring(8, 10).toInt()
-        val minute = digits.substring(10, 12).toInt()
-        val second = if (digits.length >= SECONDS_DIGITS) digits.substring(12, 14).toInt() else 0
-        if (month !in 1..12 || day !in 1..31 || hour > 23 || minute > 59 || second > 60) return null
-        val offset = offsetSeconds(value.substring(digits.length).trim()) ?: return null
-        val seconds = daysFromCivil(year, month, day) * DAY_S + hour * HOUR_S + minute * MINUTE_S + second - offset
-        return seconds * MILLIS
+        val seconds = if (digits.length >= MIN_DIGITS) localSeconds(digits) else null
+        val offset = offsetSeconds(value.substring(digits.length).trim())
+        return if (seconds == null || offset == null) null else (seconds - offset) * MILLIS
+    }
+
+    /** `yyyyMMddHHmm[ss]` as seconds since the epoch, before applying the offset; null when out of range. */
+    private fun localSeconds(digits: String): Long? {
+        val year = digits.take(YEAR_DIGITS).toInt()
+        // Month, day, hour, minute and the optional second, two digits each.
+        val parts =
+            digits
+                .drop(YEAR_DIGITS)
+                .chunked(2)
+                .filter { it.length == 2 }
+                .map { it.toInt() }
+        val month = parts[0]
+        val day = parts[1]
+        val clock = Clock(hour = parts[2], minute = parts[CLOCK_MINUTE], second = parts.getOrElse(CLOCK_SECOND) { 0 })
+        val valid = month in MONTHS && day in DAYS && clock.isValid
+        return if (valid) daysFromCivil(year, month, day) * DAY_S + clock.seconds else null
+    }
+
+    private class Clock(val hour: Int, val minute: Int, val second: Int) {
+        val isValid get() = hour in HOURS && minute in MINUTES && second in SECONDS
+        val seconds get() = hour * HOUR_S + minute * MINUTE_S + second
     }
 
     /** `+0100` → 3600; empty or `Z` → 0; anything else is invalid. */
@@ -29,11 +43,14 @@ internal object XmltvTime {
             when (text.first()) {
                 '+' -> 1
                 '-' -> -1
-                else -> return null
+                else -> null
             }
         val digits = text.substring(1).replace(":", "")
-        if (digits.length != OFFSET_DIGITS || !digits.all { it.isDigit() }) return null
-        return sign * (digits.substring(0, 2).toLong() * HOUR_S + digits.substring(2, 4).toLong() * MINUTE_S)
+        val valid = digits.length == OFFSET_DIGITS && digits.all { it.isDigit() }
+        return sign?.takeIf { valid }?.let {
+            it *
+                (digits.take(2).toLong() * HOUR_S + digits.takeLast(2).toLong() * MINUTE_S)
+        }
     }
 
     /** Days since 1970-01-01 in the proleptic Gregorian calendar (H. Hinnant's algorithm). */
@@ -48,7 +65,16 @@ internal object XmltvTime {
     }
 
     private const val MIN_DIGITS = 12
-    private const val SECONDS_DIGITS = 14
+    private const val YEAR_DIGITS = 4
+    private const val CLOCK_MINUTE = 3
+    private const val CLOCK_SECOND = 4
+    private val MONTHS = 1..12
+    private val DAYS = 1..31
+    private val HOURS = 0..23
+    private val MINUTES = 0..59
+
+    /** 60 for a leap second. */
+    private val SECONDS = 0..60
     private const val OFFSET_DIGITS = 4
     private const val MILLIS = 1_000L
     private const val MINUTE_S = 60L

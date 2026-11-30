@@ -67,12 +67,8 @@ fun NpCategoryRow(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        if (count != null) {
-            Text(
-                count,
-                style = MaterialTheme.typography.bodySmall,
-                color = if (selected) colors.accent else colors.textTertiary,
-            )
+        count?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall, color = if (selected) content else colors.textTertiary)
         }
     }
 }
