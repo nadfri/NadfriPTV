@@ -6,6 +6,7 @@ import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.MovieDetails
 import io.github.nadfri.nadfriptv.core.testing.MainDispatcherRule
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeFavoritesRepository
+import io.github.nadfri.nadfriptv.core.testing.repository.FakePlayerRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeTitleRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.TestTitles
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -30,8 +31,9 @@ class MovieSheetViewModelTest {
                 )
         }
     private val favorites = FakeFavoritesRepository()
+    private val player = FakePlayerRepository()
 
-    private fun viewModel(id: Long = 1) = MovieSheetViewModel(id, titles, favorites)
+    private fun viewModel(id: Long = 1) = MovieSheetViewModel(id, titles, favorites, player)
 
     private val details =
         MovieDetails(
@@ -110,6 +112,18 @@ class MovieSheetViewModelTest {
                 assertThat(expectMostRecentItem().favorite).isTrue()
                 model.onToggleFavorite()
                 assertThat(expectMostRecentItem().favorite).isFalse()
+            }
+        }
+
+    @Test
+    fun `the Lecteur button names the player chosen for every title, none for the built-in one`() =
+        runTest {
+            viewModel().uiState.test {
+                assertThat(expectMostRecentItem().playerName).isNull()
+                player.setDefaultPlayer("org.videolan.vlc", "VLC")
+                assertThat(expectMostRecentItem().playerName).isEqualTo("VLC")
+                player.setDefaultPlayer(null)
+                assertThat(expectMostRecentItem().playerName).isNull()
             }
         }
 }

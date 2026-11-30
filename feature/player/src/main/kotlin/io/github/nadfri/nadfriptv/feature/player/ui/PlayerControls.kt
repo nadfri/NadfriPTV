@@ -192,5 +192,16 @@ private fun SettingButtons(state: PlayerUiState, onEvent: (PlayerEvent) -> Unit,
     NpIconButton(NpIcons.Aspect, stringResource(R.string.player_aspect), {
         onEvent(PlayerEvent.OpenSettings(SettingsSection.ASPECT))
     })
-    NpIconButton(NpIcons.Screen, stringResource(R.string.player_open_with), { onEvent(PlayerEvent.OpenChooser) })
+    PlayerChoiceButton(onEvent)
+}
+
+/** Says which player plays (« Défaut »), like the buttons before it say the language or the speed. */
+@Composable
+private fun PlayerChoiceButton(onEvent: (PlayerEvent) -> Unit) {
+    NpIconButton(
+        NpIcons.Play,
+        stringResource(R.string.player_open_with),
+        { onEvent(PlayerEvent.OpenChooser) },
+        value = stringResource(R.string.player_default),
+    )
 }

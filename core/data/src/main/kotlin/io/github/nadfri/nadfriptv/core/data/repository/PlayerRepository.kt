@@ -44,8 +44,8 @@ interface PlayerRepository {
 
     suspend fun setSubtitleSize(size: SubtitleSize)
 
-    /** The player used without asking; null is the built-in one. */
-    suspend fun setDefaultPlayer(packageName: String?)
+    /** The player used without asking, and its name; null is the built-in one. */
+    suspend fun setDefaultPlayer(packageName: String?, label: String? = null)
 }
 
 internal class DefaultPlayerRepository
@@ -79,6 +79,8 @@ internal class DefaultPlayerRepository
 
         override suspend fun setSubtitleSize(size: SubtitleSize) = settings.setSubtitleSize(size)
 
-        override suspend fun setDefaultPlayer(packageName: String?) =
-            userPreferences.update { it.copy(defaultPlayerPackage = packageName) }
+        override suspend fun setDefaultPlayer(packageName: String?, label: String?) =
+            userPreferences.update {
+                it.copy(defaultPlayerPackage = packageName, defaultPlayerLabel = label.takeIf { packageName != null })
+            }
     }

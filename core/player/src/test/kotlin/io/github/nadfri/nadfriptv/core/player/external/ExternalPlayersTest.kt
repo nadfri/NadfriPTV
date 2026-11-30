@@ -40,6 +40,9 @@ class ExternalPlayersTest {
         assertThat(ExternalPlayers.handsBackResult(vlc)).isFalse()
         assertThat(ExternalPlayers.handsBackResult(mx)).isTrue()
         assertThat(ExternalPlayers.handsBackResult(other)).isTrue()
+        assertThat(ExternalPlayers.returnsPosition(vlc)).isFalse()
+        assertThat(ExternalPlayers.returnsPosition(mx)).isTrue()
+        assertThat(ExternalPlayers.returnsPosition(other)).isFalse()
     }
 
     @Test

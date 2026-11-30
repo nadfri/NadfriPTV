@@ -9,7 +9,8 @@
     <string name="sheet_rating_description">Note %1$s sur 10</string>
     <string name="sheet_add_to_list">Ajouter aux favoris</string>
     <string name="sheet_remove_from_list">Retirer des favoris</string>
-    <string name="sheet_play_with">Lire avec…</string>
+    <string name="sheet_player">Lecteur : %1$s ▾</string>
+    <string name="sheet_player_default">Défaut</string>
     <string name="sheet_back">Retour</string>
     <string name="sheet_trailer">Bande-annonce</string>
     <string name="sheet_no_trailer_app">Aucune application ne peut lire la bande-annonce</string>

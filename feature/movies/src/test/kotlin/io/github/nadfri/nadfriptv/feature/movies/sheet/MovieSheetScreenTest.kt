@@ -74,7 +74,7 @@ class MovieSheetScreenTest {
         press(Key.DirectionCenter)
         press(Key.DirectionRight)
         press(Key.DirectionRight)
-        compose.onNodeWithText("Lire avec…").assertIsFocused()
+        compose.onNodeWithText("Lecteur : Défaut ▾").assertIsFocused()
         press(Key.DirectionCenter)
         assertThat(asked).containsExactly("abc123", "play with").inOrder()
     }

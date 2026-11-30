@@ -7,6 +7,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.nadfri.nadfriptv.core.data.repository.FavoritesRepository
+import io.github.nadfri.nadfriptv.core.data.repository.PlayerRepository
 import io.github.nadfri.nadfriptv.core.data.repository.TitleRepository
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.Movie
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -38,6 +40,7 @@ class MovieSheetViewModel
         @Assisted private val movieId: Long,
         private val titles: TitleRepository,
         private val favorites: FavoritesRepository,
+        player: PlayerRepository,
     ) : ViewModel() {
         private val movie: Flow<Movie?> =
             titles.movie(movieId).shareIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), 1)
@@ -68,7 +71,9 @@ class MovieSheetViewModel
                 favorites.isFavorite(ContentType.MOVIE, movieId),
                 similar,
                 ::movieSheetOf,
-            ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), MovieSheetUiState())
+            ).combine(player.preferences.map { it.defaultPlayerLabel }) { sheet, playerName ->
+                sheet.copy(playerName = playerName)
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), MovieSheetUiState())
 
         fun onToggleFavorite() {
             viewModelScope.launch {

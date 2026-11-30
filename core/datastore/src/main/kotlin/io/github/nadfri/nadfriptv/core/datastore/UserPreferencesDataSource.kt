@@ -31,6 +31,7 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
             notifyNewEpisodes = this[Keys.notifyNewEpisodes] ?: defaults.notifyNewEpisodes,
             preferredQuality = enumOrNull<Quality>(this[Keys.preferredQuality]) ?: defaults.preferredQuality,
             defaultPlayerPackage = this[Keys.defaultPlayerPackage],
+            defaultPlayerLabel = this[Keys.defaultPlayerLabel],
             themeName = this[Keys.themeName],
             customAccentArgb = this[Keys.customAccentArgb],
             highContrast = this[Keys.highContrast] ?: defaults.highContrast,
@@ -48,6 +49,7 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         this[Keys.notifyNewEpisodes] = value.notifyNewEpisodes
         this[Keys.preferredQuality] = value.preferredQuality.name
         set(Keys.defaultPlayerPackage, value.defaultPlayerPackage)
+        set(Keys.defaultPlayerLabel, value.defaultPlayerLabel)
         set(Keys.themeName, value.themeName)
         set(Keys.customAccentArgb, value.customAccentArgb)
         this[Keys.highContrast] = value.highContrast
@@ -72,6 +74,7 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         val notifyNewEpisodes = booleanPreferencesKey("notify_new_episodes")
         val preferredQuality = stringPreferencesKey("preferred_quality")
         val defaultPlayerPackage = stringPreferencesKey("default_player_package")
+        val defaultPlayerLabel = stringPreferencesKey("default_player_label")
         val themeName = stringPreferencesKey("theme_name")
         val customAccentArgb = longPreferencesKey("custom_accent_argb")
         val highContrast = booleanPreferencesKey("high_contrast")

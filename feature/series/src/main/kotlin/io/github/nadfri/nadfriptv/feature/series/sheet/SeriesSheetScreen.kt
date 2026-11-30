@@ -142,7 +142,7 @@ private fun Actions(
             actions.onToggleFavorite,
             if (play == null) Modifier.focusRequester(playFocus) else Modifier,
         )
-        if (play != null) PlayWithButton({ actions.onPlay(play.episodeId, PlayStart.CHOOSE) })
+        if (play != null) PlayWithButton(state.playerName, { actions.onPlay(play.episodeId, PlayStart.CHOOSE) })
     }
 }
 

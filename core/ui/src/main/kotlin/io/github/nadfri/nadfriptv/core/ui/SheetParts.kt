@@ -60,13 +60,18 @@ fun FavoriteButton(
     )
 }
 
-/** « Lire avec… »: the choice of another player, spelt out so it is not mistaken for a link. */
+/**
+ * « Lecteur : Défaut ▾ » (or the chosen player's name): opens the list of players, and the one
+ * picked there is kept for the next times. [playerName] null is the built-in player.
+ */
 @Composable
 fun PlayWithButton(
+    playerName: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    NpButton(stringResource(R.string.sheet_play_with), onClick, modifier, icon = NpIcons.Screen)
+    val name = playerName ?: stringResource(R.string.sheet_player_default)
+    NpButton(stringResource(R.string.sheet_player, name), onClick, modifier, icon = NpIcons.Play)
 }
 
 /**

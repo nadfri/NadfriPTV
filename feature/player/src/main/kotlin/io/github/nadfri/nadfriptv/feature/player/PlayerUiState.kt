@@ -92,6 +92,8 @@ sealed interface PlayerOverlay {
         val players: List<ExternalPlayerApp>,
         val defaultPackage: String?,
         val startMs: Long = 0,
+        /** « Toujours utiliser ce lecteur » starts on: opened from a sheet's « Lecteur » button, a choice is kept. */
+        val remember: Boolean = false,
     ) : PlayerOverlay
 
     /** An external player is open: the screen stays dark until it hands back. */
