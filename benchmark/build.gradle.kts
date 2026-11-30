@@ -3,6 +3,7 @@ import com.android.build.api.dsl.TestExtension
 plugins {
     alias(libs.plugins.android.test)
     alias(libs.plugins.nadfriptv.quality)
+    alias(libs.plugins.androidx.baselineprofile)
 }
 
 extensions.configure<TestExtension> {
@@ -27,6 +28,11 @@ extensions.configure<TestExtension> {
     }
     targetProjectPath = ":app"
     experimentalProperties["android.experimental.self-instrumenting"] = true
+}
+
+baselineProfile {
+    // The TV emulator (or a box) plugged in: pick it with ANDROID_SERIAL, never a phone.
+    useConnectedDevices = true
 }
 
 dependencies {
