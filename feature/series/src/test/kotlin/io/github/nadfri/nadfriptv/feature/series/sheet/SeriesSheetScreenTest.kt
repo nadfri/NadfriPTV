@@ -36,7 +36,7 @@ class SeriesSheetScreenTest {
             episodes =
                 listOf(
                     EpisodeItem(21, 1, "Le registre", 3_000_000, null, null, watched = true),
-                    EpisodeItem(22, 2, "La relève", 3_000_000, 0.2f, 2_400_000, watched = false),
+                    EpisodeItem(22, 2, "La relève", 3_000_000, 0.2f, 2_400_000, false, plot = "Une nuit de garde."),
                 ),
             play = SeriesPlay(22, 2, 2, resumable = true, started = true),
         )
@@ -65,6 +65,14 @@ class SeriesSheetScreenTest {
         compose.onNodeWithText("50 min · Vu").assertIsDisplayed()
         compose.onNodeWithText("50 min · il reste 40 min").assertIsDisplayed()
         compose.onNodeWithText("Saison 2").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the sheet counts the episodes and shows their summary`() {
+        show(state)
+        compose.onNodeWithText("5 épisodes").assertIsDisplayed()
+        compose.onNodeWithText("3 ép.").assertIsDisplayed()
+        compose.onNodeWithText("Une nuit de garde.").assertIsDisplayed()
     }
 
     @Test

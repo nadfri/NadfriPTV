@@ -74,6 +74,7 @@ fun SheetFacts(
     facts: List<String>,
     rating: Float?,
     badges: List<String> = emptyList(),
+    highlight: String? = null,
 ) {
     val colors = NpTheme.colors
     Row(horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceS), verticalAlignment = Alignment.CenterVertically) {
@@ -83,6 +84,18 @@ fun SheetFacts(
                 fact,
                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Normal),
                 color = colors.textSecondary,
+            )
+        }
+        if (highlight != null) {
+            if (facts.isNotEmpty()) Dot()
+            Text(
+                highlight,
+                style = MaterialTheme.typography.titleSmall,
+                color = colors.textPrimary,
+                modifier =
+                    Modifier
+                        .background(colors.surface2, NpDimens.PillShape)
+                        .padding(horizontal = NpDimens.SpaceS + 2.dp, vertical = 1.dp),
             )
         }
         if (rating != null) {

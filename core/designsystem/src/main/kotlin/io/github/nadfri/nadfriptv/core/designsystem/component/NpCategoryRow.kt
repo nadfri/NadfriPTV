@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npClickable
@@ -35,6 +36,8 @@ fun NpCategoryRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     count: String? = null,
+    /** Shows [count] in a pill, filled with the accent once selected (« 8 ép. » in a series sheet). */
+    countPill: Boolean = false,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -67,8 +70,39 @@ fun NpCategoryRow(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        count?.let {
-            Text(it, style = MaterialTheme.typography.bodySmall, color = if (selected) content else colors.textTertiary)
-        }
+        if (count != null) Count(count, selected, countPill)
     }
+}
+
+@Composable
+private fun Count(
+    count: String,
+    selected: Boolean,
+    pill: Boolean,
+) {
+    val colors = NpTheme.colors
+    if (pill) {
+        CountPill(count, selected)
+    } else {
+        val tint = if (selected) colors.accent else colors.textTertiary
+        Text(count, style = MaterialTheme.typography.bodySmall, color = tint)
+    }
+}
+
+@Composable
+private fun CountPill(
+    count: String,
+    selected: Boolean,
+) {
+    val colors = NpTheme.colors
+    Text(
+        count,
+        style = MaterialTheme.typography.labelMedium,
+        color = if (selected) colors.onAccent else colors.textSecondary,
+        maxLines = 1,
+        modifier =
+            Modifier
+                .background(if (selected) colors.accent else colors.surface2, NpDimens.PillShape)
+                .padding(horizontal = NpDimens.SpaceS, vertical = 1.dp),
+    )
 }
