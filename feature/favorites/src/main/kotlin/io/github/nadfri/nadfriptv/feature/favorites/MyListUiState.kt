@@ -97,7 +97,15 @@ private fun HistoryEntry.toItem(): HistoryItem {
     val watched = ResumeRules.isWatched(position)
     return when (this) {
         is HistoryEntry.MovieEntry ->
-            HistoryItem(MyListTarget.Movie(movie.id), ProviderTitle.card(movie.name), null, movie.posterUrl, progress, resumeAt, watched)
+            HistoryItem(
+                MyListTarget.Movie(movie.id),
+                ProviderTitle.card(movie.name),
+                null,
+                movie.posterUrl,
+                progress,
+                resumeAt,
+                watched,
+            )
         is HistoryEntry.EpisodeEntry ->
             HistoryItem(
                 MyListTarget.Series(series.id),
