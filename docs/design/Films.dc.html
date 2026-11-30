@@ -16,7 +16,7 @@ a{color:#FFB547}a:hover{color:#FFCB7D}
 </style>
 </helmet>
 <div style="width: 1920px; height: 1080px; display: flex; background: #0A0C10; color: #F2F4F8; font-family: Inter, system-ui, sans-serif; overflow: hidden">
-  <dc-import name="NavRail" active="films" expanded="{{ false }}" hint-size="112px,1080px"></dc-import>
+  <dc-import name="NavRail" active="films" expanded="{{ true }}" hint-size="300px,1080px"></dc-import>
 
   <main style="flex: 1; box-sizing: border-box; padding: 54px 96px 0 56px; display: flex; gap: 40px; min-width: 0">
     <section aria-label="Catégories" style="width: 340px; flex-shrink: 0; display: flex; flex-direction: column; gap: 8px">
@@ -49,7 +49,7 @@ a{color:#FFB547}a:hover{color:#FFCB7D}
         </div>
       </header>
 
-      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 36px 28px">
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px 28px">
         <sc-for list="{{posters}}" as="p" hint-placeholder-count="10">
           <a href="FicheFilm.dc.html" style="display: flex; flex-direction: column; gap: 18px; text-decoration: none; color: #F2F4F8; transform: {{p.scale}}; position: relative; z-index: {{p.z}}">
             <div style="width: 100%; aspect-ratio: 2 / 3; border-radius: 18px; background: {{p.tone}}; position: relative; overflow: hidden; outline: {{p.ring}}; outline-offset: 5px; box-shadow: {{p.shadow}}">
@@ -107,7 +107,7 @@ class Component extends DCLogic {
       rating: rate > 0 ? rate.toFixed(1).replace('.', ',') : '',
       q: q.map((n, j) => ({ name: n, fg: j === q.length - 1 ? '#F2F4F8' : '#A9B0BE' })),
       tone: tones[i % tones.length],
-      scale: i === F ? 'scale(1.06)' : 'none',
+      scale: i === F ? 'scale(1.06); transform-origin: bottom' : 'none',
       z: i === F ? '2' : '1',
       ring: i === F ? ('4px solid ' + accent) : 'none',
       shadow: i === F ? '0 28px 60px rgba(0,0,0,0.6)' : 'none',

@@ -16,7 +16,7 @@ a{color:#FFB547}a:hover{color:#FFCB7D}
 </style>
 </helmet>
 <div style="width: 1920px; height: 1080px; display: flex; background: #0A0C10; color: #F2F4F8; font-family: Inter, system-ui, sans-serif; overflow: hidden">
-  <dc-import name="NavRail" active="guide" expanded="{{ false }}" hint-size="112px,1080px"></dc-import>
+  <dc-import name="NavRail" active="guide" expanded="{{ true }}" hint-size="300px,1080px"></dc-import>
 
   <main style="flex: 1; box-sizing: border-box; padding: 54px 96px 0 56px; display: flex; flex-direction: column; gap: 32px; min-width: 0">
 
@@ -95,17 +95,18 @@ class Component extends DCLogic {
       ['DX', 'Découverte', '#22474F', [[0, 50, 'Planète bleue'], [50, 50, 'Volcans'], [100, 60, 'Les Grandes Migrations']]],
       ['KD', 'Kido', '#5A4A22', [[-10, 40, 'Pixel & Plume'], [30, 30, 'La Bande à Léo'], [60, 30, 'Mini Labo'], [90, 70, 'Film : Le Renard bleu']]],
       ['MZ', 'Muzik', '#2A3B5C', [[-20, 80, 'Live session'], [60, 120, 'Top 50 de la semaine']]],
-      ['HS', 'Histoire', '#3E3E48', [[-30, 120, 'Les Bâtisseurs'], [90, 90, 'Empires oubliés']]]
+      ['HS', 'Histoire', '#3E3E48', [[-30, 120, 'Les Bâtisseurs'], [90, 90, 'Empires oubliés']]],
+      ['RL', 'Radio Locale', '#2E3A3A', [[0, 160, 'Pas de programme', false, true]]]
     ];
     const rows = data.map(([logo, name, tone, list]) => ({
       logo, name, tone,
-      progs: list.map(([s, d, title, focus]) => {
+      progs: list.map(([s, d, title, focus, none]) => {
         const a = Math.max(0, s), b = Math.min(SPAN, s + d);
-        const past = s + d <= NOW;
-        const live = s <= NOW && s + d > NOW;
+        const past = none || s + d <= NOW;
+        const live = !none && s <= NOW && s + d > NOW;
         return {
           title,
-          time: fmt(s) + ' – ' + fmt(s + d),
+          time: none ? '' : fmt(s) + ' – ' + fmt(s + d),
           left: Math.round(a * px),
           w: Math.round((b - a) * px) - 10,
           bg: focus ? '#2A3040' : (live ? '#1A1E27' : '#12151C'),
