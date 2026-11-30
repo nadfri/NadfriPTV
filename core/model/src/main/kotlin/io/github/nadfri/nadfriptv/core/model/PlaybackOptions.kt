@@ -10,6 +10,9 @@ enum class PlayStart {
 
     /** The resume window (SPEC-UX screen 11) when there is a position to resume, otherwise from the beginning. */
     ASK,
+
+    /** « Lire avec… » from a sheet: the choice of player first, then where the user stopped. */
+    CHOOSE,
 }
 
 /** Format d'image of the built-in player (SPEC-UX § 5). */

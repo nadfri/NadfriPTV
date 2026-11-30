@@ -5,6 +5,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
@@ -58,9 +59,31 @@ class MovieSheetScreenTest {
         var toggled = 0
         show(state, MovieSheetActions(onToggleFavorite = { toggled++ }))
         press(Key.DirectionRight)
-        compose.onNodeWithText("Ma liste").assertIsFocused()
+        compose.onNodeWithContentDescription("Ajouter à Ma liste").assertIsFocused()
         press(Key.DirectionCenter)
         assertThat(toggled).isEqualTo(1)
+    }
+
+    @Test
+    fun `the trailer and another player sit beside the list button`() {
+        val asked = mutableListOf<String>()
+        val actions = MovieSheetActions(onTrailer = { asked += it }, onPlayWith = { asked += "play with" })
+        show(state.copy(trailerId = "abc123"), actions)
+        press(Key.DirectionRight)
+        compose.onNodeWithText("Bande-annonce").assertIsFocused()
+        press(Key.DirectionCenter)
+        press(Key.DirectionRight)
+        press(Key.DirectionRight)
+        compose.onNodeWithContentDescription("Lire avec un autre lecteur").assertIsFocused()
+        press(Key.DirectionCenter)
+        assertThat(asked).containsExactly("abc123", "play with").inOrder()
+    }
+
+    @Test
+    fun `without a trailer there is no trailer button`() {
+        show(state)
+        compose.onNodeWithText("Bande-annonce").assertDoesNotExist()
+        compose.onNodeWithText("Retour").assertIsDisplayed()
     }
 
     @Test

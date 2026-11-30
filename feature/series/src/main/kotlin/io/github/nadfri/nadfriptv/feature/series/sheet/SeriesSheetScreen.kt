@@ -32,6 +32,8 @@ import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpNumberFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.model.PlayStart
 import io.github.nadfri.nadfriptv.core.ui.FavoriteButton
+import io.github.nadfri.nadfriptv.core.ui.PlayWithButton
+import io.github.nadfri.nadfriptv.core.ui.SheetBackButton
 import io.github.nadfri.nadfriptv.core.ui.SheetBackdrop
 import io.github.nadfri.nadfriptv.core.ui.SheetCredits
 import io.github.nadfri.nadfriptv.core.ui.SheetFacts
@@ -67,6 +69,7 @@ fun SeriesSheetScreen(
                 .padding(horizontal = NpDimens.SafeHorizontal, vertical = NpDimens.SafeVertical),
             verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL),
         ) {
+            SheetBackButton()
             if (state.missing) {
                 Text(stringResource(R.string.series_sheet_missing), style = MaterialTheme.typography.bodyLarge)
                 return@Column
@@ -134,6 +137,7 @@ private fun Actions(
             actions.onToggleFavorite,
             if (play == null) Modifier.focusRequester(playFocus) else Modifier,
         )
+        if (play != null) PlayWithButton({ actions.onPlay(play.episodeId, PlayStart.CHOOSE) })
     }
 }
 
