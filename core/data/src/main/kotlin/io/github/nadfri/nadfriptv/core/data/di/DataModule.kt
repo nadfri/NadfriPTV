@@ -11,9 +11,11 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.nadfri.nadfriptv.core.common.AppDispatchers
 import io.github.nadfri.nadfriptv.core.common.Clock
+import io.github.nadfri.nadfriptv.core.data.repository.BrowseRepository
 import io.github.nadfri.nadfriptv.core.data.repository.CheckedPlaylistConnector
 import io.github.nadfri.nadfriptv.core.data.repository.PlaylistConnector
 import io.github.nadfri.nadfriptv.core.data.repository.PlaylistRepository
+import io.github.nadfri.nadfriptv.core.data.repository.RoomBrowseRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomPlaylistRepository
 import io.github.nadfri.nadfriptv.core.data.sync.PlaylistFileOpener
 import io.github.nadfri.nadfriptv.core.data.work.CatalogSyncController
@@ -73,4 +75,7 @@ internal interface DataBindings {
 
     @Binds
     fun playlists(impl: RoomPlaylistRepository): PlaylistRepository
+
+    @Binds
+    fun browse(impl: RoomBrowseRepository): BrowseRepository
 }

@@ -3,21 +3,16 @@ package io.github.nadfri.nadfriptv.core.data.repository
 import io.github.nadfri.nadfriptv.core.database.FtsQuery
 import io.github.nadfri.nadfriptv.core.database.dao.CategoryDao
 import io.github.nadfri.nadfriptv.core.database.dao.ChannelDao
-import io.github.nadfri.nadfriptv.core.database.dao.EpgDao
 import io.github.nadfri.nadfriptv.core.database.dao.EpisodeDao
-import io.github.nadfri.nadfriptv.core.database.dao.MAX_SQL_VARIABLES
 import io.github.nadfri.nadfriptv.core.database.dao.MovieDao
 import io.github.nadfri.nadfriptv.core.database.dao.SeriesDao
 import io.github.nadfri.nadfriptv.core.model.Category
 import io.github.nadfri.nadfriptv.core.model.Channel
 import io.github.nadfri.nadfriptv.core.model.ContentType
-import io.github.nadfri.nadfriptv.core.model.EpgProgram
 import io.github.nadfri.nadfriptv.core.model.Episode
 import io.github.nadfri.nadfriptv.core.model.Movie
 import io.github.nadfri.nadfriptv.core.model.Series
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
@@ -37,7 +32,6 @@ class CatalogRepository
         private val movies: MovieDao,
         private val series: SeriesDao,
         private val episodes: EpisodeDao,
-        private val epg: EpgDao,
     ) {
         fun categories(playlistId: Long, type: ContentType): Flow<List<Category>> =
             categories.observe(playlistId, type).map { list -> list.map { it.toModel() } }
@@ -65,27 +59,11 @@ class CatalogRepository
         fun topRatedSeries(playlistId: Long, limit: Int): Flow<List<Series>> =
             series.observeTopRated(playlistId, limit).map { list -> list.map { it.toModel() } }
 
-        /**
-         * Guide programmes of [epgChannelIds] overlapping [from, to), sorted by start. Queried in
-         * chunks: old Android versions limit the number of values in one statement.
-         */
-        fun guide(playlistId: Long, epgChannelIds: List<String>, from: Long, to: Long): Flow<List<EpgProgram>> {
-            val chunks = epgChannelIds.distinct().chunked(GUIDE_IDS_PER_QUERY)
-            if (chunks.isEmpty()) return flowOf(emptyList())
-            return combine(chunks.map { epg.observeBetween(playlistId, it, from, to) }) { parts ->
-                parts.flatMap { part -> part.map { it.toModel() } }
-            }
-        }
-
         fun series(playlistId: Long, categoryRemoteId: String): Flow<List<Series>> =
             series.observeByCategory(playlistId, categoryRemoteId).map { list -> list.map { it.toModel() } }
 
         fun episodes(seriesId: Long): Flow<List<Episode>> =
             episodes.observeForSeries(seriesId).map { list -> list.map { it.toModel() } }
-
-        private companion object {
-            const val GUIDE_IDS_PER_QUERY = MAX_SQL_VARIABLES - 3
-        }
 
         /** Accent- and case-insensitive prefix search in names, [limit] results per type. */
         suspend fun search(playlistId: Long, text: String, limit: Int): SearchResults {

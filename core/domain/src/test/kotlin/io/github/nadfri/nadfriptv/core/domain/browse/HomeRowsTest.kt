@@ -1,0 +1,67 @@
+package io.github.nadfri.nadfriptv.core.domain.browse
+
+import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.model.ContentType
+import io.github.nadfri.nadfriptv.core.model.HistoryEntry
+import io.github.nadfri.nadfriptv.core.model.Movie
+import io.github.nadfri.nadfriptv.core.model.PlaybackPosition
+import io.github.nadfri.nadfriptv.core.model.Series
+import io.github.nadfri.nadfriptv.core.model.StreamLocator
+import org.junit.Test
+
+class HomeRowsTest {
+    private fun movie(id: Long, name: String, rating: Float? = null, addedAt: Long? = null) =
+        Movie(id, 1, name, null, null, rating, null, addedAt, StreamLocator.Direct("http://example.test/$id"))
+
+    private fun series(id: Long, name: String, rating: Float? = null, updatedAt: Long? = null) =
+        Series(id, 1, name, null, null, rating, null, updatedAt)
+
+    private fun watched(id: Long, positionMs: Long, updatedAt: Long) =
+        HistoryEntry.MovieEntry(
+            movie(id, "Film $id"),
+            PlaybackPosition(ContentType.MOVIE, id, positionMs, durationMs = 6_000_000, updatedAt = updatedAt),
+        )
+
+    @Test
+    fun `resume keeps what was started and not finished, latest first`() {
+        val history =
+            listOf(
+                watched(1, positionMs = 60_000, updatedAt = 10),
+                watched(2, positionMs = 10_000, updatedAt = 30),
+                watched(3, positionMs = 5_900_000, updatedAt = 40),
+                watched(4, positionMs = 120_000, updatedAt = 20),
+            )
+
+        val ids = HomeRows.resume(history, size = 5).map { it.position.contentId }
+
+        assertThat(ids).containsExactly(4L, 1L).inOrder()
+        assertThat(HomeRows.resume(history, size = 1)).hasSize(1)
+    }
+
+    @Test
+    fun `newest mixes movies and series by date, undated ones last`() {
+        val titles =
+            HomeRows.newest(
+                movies = listOf(movie(1, "Vieux", addedAt = 1), movie(2, "Sans date"), movie(3, "Neuf", addedAt = 9)),
+                series = listOf(series(4, "Série", updatedAt = 5)),
+                size = 3,
+            )
+
+        assertThat(titles.map { it.name }).containsExactly("Neuf", "Série", "Vieux").inOrder()
+        assertThat(titles[1]).isInstanceOf(Title.OfSeries::class.java)
+    }
+
+    @Test
+    fun `top rated leaves out unrated content and breaks ties by name`() {
+        val titles =
+            HomeRows.topRated(
+                movies = listOf(movie(1, "Zéro", rating = 0f), movie(2, "Bravo", 8f), movie(3, "Sans note")),
+                series = listOf(series(4, "Alpha", 8f), series(5, "Top", 9.1f)),
+                size = 10,
+            )
+
+        assertThat(titles.map { it.name }).containsExactly("Top", "Alpha", "Bravo").inOrder()
+        assertThat(titles.map { it.id }).containsExactly(5L, 4L, 2L).inOrder()
+        assertThat(titles.first().posterUrl).isNull()
+    }
+}

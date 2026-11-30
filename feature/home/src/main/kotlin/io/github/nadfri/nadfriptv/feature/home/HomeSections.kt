@@ -1,0 +1,175 @@
+package io.github.nadfri.nadfriptv.feature.home
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpButton
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpButtonStyle
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpCard
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpProgressBar
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpRemoteImage
+import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpRatingFormat
+import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
+import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+
+@Composable
+internal fun UpdateLine(
+    state: HomeUiState,
+    onUpdateNow: () -> Unit,
+) {
+    val text =
+        when {
+            state.updating -> stringResource(R.string.home_updating)
+            state.updateFailed -> stringResource(R.string.home_update_failed)
+            state.lastSyncAt == null -> stringResource(R.string.home_never_updated)
+            else -> stringResource(R.string.home_last_update, elapsedText(state.lastSyncAt, state.now))
+        }
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceL, Alignment.End),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (state.updateFailed) NpTheme.colors.live else NpTheme.colors.textTertiary,
+        )
+        if (!state.updating) {
+            NpButton(stringResource(R.string.home_update_now), onUpdateNow, icon = NpIcons.Refresh)
+        }
+    }
+}
+
+/** The last thing watched, large, with « Reprendre » and « Depuis le début ». */
+@Composable
+internal fun ResumeHero(
+    card: ResumeCard,
+    now: Long,
+    onPlay: (target: HomeTarget, fromStart: Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    focus: FocusRequester? = null,
+) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl)) {
+        Poster(card.posterUrl)
+        Column(Modifier.width(HeroTextWidth), verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceS)) {
+            Text(
+                stringResource(R.string.home_last_watched, elapsedText(card.watchedAt, now)),
+                style = MaterialTheme.typography.labelMedium,
+                color = NpTheme.colors.accent,
+            )
+            Text(card.title, style = MaterialTheme.typography.displayMedium, color = NpTheme.colors.textPrimary)
+            Text(
+                card.episode?.let {
+                    stringResource(R.string.home_episode_long, it.season, it.number, it.title)
+                } ?: stringResource(R.string.home_movie),
+                style = MaterialTheme.typography.bodyLarge,
+                color = NpTheme.colors.textSecondary,
+            )
+            Text(
+                stringResource(R.string.home_time_left, durationText(card.remainingMs)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = NpTheme.colors.textTertiary,
+            )
+            NpProgressBar(card.progress, Modifier.width(HeroTextWidth))
+            Row(horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM)) {
+                NpButton(
+                    stringResource(R.string.home_resume),
+                    onClick = { onPlay(card.target, false) },
+                    modifier = if (focus != null) Modifier.focusRequester(focus) else Modifier,
+                    style = NpButtonStyle.Primary,
+                    icon = NpIcons.Play,
+                )
+                NpButton(stringResource(R.string.home_from_start), onClick = { onPlay(card.target, true) })
+            }
+        }
+    }
+}
+
+@Composable
+private fun Poster(url: String?) {
+    Box(
+        Modifier
+            .size(NpDimens.PosterWidth, NpDimens.PosterHeight)
+            .background(NpTheme.colors.surface2, NpDimens.MediumShape),
+    ) {
+        NpRemoteImage(url, NpDimens.PosterWidth, NpDimens.PosterHeight)
+    }
+}
+
+@Composable
+internal fun ResumeRow(
+    cards: List<ResumeCard>,
+    onOpen: (HomeTarget) -> Unit,
+) {
+    val ratings = rememberNpRatingFormat()
+    Section(stringResource(R.string.home_continue_watching), stringResource(R.string.home_continue_watching_hint)) {
+        cards.forEach { card ->
+            val what =
+                card.episode?.let { stringResource(R.string.home_episode_short, it.season, it.number) }
+                    ?: stringResource(R.string.home_movie)
+            NpCard(
+                title = card.title,
+                onClick = { onOpen(card.target) },
+                subtitle = stringResource(R.string.home_card_time_left, what, durationText(card.remainingMs)),
+                progress = card.progress,
+                rating = card.rating?.takeIf { it > 0f }?.let(ratings::format),
+                poster = { NpRemoteImage(card.posterUrl, NpDimens.PosterWidth, NpDimens.PosterHeight) },
+            )
+        }
+    }
+}
+
+@Composable
+internal fun PosterRow(
+    title: String,
+    cards: List<PosterCard>,
+    onOpen: (HomeTarget) -> Unit,
+    focus: FocusRequester?,
+) {
+    val ratings = rememberNpRatingFormat()
+    val series = stringResource(R.string.home_series)
+    Section(title) {
+        cards.forEachIndexed { index, card ->
+            NpCard(
+                title = card.title,
+                onClick = { onOpen(card.target) },
+                modifier = Modifier.firstFocus(focus, index),
+                subtitle = series.takeIf { card.target is HomeTarget.Series },
+                rating = card.rating?.let(ratings::format),
+                poster = { NpRemoteImage(card.posterUrl, NpDimens.PosterWidth, NpDimens.PosterHeight) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun Section(
+    title: String,
+    hint: String? = null,
+    cards: @Composable () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceM)) {
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM)) {
+            Text(title, style = MaterialTheme.typography.headlineMedium, color = NpTheme.colors.textPrimary)
+            hint?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = NpTheme.colors.textTertiary) }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceL)) { cards() }
+    }
+}
+
+private val HeroTextWidth = 420.dp

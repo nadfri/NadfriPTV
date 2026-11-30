@@ -66,6 +66,27 @@ class BrowseQueriesTest {
             contentHash = 0,
         )
 
+    private suspend fun DataFixture.addEpisode(seriesId: Long, title: String): Long =
+        database
+            .episodeDao()
+            .insertAll(
+                listOf(
+                    EpisodeEntity(
+                        id = 0,
+                        seriesId = seriesId,
+                        remoteId = "e1",
+                        season = 1,
+                        number = 2,
+                        title = title,
+                        durationSeconds = null,
+                        plot = null,
+                        streamUrl = "http://example.test/e1.mp4",
+                        containerExtension = null,
+                        contentHash = 0,
+                    ),
+                ),
+            ).single()
+
     @Test
     fun `top rated rows leave out unrated content, best first`() =
         runTest {
@@ -117,26 +138,7 @@ class BrowseQueriesTest {
                     .seriesDao()
                     .insertAll(listOf(series(id, "Série", 8f, 1)))
                     .single()
-            val episodeId =
-                data.database
-                    .episodeDao()
-                    .insertAll(
-                        listOf(
-                            EpisodeEntity(
-                                0,
-                                seriesId,
-                                "e1",
-                                1,
-                                2,
-                                "Brume",
-                                null,
-                                null,
-                                "http://example.test/e1.mp4",
-                                null,
-                                0,
-                            ),
-                        ),
-                    ).single()
+            val episodeId = data.addEpisode(seriesId, title = "Brume")
             val positions = data.database.playbackPositionDao()
             positions.save(PlaybackPositionEntity(ContentType.MOVIE, movieId, 60_000, 6_000_000, updatedAt = 10))
             positions.save(PlaybackPositionEntity(ContentType.SERIES, episodeId, 60_000, 3_000_000, updatedAt = 20))
@@ -173,9 +175,40 @@ class BrowseQueriesTest {
                 },
             )
 
-            val programs = data.catalog.guide(id, ids, from = 150, to = 160).first()
+            val programs = data.browse.guide(id, ids, from = 150, to = 160).first()
 
             assertThat(programs).hasSize(1_200)
-            assertThat(data.catalog.guide(id, ids, from = 200, to = 300).first()).isEmpty()
+            assertThat(data.browse.guide(id, ids, from = 200, to = 300).first()).isEmpty()
+        }
+
+    @Test
+    fun `the session follows the active playlist and its syncs`() =
+        runTest {
+            val (data, id) = setUp()
+            assertThat(data.browse.session.first()).isNull()
+
+            data.preferences.update { it.copy(activePlaylistId = id) }
+            val session = data.browse.session.first()
+
+            assertThat(session?.playlist?.name).isEqualTo("Maison")
+            assertThat(session?.preferences?.activePlaylistId).isEqualTo(id)
+        }
+
+    @Test
+    fun `home content gathers every row of the playlist`() =
+        runTest {
+            val (data, id) = setUp()
+            data.database.movieDao().insertAll(
+                listOf(movie(id, "Ancien", 5f, addedAt = 1), movie(id, "Nouveau", 9f, addedAt = 9)),
+            )
+            data.database.seriesDao().insertAll(listOf(series(id, "Série", 7f, updatedAt = 3)))
+
+            val home = data.browse.home(id, rowSize = 1).first()
+
+            assertThat(home.newMovies.map { it.name }).containsExactly("Nouveau")
+            assertThat(home.topMovies.map { it.name }).containsExactly("Nouveau")
+            assertThat(home.newSeries.map { it.name }).containsExactly("Série")
+            assertThat(home.topSeries.map { it.name }).containsExactly("Série")
+            assertThat(home.history).isEmpty()
         }
 }

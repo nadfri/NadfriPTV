@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_last_update">Mis à jour %1$s</string>
+    <string name="home_never_updated">Pas encore mis à jour</string>
+    <string name="home_updating">Mise à jour en cours…</string>
+    <string name="home_update_failed">La dernière mise à jour a échoué</string>
+    <string name="home_update_now">Mettre à jour</string>
+
+    <string name="home_last_watched">Dernier regardé · %1$s</string>
+    <string name="home_episode_long">Saison %1$d · Épisode %2$d « %3$s »</string>
+    <string name="home_episode_short">S%1$d É%2$d</string>
+    <string name="home_movie">Film</string>
+    <string name="home_time_left">Il reste %1$s</string>
+    <string name="home_card_time_left">%1$s · %2$s restantes</string>
+    <string name="home_resume">Reprendre</string>
+    <string name="home_from_start">Depuis le début</string>
+
+    <string name="home_continue_watching">Continuer à regarder</string>
+    <string name="home_continue_watching_hint">du plus récent au plus ancien</string>
+    <string name="home_newest">Nouveautés</string>
+    <string name="home_top_rated">Les mieux notés</string>
+    <string name="home_series">Série</string>
+    <string name="home_empty">Aucun film ni aucune série dans cette playlist pour l\'instant. Les chaînes sont dans TV en direct.</string>
+
+    <string name="time_just_now">à l\'instant</string>
+    <string name="time_minutes_ago">il y a %1$d min</string>
+    <string name="time_hours_ago">il y a %1$d h</string>
+    <string name="time_days_ago">il y a %1$d j</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_hours">%1$d h %2$02d</string>
+</resources>

@@ -1,0 +1,94 @@
+package io.github.nadfri.nadfriptv.feature.home
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.stringResource
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
+import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
+import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+
+/**
+ * Home (SPEC-UX screen 03), without state: the update line, the last thing watched, then rows of
+ * at most [ROW_SIZE] cards. Everything scrolls vertically; no row ever scrolls sideways.
+ */
+@Composable
+fun HomeScreen(
+    state: HomeUiState,
+    onUpdateNow: () -> Unit,
+    onOpen: (HomeTarget) -> Unit,
+    onPlay: (target: HomeTarget, fromStart: Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val firstFocus = remember { FocusRequester() }
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = NpDimens.SpaceXl, vertical = NpDimens.SafeVertical),
+        verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl),
+    ) {
+        item(key = "update", contentType = "update") { UpdateLine(state, onUpdateNow) }
+        state.resume.firstOrNull()?.let { last ->
+            item(key = "hero", contentType = "hero") {
+                ResumeHero(last, state.now, onPlay, Modifier, firstFocus)
+            }
+        }
+        cardRows(state, onOpen, if (state.resume.isEmpty()) firstFocus else null)
+        if (state.isEmpty) {
+            item(key = "empty", contentType = "empty") { EmptyHome() }
+        }
+    }
+    val hasCard = state.resume.isNotEmpty() || state.newest.isNotEmpty() || state.topRated.isNotEmpty()
+    LaunchedEffect(hasCard) {
+        // Land on content, not on « Mettre à jour », when the screen opens.
+        if (hasCard) firstFocus.requestFocus()
+    }
+}
+
+private fun LazyListScope.cardRows(
+    state: HomeUiState,
+    onOpen: (HomeTarget) -> Unit,
+    firstFocus: FocusRequester?,
+) {
+    val rest = state.resume.drop(1)
+    if (rest.isNotEmpty()) {
+        item(key = "resume", contentType = "row") { ResumeRow(rest, onOpen) }
+    }
+    val newestFocus = firstFocus?.takeIf { state.newest.isNotEmpty() }
+    if (state.newest.isNotEmpty()) {
+        item(key = "newest", contentType = "row") {
+            PosterRow(stringResource(R.string.home_newest), state.newest, onOpen, newestFocus)
+        }
+    }
+    if (state.topRated.isNotEmpty()) {
+        item(key = "top", contentType = "row") {
+            PosterRow(
+                stringResource(R.string.home_top_rated),
+                state.topRated,
+                onOpen,
+                firstFocus.takeIf { newestFocus == null },
+            )
+        }
+    }
+}
+
+@Composable
+private fun EmptyHome() {
+    Text(
+        stringResource(R.string.home_empty),
+        style = MaterialTheme.typography.bodyLarge,
+        color = NpTheme.colors.textSecondary,
+    )
+}
+
+/** Puts [requester] on the first card only, so the screen knows where to land. */
+internal fun Modifier.firstFocus(requester: FocusRequester?, index: Int): Modifier =
+    if (requester != null && index == 0) focusRequester(requester) else this
