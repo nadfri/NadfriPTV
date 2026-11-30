@@ -7,6 +7,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.HttpDataSource
 
 /** Track ids are « group:track » in the player's current track list. */
 internal object TrackIds {
@@ -59,6 +60,7 @@ internal object PlayerStates {
                 },
             videoHeight = if (video.height > 0) video.height else previous.videoHeight,
             error = error?.let(::errorOf),
+            httpCode = error?.let(::httpCodeOf),
         )
     }
 
@@ -93,13 +95,24 @@ internal object PlayerStates {
 
     private fun Format.sdh() = roleFlags and C.ROLE_FLAG_DESCRIBES_MUSIC_AND_SOUND != 0
 
+    /** The HTTP status of a refused stream, found in the causes of the player error. */
+    @OptIn(UnstableApi::class)
+    fun httpCodeOf(error: Throwable): Int? =
+        generateSequence(error) { it.cause }
+            .filterIsInstance<HttpDataSource.InvalidResponseCodeException>()
+            .firstOrNull()
+            ?.responseCode
+
     /** Media3 error codes: 2xxx input/output, 3xxx parsing, 4xxx decoding. */
-    private fun errorOf(error: PlaybackException): PlayerError =
-        when (error.errorCode / ERROR_GROUP) {
-            IO_ERRORS -> PlayerError.NETWORK
-            PARSING_ERRORS, DECODING_ERRORS -> PlayerError.UNSUPPORTED
+    private fun errorOf(error: PlaybackException): PlayerError {
+        val group = error.errorCode / ERROR_GROUP
+        return when {
+            httpCodeOf(error) != null -> PlayerError.REFUSED
+            group == IO_ERRORS -> PlayerError.NETWORK
+            group == PARSING_ERRORS || group == DECODING_ERRORS -> PlayerError.UNSUPPORTED
             else -> PlayerError.OTHER
         }
+    }
 
     private const val ERROR_GROUP = 1_000
     private const val IO_ERRORS = 2

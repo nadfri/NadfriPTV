@@ -5,6 +5,8 @@ import io.github.nadfri.nadfriptv.core.domain.playback.ExternalResult
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.PlayStart
 import io.github.nadfri.nadfriptv.core.model.Quality
+import io.github.nadfri.nadfriptv.core.player.PlayerError
+import io.github.nadfri.nadfriptv.core.player.PlayerStatus
 import io.github.nadfri.nadfriptv.core.testing.MainDispatcherRule
 import io.github.nadfri.nadfriptv.core.testing.repository.TestTitles
 import io.github.nadfri.nadfriptv.feature.player.PlayerTestFixture.Companion.OTHER
@@ -149,6 +151,22 @@ class PlayerViewModelOverlaysTest {
             assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.Controls)
             advanceTimeBy(1_100)
             assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.None)
+        }
+
+    @Test
+    fun `with an error on screen, one press of Back leaves even if the controls were open`() =
+        runTest {
+            val viewModel = open(PlayRequest.Movie(1, PlayStart.BEGINNING))
+            viewModel.onEvent(PlayerEvent.KeyPressed)
+            engine.state.value =
+                engine.state.value.copy(status = PlayerStatus.ERROR, error = PlayerError.REFUSED, httpCode = 503)
+            runCurrent()
+            assertThat(viewModel.uiState.value.problem).isEqualTo(PlayerProblem.REFUSED)
+            assertThat(viewModel.uiState.value.problemCode).isEqualTo(503)
+
+            viewModel.onEvent(PlayerEvent.Back)
+            runCurrent()
+            assertThat(viewModel.uiState.value.exit).isTrue()
         }
 
     @Test

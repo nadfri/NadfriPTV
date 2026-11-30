@@ -364,3 +364,4 @@ contrats tirés du wiki VideoLAN « Android Player Intents » et de la page API 
 | 2026-11-30 | Lecteur : la touche Retour est traitée par l'écran lui-même (appui relâché) : laissée à Compose, elle ramenait d'abord le focus sur la racine focusable et un appui sur deux était perdu. |
 | 2026-11-30 | Zapping mesuré par une section de trace asynchrone « NpZap » (de l'appui à la première image, API 29+) ; le serveur factice (`tools/fake-xtream`, versionné) sert des vidéos générées par ffmpeg, et le direct comme un flux sans fin (sans taille ni Range), comme un vrai Xtream. |
 | 2026-11-30 | LeakCanary 2.14 en `debugImplementation` seulement. |
+| 2026-11-30 | Erreurs de lecture : un refus HTTP du serveur (503, 403…) est distingué d'un serveur muet et affiché avec son code ; Retour quitte en un appui quand une erreur est affichée, et la boîte a un bouton « Retour ». |

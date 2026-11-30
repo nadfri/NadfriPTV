@@ -20,13 +20,18 @@ data class PlayerState(
     val videoWidth: Int = 0,
     val videoHeight: Int = 0,
     val error: PlayerError? = null,
+    /** HTTP status the server answered when it refused the stream (503, 403…), shown to help understand why. */
+    val httpCode: Int? = null,
 )
 
 enum class PlayerStatus { IDLE, BUFFERING, READY, ENDED, ERROR }
 
 enum class PlayerError {
-    /** The server cannot be reached or refused the stream. */
+    /** The server cannot be reached (no answer, timeout). */
     NETWORK,
+
+    /** The server answered with an HTTP error: account busy elsewhere, content gone… */
+    REFUSED,
 
     /** The device cannot decode the stream (codec, format). */
     UNSUPPORTED,
