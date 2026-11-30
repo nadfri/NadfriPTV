@@ -9,11 +9,10 @@ import io.github.nadfri.nadfriptv.feature.movies.sheet.MovieSheetRoute as MovieS
 import io.github.nadfri.nadfriptv.feature.series.SeriesRoute as SeriesScreenRoute
 import io.github.nadfri.nadfriptv.feature.series.sheet.SeriesSheetRoute as SeriesSheetScreenRoute
 
-/** Films, Séries and Ma liste with the rail; the sheets they open, full screen. Playback comes later. */
+/** Films, Séries and Ma liste with the rail; the sheets they open, full screen. */
 internal fun EntryProviderScope<NavKey>.vodEntries(
     openTab: (MainTab) -> Unit,
     open: (NavKey) -> Unit,
-    comingSoon: (Upcoming) -> Unit,
 ) {
     entry<MoviesRoute> {
         MainShell(MainTab.MOVIES, openTab) { MoviesScreenRoute(onOpen = { open(MovieSheetRoute(it)) }) }
@@ -28,7 +27,7 @@ internal fun EntryProviderScope<NavKey>.vodEntries(
                     when (target) {
                         is MyListTarget.Movie -> open(MovieSheetRoute(target.id))
                         is MyListTarget.Series -> open(SeriesSheetRoute(target.id))
-                        is MyListTarget.Channel -> comingSoon(Upcoming.PLAYER)
+                        is MyListTarget.Channel -> open(channelPlayer(target.id))
                     }
                 },
             )
@@ -37,11 +36,14 @@ internal fun EntryProviderScope<NavKey>.vodEntries(
     entry<MovieSheetRoute> { route ->
         MovieSheetScreenRoute(
             route.movieId,
-            onPlay = { _, _ -> comingSoon(Upcoming.PLAYER) },
+            onPlay = { id, fromStart -> open(PlayerRoute(PlayKind.MOVIE, id, start = startOf(fromStart))) },
             onOpenMovie = { open(MovieSheetRoute(it)) },
         )
     }
     entry<SeriesSheetRoute> { route ->
-        SeriesSheetScreenRoute(route.seriesId, onPlay = { _, _ -> comingSoon(Upcoming.PLAYER) })
+        SeriesSheetScreenRoute(
+            route.seriesId,
+            onPlay = { episodeId, start -> open(PlayerRoute(PlayKind.EPISODE, episodeId, route.seriesId, start)) },
+        )
     }
 }

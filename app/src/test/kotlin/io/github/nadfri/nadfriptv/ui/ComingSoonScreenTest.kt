@@ -17,9 +17,9 @@ class ComingSoonScreenTest {
 
     @Test
     fun namesThePlaceAndSaysItIsComing() {
-        compose.setContent { NpTheme { ComingSoonScreen(Upcoming.PLAYER) } }
+        compose.setContent { NpTheme { ComingSoonScreen(Upcoming.SETTINGS) } }
 
-        compose.onNodeWithText("Lecteur").assertIsDisplayed()
+        compose.onNodeWithText("Paramètres").assertIsDisplayed()
         compose.onNodeWithText("Bientôt disponible").assertIsDisplayed()
     }
 }

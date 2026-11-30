@@ -54,6 +54,37 @@ object NpIcons {
     val Clock by lazy { stroke("Clock", "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2", width = 2.4f) }
     val File by lazy { stroke("File", "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5") }
 
+    // Player (Lecteur.dc.html).
+    val Pause by lazy { fill("Pause", "M6 4h4v16H6zM14 4h4v16h-4z") }
+    val SkipPrevious by lazy { fill("SkipPrevious", "M6 5h2.5v14H6zM20 5v14L9.5 12z") }
+    val SkipNext by lazy { fill("SkipNext", "M15.5 5H18v14h-2.5zM4 5v14l10.5-7z") }
+    val Rewind by lazy { stroke("Rewind", "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5", width = 2.4f) }
+    val Forward by lazy { stroke("Forward", "M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5", width = 2.4f) }
+    val Audio by lazy { stroke("Audio", "M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14") }
+    val Subtitles by lazy {
+        stroke(
+            "Subtitles",
+            "M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM7 15h4M13 15h4M7 11h2M11 11h6",
+        )
+    }
+    val Speed by lazy { stroke("Speed", "M12 14l4-4M3.34 19a10 10 0 1 1 17.32 0") }
+    val Quality by lazy {
+        stroke(
+            "Quality",
+            "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" +
+                "M7 9v6M11 9v6M7 12h4M14 9h2a3 3 0 0 1 0 6h-2z",
+        )
+    }
+    val Aspect by lazy {
+        stroke(
+            "Aspect",
+            "M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3",
+        )
+    }
+    val OpenWith by lazy {
+        stroke("OpenWith", "M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6")
+    }
+
     private fun stroke(
         name: String,
         path: String,

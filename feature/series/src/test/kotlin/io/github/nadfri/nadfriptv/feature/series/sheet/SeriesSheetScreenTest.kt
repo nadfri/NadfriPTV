@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+import io.github.nadfri.nadfriptv.core.model.PlayStart
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -50,11 +51,11 @@ class SeriesSheetScreenTest {
 
     @Test
     fun `the main button resumes the episode where the user stopped`() {
-        val played = mutableListOf<Pair<Long, Boolean>>()
-        show(state, SeriesSheetActions(onPlay = { id, fromStart -> played += id to fromStart }))
+        val played = mutableListOf<Pair<Long, PlayStart>>()
+        show(state, SeriesSheetActions(onPlay = { id, start -> played += id to start }))
         compose.onNodeWithText("Reprendre S2 · É2").assertIsFocused()
         press(Key.DirectionCenter)
-        assertThat(played).containsExactly(22L to false)
+        assertThat(played).containsExactly(22L to PlayStart.RESUME)
     }
 
     @Test

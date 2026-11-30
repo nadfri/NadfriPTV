@@ -28,7 +28,6 @@ fun NadfriNavDisplay(
     val backStack = rememberNavBackStack(start)
     val activity = LocalActivity.current
     val openTab: (MainTab) -> Unit = { tab -> backStack.replaceWith(tab.backStack) }
-    val comingSoon: (Upcoming) -> Unit = { backStack.add(ComingSoonRoute(it)) }
     NavDisplay(
         backStack = backStack,
         modifier = modifier,
@@ -41,8 +40,9 @@ fun NadfriNavDisplay(
         entryProvider =
             entryProvider {
                 onboardingEntries(backStack, openTab)
-                mainEntries(openTab, backStack::add, comingSoon)
-                vodEntries(openTab, backStack::add, comingSoon)
+                mainEntries(openTab, backStack::add)
+                vodEntries(openTab, backStack::add)
+                playerEntries(close = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) })
             },
     )
 }
@@ -59,25 +59,37 @@ private fun EntryProviderScope<NavKey>.onboardingEntries(
 private fun EntryProviderScope<NavKey>.mainEntries(
     openTab: (MainTab) -> Unit,
     open: (NavKey) -> Unit,
-    comingSoon: (Upcoming) -> Unit,
 ) {
     entry<HomeRoute> {
         MainShell(MainTab.HOME, openTab) {
-            HomeScreenRoute(onOpen = { open(it.sheet()) }, onPlay = { _, _ -> comingSoon(Upcoming.PLAYER) })
+            HomeScreenRoute(onOpen = { open(it.sheet()) }, onPlay = {
+                target,
+                fromStart,
+                ->
+                open(target.player(fromStart))
+            })
         }
     }
-    entry<LiveRoute> { MainShell(MainTab.LIVE, openTab) { LiveScreenRoute(onPlay = { comingSoon(Upcoming.PLAYER) }) } }
+    entry<LiveRoute> { MainShell(MainTab.LIVE, openTab) { LiveScreenRoute(onPlay = { open(channelPlayer(it)) }) } }
     entry<GuideRoute> {
         MainShell(
             MainTab.GUIDE,
             openTab,
-        ) { GuideScreenRoute(onPlay = { comingSoon(Upcoming.PLAYER) }) }
+        ) { GuideScreenRoute(onPlay = { open(channelPlayer(it)) }) }
     }
     entry<ComingSoonRoute> { route ->
         val tab = MainTab.of(route)
         if (tab == null) ComingSoonScreen(route.place) else MainShell(tab, openTab) { ComingSoonScreen(route.place) }
     }
 }
+
+/** What « Reprendre » plays on Home: a series card without episode opens its sheet instead. */
+private fun HomeTarget.player(fromStart: Boolean): NavKey =
+    when (this) {
+        is HomeTarget.Movie -> PlayerRoute(PlayKind.MOVIE, id, start = startOf(fromStart))
+        is HomeTarget.Episode -> PlayerRoute(PlayKind.EPISODE, episodeId, seriesId, startOf(fromStart))
+        is HomeTarget.Series -> SeriesSheetRoute(id)
+    }
 
 /** The sheet a Home card leads to: an episode opens its series. */
 private fun HomeTarget.sheet(): NavKey =

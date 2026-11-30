@@ -1,0 +1,58 @@
+package io.github.nadfri.nadfriptv.feature.player
+
+import io.github.nadfri.nadfriptv.core.domain.playback.ExternalResult
+import io.github.nadfri.nadfriptv.core.model.AspectFormat
+import io.github.nadfri.nadfriptv.core.model.SubtitleSize
+import io.github.nadfri.nadfriptv.core.player.external.ExternalPlayerApp
+
+/** What the user (or an external player) does on the player screen. */
+sealed interface PlayerEvent {
+    /** A key was pressed: shows the controls, or keeps them up 5 s more. */
+    data object KeyPressed : PlayerEvent
+
+    /** Back: closes the open window, otherwise leaves the player. */
+    data object Back : PlayerEvent
+
+    data object TogglePlay : PlayerEvent
+
+    data class SeekBy(val deltaMs: Long) : PlayerEvent
+
+    /** Previous / next episode, or channel on live TV. */
+    data class Skip(val step: Int) : PlayerEvent
+
+    data class OpenSettings(val section: SettingsSection? = null) : PlayerEvent
+
+    data class SelectAudio(val id: String) : PlayerEvent
+
+    data class SelectSubtitles(val id: String?) : PlayerEvent
+
+    data class SelectSpeed(val speed: Float) : PlayerEvent
+
+    data class SelectQuality(val key: QualityKey) : PlayerEvent
+
+    data class SelectAspect(val aspect: AspectFormat) : PlayerEvent
+
+    data class SelectSubtitleSize(val size: SubtitleSize) : PlayerEvent
+
+    /** « Lire avec… ». */
+    data object OpenChooser : PlayerEvent
+
+    /** A player from the chooser; null is the built-in one. [always] makes it the default. */
+    data class ChoosePlayer(val app: ExternalPlayerApp?, val always: Boolean) : PlayerEvent
+
+    data object ExternalLaunched : PlayerEvent
+
+    data class ExternalReturned(val result: ExternalResult) : PlayerEvent
+
+    data object ResumeHere : PlayerEvent
+
+    data object ResumeFromStart : PlayerEvent
+
+    data class AdjustResume(val deltaMs: Long) : PlayerEvent
+
+    data object NextUpNow : PlayerEvent
+
+    data object NextUpCancel : PlayerEvent
+
+    data object Retry : PlayerEvent
+}

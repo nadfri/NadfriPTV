@@ -1,0 +1,139 @@
+package io.github.nadfri.nadfriptv.feature.player
+
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@OptIn(ExperimentalTestApi::class)
+@RunWith(RobolectricTestRunner::class)
+class PlayerScreenTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val events = mutableListOf<PlayerEvent>()
+
+    private val episode =
+        PlayerUiState(
+            loading = false,
+            title = "Les Veilleurs du Nord",
+            episode = EpisodeLabel(2, 4, "Brume"),
+            playing = true,
+            positionMs = 1_351_000,
+            durationMs = 3_038_000,
+            hasPrevious = true,
+            hasNext = true,
+            audio =
+                listOf(
+                    TrackOption("0:1", "fre", null, channelCount = 6, selected = true),
+                    TrackOption("0:0", "eng", null, channelCount = 2),
+                ),
+            subtitles = listOf(TrackOption("1:0", "en", null), TrackOption(null, null, null, selected = true)),
+        )
+
+    private fun show(state: PlayerUiState) {
+        compose.setContent { NpTheme { PlayerScreen(state, { events += it }, player = null) } }
+    }
+
+    private fun press(key: Key) = compose.onRoot().performKeyInput { pressKey(key) }
+
+    @Test
+    fun `with only the picture, OK and the arrows ask for the controls`() {
+        show(episode)
+        press(Key.DirectionCenter)
+        press(Key.DirectionLeft)
+        assertThat(events).containsExactly(PlayerEvent.KeyPressed, PlayerEvent.KeyPressed)
+    }
+
+    @Test
+    fun `on live TV the up and down arrows change channel`() {
+        show(episode.copy(live = true, episode = null))
+        press(Key.DirectionUp)
+        press(Key.DirectionDown)
+        assertThat(events).containsExactly(PlayerEvent.Skip(1), PlayerEvent.Skip(-1))
+    }
+
+    @Test
+    fun `the controls show what plays, focus pause, and audio comes before subtitles`() {
+        show(episode.copy(overlay = PlayerOverlay.Controls))
+        compose.onNodeWithText("Les Veilleurs du Nord").assertIsDisplayed()
+        compose.onNodeWithText("S2 · É4 « Brume »").assertIsDisplayed()
+        compose.onNodeWithText("22:31").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Pause").assertIsFocused()
+        compose.onNodeWithText("FR 5.1").assertIsDisplayed()
+
+        press(Key.DirectionCenter)
+        assertThat(events).contains(PlayerEvent.TogglePlay)
+        press(Key.DirectionRight)
+        press(Key.DirectionRight)
+        press(Key.DirectionRight)
+        compose.onNodeWithContentDescription("Piste audio").assertIsFocused()
+    }
+
+    @Test
+    fun `on a movie the arrows reach the settings buttons across the bar`() {
+        show(episode.copy(overlay = PlayerOverlay.Controls, episode = null, hasPrevious = false, hasNext = false))
+        press(Key.DirectionRight)
+        press(Key.DirectionRight)
+        compose.onNodeWithContentDescription("Piste audio").assertIsFocused()
+    }
+
+    @Test
+    fun `the settings list the audio tracks by language name, the app language first`() {
+        show(episode.copy(overlay = PlayerOverlay.Settings(SettingsSection.AUDIO)))
+        compose.onNodeWithText("Français · 5.1").assertIsFocused()
+        compose.onNodeWithText("Anglais · 2.0").assertIsDisplayed()
+        press(Key.DirectionDown)
+        press(Key.DirectionCenter)
+        assertThat(events).containsExactly(PlayerEvent.SelectAudio("0:0"))
+    }
+
+    @Test
+    fun `every press of Back reaches the player, even with a settings list focused`() {
+        show(episode.copy(overlay = PlayerOverlay.Settings(SettingsSection.AUDIO)))
+        press(Key.Back)
+        press(Key.Back)
+        assertThat(events).containsExactly(PlayerEvent.Back, PlayerEvent.Back)
+    }
+
+    @Test
+    fun `the resume window counts down and the arrows move the position`() {
+        show(episode.copy(overlay = PlayerOverlay.Resume(2_832_000, 7_443_000, 6)))
+        compose.onNodeWithText("Reprendre à 47:12").assertIsFocused()
+        compose.onNodeWithText("Reprise automatique dans 6 s").assertIsDisplayed()
+        press(Key.DirectionRight)
+        press(Key.DirectionDown)
+        press(Key.DirectionCenter)
+        assertThat(events).containsExactly(PlayerEvent.AdjustResume(30_000), PlayerEvent.ResumeFromStart)
+    }
+
+    @Test
+    fun `the next episode card plays it now`() {
+        show(episode.copy(nextUp = NextUpUi(EpisodeLabel(2, 5, "Le Signal"), 6)))
+        compose.onNodeWithText("Épisode suivant dans 6 s").assertIsDisplayed()
+        compose.onNodeWithText("Lire maintenant").assertIsFocused()
+        press(Key.DirectionCenter)
+        assertThat(events).containsExactly(PlayerEvent.NextUpNow)
+    }
+
+    @Test
+    fun `a stream the device cannot read offers another player`() {
+        show(episode.copy(problem = PlayerProblem.UNSUPPORTED))
+        compose.onNodeWithText("Réessayer").assertIsFocused()
+        press(Key.DirectionRight)
+        press(Key.DirectionCenter)
+        assertThat(events).containsExactly(PlayerEvent.OpenChooser)
+    }
+}

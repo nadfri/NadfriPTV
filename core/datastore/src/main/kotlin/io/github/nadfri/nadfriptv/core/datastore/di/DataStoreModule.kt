@@ -13,6 +13,7 @@ import io.github.nadfri.nadfriptv.core.datastore.AesGcmCipher
 import io.github.nadfri.nadfriptv.core.datastore.AndroidKeystoreKey
 import io.github.nadfri.nadfriptv.core.datastore.CategorySettingsDataSource
 import io.github.nadfri.nadfriptv.core.datastore.CredentialStore
+import io.github.nadfri.nadfriptv.core.datastore.PlaybackSettingsDataSource
 import io.github.nadfri.nadfriptv.core.datastore.UserPreferencesDataSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -44,6 +45,18 @@ object DataStoreModule {
         CategorySettingsDataSource(
             PreferenceDataStoreFactory.create(scope = CoroutineScope(dispatchers.io + SupervisorJob())) {
                 context.preferencesDataStoreFile("category_settings")
+            },
+        )
+
+    @Provides
+    @Singleton
+    fun playbackSettings(
+        @ApplicationContext context: Context,
+        dispatchers: AppDispatchers,
+    ) =
+        PlaybackSettingsDataSource(
+            PreferenceDataStoreFactory.create(scope = CoroutineScope(dispatchers.io + SupervisorJob())) {
+                context.preferencesDataStoreFile("playback_settings")
             },
         )
 

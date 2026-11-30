@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lecteur (SPEC-UX screens 09 to 12). -->
+    <string name="player_episode">S%1$d · É%2$d « %3$s »</string>
+    <string name="player_episode_short">É%1$d · %2$s</string>
+    <string name="player_live">En direct</string>
+    <string name="player_ends_at">Fin à %1$s</string>
+    <string name="player_loading">Chargement…</string>
+    <string name="player_play">Lecture</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_back_30">Reculer de 30 secondes</string>
+    <string name="player_forward_30">Avancer de 30 secondes</string>
+    <string name="player_previous_episode">Épisode précédent</string>
+    <string name="player_next_episode">Épisode suivant</string>
+    <string name="player_previous_channel">Chaîne précédente</string>
+    <string name="player_next_channel">Chaîne suivante</string>
+    <string name="player_seconds_30">30</string>
+
+    <string name="player_next_up">Épisode suivant dans %1$d s</string>
+    <string name="player_next_up_now">Lire maintenant</string>
+    <string name="player_cancel">Annuler</string>
+
+    <string name="player_settings_title">Réglages de lecture</string>
+    <string name="player_settings_hint">Retour pour fermer</string>
+    <string name="player_audio">Piste audio</string>
+    <string name="player_subtitles">Sous-titres</string>
+    <string name="player_speed">Vitesse</string>
+    <string name="player_quality">Qualité</string>
+    <string name="player_aspect">Format d\'image</string>
+    <string name="player_open_with">Lire avec…</string>
+    <string name="player_open_with_hint">Continuer dans VLC, MX Player…</string>
+    <string name="player_speed_kept_series">gardée pour cette série</string>
+    <string name="player_speed_kept_movie">gardée pour ce film</string>
+    <string name="player_speed_value">%1$s×</string>
+    <string name="player_subtitles_off">Désactivés</string>
+    <string name="player_subtitles_off_hint">Si l\'audio est déjà en français</string>
+    <string name="player_track_app_language">Langue de l\'app · proposée en premier</string>
+    <string name="player_track_unknown">Piste %1$d</string>
+    <string name="player_track_sdh">sourds et malentendants</string>
+    <string name="player_subtitle_size">Taille du texte</string>
+    <string name="player_subtitle_small">Petit</string>
+    <string name="player_subtitle_medium">Moyen</string>
+    <string name="player_subtitle_large">Grand</string>
+    <string name="player_quality_auto">Auto</string>
+    <string name="player_quality_height">%1$dp</string>
+    <string name="player_aspect_fit">Ajuster</string>
+    <string name="player_aspect_fill">Remplir</string>
+    <string name="player_aspect_zoom">Zoom</string>
+    <string name="player_aspect_16_9">16:9</string>
+    <string name="player_aspect_4_3">4:3</string>
+    <string name="player_none">Aucune</string>
+
+    <string name="player_resume_title">Reprendre là où la lecture s\'est arrêtée ?</string>
+    <string name="player_resume_stopped">Arrêté à %1$s sur %2$s</string>
+    <string name="player_resume_at">Reprendre à %1$s</string>
+    <string name="player_resume_from_start">Depuis le début</string>
+    <string name="player_resume_countdown">Reprise automatique dans %1$d s</string>
+    <string name="player_resume_adjust">◀ ▶ pour avancer ou reculer de 30 s</string>
+    <string name="player_estimated_title">Où la lecture s\'est-elle arrêtée ?</string>
+    <string name="player_estimated_hint">Position estimée d\'après le temps passé dans l\'autre lecteur</string>
+    <string name="player_estimated_save">Enregistrer %1$s</string>
+
+    <string name="player_chooser_title">Lire avec…</string>
+    <string name="player_chooser_builtin">Lecteur NadfriPTV (intégré)</string>
+    <string name="player_chooser_builtin_hint">Reprise, vitesse, qualité, sous-titres, pistes audio</string>
+    <string name="player_chooser_exact">Démarre à %1$s · reprise exacte au retour</string>
+    <string name="player_chooser_estimated">Démarre à %1$s · reprise estimée au retour</string>
+    <string name="player_chooser_default">Par défaut</string>
+    <string name="player_chooser_always">Toujours utiliser ce lecteur</string>
+    <string name="player_chooser_note">Quel que soit le lecteur, NadfriPTV l\'ouvre là où la lecture s\'était arrêtée et récupère la position à votre retour. VLC et MX Player la transmettent exactement ; pour les autres, elle est estimée et vous pouvez l\'ajuster.</string>
+    <string name="player_chooser_none">Aucun autre lecteur vidéo n\'est installé.</string>
+    <string name="player_away">Lecture dans un autre lecteur…</string>
+
+    <string name="player_problem_not_found">Ce contenu n\'est plus proposé par votre fournisseur.</string>
+    <string name="player_problem_no_connection">La connexion à la playlist est introuvable. Reconnectez-la dans les paramètres.</string>
+    <string name="player_problem_network">Le serveur ne répond pas ou refuse la lecture.</string>
+    <string name="player_problem_unsupported">Cet appareil ne sait pas lire ce format. Essayez « Lire avec… » un autre lecteur.</string>
+    <string name="player_problem_other">La lecture s\'est arrêtée sur une erreur.</string>
+    <string name="player_retry">Réessayer</string>
+</resources>

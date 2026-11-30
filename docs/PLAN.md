@@ -23,7 +23,8 @@ puis reprendre la première case non cochée.
    ```
    Les parcours de mesure (`benchmark/…/Journeys.kt`) ajoutent eux-mêmes la playlist factice si l'app est vierge :
    lancer d'abord le serveur Xtream factice sur le Mac (port 8085, identifiants de test `demo`), joignable depuis
-   l'émulateur en `10.0.2.2`. Sans `leaveApksInstalledAfterRun`, Gradle désinstalle l'app (et ses données) après les tests.
+   l'émulateur en `10.0.2.2` : `tools/fake-xtream/make_media.sh` (une fois, crée les vidéos de test avec ffmpeg) puis
+   `python3 tools/fake-xtream/xtream.py 10000 25000 15000`. Sans `leaveApksInstalledAfterRun`, Gradle désinstalle l'app (et ses données) après les tests.
 5. **En fin de session, toujours** : cocher les cases faites, mettre à jour « Où en est le projet »
    (étape, branche, dernier état, prochaine action précise) et ajouter les décisions au journal en bas.
    Un agent qui arrive doit pouvoir reprendre sans relire la conversation précédente.
@@ -39,12 +40,12 @@ puis reprendre la première case non cochée.
 | | |
 |---|---|
 | **Dépôt** | https://github.com/nadfri/NadfriPTV (public) |
-| **Étape en cours** | 7 — Films et séries : code fini, en attente de fusion |
-| **Branche** | `step-07-vod` → PR vers `main` en auto-merge (voir `gh pr list`) |
+| **Étape en cours** | 8 — Lecteur : code fini, en attente de fusion |
+| **Branche** | `step-08-player` → PR vers `main` en auto-merge (voir `gh pr list`) |
 | **Dernière mise à jour** | 2026-11-30 |
-| **État** | Étapes 1 à 5 fusionnées. Étape 6 : Accueil (Reprendre, Nouveautés, Les mieux notés, bouton « Mettre à jour »), TV en direct (catégories fusionnées, qualité préférée, programme en cours et suivant), Guide TV (grille par demi-heure sur 3 jours, fiche du programme), barre de navigation ; les autres onglets affichent « Bientôt disponible ». Défilement mesuré par Macrobenchmark, dans le budget. |
-| **Reste pour finir l'étape 6** | CI verte sur la PR → fusion automatique. Baseline Profile **non généré** : l'émulateur API 31 ne le permet pas sans `adb root` (voir l'étape 6). |
-| **Prochaine action** | Étape 8, lecteur (`step-08-player`). Refaire les mesures de défilement sur une machine au calme ou une vraie box. |
+| **État** | Étapes 1 à 7 fusionnées. Étape 8 : lecteur intégré (Media3, un seul ExoPlayer réutilisé), commandes, ±30 s, épisode suivant avec compte à rebours, réglages (audio, sous-titres, vitesse, qualité, format), fenêtre de reprise, VLC / MX Player / autres lecteurs avec reprise au retour, zapping au ▲▼ en direct. Zapping mesuré à 0,61 s (budget 1 s), aucune fuite signalée par LeakCanary. |
+| **Reste pour finir l'étape 8** | CI verte sur la PR → fusion automatique. |
+| **Prochaine action** | Étape 9, recherche (`step-09-search`). Refaire les mesures de défilement et de zapping sur une vraie box. |
 | **Points d'attention** | Un téléphone physique est souvent branché en USB : toujours cibler l'émulateur (`adb -s emulator-5554`, `ANDROID_SERIAL=emulator-5554` pour Gradle). Les mesures sur émulateur ou sur Mac sont optimistes : il faudra les refaire sur une vraie box. L'app ne réagit qu'au clavier / D-pad (pas à la souris ni au toucher) : normal sur TV, à traiter à l'étape 12. |
 
 ---
@@ -263,18 +264,28 @@ Mémoire après 2 min de défilement (1 009 appuis) : tas Java 13,7 Mo (PSS), bu
 
 ## Étape 8 — Lecteur (`step-08-player`)
 
-- [ ] `core:player` : enveloppe Media3 ExoPlayer, un seul lecteur réutilisé, `LoadControl` adapté aux petites mémoires
-- [ ] 09a lecture commandes masquées, 09 commandes (apparaissent sur OK ou flèche, disparaissent après 5 s)
-- [ ] ±30 s, épisode précédent / suivant, enchaînement automatique avec compte à rebours de 10 s
-- [ ] 10 Réglages : piste audio (en premier), sous-titres (taille, décalage, fichier .srt), vitesse, qualité,
-      format d'image (icône seule), « Lire avec… »
-- [ ] 11 Reprendre la lecture : compte à rebours de 6 s
-- [ ] 12 Lecteurs externes : VLC et MX Player avec position de départ et lecture de la position au retour ;
-      autres lecteurs : position estimée, ajustable (voir `SPEC-UX.md` § Lecteurs externes)
-- [ ] Extension FFmpeg seulement si un codec audio courant (AC3/E-AC3/DTS) manque sur l'appareil de référence
+- [x] `core:player` : enveloppe Media3 ExoPlayer, un seul lecteur réutilisé, `LoadControl` adapté aux petites mémoires
+      (tampon 15 à 30 s, plafond 32 Mo)
+- [x] 09a lecture commandes masquées, 09 commandes (apparaissent sur OK ou flèche, disparaissent après 5 s)
+- [x] ±30 s, épisode précédent / suivant, enchaînement automatique avec compte à rebours de 10 s ;
+      en direct, ▲▼ et CH+/CH− changent de chaîne dans la catégorie (fusionnée)
+- [x] 10 Réglages : piste audio (en premier), sous-titres (taille), vitesse (gardée par film / par série), qualité
+      (variantes de la chaîne en direct, pistes vidéo sinon), format d'image (icône seule), « Lire avec… ».
+      **Reporté** : décalage des sous-titres et fichier .srt.
+- [x] 11 Reprendre la lecture : compte à rebours de 6 s, ◀ ▶ déplacent la position de 30 s
+- [x] 12 Lecteurs externes : VLC et MX Player avec position de départ et lecture de la position au retour ;
+      autres lecteurs : position estimée, ajustable ; « Toujours utiliser ce lecteur »
+- [ ] Extension FFmpeg seulement si un codec audio courant (AC3/E-AC3/DTS) manque sur l'appareil de référence :
+      **non ajoutée** (rien ne manque sur l'émulateur ; à vérifier sur une vraie box, « Lire avec… » en attendant)
 
 **Critères de fin** : tests de la logique de reprise et des intents externes (contrats vérifiés dans la doc de VLC et MX Player) ;
 zapping ≤ 1 s mesuré ; pas de fuite du lecteur (LeakCanary en debug).
+
+Mesures (émulateur API 31, build `benchmark`, `ZapBenchmark`, serveur factice en local) : zapping de la touche à la
+première image (section de trace « NpZap ») médiane 0,61 s, pire cas 0,64 s ✅. Sur un vrai fournisseur, le réseau
+s'ajoute : à refaire sur une vraie box. LeakCanary (debug) : aucun objet retenu après plusieurs ouvertures, sorties
+et zappings ✅. Tests : reprise et retour des lecteurs externes (`ExternalReturnTest`, `ExternalPlayersTest`,
+contrats tirés du wiki VideoLAN « Android Player Intents » et de la page API de MX Player).
 
 ## Étape 9 — Recherche (`step-09-search`)
 
@@ -346,3 +357,10 @@ zapping ≤ 1 s mesuré ; pas de fuite du lecteur (LeakCanary en debug).
 | 2026-11-30 | Baseline Profile : plugin `androidx.baselineprofile` 1.5.0, génération manuelle (`automaticGenerationDuringBuild = false`), profil fusionné dans `main`. |
 | 2026-11-30 | Mesures : l'horloge de l'émulateur retarde d'environ 10 h 30 sur le Mac ; le serveur factice commence donc son guide 15 h plus tôt plutôt que de modifier l'émulateur. Les parcours Macrobenchmark passent par le D-pad et `input text` (le toucher ne déclenche pas les boutons de l'app) ; défilement mesuré sans mode de démarrage, car `COLD` tue l'app entre la préparation et la mesure. |
 | 2026-11-30 | Étape 7 : module `core:ui` (grille Films/Séries, parties de fiche) car un `feature` ne dépend pas d'un autre ; fakes partagés dans `core:testing` ; base v3 (`sortName`, index par tri) ; Paging 3.5.3 ; `NpTabs.selectedFocus` ; `NpEpisodeRow`. Les chaînes de ressources des fiches sont préfixées par module (`movie_sheet_*`, `series_sheet_*`) : deux modules avec le même nom se remplaçaient à la fusion. |
+| 2026-11-30 | Lecteur : Media3 1.11.1, **un seul ExoPlayer** pour toute l'app (créé à la première lecture, gardé ; `stop()` libère les décodeurs) ; `LoadControl` plafonné à 32 Mo pour tenir dans le budget de 180 Mo. Sous-titres dessinés par l'app à partir des cues (taille choisie) ; les sous-titres en image ne sont pas gérés. |
+| 2026-11-30 | Lecteur : la carte « Épisode suivant » apparaît sur les 10 dernières secondes (aucun repère de générique chez les fournisseurs). En direct, ▲▼ zappent comme CH+/CH− et les boutons précédent / suivant changent de chaîne. |
+| 2026-11-30 | Reprise : « Reprendre » (fiche, Accueil) reprend directement ; la fenêtre avec compte à rebours (11) s'ouvre depuis une ligne d'épisode. `PlayStart` (début / reprise / demander) dans `core:model`. |
+| 2026-11-30 | Lecteurs externes : position exacte (VLC, MX) enregistrée puis retour à la fiche ; sinon position estimée (départ + temps passé dehors), ajustable de ±30 s avant enregistrement. Les autres lecteurs reçoivent l'extra `position` façon MX. Lecteur par défaut via « Toujours utiliser ce lecteur ». |
+| 2026-11-30 | Lecteur : la touche Retour est traitée par l'écran lui-même (appui relâché) : laissée à Compose, elle ramenait d'abord le focus sur la racine focusable et un appui sur deux était perdu. |
+| 2026-11-30 | Zapping mesuré par une section de trace asynchrone « NpZap » (de l'appui à la première image, API 29+) ; le serveur factice (`tools/fake-xtream`, versionné) sert des vidéos générées par ffmpeg, et le direct comme un flux sans fin (sans taille ni Range), comme un vrai Xtream. |
+| 2026-11-30 | LeakCanary 2.14 en `debugImplementation` seulement. |

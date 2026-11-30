@@ -1,6 +1,7 @@
 package io.github.nadfri.nadfriptv.core.testing.repository
 
 import io.github.nadfri.nadfriptv.core.model.Category
+import io.github.nadfri.nadfriptv.core.model.Channel
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.Episode
 import io.github.nadfri.nadfriptv.core.model.Movie
@@ -39,6 +40,18 @@ object TestTitles {
             durationSeconds = EPISODE_SECONDS,
             plot = null,
             stream = StreamLocator.Direct("http://example.test/episode/$id.mkv"),
+        )
+
+    fun channel(id: Long, name: String, category: String = "1") =
+        Channel(
+            id = id,
+            playlistId = FakeBrowseRepository.PLAYLIST_ID,
+            name = name,
+            number = id.toInt(),
+            logoUrl = null,
+            categoryRemoteId = category,
+            epgChannelId = null,
+            stream = StreamLocator.Xtream(id.toString(), "ts"),
         )
 
     fun position(type: ContentType, contentId: Long, positionMs: Long, durationMs: Long, updatedAt: Long = 1) =

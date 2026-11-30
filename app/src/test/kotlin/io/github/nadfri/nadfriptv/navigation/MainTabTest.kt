@@ -17,7 +17,7 @@ class MainTabTest {
             .containsExactly("SEARCH", "HOME", "LIVE", "GUIDE", "MOVIES", "SERIES", "MY_LIST", "SETTINGS")
             .inOrder()
         assertThat(MainTab.of(GuideRoute)).isEqualTo(MainTab.GUIDE)
-        assertThat(MainTab.of(ComingSoonRoute(Upcoming.PLAYER))).isNull()
+        assertThat(MainTab.of(PlayerRoute(PlayKind.MOVIE, 1))).isNull()
         assertThat(MainTab.of(MovieSheetRoute(1))).isNull()
     }
 }

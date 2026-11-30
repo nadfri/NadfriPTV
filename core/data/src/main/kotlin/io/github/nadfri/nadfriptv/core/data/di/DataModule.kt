@@ -13,7 +13,9 @@ import io.github.nadfri.nadfriptv.core.common.AppDispatchers
 import io.github.nadfri.nadfriptv.core.common.Clock
 import io.github.nadfri.nadfriptv.core.data.repository.BrowseRepository
 import io.github.nadfri.nadfriptv.core.data.repository.CheckedPlaylistConnector
+import io.github.nadfri.nadfriptv.core.data.repository.DefaultPlayerRepository
 import io.github.nadfri.nadfriptv.core.data.repository.FavoritesRepository
+import io.github.nadfri.nadfriptv.core.data.repository.PlayerRepository
 import io.github.nadfri.nadfriptv.core.data.repository.PlaylistConnector
 import io.github.nadfri.nadfriptv.core.data.repository.PlaylistRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomBrowseRepository
@@ -93,4 +95,7 @@ internal interface DataBindings {
 
     @Binds
     fun favorites(impl: RoomFavoritesRepository): FavoritesRepository
+
+    @Binds
+    fun player(impl: DefaultPlayerRepository): PlayerRepository
 }

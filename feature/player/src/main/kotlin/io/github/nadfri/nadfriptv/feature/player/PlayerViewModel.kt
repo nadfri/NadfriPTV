@@ -1,0 +1,204 @@
+package io.github.nadfri.nadfriptv.feature.player
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.nadfri.nadfriptv.core.data.repository.PlayerRepository
+import io.github.nadfri.nadfriptv.core.domain.playback.ResumeRules
+import io.github.nadfri.nadfriptv.core.model.PlayStart
+import io.github.nadfri.nadfriptv.core.player.external.InstalledPlayers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/**
+ * Lecteur (SPEC-UX § 5 and § 6): loads the content and decides where it starts (resume window,
+ * player chosen by default). Following the playback and external players are left to helpers.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+@HiltViewModel(assistedFactory = PlayerViewModel.Factory::class)
+class PlayerViewModel
+    @AssistedInject
+    internal constructor(
+        @Assisted request: PlayRequest,
+        @Assisted private val appLanguage: String,
+        private val loader: PlayableLoader,
+        private val session: PlaybackSession,
+        private val repository: PlayerRepository,
+        players: InstalledPlayers,
+        handoff: ExternalHandoff,
+    ) : ViewModel() {
+        private val engine = session.engine
+        private val model = MutableStateFlow(PlayerModel())
+        private val timers = OverlayTimers(viewModelScope, model)
+        private val follower = PlaybackFollower(viewModelScope, model, session, ::open, ::leave)
+        private var url: String? = null
+        private val external = ExternalPlayback(viewModelScope, model, session, repository, players, handoff) { url }
+
+        /** The position, read twice a second while playing; only while the screen is shown. */
+        private val positions: Flow<Long> =
+            engine.state
+                .map { it.playing }
+                .distinctUntilChanged()
+                .flatMapLatest { playing ->
+                    flow {
+                        do {
+                            emit(engine.positionMs)
+                            if (playing) delay(TICK_MS)
+                        } while (playing)
+                    }
+                }.onEach(follower::onProgress)
+
+        val uiState: StateFlow<PlayerUiState> =
+            combine(model, engine.state, engine.subtitles, repository.display, positions) { m, s, text, display, pos ->
+                playerUiState(m, EngineSnapshot(s, text, display, pos), appLanguage)
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), PlayerUiState())
+
+        /** What the video surface draws; created with the first stream. */
+        val surfacePlayer get() = engine.surfacePlayer
+
+        init {
+            viewModelScope.launch { engine.state.collect(follower::onState) }
+            open(request)
+        }
+
+        fun onEvent(event: PlayerEvent) {
+            when (event) {
+                PlayerEvent.KeyPressed -> timers.showControls()
+                PlayerEvent.Back -> back()
+                PlayerEvent.TogglePlay -> if (engine.state.value.playing) follower.pause() else engine.play()
+                is PlayerEvent.SeekBy -> engine.seekTo(engine.positionMs + event.deltaMs)
+                is PlayerEvent.Skip -> follower.skip(event.step)
+                is PlayerEvent.OpenSettings -> model.update { it.copy(overlay = PlayerOverlay.Settings(event.section)) }
+                PlayerEvent.OpenChooser -> external.openChooser()
+                is PlayerEvent.ChoosePlayer -> external.choose(event.app, event.always)
+                PlayerEvent.Retry -> model.value.playable?.let { open(it.request) }
+                else -> onSecondaryEvent(event)
+            }
+        }
+
+        private fun onSecondaryEvent(event: PlayerEvent) {
+            when (event) {
+                PlayerEvent.ExternalLaunched -> model.update { it.copy(externalLaunch = null) }
+                is PlayerEvent.ExternalReturned -> external.returned(event.result)
+                PlayerEvent.ResumeHere -> resumeHere()
+                PlayerEvent.ResumeFromStart -> viewModelScope.launch { play(0) }
+                is PlayerEvent.AdjustResume -> timers.adjustResume(event.deltaMs)
+                PlayerEvent.NextUpNow -> follower.skip(1)
+                PlayerEvent.NextUpCancel -> model.update { it.copy(nextUpCancelled = true) }
+                else -> viewModelScope.launch { PlayerSettingsActions.apply(event, session, repository, ::open) }
+            }
+        }
+
+        private fun open(request: PlayRequest) {
+            follower.loading()
+            timers.cancel()
+            model.update {
+                PlayerModel(
+                    overlay =
+                        it.overlay.takeIf { o -> o is PlayerOverlay.Controls } ?: PlayerOverlay.None,
+                )
+            }
+            viewModelScope.launch {
+                val playable = loader.load(request)
+                val link = playable?.let { repository.streamUrl(it.playlistId, it.type, it.stream) }
+                url = link
+                follower.loaded()
+                when {
+                    playable == null -> model.update { it.copy(loading = false, problem = PlayerProblem.NOT_FOUND) }
+                    link == null -> model.update { it.copy(loading = false, problem = PlayerProblem.NO_CONNECTION) }
+                    else -> begin(playable, request.start)
+                }
+            }
+        }
+
+        private suspend fun begin(playable: Playable, start: PlayStart) {
+            session.prepare(playable, appLanguage)
+            model.update { it.copy(loading = false, playable = playable) }
+            val resumeAt = ResumeRules.resumeAt(playable.position)
+            when {
+                playable.live || start == PlayStart.BEGINNING || resumeAt == null -> play(0)
+                start == PlayStart.RESUME -> play(resumeAt)
+                else -> timers.askResume(resumeAt, session.durationMs()) { resumeHere() }
+            }
+        }
+
+        /** Plays here, or in the player the user chose to always use. */
+        private suspend fun play(startMs: Long) {
+            val playable = model.value.playable ?: return
+            model.update { if (it.overlay is PlayerOverlay.Resume) it.copy(overlay = PlayerOverlay.None) else it }
+            val app = external.defaultPlayer()
+            if (app == null) {
+                url?.let { session.start(playable, it, startMs, appLanguage) }
+            } else {
+                external.launch(app, startMs)
+            }
+        }
+
+        /** « Reprendre à… », or « Enregistrer » for a position estimated after another player. */
+        private fun resumeHere() {
+            val overlay = model.value.overlay as? PlayerOverlay.Resume ?: return
+            viewModelScope.launch {
+                if (overlay.estimated) {
+                    session.savePosition(overlay.positionMs, overlay.durationMs)
+                    model.update { it.copy(exit = true) }
+                } else {
+                    play(overlay.positionMs)
+                }
+            }
+        }
+
+        private fun back() {
+            when (val overlay = model.value.overlay) {
+                PlayerOverlay.None, PlayerOverlay.Away, is PlayerOverlay.Resume -> leave()
+                is PlayerOverlay.Settings ->
+                    model.update {
+                        it.copy(overlay = if (overlay.section == null) PlayerOverlay.None else PlayerOverlay.Settings())
+                    }
+                is PlayerOverlay.Chooser, PlayerOverlay.Controls ->
+                    model.update {
+                        it.copy(
+                            overlay = PlayerOverlay.None,
+                        )
+                    }
+            }
+        }
+
+        private fun leave() {
+            viewModelScope.launch {
+                if (model.value.overlay !is PlayerOverlay.Resume) session.savePosition()
+                session.stop()
+                model.update { it.copy(exit = true) }
+            }
+        }
+
+        override fun onCleared() {
+            timers.cancel()
+            engine.stop()
+        }
+
+        @AssistedFactory
+        interface Factory {
+            fun create(request: PlayRequest, appLanguage: String): PlayerViewModel
+        }
+
+        private companion object {
+            const val STOP_TIMEOUT_MS = 5_000L
+            const val TICK_MS = 500L
+        }
+    }

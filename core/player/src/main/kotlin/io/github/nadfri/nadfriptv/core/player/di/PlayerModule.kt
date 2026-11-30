@@ -1,0 +1,20 @@
+package io.github.nadfri.nadfriptv.core.player.di
+
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import io.github.nadfri.nadfriptv.core.player.ExoPlayerEngine
+import io.github.nadfri.nadfriptv.core.player.PlayerEngine
+import io.github.nadfri.nadfriptv.core.player.external.InstalledPlayers
+import io.github.nadfri.nadfriptv.core.player.external.PackageManagerPlayers
+
+@Module
+@InstallIn(SingletonComponent::class)
+internal interface PlayerModule {
+    @Binds
+    fun engine(impl: ExoPlayerEngine): PlayerEngine
+
+    @Binds
+    fun installedPlayers(impl: PackageManagerPlayers): InstalledPlayers
+}

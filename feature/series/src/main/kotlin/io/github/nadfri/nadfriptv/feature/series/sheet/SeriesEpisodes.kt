@@ -12,6 +12,7 @@ import androidx.tv.material3.Text
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpEpisodeRow
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+import io.github.nadfri.nadfriptv.core.model.PlayStart
 import io.github.nadfri.nadfriptv.core.ui.durationText
 import io.github.nadfri.nadfriptv.feature.series.R
 
@@ -19,7 +20,7 @@ import io.github.nadfri.nadfriptv.feature.series.R
 @Composable
 internal fun Episodes(
     state: SeriesSheetUiState,
-    onPlay: (episodeId: Long, fromStart: Boolean) -> Unit,
+    onPlay: (episodeId: Long, start: PlayStart) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val message =
@@ -37,7 +38,7 @@ internal fun Episodes(
             NpEpisodeRow(
                 number = stringResource(R.string.series_sheet_episode_number, episode.number),
                 title = episode.title,
-                onClick = { onPlay(episode.id, false) },
+                onClick = { onPlay(episode.id, PlayStart.ASK) },
                 meta = episodeMeta(episode),
                 progress = episode.progress,
                 watched = episode.watched,
