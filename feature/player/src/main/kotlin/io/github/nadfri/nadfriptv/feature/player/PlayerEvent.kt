@@ -17,6 +17,9 @@ sealed interface PlayerEvent {
 
     data class SeekBy(val deltaMs: Long) : PlayerEvent
 
+    /** The cursor of the progress bar was let go at [positionMs]. */
+    data class SeekTo(val positionMs: Long) : PlayerEvent
+
     /** Previous / next episode, or channel on live TV. */
     data class Skip(val step: Int) : PlayerEvent
 

@@ -79,4 +79,5 @@
     <string name="player_problem_other">La lecture s\'est arrêtée sur une erreur.</string>
     <string name="player_retry">Réessayer</string>
     <string name="player_back">Retour</string>
+    <string name="player_seek_bar">Position dans la vidéo</string>
 </resources>
