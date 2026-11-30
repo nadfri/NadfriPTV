@@ -14,12 +14,12 @@ import io.github.nadfri.nadfriptv.core.network.RemoteEpisode
 import io.github.nadfri.nadfriptv.core.network.RemoteMovie
 import io.github.nadfri.nadfriptv.core.network.RemoteSeries
 import io.github.nadfri.nadfriptv.core.network.http.open
-import io.github.nadfri.nadfriptv.core.network.http.unzippedStream
-import io.github.nadfri.nadfriptv.core.network.xmltv.XmltvParser
-import io.github.nadfri.nadfriptv.core.network.xmltv.readingGuide
 import io.github.nadfri.nadfriptv.core.network.http.readingErrors
 import io.github.nadfri.nadfriptv.core.network.http.skipByteOrderMark
 import io.github.nadfri.nadfriptv.core.network.http.startsWithJsonArray
+import io.github.nadfri.nadfriptv.core.network.http.unzippedStream
+import io.github.nadfri.nadfriptv.core.network.xmltv.XmltvParser
+import io.github.nadfri.nadfriptv.core.network.xmltv.readingGuide
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn

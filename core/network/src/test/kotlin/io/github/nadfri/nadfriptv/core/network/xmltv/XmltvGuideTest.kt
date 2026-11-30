@@ -3,9 +3,9 @@ package io.github.nadfri.nadfriptv.core.network.xmltv
 import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.model.PlaylistConnection
 import io.github.nadfri.nadfriptv.core.network.CatalogException
+import io.github.nadfri.nadfriptv.core.network.xtream.XtreamClient
 import io.github.nadfri.nadfriptv.core.testing.TestResources
 import io.github.nadfri.nadfriptv.core.testing.testDispatchers
-import io.github.nadfri.nadfriptv.core.network.xtream.XtreamClient
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse

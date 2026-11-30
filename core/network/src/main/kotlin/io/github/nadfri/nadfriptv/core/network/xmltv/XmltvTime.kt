@@ -25,11 +25,12 @@ internal object XmltvTime {
     /** `+0100` → 3600; empty or `Z` → 0; anything else is invalid. */
     private fun offsetSeconds(text: String): Long? {
         if (text.isEmpty() || text == "Z") return 0
-        val sign = when (text.first()) {
-            '+' -> 1
-            '-' -> -1
-            else -> return null
-        }
+        val sign =
+            when (text.first()) {
+                '+' -> 1
+                '-' -> -1
+                else -> return null
+            }
         val digits = text.substring(1).replace(":", "")
         if (digits.length != OFFSET_DIGITS || !digits.all { it.isDigit() }) return null
         return sign * (digits.substring(0, 2).toLong() * HOUR_S + digits.substring(2, 4).toLong() * MINUTE_S)
