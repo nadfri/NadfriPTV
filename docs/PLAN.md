@@ -40,12 +40,12 @@ puis reprendre la première case non cochée.
 | | |
 |---|---|
 | **Dépôt** | https://github.com/nadfri/NadfriPTV (public) |
-| **Étape en cours** | 8 — Lecteur : code fini, en attente de fusion |
-| **Branche** | `step-08-player` → PR vers `main` en auto-merge (voir `gh pr list`) |
+| **Étape en cours** | Retouches après essai sur une vraie box (Wanbo X7 Pro Max), avant l'étape 9 |
+| **Branche** | `retouches-suite` → PR vers `main` en auto-merge (voir `gh pr list`) |
 | **Dernière mise à jour** | 2026-11-30 |
-| **État** | Étapes 1 à 7 fusionnées. Étape 8 : lecteur intégré (Media3, un seul ExoPlayer réutilisé), commandes, ±30 s, épisode suivant avec compte à rebours, réglages (audio, sous-titres, vitesse, qualité, format), fenêtre de reprise, VLC / MX Player / autres lecteurs avec reprise au retour, zapping au ▲▼ en direct. Zapping mesuré à 0,61 s (budget 1 s), aucune fuite signalée par LeakCanary. |
-| **Reste pour finir l'étape 8** | CI verte sur la PR → fusion automatique. |
-| **Prochaine action** | Étape 9, recherche (`step-09-search`). Refaire les mesures de défilement et de zapping sur une vraie box. |
+| **État** | Étapes 1 à 8 fusionnées, puis les retouches de décembre (#19 : sortie confirmée, épisodes avec image et résumé, Favoris avec cœurs, rail ouvert, barre de progression, « Lire avec… », fond flou) et la PR de performance #20 (fond peint une seule fois). |
+| **Reste** | Décision sur le fond flou (il coûte encore ~12 i/s sur la Wanbo) ; VLC qui se ferme seul ; erreurs 403/503 ; saccades de ~150 ms sur l'Accueil (Wanbo seulement). |
+| **Prochaine action** | Étape 9, recherche (`step-09-search`). |
 | **Points d'attention** | Un téléphone physique est souvent branché en USB : toujours cibler l'émulateur (`adb -s emulator-5554`, `ANDROID_SERIAL=emulator-5554` pour Gradle). Les mesures sur émulateur ou sur Mac sont optimistes : il faudra les refaire sur une vraie box. L'app ne réagit qu'au clavier / D-pad (pas à la souris ni au toucher) : normal sur TV, à traiter à l'étape 12. |
 
 ---
@@ -314,22 +314,28 @@ contrats tirés du wiki VideoLAN « Android Player Intents » et de la page API 
 
 Retouches notées en testant avec une vraie playlist (à traiter ensemble, sur une branche `retouches-…`) :
 
-- [ ] Retour depuis une fiche (série, film) : le focus doit revenir sur la carte d'où l'on est parti, pas sur la
-      première affiche de l'Accueil.
+- [x] Retour depuis une fiche (série, film) : le focus revient sur la carte d'où l'on est parti (#18).
 - [x] Anneau de focus coupé au bord des listes et des grilles (Films, Séries, Direct, Guide, saisons, épisodes) :
       `npFocusRoom` agrandit la zone de dessin de la liste sans la déplacer.
 - [x] Guide TV sans aucun programme : le focus restait sur la barre de navigation ; il va sur la catégorie choisie.
-- [ ] Écarts avec la maquette : bouton « Retour » en haut à gauche des fiches film et série (absent de l'app),
+- [x] Écarts avec la maquette (#15, #19) : bouton « Retour » en haut à gauche des fiches film et série (absent de l'app),
       épisodes avec vignette et résumé (l'app n'affiche que titre et durée), colonne des saisons plus étroite
       (140 dp contre 160), lignes de catégorie plus basses (32 dp contre 40).
-- [ ] Guide TV : une chaîne sans programme n'a aucune case sélectionnable, on ne peut pas la lancer depuis le guide.
-- [ ] Nom de catégorie tronqué « FR ✪ FILMS[ » : piste probable, le retrait des marqueurs de qualité (`ParsedName`)
-      enlève « HD] » de « FILMS[HD] » mais laisse le « [ ». Vérifier le nom brut du fournisseur, ajouter un test.
-- [ ] Favoris des chaînes : aucune catégorie « Favoris » dans TV en direct, et aucun moyen d'ajouter une chaîne aux
-      favoris (reporté à l'étape 7). Prévoir l'ajout (appui long sur OK ou bouton dans le panneau de droite) et une
-      catégorie « Favoris » en tête de liste.
-- [ ] Erreurs 403 / 503 sur les flux d'une vraie playlist alors que la synchro passe : vérifier si le fournisseur
-      bloque l'en-tête `User-Agent: NadfriPTV` (comparer avec curl), et sinon le nombre de connexions de l'abonnement.
+- [x] Guide TV : une chaîne sans programme a une case « Pas de programme » sur toute la ligne ; OK la lance.
+- [x] Nom de catégorie tronqué « FR ✪ FILMS[ » : corrigé avant (#13, « FILMS[4K] » devient « FILMS ») ; en vérifiant
+      les noms réels, « ANIME [VF] » perdait son « [VF] » (lu comme une langue) : VF et VO sont gardés.
+- [x] Favoris des chaînes : OK maintenu ajoute ou retire une chaîne, un cœur suit son nom (#19).
+      **Reste** : une catégorie « Favoris » en tête de TV en direct.
+- [ ] Erreurs 403 / 503 sur les flux d'une vraie playlist alors que la synchro passe. Piste la plus probable : la
+      limite de connexions de l'abonnement (souvent 1). Sur la Wanbo, VLC ouvre le film deux fois de suite et le
+      serveur refuse l'une des deux connexions, alors qu'il accepte l'en-tête de VLC. À vérifier : l'erreur
+      arrive-t-elle au premier lancement ou en zappant vite (l'ancien flux pas encore fermé) ?
+- [ ] VLC se ferme seul ~2 s après son lancement (Wanbo, VLC 3.0.25) : il se relance lui-même
+      (`PLAY_FROM_VIDEOGRID`), et la connexion refusée ci-dessus le fait sortir en erreur.
+- [x] Titres des cartes (Accueil, grilles, « Dans la même veine », Favoris) : nettoyés comme sur les fiches.
+- [x] Pastilles d'initiales des lecteurs invisibles dans « Lire avec… » (même couleur que la fenêtre).
+- [ ] Saccades de ~150 ms sur le fil principal en se déplaçant dans une rangée de l'Accueil (Wanbo seulement,
+      absentes de l'émulateur) : à tracer avec Perfetto sur la box.
 
 ## Étape 12 — Téléphone et tablette (plus tard)
 
@@ -384,3 +390,5 @@ Retouches notées en testant avec une vraie playlist (à traiter ensemble, sur u
 | 2026-11-30 | Zapping mesuré par une section de trace asynchrone « NpZap » (de l'appui à la première image, API 29+) ; le serveur factice (`tools/fake-xtream`, versionné) sert des vidéos générées par ffmpeg, et le direct comme un flux sans fin (sans taille ni Range), comme un vrai Xtream. |
 | 2026-11-30 | LeakCanary 2.14 en `debugImplementation` seulement. |
 | 2026-11-30 | Erreurs de lecture : un refus HTTP du serveur (503, 403…) est distingué d'un serveur muet et affiché avec son code ; Retour quitte en un appui quand une erreur est affichée, et la boîte a un bouton « Retour ». |
+| 2026-11-30 | Mesures sur la Wanbo X7 Pro Max (MediaTek MT5896, GPU Mali, Android 14, 1080p, build `benchmark`) : le fil principal reste sous 1 ms par image, c'est le GPU qui sature, car chaque image d'un déplacement du focus redessine tout l'écran. Chaque couche plein écran coûte cher : fond de fenêtre retiré après le lancement, voile du fond flou dessiné dans sa vignette de 24 × 36 px. Sans fond flou, 60 i/s stables ; avec, ~48 i/s (38 pendant son fondu). |
+| 2026-11-30 | Titres sous les affiches : sans langue, année ni qualité (`ProviderTitle.card`), la fiche les montre en faits et badges. VF et VO entre crochets restent dans les noms de catégorie : ce sont des versions, pas des langues. |
