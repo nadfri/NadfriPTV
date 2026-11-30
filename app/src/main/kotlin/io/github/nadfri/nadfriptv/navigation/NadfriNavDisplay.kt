@@ -47,6 +47,9 @@ fun NadfriNavDisplay(
                 rememberSaveableStateHolderNavEntryDecorator(),
                 rememberViewModelStoreNavEntryDecorator(),
             ),
+        transitionSpec = ScreenChange.forward(),
+        popTransitionSpec = ScreenChange.forward(),
+        predictivePopTransitionSpec = ScreenChange.back(),
         entryProvider =
             entryProvider {
                 onboardingEntries(backStack, openTab)
