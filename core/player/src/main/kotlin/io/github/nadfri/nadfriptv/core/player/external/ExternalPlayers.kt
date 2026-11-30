@@ -42,6 +42,13 @@ object ExternalPlayers {
 
     fun isPlayer(packageName: String): Boolean = packageName !in NotPlayers
 
+    /**
+     * False for VLC: asked for a result inside NadfriPTV's task, its TV interface reopens itself in
+     * a task of its own and stops at once (Android TV 14, VLC 3.7). It is opened on its own and
+     * its position estimated, like other players'.
+     */
+    fun handsBackResult(app: ExternalPlayerApp): Boolean = app.kind != ExternalPlayerKind.VLC
+
     fun kindOf(packageName: String): ExternalPlayerKind =
         when (packageName) {
             VLC -> ExternalPlayerKind.VLC
@@ -62,7 +69,11 @@ object ExternalPlayers {
                 .putExtra("title", title)
         return when (app.kind) {
             ExternalPlayerKind.VLC -> {
-                val vlc = base.putExtra("position", startMs).putExtra("from_start", startMs <= 0)
+                val vlc =
+                    base
+                        .putExtra("position", startMs)
+                        .putExtra("from_start", startMs <= 0)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 listOf(Intent(vlc).setClassName(app.packageName, VLC_ACTIVITY), vlc)
             }
             ExternalPlayerKind.MX_PLAYER -> {

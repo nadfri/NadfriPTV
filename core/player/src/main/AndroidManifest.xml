@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The relay to external players keeps the app alive while they read it (RelayService). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <!-- « Lire avec… » lists the installed video players (Android 11+ package visibility). -->
     <queries>
         <intent>
@@ -11,4 +14,11 @@
             <data android:scheme="https" android:mimeType="video/*" />
         </intent>
     </queries>
+
+    <application>
+        <service
+            android:name=".external.RelayService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+    </application>
 </manifest>

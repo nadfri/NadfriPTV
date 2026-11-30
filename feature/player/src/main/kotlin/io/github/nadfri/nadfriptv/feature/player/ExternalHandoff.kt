@@ -5,22 +5,25 @@ import io.github.nadfri.nadfriptv.core.domain.playback.ExternalResult
 import io.github.nadfri.nadfriptv.core.domain.playback.ExternalResume
 import io.github.nadfri.nadfriptv.core.domain.playback.ExternalReturn
 import io.github.nadfri.nadfriptv.core.player.external.ExternalPlayerApp
+import io.github.nadfri.nadfriptv.core.player.external.StreamRelay
 import javax.inject.Inject
 
 /**
  * Hands a content to an external player at a position and takes it back (SPEC-UX § 6): exact
- * positions are saved, estimated ones are offered for adjustment first.
+ * positions are saved, estimated ones are offered for adjustment first. The player reads the stream
+ * through [relay], so it gets it the way NadfriPTV does; the relay closes on its own once unused.
  */
 internal class ExternalHandoff
     @Inject
     constructor(
         private val clock: Clock,
+        private val relay: StreamRelay,
     ) {
         private var startMs = 0L
         private var leftAt = 0L
         private var durationMs = 0L
 
-        fun launch(
+        suspend fun launch(
             app: ExternalPlayerApp,
             url: String,
             title: String,
@@ -30,7 +33,7 @@ internal class ExternalHandoff
             this.startMs = startMs
             this.durationMs = durationMs
             leftAt = clock.now()
-            return ExternalLaunch(app, url, title, startMs)
+            return ExternalLaunch(app, relay.open(url), title, startMs)
         }
 
         /** Saves what can be saved; returns the window to adjust an estimate, or null to leave the player. */

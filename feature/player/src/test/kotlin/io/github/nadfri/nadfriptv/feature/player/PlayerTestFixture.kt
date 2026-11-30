@@ -46,6 +46,7 @@ internal class PlayerTestFixture {
     val repository = FakePlayerRepository(titles).apply { channels.value = browse.liveChannels.value }
     val engine = FakePlayerEngine()
     var installed = emptyList<ExternalPlayerApp>()
+    val relay = FakeStreamRelay()
 
     fun viewModel(request: PlayRequest) =
         PlayerViewModel(
@@ -55,7 +56,7 @@ internal class PlayerTestFixture {
             session = PlaybackSession(engine, repository, clock),
             repository = repository,
             players = { installed },
-            handoff = ExternalHandoff(clock),
+            handoff = ExternalHandoff(clock, relay),
         )
 
     fun playing(durationMs: Long, positionMs: Long) {
