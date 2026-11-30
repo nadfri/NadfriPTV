@@ -22,8 +22,10 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,7 +39,6 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -68,6 +69,9 @@ fun NpTextField(
     val state = rememberSyncedState(value, onValueChange)
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    // Off until OK is pressed: ▲ ▼ then move between fields without the keyboard popping up.
+    var keyboardWanted by remember { mutableStateOf(false) }
+    LaunchedEffect(focused) { if (!focused) keyboardWanted = false }
     val colors = NpTheme.colors
     Column(modifier, verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceS)) {
         Text(
@@ -79,12 +83,13 @@ fun NpTextField(
             state = state,
             interaction = interaction,
             isPassword = isPassword,
+            onOpenKeyboard = { keyboardWanted = true },
             keyboardOptions =
                 KeyboardOptions(
                     keyboardType = if (isPassword) KeyboardType.Password else keyboardType,
                     imeAction = imeAction,
                     autoCorrectEnabled = false,
-                    showKeyboardOnFocus = false,
+                    showKeyboardOnFocus = keyboardWanted,
                 ),
             onKeyboardAction = { performDefault -> if (imeAction == ImeAction.Done) onDone() else performDefault() },
             decorator = fieldDecorator(state, placeholder, focused, hasError = error != null),
@@ -130,6 +135,7 @@ private fun InnerField(
     state: TextFieldState,
     interaction: MutableInteractionSource,
     isPassword: Boolean,
+    onOpenKeyboard: () -> Unit,
     keyboardOptions: KeyboardOptions,
     onKeyboardAction: KeyboardActionHandler,
     decorator: TextFieldDecorator,
@@ -140,7 +146,11 @@ private fun InnerField(
         Modifier
             .fillMaxWidth()
             .onPreviewKeyEvent { event ->
-                event.type == KeyEventType.KeyDown && remoteKey(event.key, state, focusManager, keyboard)
+                event.type == KeyEventType.KeyDown &&
+                    remoteKey(event.key, state, focusManager) {
+                        onOpenKeyboard()
+                        keyboard?.show()
+                    }
             }
     val textStyle = MaterialTheme.typography.bodyLarge.copy(color = NpTheme.colors.textPrimary)
     val cursor = SolidColor(NpTheme.colors.accent)
@@ -209,7 +219,7 @@ private fun remoteKey(
     key: Key,
     state: TextFieldState,
     focusManager: FocusManager,
-    keyboard: SoftwareKeyboardController?,
+    openKeyboard: () -> Unit,
 ): Boolean {
     val selection = state.selection
     return when (key) {
@@ -218,8 +228,10 @@ private fun remoteKey(
         Key.DirectionLeft -> selection.collapsed && selection.start == 0 && focusManager.moveFocus(FocusDirection.Left)
         Key.DirectionRight ->
             selection.collapsed && selection.end == state.text.length && focusManager.moveFocus(FocusDirection.Right)
-        Key.DirectionCenter -> {
-            keyboard?.show()
+        Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> {
+            // Starting the input session is what shows the keyboard: a bare show() without one
+            // is ignored on some TVs (seen on Android 14).
+            openKeyboard()
             true
         }
         else -> false
