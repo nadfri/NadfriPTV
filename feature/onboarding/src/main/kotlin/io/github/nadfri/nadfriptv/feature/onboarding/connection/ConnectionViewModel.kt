@@ -41,8 +41,9 @@ class ConnectionViewModel
         fun onNameChange(name: String) = edit { it.copy(name = name) }
 
         /** A full Xtream link pasted here fills the user name and password too. */
-        fun onServerChange(text: String) =
+        fun onServerChange(typed: String) =
             edit { form ->
+                val text = ConnectionFormRules.withoutDoubledScheme(typed)
                 val link = ConnectionFormRules.xtreamLinkOf(text)
                 if (link == null) {
                     form.copy(serverUrl = text)
@@ -55,7 +56,7 @@ class ConnectionViewModel
 
         fun onPasswordChange(password: String) = edit { it.copy(password = password) }
 
-        fun onM3uUrlChange(url: String) = edit { it.copy(m3uUrl = url) }
+        fun onM3uUrlChange(url: String) = edit { it.copy(m3uUrl = ConnectionFormRules.withoutDoubledScheme(url)) }
 
         fun onFilePicked(uri: String, displayName: String?) = edit { it.copy(fileUri = uri, fileName = displayName) }
 

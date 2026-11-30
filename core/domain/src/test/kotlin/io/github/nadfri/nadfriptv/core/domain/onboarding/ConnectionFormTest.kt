@@ -22,6 +22,26 @@ class ConnectionFormTest {
     }
 
     @Test
+    fun `the address fields start with http and that alone counts as empty`() {
+        val form = ConnectionForm()
+        assertThat(form.serverUrl).isEqualTo("http://")
+        assertThat(ConnectionFormRules.missingFields(form.copy(username = "u", password = "p")))
+            .containsExactly(FormField.SERVER)
+        assertThat(ConnectionFormRules.missingFields(ConnectionForm(kind = PlaylistKind.M3U_URL, m3uUrl = "https://")))
+            .containsExactly(FormField.M3U_URL)
+    }
+
+    @Test
+    fun `a link with its own scheme typed after the prefix keeps only its scheme`() {
+        assertThat(ConnectionFormRules.withoutDoubledScheme("http://https://tv.example.test"))
+            .isEqualTo("https://tv.example.test")
+        assertThat(
+            ConnectionFormRules.withoutDoubledScheme("http://tv.example.test"),
+        ).isEqualTo("http://tv.example.test")
+        assertThat(ConnectionFormRules.withoutDoubledScheme("http://")).isEqualTo("http://")
+    }
+
+    @Test
     fun `the server address is cleaned up, the password kept as typed`() {
         assertThat(ConnectionFormRules.toConnection(xtream))
             .isEqualTo(PlaylistConnection.Xtream("http://serveur.example.test:8080", "demo", "secret"))
