@@ -95,6 +95,25 @@ class PlayerViewModelOverlaysTest {
         }
 
     @Test
+    fun `the external player reads the stream through the relay until it hands back`() =
+        runTest {
+            fixture.installed = listOf(VLC)
+            fixture.repository.setDefaultPlayer(VLC.packageName)
+            val viewModel = open(PlayRequest.Movie(1, PlayStart.RESUME))
+
+            assertThat(
+                viewModel.uiState.value.externalLaunch!!
+                    .url,
+            ).isEqualTo(FakeStreamRelay.LOCAL)
+            assertThat(fixture.relay.relayed).isNotNull()
+            viewModel.onEvent(PlayerEvent.ExternalLaunched)
+            viewModel.onEvent(PlayerEvent.ExternalReturned(ExternalResult.Reported(3_000_000, 7_443_000)))
+            runCurrent()
+
+            assertThat(fixture.relay.relayed).isNull()
+        }
+
+    @Test
     fun `another player gives an estimate to adjust before it is saved`() =
         runTest {
             fixture.installed = listOf(OTHER)
