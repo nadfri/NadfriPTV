@@ -49,7 +49,8 @@ class PlayerViewModel
         private val timers = OverlayTimers(viewModelScope, model)
         private val follower = PlaybackFollower(viewModelScope, model, session, ::open, ::leave)
         private var url: String? = null
-        private val external = ExternalPlayback(viewModelScope, model, session, repository, players, handoff) { url }
+        private val external =
+            ExternalPlayback(viewModelScope, model, session, repository, players, handoff, { url }, ::playHere)
 
         /** The position, read twice a second while playing; only while the screen is shown. */
         private val positions: Flow<Long> =
@@ -133,6 +134,7 @@ class PlayerViewModel
             model.update { it.copy(loading = false, playable = playable) }
             val resumeAt = ResumeRules.resumeAt(playable.position)
             when {
+                start == PlayStart.CHOOSE && !playable.live -> external.openChooser(beforePlayingAt = resumeAt ?: 0)
                 playable.live || start == PlayStart.BEGINNING || resumeAt == null -> play(0)
                 start == PlayStart.RESUME -> play(resumeAt)
                 else -> timers.askResume(resumeAt, session.durationMs()) { resumeHere() }
@@ -144,11 +146,12 @@ class PlayerViewModel
             val playable = model.value.playable ?: return
             model.update { if (it.overlay is PlayerOverlay.Resume) it.copy(overlay = PlayerOverlay.None) else it }
             val app = external.defaultPlayer()
-            if (app == null) {
-                url?.let { session.start(playable, it, startMs, appLanguage) }
-            } else {
-                external.launch(app, startMs)
-            }
+            if (app == null) playHere(startMs) else external.launch(app, startMs)
+        }
+
+        private suspend fun playHere(startMs: Long) {
+            val playable = model.value.playable ?: return
+            url?.let { session.start(playable, it, startMs, appLanguage) }
         }
 
         /** « Reprendre à… », or « Enregistrer » for a position estimated after another player. */
@@ -173,18 +176,18 @@ class PlayerViewModel
                     model.update {
                         it.copy(overlay = if (overlay.section == null) PlayerOverlay.None else PlayerOverlay.Settings())
                     }
-                is PlayerOverlay.Chooser, PlayerOverlay.Controls ->
-                    model.update {
-                        it.copy(
-                            overlay = PlayerOverlay.None,
-                        )
-                    }
+                // Opened from a sheet, nothing plays behind the chooser: Back goes back to the sheet.
+                is PlayerOverlay.Chooser -> if (external.waiting) leave(save = false) else closeOverlay()
+                PlayerOverlay.Controls -> closeOverlay()
             }
         }
 
-        private fun leave() {
+        private fun closeOverlay() = model.update { it.copy(overlay = PlayerOverlay.None) }
+
+        /** [save] false leaves the remembered position alone (nothing was played). */
+        private fun leave(save: Boolean = true) {
             viewModelScope.launch {
-                if (model.value.overlay !is PlayerOverlay.Resume) session.savePosition()
+                if (save && model.value.overlay !is PlayerOverlay.Resume) session.savePosition()
                 session.stop()
                 model.update { it.copy(exit = true) }
             }

@@ -19,8 +19,17 @@ internal class ExternalPlayback(
     private val players: InstalledPlayers,
     private val handoff: ExternalHandoff,
     private val url: () -> String?,
+    /** Plays in the built-in player from a position. */
+    private val playHere: suspend (startMs: Long) -> Unit,
 ) {
-    fun openChooser() {
+    /** Set when the chooser opens before anything plays (« Lire avec… » from a sheet): where to start. */
+    private var waitingAt: Long? = null
+
+    /** True while the chooser waits before anything plays: leaving it leaves the player. */
+    val waiting get() = waitingAt != null
+
+    fun openChooser(beforePlayingAt: Long? = null) {
+        waitingAt = beforePlayingAt
         scope.launch {
             val defaultPackage = repository.preferences.first().defaultPlayerPackage
             model.update { it.copy(overlay = PlayerOverlay.Chooser(players.list(), defaultPackage)) }
@@ -38,13 +47,19 @@ internal class ExternalPlayback(
     fun choose(app: ExternalPlayerApp?, always: Boolean) {
         scope.launch {
             if (always) repository.setDefaultPlayer(app?.packageName)
-            if (app == null) {
-                model.update { it.copy(overlay = PlayerOverlay.None) }
-            } else {
-                val live = model.value.playable?.live == true
-                val startMs = if (live) 0 else session.engine.positionMs
-                session.savePosition()
-                launch(app, startMs)
+            val waiting = waitingAt
+            waitingAt = null
+            when {
+                app == null -> {
+                    model.update { it.copy(overlay = PlayerOverlay.None) }
+                    if (waiting != null) playHere(waiting)
+                }
+                waiting != null -> launch(app, waiting)
+                else -> {
+                    val live = model.value.playable?.live == true
+                    session.savePosition()
+                    launch(app, if (live) 0 else session.engine.positionMs)
+                }
             }
         }
     }

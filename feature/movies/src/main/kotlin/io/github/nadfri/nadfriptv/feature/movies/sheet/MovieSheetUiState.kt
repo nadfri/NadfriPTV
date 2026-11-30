@@ -34,6 +34,8 @@ data class MovieSheetUiState(
     val plot: String? = null,
     val director: String? = null,
     val cast: String? = null,
+    /** The YouTube id of the trailer, when the provider knows it. */
+    val trailerId: String? = null,
     val resume: MovieResume? = null,
     val favorite: Boolean = false,
     val similar: List<PosterItem> = emptyList(),
@@ -65,6 +67,7 @@ internal fun movieSheetOf(
         plot = details?.plot?.takeIf { it.isNotBlank() },
         director = details?.director?.takeIf { it.isNotBlank() },
         cast = details?.cast?.takeIf { it.isNotBlank() },
+        trailerId = details?.trailerYoutubeId?.takeIf { it.isNotBlank() },
         resume = ResumeRules.resumeAt(position)?.let { MovieResume(it, position?.durationMs ?: 0) },
         favorite = favorite,
         similar = similar.map { it.toPoster() },

@@ -1,5 +1,6 @@
 package io.github.nadfri.nadfriptv.core.ui
 
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -9,7 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import io.github.nadfri.nadfriptv.core.designsystem.component.NpButton
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpBackButton
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpIconButton
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpRemoteImage
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
@@ -37,19 +39,41 @@ fun SheetBackdrop(url: String?) {
     }
 }
 
-/** Adds to or removes from « Ma liste ». */
+/** Adds to or removes from « Ma liste »: a round button, as in the mockup. */
 @Composable
 fun FavoriteButton(
     favorite: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    NpButton(
-        stringResource(if (favorite) R.string.sheet_in_list else R.string.sheet_add_to_list),
+    NpIconButton(
+        icon = if (favorite) NpIcons.Check else NpIcons.MyList,
+        contentDescription =
+            stringResource(
+                if (favorite) R.string.sheet_remove_from_list else R.string.sheet_add_to_list,
+            ),
         onClick = onToggle,
         modifier = modifier,
-        icon = if (favorite) NpIcons.Check else NpIcons.MyList,
     )
+}
+
+/** « Lire avec… »: the choice of another player, a round button. */
+@Composable
+fun PlayWithButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    NpIconButton(NpIcons.OpenWith, stringResource(R.string.sheet_play_with), onClick, modifier)
+}
+
+/**
+ * « Retour » at the top left: the same as the remote's Back, which the navigation already handles,
+ * so the sheets need no extra callback.
+ */
+@Composable
+fun SheetBackButton(modifier: Modifier = Modifier) {
+    val dispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    NpBackButton(stringResource(R.string.sheet_back), onClick = { dispatcher?.onBackPressed() }, modifier = modifier)
 }
 
 private const val FADE_START = 0.45f

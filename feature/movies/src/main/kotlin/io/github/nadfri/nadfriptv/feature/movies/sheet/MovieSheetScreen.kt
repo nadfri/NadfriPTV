@@ -1,5 +1,6 @@
 package io.github.nadfri.nadfriptv.feature.movies.sheet
 
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,13 +11,16 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
@@ -27,10 +31,13 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.NpCard
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpProgressBar
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpRemoteImage
+import io.github.nadfri.nadfriptv.core.designsystem.focus.NpScrollOnlyIfHidden
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpRatingFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.ui.FavoriteButton
+import io.github.nadfri.nadfriptv.core.ui.PlayWithButton
+import io.github.nadfri.nadfriptv.core.ui.SheetBackButton
 import io.github.nadfri.nadfriptv.core.ui.SheetBackdrop
 import io.github.nadfri.nadfriptv.core.ui.SheetCredits
 import io.github.nadfri.nadfriptv.core.ui.SheetFacts
@@ -40,6 +47,8 @@ import io.github.nadfri.nadfriptv.core.ui.SheetTitle
 import io.github.nadfri.nadfriptv.core.ui.clockText
 import io.github.nadfri.nadfriptv.core.ui.durationText
 import io.github.nadfri.nadfriptv.feature.movies.R
+import kotlinx.coroutines.launch
+import io.github.nadfri.nadfriptv.core.ui.R as CoreUiR
 
 @Immutable
 data class MovieSheetActions(
@@ -47,6 +56,9 @@ data class MovieSheetActions(
     val onPlay: (fromStart: Boolean) -> Unit = {},
     val onToggleFavorite: () -> Unit = {},
     val onOpenMovie: (id: Long) -> Unit = {},
+    val onTrailer: (youtubeId: String) -> Unit = {},
+    /** « Lire avec… »: the choice of player, then where the user stopped. */
+    val onPlayWith: () -> Unit = {},
 )
 
 /**
@@ -62,31 +74,47 @@ fun MovieSheetScreen(
     val playFocus = remember { FocusRequester() }
     Box(modifier.fillMaxSize()) {
         SheetBackdrop(state.backdropUrl)
-        Column(
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = NpDimens.SafeHorizontal, vertical = NpDimens.SafeVertical),
-            verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl),
-        ) {
-            if (state.missing) {
-                Text(stringResource(R.string.movie_sheet_missing), style = MaterialTheme.typography.bodyLarge)
-                return@Column
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl)) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceM)) {
-                    Identity(state)
-                    Credits(state)
-                    state.resume?.let { Stopped(it) }
-                    Actions(state, actions, playFocus)
-                }
-                NpRemoteImage(state.posterUrl, PosterWidth, PosterHeight)
-            }
-            Similar(state, actions.onOpenMovie)
+        CompositionLocalProvider(LocalBringIntoViewSpec provides NpScrollOnlyIfHidden) {
+            Page(state, actions, playFocus)
         }
     }
     val ready = !state.loading && !state.missing
     LaunchedEffect(ready) { if (ready) playFocus.requestFocus() }
+}
+
+/** Everything but the pinned « Retour »: it scrolls down when « Dans la même veine » takes the focus. */
+@Composable
+private fun Page(
+    state: MovieSheetUiState,
+    actions: MovieSheetActions,
+    playFocus: FocusRequester,
+) {
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(scroll)
+            .padding(horizontal = NpDimens.SafeHorizontal, vertical = NpDimens.SafeVertical),
+        verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl),
+    ) {
+        // Back on « Retour », the page returns to its very top, as it opened.
+        SheetBackButton(Modifier.onFocusChanged { if (it.isFocused) scope.launch { scroll.animateScrollTo(0) } })
+        if (state.missing) {
+            Text(stringResource(R.string.movie_sheet_missing), style = MaterialTheme.typography.bodyLarge)
+            return@Column
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceM)) {
+                Identity(state)
+                Credits(state)
+                state.resume?.let { Stopped(it) }
+                Actions(state, actions, playFocus)
+            }
+            NpRemoteImage(state.posterUrl, PosterWidth, PosterHeight)
+        }
+        Similar(state, actions.onOpenMovie)
+    }
 }
 
 @Composable
@@ -145,7 +173,11 @@ private fun Actions(
             icon = NpIcons.Play,
         )
         if (resumable) NpButton(stringResource(R.string.movie_sheet_from_start), onClick = { actions.onPlay(true) })
+        state.trailerId?.let { id ->
+            NpButton(stringResource(CoreUiR.string.sheet_trailer), onClick = { actions.onTrailer(id) })
+        }
         FavoriteButton(state.favorite, actions.onToggleFavorite)
+        PlayWithButton(actions.onPlayWith)
     }
 }
 

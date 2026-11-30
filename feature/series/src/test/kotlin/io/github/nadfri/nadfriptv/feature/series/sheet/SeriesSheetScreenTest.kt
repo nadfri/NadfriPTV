@@ -8,6 +8,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
@@ -67,6 +68,20 @@ class SeriesSheetScreenTest {
     }
 
     @Test
+    fun `Lire avec asks for the player of the episode the main button plays`() {
+        val played = mutableListOf<Pair<Long, PlayStart>>()
+        show(
+            state.copy(play = SeriesPlay(11, 1, 1, resumable = false, started = false)),
+            SeriesSheetActions(onPlay = { id, start -> played += id to start }),
+        )
+        press(Key.DirectionRight)
+        press(Key.DirectionRight)
+        compose.onNodeWithContentDescription("Lire avec un autre lecteur").assertIsFocused()
+        press(Key.DirectionCenter)
+        assertThat(played).containsExactly(11L to PlayStart.CHOOSE)
+    }
+
+    @Test
     fun `a series never started offers to watch it`() {
         show(state.copy(play = SeriesPlay(11, 1, 1, resumable = false, started = false)))
         compose.onNodeWithText("Regarder").assertIsFocused()
@@ -76,14 +91,14 @@ class SeriesSheetScreenTest {
     fun `without episodes there is nothing to play, the list button has the focus`() {
         show(state.copy(episodes = emptyList(), seasons = emptyList(), play = null))
         compose.onNodeWithText("Regarder").assertDoesNotExist()
-        compose.onNodeWithText("Ma liste").assertIsFocused()
+        compose.onNodeWithContentDescription("Ajouter à Ma liste").assertIsFocused()
     }
 
     @Test
     fun `episodes arriving after the sheet give the focus to the main button`() {
         var uiState by mutableStateOf(state.copy(episodes = emptyList(), seasons = emptyList(), play = null))
         compose.setContent { NpTheme { SeriesSheetScreen(uiState, SeriesSheetActions()) } }
-        compose.onNodeWithText("Ma liste").assertIsFocused()
+        compose.onNodeWithContentDescription("Ajouter à Ma liste").assertIsFocused()
         uiState = state
         compose.onNodeWithText("Reprendre S2 · É2").assertIsFocused()
     }

@@ -2,6 +2,7 @@ package io.github.nadfri.nadfriptv.navigation
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import io.github.nadfri.nadfriptv.core.model.PlayStart
 import io.github.nadfri.nadfriptv.feature.favorites.MyListTarget
 import io.github.nadfri.nadfriptv.feature.favorites.MyListRoute as MyListScreenRoute
 import io.github.nadfri.nadfriptv.feature.movies.MoviesRoute as MoviesScreenRoute
@@ -37,6 +38,7 @@ internal fun EntryProviderScope<NavKey>.vodEntries(
         MovieSheetScreenRoute(
             route.movieId,
             onPlay = { id, fromStart -> open(PlayerRoute(PlayKind.MOVIE, id, start = startOf(fromStart))) },
+            onPlayWith = { open(PlayerRoute(PlayKind.MOVIE, it, start = PlayStart.CHOOSE)) },
             onOpenMovie = { open(MovieSheetRoute(it)) },
         )
     }

@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
@@ -61,3 +62,34 @@ fun NpButton(
         Text(text = text, style = MaterialTheme.typography.labelLarge, color = content, maxLines = 1)
     }
 }
+
+/** The small « Retour » pill at the top left of full-screen pages, quieter than the actions. */
+@Composable
+fun NpBackButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val colors = NpTheme.colors
+    Row(
+        modifier =
+            modifier
+                .zIndex(if (focused) 1f else 0f)
+                .scaleFrom(animateFocusScale(focused))
+                .npFocusRing(focused, NpDimens.PillShape, colors.accent)
+                .background(colors.textPrimary.copy(alpha = BACK_ALPHA), NpDimens.PillShape)
+                .npClickable(interaction, Role.Button, onClick)
+                .height(BackHeight)
+                .padding(start = 6.dp, end = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(NpIcons.Back, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(12.dp))
+        Text(text = text, style = MaterialTheme.typography.labelMedium, color = colors.textSecondary, maxLines = 1)
+    }
+}
+
+private const val BACK_ALPHA = 0.08f
+private val BackHeight = 26.dp
