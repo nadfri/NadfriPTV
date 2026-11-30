@@ -1,0 +1,117 @@
+package io.github.nadfri.nadfriptv.feature.live
+
+import app.cash.turbine.TurbineTestContext
+import app.cash.turbine.test
+import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.data.repository.BrowseSession
+import io.github.nadfri.nadfriptv.core.model.CategorySettings
+import io.github.nadfri.nadfriptv.core.model.EpgProgram
+import io.github.nadfri.nadfriptv.core.model.Playlist
+import io.github.nadfri.nadfriptv.core.model.PlaylistKind
+import io.github.nadfri.nadfriptv.core.model.Quality
+import io.github.nadfri.nadfriptv.core.model.UserPreferences
+import io.github.nadfri.nadfriptv.core.testing.MainDispatcherRule
+import io.github.nadfri.nadfriptv.feature.live.FakeLiveBrowse.Companion.category
+import io.github.nadfri.nadfriptv.feature.live.FakeLiveBrowse.Companion.channel
+import kotlinx.coroutines.test.runTest
+import org.junit.Rule
+import org.junit.Test
+
+class LiveViewModelTest {
+    @get:Rule
+    val main = MainDispatcherRule()
+
+    private val browse =
+        FakeLiveBrowse().apply {
+            session.value =
+                BrowseSession(
+                    Playlist(1, "Salon", PlaylistKind.XTREAM, lastSyncAt = 1),
+                    UserPreferences(preferredQuality = Quality.FHD, activePlaylistId = 1),
+                )
+            categories.value =
+                listOf(category("10", "Sport HD", 0), category("11", "Sport FHD", 1), category("20", "Info", 2))
+            channels.value =
+                listOf(
+                    channel(1, "Stade 1 HD", "10", epg = "stade1.fr"),
+                    channel(2, "Stade 1 FHD", "11", epg = "stade1.fr"),
+                    channel(3, "Arena HD", "10"),
+                    channel(4, "Info 24", "20"),
+                )
+            programs.value =
+                listOf(
+                    EpgProgram("stade1.fr", NOW - 10 * MINUTE, NOW + 30 * MINUTE, "Demi-finale", "Retour"),
+                    EpgProgram("stade1.fr", NOW + 30 * MINUTE, NOW + 90 * MINUTE, "Le Débrief", null),
+                )
+        }
+
+    private fun viewModel() = LiveViewModel(browse) { NOW }
+
+    @Test
+    fun `merged categories, the first one selected, channels in the preferred quality with now and next`() =
+        runTest {
+            viewModel().uiState.test {
+                val state = expectMostRecentItemAfterLoading()
+
+                assertThat(state.categories.map { it.name }).containsExactly("Sport", "Info").inOrder()
+                assertThat(state.selectedName).isEqualTo("Sport")
+                assertThat(state.channels.map { it.name }).containsExactly("Stade 1", "Arena").inOrder()
+                val stade = state.channels.first()
+                assertThat(stade.channelId).isEqualTo(2)
+                assertThat(stade.quality).isEqualTo(Quality.FHD)
+                assertThat(stade.current?.title).isEqualTo("Demi-finale")
+                assertThat(stade.next?.title).isEqualTo("Le Débrief")
+                assertThat(stade.progress).isWithin(0.01f).of(0.25f)
+                assertThat(state.preview).isEqualTo(stade)
+                cancelAndIgnoreRemainingEvents()
+            }
+            assertThat(browse.guideWindows.last()).isEqualTo(HOUR_START to HOUR_START + 12 * HOUR)
+        }
+
+    @Test
+    fun `focus moves the preview and another category lists its channels`() =
+        runTest {
+            val viewModel = viewModel()
+            viewModel.uiState.test {
+                val sport = expectMostRecentItemAfterLoading()
+                viewModel.onFocusChannel(sport.channels[1].key)
+                assertThat(awaitItem().preview?.name).isEqualTo("Arena")
+
+                viewModel.onSelectCategory(sport.categories[1].key)
+                val info = awaitUntil { it.selectedName == "Info" }
+                assertThat(info.channels.map { it.name }).containsExactly("Info 24")
+                assertThat(info.preview?.current).isNull()
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `hidden categories are left out`() =
+        runTest {
+            val viewModel = viewModel()
+            viewModel.uiState.test {
+                val sport = expectMostRecentItemAfterLoading()
+                browse.settings.value = CategorySettings(hidden = setOf(sport.categories.first().key))
+                val state = awaitUntil { it.categories.size == 1 }
+                assertThat(state.selectedName).isEqualTo("Info")
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    private suspend fun TurbineTestContext<LiveUiState>.expectMostRecentItemAfterLoading(): LiveUiState =
+        awaitUntil { !it.loading && it.channels.isNotEmpty() && it.channels.first().current != null }
+
+    private suspend fun TurbineTestContext<LiveUiState>.awaitUntil(done: (LiveUiState) -> Boolean): LiveUiState {
+        var state = awaitItem()
+        while (!done(state)) state = awaitItem()
+        return state
+    }
+
+    private companion object {
+        const val MINUTE = 60_000L
+        const val HOUR = 60 * MINUTE
+
+        /** 20:50 on some day: a quarter of the 20:40–21:20 programme is over. */
+        const val HOUR_START = 500_000 * HOUR
+        const val NOW = HOUR_START + 50 * MINUTE
+    }
+}

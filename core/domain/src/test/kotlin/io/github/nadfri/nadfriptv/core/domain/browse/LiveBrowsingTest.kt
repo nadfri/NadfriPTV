@@ -64,5 +64,6 @@ class LiveBrowsingTest {
         assertThat(rows[0].channel.id).isEqualTo(2)
         assertThat(rows[1].channel.id).isEqualTo(4)
         assertThat(rows[0].qualities).containsExactly(Quality.HD, Quality.FHD).inOrder()
+        assertThat(rows.map { it.quality }).containsExactly(Quality.FHD, Quality.HD).inOrder()
     }
 }
