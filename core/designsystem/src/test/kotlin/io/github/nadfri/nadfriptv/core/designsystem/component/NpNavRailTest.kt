@@ -48,22 +48,21 @@ class NpNavRailTest {
     }
 
     @Test
-    fun railShowsOnlyIconsWhileTheContentHasTheFocus() {
+    fun railKeepsItsLabelsWhileTheContentHasTheFocus() {
         setRailAndContent()
         compose.onNodeWithText("Contenu").requestFocus()
 
-        compose.onNodeWithText("TV en direct").assertDoesNotExist()
+        compose.onNodeWithText("TV en direct", useUnmergedTree = true).assertExists()
     }
 
     @Test
-    fun enteringTheRailLandsOnTheCurrentDestinationAndShowsLabels() {
+    fun enteringTheRailLandsOnTheCurrentDestination() {
         setRailAndContent()
         compose.onNodeWithText("Contenu").requestFocus()
 
         compose.pressRemote(Key.DirectionLeft)
 
         compose.onNodeWithContentDescription("TV en direct").assertIsFocused().assertIsSelected()
-        compose.onNodeWithText("Accueil", useUnmergedTree = true).assertExists()
     }
 
     @Test

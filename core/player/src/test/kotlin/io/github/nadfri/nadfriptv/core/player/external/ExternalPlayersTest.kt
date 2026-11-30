@@ -17,6 +17,12 @@ class ExternalPlayersTest {
     private val url = "http://example.test/movie/u/p/1.mkv"
 
     @Test
+    fun `the empty stub Android TV answers with is not a player`() {
+        assertThat(ExternalPlayers.isPlayer("com.android.tv.frameworkpackagestubs")).isFalse()
+        assertThat(ExternalPlayers.isPlayer(ExternalPlayers.VLC)).isTrue()
+    }
+
+    @Test
     fun `VLC is opened on its player screen first, which hands the position back`() {
         val (byActivity, byPackage) = ExternalPlayers.intents(vlc, url, "Film", 0)
         assertThat(byActivity.component?.className).isEqualTo("org.videolan.vlc.gui.video.VideoPlayerActivity")

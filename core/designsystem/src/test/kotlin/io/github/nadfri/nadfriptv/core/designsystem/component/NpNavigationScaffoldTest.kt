@@ -29,10 +29,10 @@ class NpNavigationScaffoldTest {
 
     private val items = listOf(NpNavItem("home", "Accueil", NpIcons.Home), NpNavItem("movies", "Films", NpIcons.Movies))
 
-    /** Brightness (0–1) of the content just right of the open rail, where text used to look cut off. */
-    private fun brightnessRightOfOpenRail(): Float {
+    /** Brightness (0–1) of the content just right of the rail. */
+    private fun brightnessRightOfRail(): Float {
         val image = compose.onRoot().captureToImage().toPixelMap()
-        val x = with(compose.density) { (NpDimens.NavRailExpanded + 16.dp).roundToPx() }
+        val x = with(compose.density) { (NpDimens.NavRailWidth + 16.dp).roundToPx() }
         return image[x, image.height / 2].red
     }
 
@@ -49,21 +49,15 @@ class NpNavigationScaffoldTest {
     }
 
     @Test
-    fun contentStaysBrightWhileItHasTheFocus() {
+    fun theContentNeverChangesWhenTheFocusEntersTheRail() {
         setScaffold()
         compose.onNodeWithText("Contenu").requestFocus()
-
-        assertThat(brightnessRightOfOpenRail()).isGreaterThan(0.9f)
-    }
-
-    @Test
-    fun contentBehindTheOpenRailIsDimmedSoCutTextDoesNotStandOut() {
-        setScaffold()
-        compose.onNodeWithText("Contenu").requestFocus()
+        val before = compose.onNodeWithText("Contenu").fetchSemanticsNode().boundsInRoot
 
         compose.pressRemote(Key.DirectionLeft)
         compose.waitForIdle()
 
-        assertThat(brightnessRightOfOpenRail()).isLessThan(0.5f)
+        assertThat(compose.onNodeWithText("Contenu").fetchSemanticsNode().boundsInRoot).isEqualTo(before)
+        assertThat(brightnessRightOfRail()).isGreaterThan(0.9f)
     }
 }

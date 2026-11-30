@@ -1,7 +1,12 @@
 package io.github.nadfri.nadfriptv.navigation
 
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.EntryProviderScope
@@ -28,10 +33,15 @@ fun NadfriNavDisplay(
     val backStack = rememberNavBackStack(start)
     val activity = LocalActivity.current
     val openTab: (MainTab) -> Unit = { tab -> backStack.replaceWith(tab.backStack) }
+    var askExit by rememberSaveable { mutableStateOf(false) }
+    // Back on the last screen would close the app: ask first.
+    BackHandler(enabled = backStack.size == 1 && !askExit) { askExit = true }
     NavDisplay(
         backStack = backStack,
         modifier = modifier,
-        onBack = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) else activity?.finish() },
+        onBack = {
+            if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) else askExit = true
+        },
         entryDecorators =
             listOf(
                 rememberSaveableStateHolderNavEntryDecorator(),
@@ -45,6 +55,7 @@ fun NadfriNavDisplay(
                 playerEntries(close = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) })
             },
     )
+    if (askExit) ExitConfirmation(onExit = { activity?.finish() }, onStay = { askExit = false })
 }
 
 private fun EntryProviderScope<NavKey>.onboardingEntries(

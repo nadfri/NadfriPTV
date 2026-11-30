@@ -23,6 +23,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.NpCard
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpProgressBar
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpRemoteImage
+import io.github.nadfri.nadfriptv.core.designsystem.component.npBackdropSource
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpRatingFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
@@ -115,7 +116,7 @@ private fun Poster(url: String?) {
 @Composable
 internal fun ResumeRow(
     cards: List<ResumeCard>,
-    onOpen: (HomeTarget) -> Unit,
+    actions: HomeCardActions,
 ) {
     val ratings = rememberNpRatingFormat()
     Section(stringResource(R.string.home_continue_watching), stringResource(R.string.home_continue_watching_hint)) {
@@ -125,7 +126,8 @@ internal fun ResumeRow(
                     ?: stringResource(R.string.home_movie)
             NpCard(
                 title = card.title,
-                onClick = { onOpen(card.target) },
+                onClick = { actions.onOpen(card.target) },
+                modifier = Modifier.npBackdropSource(actions.backdrop, card.posterUrl),
                 subtitle = stringResource(R.string.home_card_time_left, what, durationText(card.remainingMs)),
                 progress = card.progress,
                 rating = card.rating?.takeIf { it > 0f }?.let(ratings::format),
@@ -139,7 +141,7 @@ internal fun ResumeRow(
 internal fun PosterRow(
     title: String,
     cards: List<PosterCard>,
-    onOpen: (HomeTarget) -> Unit,
+    actions: HomeCardActions,
     focus: FocusRequester?,
 ) {
     val ratings = rememberNpRatingFormat()
@@ -148,8 +150,8 @@ internal fun PosterRow(
         cards.forEachIndexed { index, card ->
             NpCard(
                 title = card.title,
-                onClick = { onOpen(card.target) },
-                modifier = Modifier.firstFocus(focus, index),
+                onClick = { actions.onOpen(card.target) },
+                modifier = Modifier.firstFocus(focus, index).npBackdropSource(actions.backdrop, card.posterUrl),
                 subtitle = series.takeIf { card.target is HomeTarget.Series },
                 rating = card.rating?.let(ratings::format),
                 poster = { NpRemoteImage(card.posterUrl, NpDimens.PosterWidth, NpDimens.PosterHeight) },

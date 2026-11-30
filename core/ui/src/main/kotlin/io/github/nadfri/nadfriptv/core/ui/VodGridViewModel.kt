@@ -6,6 +6,7 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import io.github.nadfri.nadfriptv.core.data.repository.BrowseRepository
 import io.github.nadfri.nadfriptv.core.data.repository.BrowseSession
+import io.github.nadfri.nadfriptv.core.data.repository.FavoritesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.VodRepository
 import io.github.nadfri.nadfriptv.core.domain.browse.VodSelection
 import io.github.nadfri.nadfriptv.core.model.ContentType
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -33,6 +35,7 @@ abstract class VodGridViewModel(
     private val type: ContentType,
     browse: BrowseRepository,
     private val vod: VodRepository,
+    favorites: FavoritesRepository,
 ) : ViewModel() {
     private val selectedKey = MutableStateFlow<String?>(null)
 
@@ -47,6 +50,12 @@ abstract class VodGridViewModel(
             }.distinctUntilChanged()
             .shareIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), 1)
 
+    /** The kept titles, for a heart on their poster. */
+    private val favoriteIds: Flow<Set<Long>> =
+        browse.session.flatMapLatest { session ->
+            if (session == null) flowOf(emptySet()) else favorites.favoriteIds(session.playlist.id, type)
+        }
+
     val uiState: StateFlow<VodGridUiState> =
         selection
             .flatMapLatest { selection ->
@@ -55,7 +64,8 @@ abstract class VodGridViewModel(
                     return@flatMapLatest flowOf(selection.toUiState(count = 0))
                 }
                 vod.count(selection.playlistId, type, selected.remoteIds).map { selection.toUiState(it) }
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), VodGridUiState())
+            }.combine(favoriteIds) { state, ids -> state.copy(favoriteIds = ids) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), VodGridUiState())
 
     val posters: Flow<PagingData<PosterItem>> =
         selection

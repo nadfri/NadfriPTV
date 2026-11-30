@@ -18,4 +18,8 @@ data class NpColors(
     val live: Color,
     /** Finished steps (sync rows). */
     val success: Color,
+    /** The heart of a favourite: the same pink whatever the accent, so it never reads as « selected ». */
+    val favorite: Color = FavoritePink,
 )
+
+private val FavoritePink = Color(0xFFFF5C8A)

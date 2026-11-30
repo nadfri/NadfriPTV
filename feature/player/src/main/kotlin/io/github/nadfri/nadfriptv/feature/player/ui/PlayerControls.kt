@@ -27,7 +27,6 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.NpButtonStyle
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIconButton
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpPill
-import io.github.nadfri.nadfriptv.core.designsystem.component.NpProgressBar
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpClockFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
@@ -58,7 +57,7 @@ internal fun PlayerControls(
                 .padding(horizontal = NpDimens.SafeHorizontal, vertical = NpDimens.SafeVertical),
             verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL),
         ) {
-            if (state.live) NpPill(stringResource(R.string.player_live)) else Progress(state)
+            if (state.live) NpPill(stringResource(R.string.player_live)) else Progress(state, onEvent)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceS),
                 verticalAlignment = Alignment.CenterVertically,
@@ -94,11 +93,13 @@ private fun Heading(state: PlayerUiState, modifier: Modifier) {
 }
 
 @Composable
-private fun Progress(state: PlayerUiState) {
+private fun Progress(
+    state: PlayerUiState,
+    onEvent: (PlayerEvent) -> Unit,
+) {
     val clock = rememberNpClockFormat()
-    val fraction = if (state.durationMs > 0) state.positionMs.toFloat() / state.durationMs else 0f
-    Column(verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceS)) {
-        NpProgressBar(fraction.coerceIn(0f, 1f), Modifier.fillMaxWidth())
+    Column(verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs)) {
+        PlayerSeekBar(state.positionMs, state.durationMs, onSeek = { onEvent(PlayerEvent.SeekTo(it)) })
         Row(Modifier.fillMaxWidth()) {
             Text(clockText(state.positionMs), style = MaterialTheme.typography.labelLarge)
             Spacer(Modifier.weight(1f))
@@ -191,5 +192,5 @@ private fun SettingButtons(state: PlayerUiState, onEvent: (PlayerEvent) -> Unit,
     NpIconButton(NpIcons.Aspect, stringResource(R.string.player_aspect), {
         onEvent(PlayerEvent.OpenSettings(SettingsSection.ASPECT))
     })
-    NpIconButton(NpIcons.OpenWith, stringResource(R.string.player_open_with), { onEvent(PlayerEvent.OpenChooser) })
+    NpIconButton(NpIcons.Screen, stringResource(R.string.player_open_with), { onEvent(PlayerEvent.OpenChooser) })
 }

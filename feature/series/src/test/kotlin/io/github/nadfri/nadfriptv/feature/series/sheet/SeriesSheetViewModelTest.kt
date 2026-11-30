@@ -65,6 +65,25 @@ class SeriesSheetViewModelTest {
         }
 
     @Test
+    fun `an episode keeps its still and its summary, a blank one is left out`() =
+        runTest {
+            titles.series.value = listOf(TestTitles.series(1, "Les Veilleurs"))
+            titles.episodes.value =
+                listOf(
+                    TestTitles
+                        .episode(11, 1, 1, 1)
+                        .copy(plot = "Une nuit de garde.", imageUrl = "http://img.test/11.jpg"),
+                    TestTitles.episode(12, 1, 1, 2).copy(plot = "  "),
+                )
+            viewModel().uiState.test {
+                val (first, second) = expectMostRecentItem().episodes
+                assertThat(first.plot).isEqualTo("Une nuit de garde.")
+                assertThat(first.imageUrl).isEqualTo("http://img.test/11.jpg")
+                assertThat(second.plot).isNull()
+            }
+        }
+
+    @Test
     fun `a new series starts at the first episode of the first season`() =
         runTest {
             viewModel().uiState.test {
@@ -120,7 +139,7 @@ class SeriesSheetViewModelTest {
         }
 
     @Test
-    fun `the list button adds the series to Ma liste`() =
+    fun `the list button adds the series to Favoris`() =
         runTest {
             val model = viewModel()
             model.uiState.test {

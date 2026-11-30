@@ -7,7 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
-/** Ma liste; [onOpen] leads to a sheet, or plays a channel. */
+/** Favoris; [onOpen] leads to a sheet, or plays a channel. */
 @Composable
 fun MyListRoute(
     onOpen: (MyListTarget) -> Unit,

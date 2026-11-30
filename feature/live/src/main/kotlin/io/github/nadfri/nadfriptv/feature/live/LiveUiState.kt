@@ -26,6 +26,8 @@ data class LiveChannel(
     val current: ProgramInfo?,
     val next: ProgramInfo?,
     val progress: Float?,
+    /** Kept in Favoris: a heart after the name. */
+    val favorite: Boolean = false,
 )
 
 @Immutable
@@ -45,9 +47,13 @@ internal fun liveUiStateOf(
     programs: List<EpgProgram>,
     focusedKey: String?,
     now: Long,
+    favoriteIds: Set<Long> = emptySet(),
 ): LiveUiState {
     val guide = NowNext.byChannel(programs, now)
-    val channels = catalog.channels.map { it.toLiveChannel(guide[it.channel.epgChannelId] ?: NowNext.None, now) }
+    val channels =
+        catalog.channels.map {
+            it.toLiveChannel(guide[it.channel.epgChannelId] ?: NowNext.None, now, it.channel.id in favoriteIds)
+        }
     return LiveUiState(
         loading = catalog.loading,
         categories = catalog.categories.map { LiveCategory(it.key, it.name) },
@@ -57,7 +63,7 @@ internal fun liveUiStateOf(
     )
 }
 
-private fun ChannelChoice.toLiveChannel(nowNext: NowNext, now: Long) =
+private fun ChannelChoice.toLiveChannel(nowNext: NowNext, now: Long, favorite: Boolean) =
     LiveChannel(
         key = key,
         channelId = channel.id,
@@ -68,6 +74,7 @@ private fun ChannelChoice.toLiveChannel(nowNext: NowNext, now: Long) =
         current = nowNext.current?.toInfo(),
         next = nowNext.next?.toInfo(),
         progress = nowNext.progress(now),
+        favorite = favorite,
     )
 
 private fun EpgProgram.toInfo() = ProgramInfo(title, startAt, endAt, description)

@@ -83,6 +83,29 @@ class PlayerScreenTest {
     }
 
     @Test
+    fun `up from the buttons reaches the progress bar, a tap moves 10 s and lets go`() {
+        show(episode.copy(overlay = PlayerOverlay.Controls))
+        press(Key.DirectionUp)
+        compose.onNodeWithContentDescription("Position dans la vidéo").assertIsFocused()
+        press(Key.DirectionRight)
+        assertThat(events.filterIsInstance<PlayerEvent.SeekTo>()).containsExactly(PlayerEvent.SeekTo(1_361_000))
+    }
+
+    @Test
+    fun `holding an arrow on the progress bar goes much further, in one jump`() {
+        show(episode.copy(overlay = PlayerOverlay.Controls))
+        press(Key.DirectionUp)
+        compose.onRoot().performKeyInput {
+            keyDown(Key.DirectionRight)
+            advanceEventTime(3_000)
+            keyUp(Key.DirectionRight)
+        }
+        val seeks = events.filterIsInstance<PlayerEvent.SeekTo>()
+        assertThat(seeks).hasSize(1)
+        assertThat(seeks.single().positionMs).isGreaterThan(1_351_000L + 600_000)
+    }
+
+    @Test
     fun `on a movie the arrows reach the settings buttons across the bar`() {
         show(episode.copy(overlay = PlayerOverlay.Controls, episode = null, hasPrevious = false, hasNext = false))
         press(Key.DirectionRight)
@@ -145,5 +168,19 @@ class PlayerScreenTest {
         press(Key.DirectionRight)
         press(Key.DirectionCenter)
         assertThat(events).containsExactly(PlayerEvent.OpenChooser)
+    }
+
+    @Test
+    fun `the chooser says once where it starts, and how each player hands the position back`() {
+        val players = listOf(PlayerTestFixture.VLC, PlayerTestFixture.OTHER)
+        show(episode.copy(overlay = PlayerOverlay.Chooser(players, defaultPackage = null, startMs = 600_000)))
+        compose.onNodeWithText("Les Veilleurs du Nord · reprise à 10:00").assertIsDisplayed()
+        compose.onNodeWithText("Lecteur NadfriPTV").assertIsFocused()
+        compose.onNodeWithText("Reprise exacte au retour").assertIsDisplayed()
+        compose.onNodeWithText("Reprise estimée au retour, à ajuster").assertIsDisplayed()
+
+        press(Key.DirectionDown)
+        press(Key.DirectionCenter)
+        assertThat(events).containsExactly(PlayerEvent.ChoosePlayer(PlayerTestFixture.VLC, always = false))
     }
 }

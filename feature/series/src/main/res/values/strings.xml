@@ -14,13 +14,18 @@
         <item quantity="many">%1$d de saisons</item>
         <item quantity="other">%1$d saisons</item>
     </plurals>
+    <plurals name="series_sheet_episodes">
+        <item quantity="one">%1$d épisode</item>
+        <item quantity="many">%1$d d\'épisodes</item>
+        <item quantity="other">%1$d épisodes</item>
+    </plurals>
+    <string name="series_sheet_season_count">%1$s ép.</string>
     <string name="series_sheet_watch">Regarder</string>
     <string name="series_sheet_resume_episode">Reprendre S%1$d · É%2$d</string>
     <string name="series_sheet_watch_episode">Regarder S%1$d · É%2$d</string>
     <string name="series_sheet_from_start">Depuis le début</string>
     <string name="series_sheet_season">Saison %1$d</string>
     <string name="series_sheet_specials">Hors-série</string>
-    <string name="series_sheet_episode_number">É%1$d</string>
     <string name="series_sheet_remaining">il reste %1$s</string>
     <string name="series_sheet_watched">Vu</string>
     <string name="series_sheet_episodes_loading">Chargement des épisodes…</string>

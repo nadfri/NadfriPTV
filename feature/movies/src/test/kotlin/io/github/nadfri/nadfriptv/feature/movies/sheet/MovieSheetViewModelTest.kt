@@ -102,7 +102,7 @@ class MovieSheetViewModelTest {
         }
 
     @Test
-    fun `the list button adds the movie to Ma liste, then removes it`() =
+    fun `the list button adds the movie to Favoris, then removes it`() =
         runTest {
             val model = viewModel()
             model.uiState.test {

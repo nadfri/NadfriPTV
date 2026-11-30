@@ -53,8 +53,8 @@ data class HomeUiState(
     val isEmpty: Boolean get() = !loading && resume.isEmpty() && newest.isEmpty() && topRated.isEmpty()
 }
 
-/** Cards per row: six posters fill the screen width, so no row ever scrolls sideways. */
-internal const val ROW_SIZE = 6
+/** Cards per row: five posters fill the width left by the open rail, so no row ever scrolls sideways. */
+internal const val ROW_SIZE = 5
 
 /** The hero, then one full row. */
 internal const val RESUME_SIZE = ROW_SIZE + 1

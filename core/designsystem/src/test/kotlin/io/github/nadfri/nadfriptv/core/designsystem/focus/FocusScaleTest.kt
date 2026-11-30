@@ -10,6 +10,12 @@ class FocusScaleTest {
     }
 
     @Test
+    fun postersGrowLessThanButtons() {
+        assertThat(focusScale(focused = true, reducedMotion = false, scale = 1.05f)).isEqualTo(1.05f)
+        assertThat(focusScale(focused = true, reducedMotion = true, scale = 1.05f)).isEqualTo(1f)
+    }
+
+    @Test
     fun reducedAnimationsDisableTheScale() {
         assertThat(focusScale(focused = true, reducedMotion = true)).isEqualTo(1f)
     }

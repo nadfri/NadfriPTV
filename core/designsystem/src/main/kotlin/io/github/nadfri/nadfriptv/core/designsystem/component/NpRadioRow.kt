@@ -35,6 +35,8 @@ fun NpRadioRow(
     onSelect: () -> Unit,
     modifier: Modifier = Modifier,
     description: String? = null,
+    /** Shown before the label: the icon of an app, for instance. */
+    leading: (@Composable () -> Unit)? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -53,6 +55,7 @@ fun NpRadioRow(
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        leading?.invoke()
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Text(label, style = MaterialTheme.typography.titleSmall, color = colors.textPrimary)
             if (description != null) {

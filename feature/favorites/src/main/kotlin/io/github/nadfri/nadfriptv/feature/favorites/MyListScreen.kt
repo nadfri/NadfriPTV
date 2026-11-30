@@ -34,7 +34,7 @@ data class MyListActions(
 )
 
 /**
- * Ma liste (SPEC-UX screen 14), without state: the filter tabs, the favourites as posters, then
+ * Favoris (SPEC-UX screen 14), without state: the filter tabs, the favourites as posters, then
  * the history, all in one vertical grid (nothing scrolls sideways).
  */
 @Composable
@@ -160,4 +160,4 @@ internal fun kindOf(target: MyListTarget): Int =
     }
 
 /** Six posters of 120 dp fit the width beside the rail. */
-private const val COLUMNS = 6
+private const val COLUMNS = 5

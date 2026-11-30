@@ -5,6 +5,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.pressKey
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.designsystem.component.NP_FAVORITE_TAG
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.model.VodSort
 import kotlinx.coroutines.flow.flowOf
@@ -66,7 +68,14 @@ class VodGridScreenTest {
     }
 
     @Test
-    fun `down moves to the next row of five posters and ok opens it`() {
+    fun `only the kept titles wear a heart`() {
+        show(posters(3), uiState = state.copy(favoriteIds = setOf(2L, 3L)))
+
+        compose.onAllNodesWithTag(NP_FAVORITE_TAG, useUnmergedTree = true).assertCountEquals(2)
+    }
+
+    @Test
+    fun `down moves to the next row of four posters and ok opens it`() {
         val opened = mutableListOf<Long>()
         show(posters(7), VodGridActions(onOpen = { opened += it }))
         compose.waitForIdle()
@@ -74,7 +83,7 @@ class VodGridScreenTest {
         press(Key.DirectionDown)
         press(Key.DirectionCenter)
 
-        assertThat(opened).containsExactly(6L)
+        assertThat(opened).containsExactly(5L)
     }
 
     @Test

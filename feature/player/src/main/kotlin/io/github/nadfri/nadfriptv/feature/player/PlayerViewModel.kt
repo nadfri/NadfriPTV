@@ -85,6 +85,7 @@ class PlayerViewModel
                 PlayerEvent.Back -> back()
                 PlayerEvent.TogglePlay -> if (engine.state.value.playing) follower.pause() else engine.play()
                 is PlayerEvent.SeekBy -> engine.seekTo(engine.positionMs + event.deltaMs)
+                is PlayerEvent.SeekTo -> engine.seekTo(event.positionMs)
                 is PlayerEvent.Skip -> follower.skip(event.step)
                 is PlayerEvent.OpenSettings -> model.update { it.copy(overlay = PlayerOverlay.Settings(event.section)) }
                 PlayerEvent.OpenChooser -> external.openChooser()

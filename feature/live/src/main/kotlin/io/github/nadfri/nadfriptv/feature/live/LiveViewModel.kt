@@ -6,7 +6,9 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.nadfri.nadfriptv.core.common.Clock
 import io.github.nadfri.nadfriptv.core.common.ticks
 import io.github.nadfri.nadfriptv.core.data.repository.BrowseRepository
+import io.github.nadfri.nadfriptv.core.data.repository.FavoritesRepository
 import io.github.nadfri.nadfriptv.core.domain.browse.LiveSelection
+import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.EpgProgram
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -15,11 +17,13 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
@@ -32,6 +36,7 @@ class LiveViewModel
     @Inject
     constructor(
         private val browse: BrowseRepository,
+        private val favorites: FavoritesRepository,
         clock: Clock,
     ) : ViewModel() {
         private val selectedKey = MutableStateFlow<String?>(null)
@@ -70,8 +75,14 @@ class LiveViewModel
                     }
                 }
 
+        private val favoriteIds: Flow<Set<Long>> =
+            browse.session.flatMapLatest { session ->
+                val id = session?.playlist?.id
+                if (id == null) flowOf(emptySet()) else favorites.favoriteIds(id, ContentType.LIVE)
+            }
+
         val uiState: StateFlow<LiveUiState> =
-            combine(catalog, programs, focusedKey, minutes, ::liveUiStateOf)
+            combine(catalog, programs, focusedKey, minutes, favoriteIds, ::liveUiStateOf)
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), LiveUiState())
 
         fun onSelectCategory(key: String) {
@@ -81,6 +92,19 @@ class LiveViewModel
 
         fun onFocusChannel(key: String) {
             focusedKey.value = key
+        }
+
+        /** Holding OK on a channel adds it to Favoris, or takes it out. */
+        fun onToggleFavorite(channelId: Long) {
+            val kept = uiState.value.channels.any { it.channelId == channelId && it.favorite }
+            viewModelScope.launch {
+                val playlistId =
+                    browse.session
+                        .first()
+                        ?.playlist
+                        ?.id ?: return@launch
+                favorites.setFavorite(playlistId, ContentType.LIVE, channelId, !kept)
+            }
         }
 
         private companion object {

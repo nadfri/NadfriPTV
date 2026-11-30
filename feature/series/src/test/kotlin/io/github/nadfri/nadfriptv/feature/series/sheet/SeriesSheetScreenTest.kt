@@ -36,7 +36,7 @@ class SeriesSheetScreenTest {
             episodes =
                 listOf(
                     EpisodeItem(21, 1, "Le registre", 3_000_000, null, null, watched = true),
-                    EpisodeItem(22, 2, "La relève", 3_000_000, 0.2f, 2_400_000, watched = false),
+                    EpisodeItem(22, 2, "La relève", 3_000_000, 0.2f, 2_400_000, false, plot = "Une nuit de garde."),
                 ),
             play = SeriesPlay(22, 2, 2, resumable = true, started = true),
         )
@@ -68,6 +68,14 @@ class SeriesSheetScreenTest {
     }
 
     @Test
+    fun `the sheet counts the episodes and shows their summary`() {
+        show(state)
+        compose.onNodeWithText("5 épisodes").assertIsDisplayed()
+        compose.onNodeWithText("3 ép.").assertIsDisplayed()
+        compose.onNodeWithText("Une nuit de garde.").assertIsDisplayed()
+    }
+
+    @Test
     fun `Lire avec asks for the player of the episode the main button plays`() {
         val played = mutableListOf<Pair<Long, PlayStart>>()
         show(
@@ -76,7 +84,7 @@ class SeriesSheetScreenTest {
         )
         press(Key.DirectionRight)
         press(Key.DirectionRight)
-        compose.onNodeWithContentDescription("Lire avec un autre lecteur").assertIsFocused()
+        compose.onNodeWithText("Lire avec…").assertIsFocused()
         press(Key.DirectionCenter)
         assertThat(played).containsExactly(11L to PlayStart.CHOOSE)
     }
@@ -91,14 +99,14 @@ class SeriesSheetScreenTest {
     fun `without episodes there is nothing to play, the list button has the focus`() {
         show(state.copy(episodes = emptyList(), seasons = emptyList(), play = null))
         compose.onNodeWithText("Regarder").assertDoesNotExist()
-        compose.onNodeWithContentDescription("Ajouter à Ma liste").assertIsFocused()
+        compose.onNodeWithContentDescription("Ajouter aux favoris").assertIsFocused()
     }
 
     @Test
     fun `episodes arriving after the sheet give the focus to the main button`() {
         var uiState by mutableStateOf(state.copy(episodes = emptyList(), seasons = emptyList(), play = null))
         compose.setContent { NpTheme { SeriesSheetScreen(uiState, SeriesSheetActions()) } }
-        compose.onNodeWithContentDescription("Ajouter à Ma liste").assertIsFocused()
+        compose.onNodeWithContentDescription("Ajouter aux favoris").assertIsFocused()
         uiState = state
         compose.onNodeWithText("Reprendre S2 · É2").assertIsFocused()
     }

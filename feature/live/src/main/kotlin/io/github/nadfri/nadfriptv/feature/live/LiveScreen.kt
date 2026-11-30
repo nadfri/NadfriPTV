@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -41,6 +42,7 @@ fun LiveScreen(
     onFocusChannel: (String) -> Unit,
     onPlay: (channelId: Long) -> Unit,
     modifier: Modifier = Modifier,
+    onToggleFavorite: (channelId: Long) -> Unit = {},
 ) {
     val firstChannel = remember { FocusRequester() }
     Row(
@@ -50,7 +52,12 @@ fun LiveScreen(
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl),
     ) {
         CategoryColumn(state, onSelectCategory, Modifier.width(CategoryWidth).fillMaxHeight())
-        ChannelColumn(state, onFocusChannel, onPlay, firstChannel, Modifier.width(ChannelWidth).fillMaxHeight())
+        ChannelColumn(
+            state,
+            ChannelActions(onFocusChannel, onPlay, onToggleFavorite),
+            firstChannel,
+            Modifier.width(ChannelWidth).fillMaxHeight(),
+        )
         state.preview?.let { LivePreview(it, Modifier.weight(1f)) }
     }
     val hasChannels = state.channels.isNotEmpty()
@@ -91,8 +98,7 @@ private fun CategoryColumn(
 @Composable
 private fun ChannelColumn(
     state: LiveUiState,
-    onFocus: (String) -> Unit,
-    onPlay: (Long) -> Unit,
+    actions: ChannelActions,
     firstChannel: FocusRequester,
     modifier: Modifier,
 ) {
@@ -115,14 +121,16 @@ private fun ChannelColumn(
                 val first = channel.key == state.channels.first().key
                 NpChannelRow(
                     name = channel.name,
-                    onClick = { onPlay(channel.channelId) },
+                    onClick = { actions.onPlay(channel.channelId) },
                     modifier =
                         Modifier
                             .then(if (first) Modifier.focusRequester(firstChannel) else Modifier)
-                            .onFocusChanged { if (it.isFocused) onFocus(channel.key) },
+                            .onFocusChanged { if (it.isFocused) actions.onFocus(channel.key) },
                     number = channel.number?.toString(),
                     program = channel.current?.title,
                     progress = channel.progress,
+                    favorite = channel.favorite,
+                    onLongClick = { actions.onToggleFavorite(channel.channelId) },
                     logo = { NpRemoteImage(channel.logoUrl, LogoWidth, LogoHeight, contentScale = ContentScale.Fit) },
                 )
             }
@@ -130,7 +138,14 @@ private fun ChannelColumn(
     }
 }
 
-private val CategoryWidth = 180.dp
-private val ChannelWidth = 340.dp
+@Immutable
+private class ChannelActions(
+    val onFocus: (String) -> Unit,
+    val onPlay: (Long) -> Unit,
+    val onToggleFavorite: (Long) -> Unit,
+)
+
+private val CategoryWidth = 160.dp
+private val ChannelWidth = 320.dp
 private val LogoWidth = 40.dp
 private val LogoHeight = 28.dp

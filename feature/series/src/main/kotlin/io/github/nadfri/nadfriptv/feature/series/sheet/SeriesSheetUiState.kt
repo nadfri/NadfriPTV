@@ -24,6 +24,8 @@ data class EpisodeItem(
     val progress: Float?,
     val remainingMs: Long?,
     val watched: Boolean,
+    val plot: String? = null,
+    val imageUrl: String? = null,
 )
 
 /** What the main button plays: « Reprendre S2 · É4 », « Regarder S2 · É5 » or « Regarder ». */
@@ -127,6 +129,8 @@ private fun episodesOf(
             progress = ResumeRules.progress(position),
             remainingMs = position?.let { remaining(it) },
             watched = position != null && ResumeRules.isWatched(position),
+            plot = episode.plot?.takeIf { it.isNotBlank() },
+            imageUrl = episode.imageUrl,
         )
     }
 }

@@ -5,12 +5,14 @@ import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.data.repository.BrowseSession
 import io.github.nadfri.nadfriptv.core.model.CategorySettings
+import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.EpgProgram
 import io.github.nadfri.nadfriptv.core.model.Playlist
 import io.github.nadfri.nadfriptv.core.model.PlaylistKind
 import io.github.nadfri.nadfriptv.core.model.Quality
 import io.github.nadfri.nadfriptv.core.model.UserPreferences
 import io.github.nadfri.nadfriptv.core.testing.MainDispatcherRule
+import io.github.nadfri.nadfriptv.core.testing.repository.FakeFavoritesRepository
 import io.github.nadfri.nadfriptv.feature.live.FakeLiveBrowse.Companion.category
 import io.github.nadfri.nadfriptv.feature.live.FakeLiveBrowse.Companion.channel
 import kotlinx.coroutines.test.runTest
@@ -44,7 +46,24 @@ class LiveViewModelTest {
                 )
         }
 
-    private fun viewModel() = LiveViewModel(browse) { NOW }
+    private val favorites = FakeFavoritesRepository()
+
+    private fun viewModel() = LiveViewModel(browse, favorites) { NOW }
+
+    @Test
+    fun `holding OK on a channel keeps it, holding it again takes it out`() =
+        runTest {
+            val model = viewModel()
+            model.uiState.test {
+                expectMostRecentItemAfterLoading()
+                model.onToggleFavorite(2)
+                assertThat(awaitItem().channels.first().favorite).isTrue()
+                assertThat(favorites.marked.value).containsExactly(ContentType.LIVE to 2L)
+
+                model.onToggleFavorite(2)
+                assertThat(awaitItem().channels.first().favorite).isFalse()
+            }
+        }
 
     @Test
     fun `merged categories, the first one selected, channels in the preferred quality with now and next`() =

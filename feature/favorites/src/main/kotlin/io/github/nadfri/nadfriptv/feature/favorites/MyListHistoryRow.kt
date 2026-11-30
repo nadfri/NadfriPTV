@@ -21,7 +21,6 @@ internal fun HistoryRow(
             else -> null
         }
     NpEpisodeRow(
-        number = null,
         title = item.title,
         onClick = onClick,
         meta = listOfNotNull(kind, state).joinToString(" · "),

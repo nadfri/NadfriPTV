@@ -21,7 +21,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The reads behind Films, Séries, the detail sheets and « Ma liste ». */
+/** The reads behind Films, Séries, the detail sheets and Favoris. */
 @RunWith(RobolectricTestRunner::class)
 class VodQueriesTest {
     @get:Rule

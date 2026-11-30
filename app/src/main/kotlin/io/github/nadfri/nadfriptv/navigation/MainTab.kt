@@ -30,7 +30,7 @@ enum class MainTab(
                 GUIDE -> NpIcons.Guide
                 MOVIES -> NpIcons.Movies
                 SERIES -> NpIcons.Series
-                MY_LIST -> NpIcons.MyList
+                MY_LIST -> NpIcons.Heart
                 SETTINGS -> NpIcons.Settings
             }
 

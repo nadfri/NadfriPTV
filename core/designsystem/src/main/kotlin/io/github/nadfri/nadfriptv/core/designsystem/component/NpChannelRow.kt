@@ -19,9 +19,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npClickable
@@ -35,6 +37,8 @@ import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
  *
  * @param program the programme on air, with its [progress] in 0..1.
  * @param playing true for the channel currently in the preview.
+ * @param favorite a pink heart after the name: the user keeps this channel in Favoris.
+ * @param onLongClick holding OK, to add the channel to Favoris or take it out.
  */
 @Composable
 fun NpChannelRow(
@@ -45,6 +49,8 @@ fun NpChannelRow(
     program: String? = null,
     progress: Float? = null,
     playing: Boolean = false,
+    favorite: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
     logo: @Composable BoxScope.() -> Unit = {},
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -63,7 +69,7 @@ fun NpChannelRow(
                 .height(NpDimens.ChannelRowHeight)
                 .npFocusRing(focused, NpDimens.MediumShape, colors.accent)
                 .background(container, NpDimens.MediumShape)
-                .npClickable(interaction, Role.Button, onClick)
+                .npClickable(interaction, Role.Button, onClick, onLongClick)
                 .padding(horizontal = NpDimens.SpaceM),
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM),
         verticalAlignment = Alignment.CenterVertically,
@@ -81,26 +87,41 @@ fun NpChannelRow(
                 .background(if (focused) colors.surface1 else colors.surface2),
             content = logo,
         )
-        ChannelTexts(name, program, progress, Modifier.weight(1f))
+        ChannelTexts(name, favorite, program, progress, Modifier.weight(1f))
     }
 }
 
 @Composable
 private fun ChannelTexts(
     name: String,
+    favorite: Boolean,
     program: String?,
     progress: Float?,
     modifier: Modifier = Modifier,
 ) {
     val colors = NpTheme.colors
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(
-            name,
-            style = MaterialTheme.typography.titleSmall,
-            color = colors.textPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                name,
+                style = MaterialTheme.typography.titleSmall,
+                color = colors.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            if (favorite) {
+                Icon(
+                    NpIcons.HeartFilled,
+                    contentDescription = null,
+                    tint = colors.favorite,
+                    modifier = Modifier.testTag(NP_FAVORITE_TAG).size(12.dp),
+                )
+            }
+        }
         if (program != null) {
             Text(
                 program,

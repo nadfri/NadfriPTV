@@ -97,7 +97,12 @@ private fun Identity(state: SeriesSheetUiState) {
             state.seasons.size.takeIf { it > 0 }?.let {
                 pluralStringResource(R.plurals.series_sheet_seasons, it, it)
             }
-        SheetFacts(listOfNotNull(state.year?.toString(), seasons), state.rating, state.badges)
+        val episodeCount = state.seasons.sumOf { it.episodeCount }
+        val episodes =
+            episodeCount.takeIf { it > 0 }?.let {
+                pluralStringResource(R.plurals.series_sheet_episodes, it, it)
+            }
+        SheetFacts(listOfNotNull(state.year?.toString(), seasons), state.rating, state.badges, episodes)
         state.plot?.let { SheetPlot(it, PLOT_LINES) }
         SheetCredits(
             listOfNotNull(
@@ -165,7 +170,8 @@ private fun Seasons(
                 seasonName(season.number),
                 selected = season.number == state.selectedSeason,
                 onClick = { onSelect(season.number) },
-                count = numbers.format(season.episodeCount),
+                count = stringResource(R.string.series_sheet_season_count, numbers.format(season.episodeCount)),
+                countPill = true,
             )
         }
     }
