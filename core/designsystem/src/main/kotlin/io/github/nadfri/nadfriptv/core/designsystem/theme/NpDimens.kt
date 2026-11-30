@@ -20,6 +20,9 @@ object NpDimens {
     val FocusRingGap = 2.dp
     const val FOCUS_SCALE = 1.06f
 
+    /** Posters grow less than buttons: a big element moving a lot is what makes a grid feel jumpy. */
+    const val CARD_FOCUS_SCALE = 1.05f
+
     /** Room kept around lists and grids for the ring and the scale of a focused item at their edge. */
     val FocusRoom = 12.dp
 

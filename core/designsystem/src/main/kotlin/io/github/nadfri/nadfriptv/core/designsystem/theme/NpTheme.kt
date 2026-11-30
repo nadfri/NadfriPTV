@@ -1,5 +1,7 @@
 package io.github.nadfri.nadfriptv.core.designsystem.theme
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -9,6 +11,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.darkColorScheme
+import io.github.nadfri.nadfriptv.core.designsystem.focus.rememberNpScrollOnlyIfHidden
 
 /** Motion preferences. [reduced] = « animations réduites » in settings: no scale, no animated transitions. */
 @Immutable
@@ -20,6 +23,7 @@ private val LocalNpColors = staticCompositionLocalOf { npColors(NpThemeSettings(
 private val LocalNpMotion = staticCompositionLocalOf { NpMotion(reduced = false) }
 
 /** Root theme. Every screen is wrapped in it once, in :app. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun NpTheme(
     settings: NpThemeSettings = NpThemeSettings(),
@@ -40,7 +44,12 @@ fun NpTheme(
                 onSurfaceVariant = colors.textSecondary,
             )
         }
-    CompositionLocalProvider(LocalNpColors provides colors, LocalNpMotion provides motion) {
+    CompositionLocalProvider(
+        LocalNpColors provides colors,
+        LocalNpMotion provides motion,
+        // Lists scroll only when the focus would leave the screen: no grid jumping a row at each press.
+        LocalBringIntoViewSpec provides rememberNpScrollOnlyIfHidden(),
+    ) {
         MaterialTheme(colorScheme = scheme, typography = NpTypography) {
             CompositionLocalProvider(LocalContentColor provides colors.textPrimary, content = content)
         }

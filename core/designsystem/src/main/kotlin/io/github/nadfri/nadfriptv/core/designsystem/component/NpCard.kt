@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -34,8 +35,8 @@ import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 
 /**
- * Poster card (film, series). The whole card scales on focus, the ring surrounds the poster only,
- * so the title below is never covered (fix validated on the mockup).
+ * Poster card (film, series). Only the poster grows on focus, from its bottom edge, with the ring
+ * around it: the title below never moves and is never covered, and the grid stays still.
  *
  * @param badge optional pill on the poster, e.g. « 3 nouveaux épisodes ».
  * @param progress resume progress in 0..1, shown as a bar at the bottom of the poster.
@@ -63,7 +64,6 @@ fun NpCard(
             modifier
                 .width(format.width)
                 .zIndex(if (focused) 1f else 0f)
-                .scaleFrom(animateFocusScale(focused))
                 .npClickable(interaction, Role.Button, onClick),
         verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceS),
     ) {
@@ -84,6 +84,7 @@ private fun PosterBox(
         modifier =
             Modifier
                 .size(format.width, format.height)
+                .scaleFrom(animateFocusScale(focused, NpDimens.CARD_FOCUS_SCALE), BottomCenter)
                 .npFocusRing(focused, NpDimens.MediumShape, colors.accent)
                 .clip(NpDimens.MediumShape)
                 .background(colors.surface2),
@@ -94,6 +95,8 @@ private fun PosterBox(
         decor.progress?.let { ProgressBar(it, Modifier.align(Alignment.BottomStart)) }
     }
 }
+
+private val BottomCenter = TransformOrigin(0.5f, 1f)
 
 /** Shape of a card: a 2:3 poster (films, series) or a 16:9 still (« Continuer à regarder »). */
 enum class NpCardFormat(val width: Dp, val height: Dp) {

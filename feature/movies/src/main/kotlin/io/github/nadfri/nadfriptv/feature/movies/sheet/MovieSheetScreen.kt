@@ -1,6 +1,5 @@
 package io.github.nadfri.nadfriptv.feature.movies.sheet
 
-import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -31,7 +29,6 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.NpCard
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpProgressBar
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpRemoteImage
-import io.github.nadfri.nadfriptv.core.designsystem.focus.NpScrollOnlyIfHidden
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpRatingFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
@@ -74,9 +71,7 @@ fun MovieSheetScreen(
     val playFocus = remember { FocusRequester() }
     Box(modifier.fillMaxSize()) {
         SheetBackdrop(state.backdropUrl)
-        CompositionLocalProvider(LocalBringIntoViewSpec provides NpScrollOnlyIfHidden) {
-            Page(state, actions, playFocus)
-        }
+        Page(state, actions, playFocus)
     }
     val ready = !state.loading && !state.missing
     LaunchedEffect(ready) { if (ready) playFocus.requestFocus() }
