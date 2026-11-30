@@ -144,11 +144,13 @@ private fun DayTabs(
             stringResource(R.string.guide_tomorrow),
             stringResource(R.string.guide_in_two_days),
         )
-    val day = dayIndex(state.now, state.window.start, TimeZone.getDefault()).coerceIn(0, GuideBounds.DAYS - 1)
+    // The middle of the window names the day: at 00:10 the window starts the day before.
+    val middle = state.window.start + state.window.span / 2
+    val day = dayIndex(state.now, middle, TimeZone.getDefault()).coerceIn(0, GuideBounds.DAYS - 1)
     Row(horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceL), verticalAlignment = Alignment.CenterVertically) {
         NpTabs(labels, selectedIndex = day, onSelect = onSelectDay)
         Text(
-            rememberNpDayFormat().format(Date(state.window.start)),
+            rememberNpDayFormat().format(Date(middle)),
             style = MaterialTheme.typography.bodyMedium,
             color = NpTheme.colors.textTertiary,
         )
