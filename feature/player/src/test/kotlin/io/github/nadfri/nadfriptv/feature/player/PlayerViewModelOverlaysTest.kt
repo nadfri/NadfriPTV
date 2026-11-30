@@ -95,7 +95,7 @@ class PlayerViewModelOverlaysTest {
         }
 
     @Test
-    fun `the external player reads the stream through the relay until it hands back`() =
+    fun `the external player reads the stream through the relay, still open after it hands back`() =
         runTest {
             fixture.installed = listOf(VLC)
             fixture.repository.setDefaultPlayer(VLC.packageName)
@@ -110,7 +110,8 @@ class PlayerViewModelOverlaysTest {
             viewModel.onEvent(PlayerEvent.ExternalReturned(ExternalResult.Reported(3_000_000, 7_443_000)))
             runCurrent()
 
-            assertThat(fixture.relay.relayed).isNull()
+            // VLC answers at once while it keeps playing in its own task: the relay stays.
+            assertThat(fixture.relay.relayed).isNotNull()
         }
 
     @Test

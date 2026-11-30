@@ -42,7 +42,7 @@ class PlayerViewModel
         private val session: PlaybackSession,
         private val repository: PlayerRepository,
         players: InstalledPlayers,
-        private val handoff: ExternalHandoff,
+        handoff: ExternalHandoff,
     ) : ViewModel() {
         private val engine = session.engine
         private val model = MutableStateFlow(PlayerModel())
@@ -196,7 +196,6 @@ class PlayerViewModel
 
         override fun onCleared() {
             timers.cancel()
-            handoff.close()
             engine.stop()
         }
 

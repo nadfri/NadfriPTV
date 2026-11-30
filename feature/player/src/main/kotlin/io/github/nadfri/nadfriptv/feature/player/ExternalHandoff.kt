@@ -11,7 +11,7 @@ import javax.inject.Inject
 /**
  * Hands a content to an external player at a position and takes it back (SPEC-UX § 6): exact
  * positions are saved, estimated ones are offered for adjustment first. The player reads the stream
- * through [relay], so it gets it the way NadfriPTV does.
+ * through [relay], so it gets it the way NadfriPTV does; the relay closes on its own once unused.
  */
 internal class ExternalHandoff
     @Inject
@@ -38,7 +38,6 @@ internal class ExternalHandoff
 
         /** Saves what can be saved; returns the window to adjust an estimate, or null to leave the player. */
         suspend fun returned(result: ExternalResult, session: PlaybackSession): PlayerOverlay.Resume? {
-            relay.close()
             val away = clock.now() - leftAt
             return when (val resume = ExternalReturn.resolve(result, startMs, away, durationMs.takeIf { it > 0 })) {
                 is ExternalResume.Exact -> {
@@ -59,7 +58,4 @@ internal class ExternalHandoff
                 ExternalResume.Unchanged -> null
             }
         }
-
-        /** The player screen is gone: stop serving the stream. */
-        fun close() = relay.close()
     }

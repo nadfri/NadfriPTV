@@ -1,9 +1,11 @@
 package io.github.nadfri.nadfriptv.core.player.external
 
 import io.github.nadfri.nadfriptv.core.common.AppDispatchers
+import io.github.nadfri.nadfriptv.core.common.Clock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -18,12 +20,18 @@ import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Hands a stream to an external player through this device: the player reads a local address and
  * NadfriPTV fetches the stream itself. Some providers refuse other players' connections (VLC is
  * cut off at once) while they serve NadfriPTV; the player also never sees the user's credentials.
+ *
+ * The relay outlives the player screen: VLC and others open in a task of their own, and Android
+ * answers « done » to NadfriPTV at once while they play. It stops when a new stream replaces it,
+ * or once no player has read it for [IDLE_MS].
  */
 interface StreamRelay {
     /** Starts relaying [url], replacing any previous one; returns the address to give the player. */
@@ -33,14 +41,20 @@ interface StreamRelay {
 }
 
 /** A tiny HTTP server on the loopback interface, one random path per stream, GET and HEAD only. */
+@Singleton
 internal class LocalStreamRelay
     @Inject
     constructor(
         private val client: dagger.Lazy<OkHttpClient>,
         private val dispatchers: AppDispatchers,
+        private val clock: Clock,
+        private val keepAlive: RelayKeepAlive,
     ) : StreamRelay {
         private var server: ServerSocket? = null
         private var scope: CoroutineScope? = null
+        private val readers = AtomicInteger(0)
+
+        @Volatile private var lastRead = 0L
 
         override suspend fun open(url: String): String {
             close()
@@ -51,10 +65,18 @@ internal class LocalStreamRelay
                 server = socket
                 scope = relayScope
             }
+            lastRead = clock.now()
+            keepAlive.start()
             relayScope.launch {
                 while (isActive) {
                     val player = runCatching { socket.accept() }.getOrNull() ?: break
                     launch { serve(player, routes) }
+                }
+            }
+            relayScope.launch {
+                while (isActive) {
+                    delay(CHECK_MS)
+                    closeIfIdle()
                 }
             }
             return "http://127.0.0.1:${socket.localPort}${routes.mainPath}"
@@ -70,14 +92,27 @@ internal class LocalStreamRelay
                 }
             relayScope?.cancel()
             runCatching { socket?.close() }
+            if (socket != null) keepAlive.stop()
+        }
+
+        /** Players reading right now. */
+        val reading: Int get() = readers.get()
+
+        /** Closes the relay when no player is reading and none has read for [IDLE_MS]. */
+        fun closeIfIdle() {
+            if (readers.get() == 0 && clock.now() - lastRead >= IDLE_MS) close()
         }
 
         /** Never logs: the target address carries the user name and password. */
         private fun serve(player: Socket, routes: RelayRoutes) {
+            readers.incrementAndGet()
             try {
                 player.use { serveOrThrow(it, routes) }
             } catch (_: IOException) {
                 // The player stopped reading (seek, back, closed): nothing to do.
+            } finally {
+                readers.decrementAndGet()
+                lastRead = clock.now()
             }
         }
 
@@ -121,9 +156,12 @@ internal class LocalStreamRelay
             flush()
         }
 
-        private companion object {
-            const val BACKLOG = 8
-            const val SOCKET_TIMEOUT_MS = 60_000
+        companion object {
+            /** Long enough to pause, look at the menu or restart; short enough not to linger. */
+            const val IDLE_MS = 3 * 60_000L
+            private const val CHECK_MS = 30_000L
+            private const val BACKLOG = 8
+            private const val SOCKET_TIMEOUT_MS = 60_000
         }
     }
 

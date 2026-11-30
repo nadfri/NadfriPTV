@@ -27,7 +27,26 @@ class StreamRelayTest {
                         .build(),
                 )
             }.build()
-    private val relay = LocalStreamRelay({ providerClient }, AppDispatchers(Dispatchers.IO, Dispatchers.Default))
+    private var now = 0L
+    private val keepAlive =
+        object : RelayKeepAlive {
+            var running = false
+
+            override fun start() {
+                running = true
+            }
+
+            override fun stop() {
+                running = false
+            }
+        }
+    private val relay =
+        LocalStreamRelay(
+            { providerClient },
+            AppDispatchers(Dispatchers.IO, Dispatchers.Default),
+            { now },
+            keepAlive,
+        )
     private val player = OkHttpClient.Builder().retryOnConnectionFailure(false).build()
 
     @Before
@@ -84,6 +103,25 @@ class StreamRelayTest {
         assertThat(local).endsWith("/42.mkv")
         assertThat(local).doesNotContain("user")
         assertThat(local).doesNotContain("pass")
+    }
+
+    @Test
+    fun `the app is kept alive while relaying, until no player has read for a while`() {
+        val local = runBlocking { relay.open(provider.url("/movie/user/pass/42.mp4").toString()) }
+        provider.enqueue(MockResponse.Builder().body("x").build())
+        assertThat(keepAlive.running).isTrue()
+
+        now += LocalStreamRelay.IDLE_MS - 1
+        get(local).use { it.body.string() }
+        while (relay.reading > 0) Thread.sleep(5)
+        now += LocalStreamRelay.IDLE_MS - 1
+        relay.closeIfIdle()
+        assertThat(keepAlive.running).isTrue()
+
+        now += 1
+        relay.closeIfIdle()
+        assertThat(keepAlive.running).isFalse()
+        assertThat(runCatching { get(local).close() }.isFailure).isTrue()
     }
 
     @Test
