@@ -33,4 +33,6 @@ data class Episode(
     val durationSeconds: Int?,
     val plot: String?,
     val stream: StreamLocator,
+    /** A still of the episode, when the provider has one. */
+    val imageUrl: String? = null,
 )

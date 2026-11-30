@@ -52,6 +52,7 @@ data class RemoteEpisode(
     val plot: String?,
     val streamUrl: String?,
     val containerExtension: String?,
+    val imageUrl: String? = null,
 )
 
 /** What `get_series_info` gives: the detail sheet, when the panel has one, and every episode. */

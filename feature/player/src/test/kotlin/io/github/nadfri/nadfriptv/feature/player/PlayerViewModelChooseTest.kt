@@ -37,7 +37,9 @@ class PlayerViewModelChooseTest {
     fun `the chooser opens first, even with a default player, and nothing plays`() =
         runTest {
             val viewModel = open()
-            assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.Chooser(listOf(VLC), VLC.packageName))
+            assertThat(
+                viewModel.uiState.value.overlay,
+            ).isEqualTo(PlayerOverlay.Chooser(listOf(VLC), VLC.packageName, 2_832_000))
             assertThat(viewModel.uiState.value.externalLaunch).isNull()
             assertThat(engine.opened).isEmpty()
         }

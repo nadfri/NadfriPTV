@@ -213,6 +213,8 @@ class XtreamClientTest {
             assertThat(episodes.map { it.season to it.number }).containsExactly(1 to 1, 1 to 2, 2 to 1).inOrder()
             assertThat(episodes[0].durationSeconds).isEqualTo(2_700)
             assertThat(episodes[0].plot).isEqualTo("Debut.")
+            assertThat(episodes[0].imageUrl).isEqualTo("http://img.example.test/e1.jpg")
+            assertThat(episodes[1].imageUrl).isNull()
             assertThat(episodes[1].durationSeconds).isNull()
             assertThat(fromArrays.episodes.map { it.remoteId to it.season })
                 .containsExactly("50001" to 1, "50002" to 2)

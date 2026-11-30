@@ -78,7 +78,7 @@ private fun Overlays(state: PlayerUiState, onEvent: (PlayerEvent) -> Unit, langu
         }
         is PlayerOverlay.Settings -> PlayerSettingsPanel(state, overlay.section, onEvent, languageTag)
         is PlayerOverlay.Resume -> ResumeWindow(state.title, overlay, onEvent)
-        is PlayerOverlay.Chooser -> PlayerChooser(overlay, state.title, state.positionMs, onEvent)
+        is PlayerOverlay.Chooser -> PlayerChooser(overlay, state.title, onEvent)
         PlayerOverlay.Away -> AwayMessage()
     }
 }

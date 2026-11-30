@@ -17,8 +17,16 @@ class ExternalPlayersTest {
     private val url = "http://example.test/movie/u/p/1.mkv"
 
     @Test
+    fun `VLC is opened on its player screen first, which hands the position back`() {
+        val (byActivity, byPackage) = ExternalPlayers.intents(vlc, url, "Film", 0)
+        assertThat(byActivity.component?.className).isEqualTo("org.videolan.vlc.gui.video.VideoPlayerActivity")
+        assertThat(byPackage.component).isNull()
+        assertThat(byPackage.`package`).isEqualTo("org.videolan.vlc")
+    }
+
+    @Test
     fun `VLC starts at the position, as a long in milliseconds`() {
-        val intent = ExternalPlayers.intents(vlc, url, "Ligne de fuite", 2_832_000).single()
+        val intent = ExternalPlayers.intents(vlc, url, "Ligne de fuite", 2_832_000).first()
         assertThat(intent.action).isEqualTo(Intent.ACTION_VIEW)
         assertThat(intent.`package`).isEqualTo("org.videolan.vlc")
         assertThat(intent.dataString).isEqualTo(url)
@@ -29,7 +37,7 @@ class ExternalPlayersTest {
 
     @Test
     fun `VLC from the beginning says so`() {
-        val intent = ExternalPlayers.intents(vlc, url, "Film", 0).single()
+        val intent = ExternalPlayers.intents(vlc, url, "Film", 0).first()
         assertThat(intent.getBooleanExtra("from_start", false)).isTrue()
     }
 

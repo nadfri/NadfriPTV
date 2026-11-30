@@ -10,6 +10,7 @@ import io.github.nadfri.nadfriptv.core.domain.episodes.nextEpisode
 import io.github.nadfri.nadfriptv.core.domain.episodes.previousEpisode
 import io.github.nadfri.nadfriptv.core.domain.playback.SpeedScope
 import io.github.nadfri.nadfriptv.core.domain.quality.groupQualityVariants
+import io.github.nadfri.nadfriptv.core.domain.title.ProviderTitle
 import io.github.nadfri.nadfriptv.core.model.Channel
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.Episode
@@ -40,7 +41,7 @@ internal class PlayableLoader
                 playlistId = movie.playlistId,
                 type = ContentType.MOVIE,
                 contentId = movie.id,
-                title = movie.name,
+                title = ProviderTitle.parse(movie.name).title,
                 episode = null,
                 stream = movie.stream,
                 durationHintMs = 0,
@@ -65,7 +66,7 @@ internal class PlayableLoader
                 playlistId = series.playlistId,
                 type = ContentType.SERIES,
                 contentId = episode.id,
-                title = series.name,
+                title = ProviderTitle.parse(series.name).title,
                 episode = episode.label(),
                 stream = episode.stream,
                 durationHintMs = (episode.durationSeconds ?: 0) * MS_PER_SECOND,
@@ -128,7 +129,7 @@ internal class PlayableLoader
 
         private fun Episode.key() = EpisodeKey(season, number)
 
-        private fun Episode.label() = EpisodeLabel(season, number, title)
+        private fun Episode.label() = EpisodeLabel(season, number, ProviderTitle.episode(title))
 
         private companion object {
             const val MS_PER_SECOND = 1_000L

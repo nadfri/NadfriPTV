@@ -90,4 +90,5 @@ internal fun EpisodeRow.toEntity(id: Long) =
         streamUrl = episode.streamUrl,
         containerExtension = episode.containerExtension,
         contentHash = hashCode(),
+        imageUrl = episode.imageUrl,
     )

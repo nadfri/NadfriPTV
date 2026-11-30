@@ -52,6 +52,14 @@ class PlayerViewModelTest {
         }
 
     @Test
+    fun `the title leaves out the provider's tags`() =
+        runTest {
+            fixture.titles.movies.value = listOf(TestTitles.movie(1, "FR ★ Ligne de fuite - 2025 [4K]"))
+            val viewModel = open(PlayRequest.Movie(1, PlayStart.BEGINNING))
+            assertThat(viewModel.uiState.value.title).isEqualTo("Ligne de fuite")
+        }
+
+    @Test
     fun `Reprendre starts where the user stopped`() =
         runTest {
             stopped(1, 2_832_000)

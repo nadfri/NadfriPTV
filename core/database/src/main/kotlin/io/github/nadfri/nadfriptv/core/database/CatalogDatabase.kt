@@ -36,13 +36,15 @@ import io.github.nadfri.nadfriptv.core.database.entity.SeriesFtsEntity
         ChannelFtsEntity::class, MovieFtsEntity::class, SeriesFtsEntity::class, EpgProgramEntity::class,
         FavoriteEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
     autoMigrations = [
         // 2: TV guide table, sort indexes for the home rows (newest series, top rated).
         AutoMigration(from = 1, to = 2),
         // 3: favourites, A → Z sort key and one index per sort of the category grids.
         AutoMigration(from = 2, to = 3, spec = FillSortNames::class),
+        // 4: a still per episode.
+        AutoMigration(from = 3, to = 4),
     ],
 )
 abstract class CatalogDatabase : RoomDatabase() {
