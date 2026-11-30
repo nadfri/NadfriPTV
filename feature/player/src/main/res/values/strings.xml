@@ -61,13 +61,15 @@
     <string name="player_estimated_save">Enregistrer %1$s</string>
 
     <string name="player_chooser_title">Lire avec…</string>
-    <string name="player_chooser_builtin">Lecteur NadfriPTV (intégré)</string>
-    <string name="player_chooser_builtin_hint">Reprise, vitesse, qualité, sous-titres, pistes audio</string>
-    <string name="player_chooser_exact">Démarre à %1$s · reprise exacte au retour</string>
-    <string name="player_chooser_estimated">Démarre à %1$s · reprise estimée au retour</string>
+    <string name="player_chooser_builtin">Lecteur NadfriPTV</string>
+    <string name="player_chooser_builtin_badge" translatable="false">N</string>
+    <string name="player_chooser_resume_at">%1$s · reprise à %2$s</string>
+    <string name="player_chooser_from_start">%1$s · depuis le début</string>
+    <string name="player_chooser_builtin_hint">Vitesse, qualité, pistes audio, sous-titres</string>
+    <string name="player_chooser_exact">Reprise exacte au retour</string>
+    <string name="player_chooser_estimated">Reprise estimée au retour, à ajuster</string>
     <string name="player_chooser_default">Par défaut</string>
     <string name="player_chooser_always">Toujours utiliser ce lecteur</string>
-    <string name="player_chooser_note">Quel que soit le lecteur, NadfriPTV l\'ouvre là où la lecture s\'était arrêtée et récupère la position à votre retour. VLC et MX Player la transmettent exactement ; pour les autres, elle est estimée et vous pouvez l\'ajuster.</string>
     <string name="player_chooser_none">Aucun autre lecteur vidéo n\'est installé.</string>
     <string name="player_away">Lecture dans un autre lecteur…</string>
 

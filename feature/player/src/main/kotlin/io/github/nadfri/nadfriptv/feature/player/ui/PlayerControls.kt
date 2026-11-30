@@ -192,5 +192,5 @@ private fun SettingButtons(state: PlayerUiState, onEvent: (PlayerEvent) -> Unit,
     NpIconButton(NpIcons.Aspect, stringResource(R.string.player_aspect), {
         onEvent(PlayerEvent.OpenSettings(SettingsSection.ASPECT))
     })
-    NpIconButton(NpIcons.OpenWith, stringResource(R.string.player_open_with), { onEvent(PlayerEvent.OpenChooser) })
+    NpIconButton(NpIcons.Screen, stringResource(R.string.player_open_with), { onEvent(PlayerEvent.OpenChooser) })
 }

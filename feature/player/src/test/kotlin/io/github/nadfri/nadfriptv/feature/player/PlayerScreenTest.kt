@@ -169,4 +169,18 @@ class PlayerScreenTest {
         press(Key.DirectionCenter)
         assertThat(events).containsExactly(PlayerEvent.OpenChooser)
     }
+
+    @Test
+    fun `the chooser says once where it starts, and how each player hands the position back`() {
+        val players = listOf(PlayerTestFixture.VLC, PlayerTestFixture.OTHER)
+        show(episode.copy(overlay = PlayerOverlay.Chooser(players, defaultPackage = null, startMs = 600_000)))
+        compose.onNodeWithText("Les Veilleurs du Nord · reprise à 10:00").assertIsDisplayed()
+        compose.onNodeWithText("Lecteur NadfriPTV").assertIsFocused()
+        compose.onNodeWithText("Reprise exacte au retour").assertIsDisplayed()
+        compose.onNodeWithText("Reprise estimée au retour, à ajuster").assertIsDisplayed()
+
+        press(Key.DirectionDown)
+        press(Key.DirectionCenter)
+        assertThat(events).containsExactly(PlayerEvent.ChoosePlayer(PlayerTestFixture.VLC, always = false))
+    }
 }

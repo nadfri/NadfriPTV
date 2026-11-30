@@ -22,7 +22,7 @@ internal class PackageManagerPlayers
             return pm
                 .queryIntentActivities(probe, 0)
                 .map { it.activityInfo }
-                .filter { it.packageName != context.packageName }
+                .filter { it.packageName != context.packageName && ExternalPlayers.isPlayer(it.packageName) }
                 .distinctBy { it.packageName }
                 .map { ExternalPlayerApp(it.packageName, it.loadLabel(pm).toString()) }
                 .sortedWith(compareBy({ it.kind.ordinal }, { it.label.lowercase() }))

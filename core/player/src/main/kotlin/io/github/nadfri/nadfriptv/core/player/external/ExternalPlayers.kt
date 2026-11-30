@@ -34,6 +34,14 @@ object ExternalPlayers {
     private const val VIDEO_MIME = "video/*"
     private const val MX_END_BY_COMPLETION = "playback_completion"
 
+    /**
+     * Android TV answers any intent nobody handles with an empty stub (« None » in the list):
+     * it is not a player.
+     */
+    private val NotPlayers = setOf("com.android.tv.frameworkpackagestubs")
+
+    fun isPlayer(packageName: String): Boolean = packageName !in NotPlayers
+
     fun kindOf(packageName: String): ExternalPlayerKind =
         when (packageName) {
             VLC -> ExternalPlayerKind.VLC
