@@ -45,5 +45,8 @@ object DatabaseModule {
     fun playbackPositionDao(database: CatalogDatabase) = database.playbackPositionDao()
 
     @Provides
+    fun favoriteDao(database: CatalogDatabase) = database.favoriteDao()
+
+    @Provides
     fun epgDao(database: CatalogDatabase) = database.epgDao()
 }

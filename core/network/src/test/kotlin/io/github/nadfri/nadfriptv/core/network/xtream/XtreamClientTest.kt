@@ -201,19 +201,24 @@ class XtreamClientTest {
         }
 
     @Test
-    fun `reads episodes grouped by season in both panel formats`() =
+    fun `reads the sheet and the episodes grouped by season in both panel formats`() =
         runTest {
             answerFile("xtream/series_info.json")
             answerFile("xtream/series_info_array.json")
 
-            val episodes = client().seriesEpisodes(connection, "3001")
-            val fromArrays = client().seriesEpisodes(connection, "3002")
+            val info = client().seriesInfo(connection, "3001")
+            val episodes = info.episodes
+            val fromArrays = client().seriesInfo(connection, "3002")
 
             assertThat(episodes.map { it.season to it.number }).containsExactly(1 to 1, 1 to 2, 2 to 1).inOrder()
             assertThat(episodes[0].durationSeconds).isEqualTo(2_700)
             assertThat(episodes[0].plot).isEqualTo("Debut.")
             assertThat(episodes[1].durationSeconds).isNull()
-            assertThat(fromArrays.map { it.remoteId to it.season }).containsExactly("50001" to 1, "50002" to 2)
+            assertThat(fromArrays.episodes.map { it.remoteId to it.season })
+                .containsExactly("50001" to 1, "50002" to 2)
+            assertThat(info.details?.plot).isEqualTo("Un phare sur une ile.")
+            assertThat(info.details?.backdropUrl).isEqualTo("http://img.example.test/b.jpg")
+            assertThat(fromArrays.details).isNull()
         }
 
     @Test

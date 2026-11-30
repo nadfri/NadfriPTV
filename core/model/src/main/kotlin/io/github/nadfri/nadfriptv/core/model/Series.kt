@@ -13,6 +13,15 @@ data class Series(
     val lastModifiedAt: Long?,
 )
 
+/** Detail sheet of a series, loaded with its episodes when the user opens it (never during a sync). */
+data class SeriesDetails(
+    val plot: String?,
+    val genre: String?,
+    val director: String?,
+    val cast: String?,
+    val backdropUrl: String?,
+)
+
 data class Season(val number: Int, val episodeCount: Int)
 
 data class Episode(

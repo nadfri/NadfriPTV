@@ -1,0 +1,132 @@
+package io.github.nadfri.nadfriptv.core.database
+
+import androidx.paging.PagingConfig
+import androidx.paging.PagingSource
+import androidx.paging.testing.TestPager
+import androidx.test.core.app.ApplicationProvider
+import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.database.entity.FavoriteEntity
+import io.github.nadfri.nadfriptv.core.database.entity.MovieEntity
+import io.github.nadfri.nadfriptv.core.database.entity.PlaylistEntity
+import io.github.nadfri.nadfriptv.core.model.ContentType
+import io.github.nadfri.nadfriptv.core.model.PlaylistKind
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+/** The category grids of Films and Séries, and « Ma liste ». */
+@RunWith(RobolectricTestRunner::class)
+class VodQueriesTest {
+    private lateinit var database: CatalogDatabase
+    private var playlistId = 0L
+
+    @Before
+    fun setUp() =
+        runTest {
+            database = CatalogDatabase.create(ApplicationProvider.getApplicationContext(), name = null)
+            playlistId =
+                database.playlistDao().insert(
+                    PlaylistEntity(name = "Maison", kind = PlaylistKind.XTREAM, createdAt = 1),
+                )
+            database.movieDao().insertAll(
+                listOf(
+                    movie("1", "Zénith", category = "a", rating = 6f, addedAt = 30),
+                    movie("2", "Étoile", category = "a", rating = null, addedAt = 10),
+                    movie("3", "avant", category = "b", rating = 8f, addedAt = null),
+                    movie("4", "Autre catégorie", category = "c", rating = 9f, addedAt = 50),
+                ),
+            )
+        }
+
+    @After
+    fun tearDown() = database.close()
+
+    private fun movie(remoteId: String, name: String, category: String, rating: Float?, addedAt: Long?) =
+        MovieEntity(
+            playlistId = playlistId,
+            remoteId = remoteId,
+            name = name,
+            categoryRemoteId = category,
+            posterUrl = null,
+            rating = rating,
+            year = null,
+            addedAt = addedAt,
+            streamUrl = null,
+            containerExtension = null,
+            contentHash = 0,
+            sortName = name.lowercase().replace("é", "e"),
+        )
+
+    private suspend fun names(source: PagingSource<Int, MovieEntity>): List<String> {
+        val page = TestPager(PagingConfig(pageSize = 10), source).refresh() as PagingSource.LoadResult.Page
+        return page.data.map { it.name }
+    }
+
+    @Test
+    fun `newest first, merged categories together, undated last`() =
+        runTest {
+            val names = names(database.movieDao().pageNewest(playlistId, listOf("a", "b")))
+
+            assertThat(names).containsExactly("Zénith", "Étoile", "avant").inOrder()
+        }
+
+    @Test
+    fun `best rated first, unrated last`() =
+        runTest {
+            val names = names(database.movieDao().pageTopRated(playlistId, listOf("a", "b")))
+
+            assertThat(names).containsExactly("avant", "Zénith", "Étoile").inOrder()
+        }
+
+    @Test
+    fun `a to z ignores accents and case`() =
+        runTest {
+            val names = names(database.movieDao().pageAlphabetical(playlistId, listOf("a", "b")))
+
+            assertThat(names).containsExactly("avant", "Étoile", "Zénith").inOrder()
+        }
+
+    @Test
+    fun `the count covers every merged category`() =
+        runTest {
+            assertThat(database.movieDao().observeCount(playlistId, listOf("a", "b")).first()).isEqualTo(3)
+        }
+
+    @Test
+    fun `favourites list the latest addition first and can be removed`() =
+        runTest {
+            val ids = database.movieDao().syncKeys(playlistId).associate { it.remoteId to it.id }
+            val dao = database.favoriteDao()
+            dao.add(FavoriteEntity(ContentType.MOVIE, ids.getValue("1"), playlistId, addedAt = 1))
+            dao.add(FavoriteEntity(ContentType.MOVIE, ids.getValue("3"), playlistId, addedAt = 2))
+
+            assertThat(
+                dao.observeMovies(playlistId).first().map { it.name },
+            ).containsExactly("avant", "Zénith").inOrder()
+            assertThat(dao.observeIsFavorite(ContentType.MOVIE, ids.getValue("1")).first()).isTrue()
+
+            dao.remove(ContentType.MOVIE, ids.getValue("1"))
+
+            assertThat(dao.observeIsFavorite(ContentType.MOVIE, ids.getValue("1")).first()).isFalse()
+        }
+
+    @Test
+    fun `a favourite whose movie left the catalogue disappears from the list`() =
+        runTest {
+            val id =
+                database
+                    .movieDao()
+                    .syncKeys(playlistId)
+                    .first { it.remoteId == "1" }
+                    .id
+            database.favoriteDao().add(FavoriteEntity(ContentType.MOVIE, id, playlistId, addedAt = 1))
+
+            database.movieDao().deleteByIds(listOf(id))
+
+            assertThat(database.favoriteDao().observeMovies(playlistId).first()).isEmpty()
+        }
+}

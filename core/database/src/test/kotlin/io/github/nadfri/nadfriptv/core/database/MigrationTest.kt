@@ -37,6 +37,29 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun `version 2 to 3 fills the a to z key and adds favourites`() {
+        helper.createDatabase(NAME, 2).use { db ->
+            db.execSQL("INSERT INTO playlists (id, name, kind, createdAt) VALUES (1, 'Maison', 'XTREAM', 1)")
+            db.execSQL(
+                "INSERT INTO movies (playlistId, remoteId, name, contentHash) VALUES (1, 'm1', 'Étoile Noire', 0)",
+            )
+            db.execSQL("INSERT INTO series (playlistId, remoteId, name, contentHash) VALUES (1, 's1', 'L''Île', 0)")
+        }
+
+        helper.runMigrationsAndValidate(NAME, 3, true).use { db ->
+            db.query("SELECT sortName FROM movies").use { cursor ->
+                cursor.moveToFirst()
+                assertThat(cursor.getString(0)).isEqualTo("etoile noire")
+            }
+            db.query("SELECT sortName FROM series").use { cursor ->
+                cursor.moveToFirst()
+                assertThat(cursor.getString(0)).isEqualTo("l ile")
+            }
+            db.execSQL("INSERT INTO favorites (contentType, contentId, playlistId, addedAt) VALUES ('MOVIE', 1, 1, 5)")
+        }
+    }
+
     private companion object {
         const val NAME = "migration-test.db"
     }

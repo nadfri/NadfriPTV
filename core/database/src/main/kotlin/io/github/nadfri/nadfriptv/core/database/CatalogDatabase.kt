@@ -10,6 +10,7 @@ import io.github.nadfri.nadfriptv.core.database.dao.CategoryDao
 import io.github.nadfri.nadfriptv.core.database.dao.ChannelDao
 import io.github.nadfri.nadfriptv.core.database.dao.EpgDao
 import io.github.nadfri.nadfriptv.core.database.dao.EpisodeDao
+import io.github.nadfri.nadfriptv.core.database.dao.FavoriteDao
 import io.github.nadfri.nadfriptv.core.database.dao.MovieDao
 import io.github.nadfri.nadfriptv.core.database.dao.PlaybackPositionDao
 import io.github.nadfri.nadfriptv.core.database.dao.PlaylistDao
@@ -19,6 +20,7 @@ import io.github.nadfri.nadfriptv.core.database.entity.ChannelEntity
 import io.github.nadfri.nadfriptv.core.database.entity.ChannelFtsEntity
 import io.github.nadfri.nadfriptv.core.database.entity.EpgProgramEntity
 import io.github.nadfri.nadfriptv.core.database.entity.EpisodeEntity
+import io.github.nadfri.nadfriptv.core.database.entity.FavoriteEntity
 import io.github.nadfri.nadfriptv.core.database.entity.MovieEntity
 import io.github.nadfri.nadfriptv.core.database.entity.MovieFtsEntity
 import io.github.nadfri.nadfriptv.core.database.entity.PlaybackPositionEntity
@@ -32,11 +34,16 @@ import io.github.nadfri.nadfriptv.core.database.entity.SeriesFtsEntity
         PlaylistEntity::class, CategoryEntity::class, ChannelEntity::class, MovieEntity::class,
         SeriesEntity::class, EpisodeEntity::class, PlaybackPositionEntity::class,
         ChannelFtsEntity::class, MovieFtsEntity::class, SeriesFtsEntity::class, EpgProgramEntity::class,
+        FavoriteEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
-    // 2: TV guide table, sort indexes for the home rows (newest series, top rated).
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    autoMigrations = [
+        // 2: TV guide table, sort indexes for the home rows (newest series, top rated).
+        AutoMigration(from = 1, to = 2),
+        // 3: favourites, A → Z sort key and one index per sort of the category grids.
+        AutoMigration(from = 2, to = 3, spec = FillSortNames::class),
+    ],
 )
 abstract class CatalogDatabase : RoomDatabase() {
     abstract fun playlistDao(): PlaylistDao
@@ -54,6 +61,8 @@ abstract class CatalogDatabase : RoomDatabase() {
     abstract fun playbackPositionDao(): PlaybackPositionDao
 
     abstract fun epgDao(): EpgDao
+
+    abstract fun favoriteDao(): FavoriteDao
 
     companion object {
         const val FILE_NAME = "catalog.db"

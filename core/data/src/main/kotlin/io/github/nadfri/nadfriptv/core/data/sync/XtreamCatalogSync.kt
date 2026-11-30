@@ -52,16 +52,20 @@ internal class XtreamCatalogSync
             return SyncReport(channels, movies, series, durationMs = elapsedMs(startedAt))
         }
 
-        /** Episodes of one series, compared with those already known (new-episode badges rely on it). */
+        /**
+         * Episodes of one series, compared with those already known (new-episode badges rely on it), and
+         * its detail sheet, which is not stored: it is read again each time the series is opened.
+         */
         suspend fun syncEpisodes(
             seriesId: Long,
             seriesRemoteId: String,
             connection: PlaylistConnection.Xtream,
-        ): SyncCounts {
+        ): EpisodesSync {
+            val info = client.seriesInfo(connection, seriesRemoteId)
             val table = tables.episodesOfSeries(seriesId)
             table.start()
-            table.write(client.seriesEpisodes(connection, seriesRemoteId).map { EpisodeRow(seriesId, it) })
-            return table.finish()
+            table.write(info.episodes.map { EpisodeRow(seriesId, it) })
+            return EpisodesSync(table.finish(), info.details)
         }
 
         private suspend fun <R : Any> syncType(

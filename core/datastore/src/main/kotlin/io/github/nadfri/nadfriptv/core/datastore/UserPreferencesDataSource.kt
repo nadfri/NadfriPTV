@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.nadfri.nadfriptv.core.model.Quality
 import io.github.nadfri.nadfriptv.core.model.UpdateFrequency
 import io.github.nadfri.nadfriptv.core.model.UserPreferences
+import io.github.nadfri.nadfriptv.core.model.VodSort
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -35,6 +36,8 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
             highContrast = this[Keys.highContrast] ?: defaults.highContrast,
             reducedMotion = this[Keys.reducedMotion] ?: defaults.reducedMotion,
             activePlaylistId = this[Keys.activePlaylistId],
+            movieSort = enumOrNull<VodSort>(this[Keys.movieSort]) ?: defaults.movieSort,
+            seriesSort = enumOrNull<VodSort>(this[Keys.seriesSort]) ?: defaults.seriesSort,
         )
     }
 
@@ -50,6 +53,8 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         this[Keys.highContrast] = value.highContrast
         this[Keys.reducedMotion] = value.reducedMotion
         set(Keys.activePlaylistId, value.activePlaylistId)
+        this[Keys.movieSort] = value.movieSort.name
+        this[Keys.seriesSort] = value.seriesSort.name
     }
 
     /** Writes [value], or removes the key when it is null. */
@@ -72,5 +77,7 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         val highContrast = booleanPreferencesKey("high_contrast")
         val reducedMotion = booleanPreferencesKey("reduced_motion")
         val activePlaylistId = longPreferencesKey("active_playlist_id")
+        val movieSort = stringPreferencesKey("movie_sort")
+        val seriesSort = stringPreferencesKey("series_sort")
     }
 }

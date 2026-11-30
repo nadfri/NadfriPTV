@@ -5,6 +5,7 @@ plugins {
 
 dependencies {
     api(projects.core.model)
+    api(libs.paging.common)
     implementation(projects.core.common)
     implementation(projects.core.network)
     implementation(projects.core.database)
@@ -22,4 +23,5 @@ dependencies {
     testImplementation(libs.room.runtime)
     testImplementation(libs.androidx.work.testing)
     testImplementation(libs.turbine)
+    testImplementation(libs.paging.testing)
 }

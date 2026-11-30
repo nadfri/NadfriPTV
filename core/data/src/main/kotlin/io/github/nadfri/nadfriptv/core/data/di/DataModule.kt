@@ -13,10 +13,16 @@ import io.github.nadfri.nadfriptv.core.common.AppDispatchers
 import io.github.nadfri.nadfriptv.core.common.Clock
 import io.github.nadfri.nadfriptv.core.data.repository.BrowseRepository
 import io.github.nadfri.nadfriptv.core.data.repository.CheckedPlaylistConnector
+import io.github.nadfri.nadfriptv.core.data.repository.FavoritesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.PlaylistConnector
 import io.github.nadfri.nadfriptv.core.data.repository.PlaylistRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomBrowseRepository
+import io.github.nadfri.nadfriptv.core.data.repository.RoomFavoritesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomPlaylistRepository
+import io.github.nadfri.nadfriptv.core.data.repository.RoomTitleRepository
+import io.github.nadfri.nadfriptv.core.data.repository.RoomVodRepository
+import io.github.nadfri.nadfriptv.core.data.repository.TitleRepository
+import io.github.nadfri.nadfriptv.core.data.repository.VodRepository
 import io.github.nadfri.nadfriptv.core.data.sync.PlaylistFileOpener
 import io.github.nadfri.nadfriptv.core.data.work.CatalogSyncController
 import io.github.nadfri.nadfriptv.core.data.work.CatalogSyncScheduler
@@ -78,4 +84,13 @@ internal interface DataBindings {
 
     @Binds
     fun browse(impl: RoomBrowseRepository): BrowseRepository
+
+    @Binds
+    fun vod(impl: RoomVodRepository): VodRepository
+
+    @Binds
+    fun titles(impl: RoomTitleRepository): TitleRepository
+
+    @Binds
+    fun favorites(impl: RoomFavoritesRepository): FavoritesRepository
 }

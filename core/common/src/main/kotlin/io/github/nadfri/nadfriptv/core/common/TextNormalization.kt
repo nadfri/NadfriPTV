@@ -16,3 +16,6 @@ fun String.normalizedForMatching(): String =
         .lowercase()
         .replace(nonWord, " ")
         .trim()
+
+/** Key of the A → Z sort: « Étoile » sits with the E, « l'Inconnue » with the L, whatever the case. */
+fun String.sortName(): String = normalizedForMatching()
