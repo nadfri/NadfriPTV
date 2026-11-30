@@ -6,7 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.nadfri.nadfriptv.core.common.Clock
 import io.github.nadfri.nadfriptv.core.common.ticks
 import io.github.nadfri.nadfriptv.core.data.repository.BrowseRepository
-import io.github.nadfri.nadfriptv.core.domain.browse.LiveBrowsing
+import io.github.nadfri.nadfriptv.core.domain.browse.LiveSelection
 import io.github.nadfri.nadfriptv.core.model.EpgProgram
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -38,32 +38,17 @@ class LiveViewModel
         private val focusedKey = MutableStateFlow<String?>(null)
         private val minutes = clock.ticks(MINUTE_MS).shareIn(viewModelScope, SharingStarted.WhileSubscribed(), 1)
 
-        private val catalog: Flow<LiveCatalog> =
+        private val catalog: Flow<LiveSelection> =
             browse.session
                 .flatMapLatest { session ->
-                    if (session == null) return@flatMapLatest flowOf(LiveCatalog(loading = false))
+                    if (session == null) return@flatMapLatest flowOf(LiveSelection.Empty)
                     val id = session.playlist.id
-                    val categories =
-                        combine(browse.liveCategories(id), browse.liveCategorySettings(id), LiveBrowsing::categories)
-                    combine(categories, selectedKey) { all, key ->
-                        all to
-                            (all.firstOrNull { it.key == key } ?: all.firstOrNull())
-                    }.distinctUntilChanged()
-                        .flatMapLatest { (all, selected) ->
-                            if (selected ==
-                                null
-                            ) {
-                                return@flatMapLatest flowOf(LiveCatalog(all, null, emptyList(), false))
-                            }
-                            browse.channels(id, selected.remoteIds).map { channels ->
-                                LiveCatalog(
-                                    all,
-                                    selected,
-                                    LiveBrowsing.channels(channels, session.preferences.preferredQuality),
-                                    false,
-                                )
-                            }
-                        }
+                    LiveSelection.of(
+                        browse.liveCategories(id),
+                        browse.liveCategorySettings(id),
+                        selectedKey,
+                        session.preferences.preferredQuality,
+                    ) { remoteIds -> browse.channels(id, remoteIds) }
                 }.shareIn(viewModelScope, SharingStarted.WhileSubscribed(), 1)
 
         /** Programmes of the listed channels over the next hours; read again when the hour changes. */
@@ -73,7 +58,7 @@ class LiveViewModel
                 catalog,
                 minutes.map { it - it % HOUR_MS }.distinctUntilChanged(),
             ) { session, catalog, hour ->
-                Triple(session?.playlist?.id, catalog.choices.mapNotNull { it.channel.epgChannelId }, hour)
+                Triple(session?.playlist?.id, catalog.channels.mapNotNull { it.channel.epgChannelId }, hour)
             }.distinctUntilChanged()
                 .flatMapLatest { (playlistId, ids, hour) ->
                     if (playlistId == null ||

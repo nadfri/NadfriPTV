@@ -2,7 +2,7 @@ package io.github.nadfri.nadfriptv.feature.live
 
 import androidx.compose.runtime.Immutable
 import io.github.nadfri.nadfriptv.core.domain.browse.ChannelChoice
-import io.github.nadfri.nadfriptv.core.domain.browse.MergedCategory
+import io.github.nadfri.nadfriptv.core.domain.browse.LiveSelection
 import io.github.nadfri.nadfriptv.core.domain.guide.NowNext
 import io.github.nadfri.nadfriptv.core.model.EpgProgram
 import io.github.nadfri.nadfriptv.core.model.Quality
@@ -40,22 +40,14 @@ data class LiveUiState(
     val selectedName: String? get() = categories.firstOrNull { it.key == selectedCategory }?.name
 }
 
-/** The catalogue side of the screen, before the guide is added. */
-internal data class LiveCatalog(
-    val categories: List<MergedCategory> = emptyList(),
-    val selected: MergedCategory? = null,
-    val choices: List<ChannelChoice> = emptyList(),
-    val loading: Boolean = true,
-)
-
 internal fun liveUiStateOf(
-    catalog: LiveCatalog,
+    catalog: LiveSelection,
     programs: List<EpgProgram>,
     focusedKey: String?,
     now: Long,
 ): LiveUiState {
     val guide = NowNext.byChannel(programs, now)
-    val channels = catalog.choices.map { it.toLiveChannel(guide[it.channel.epgChannelId] ?: NowNext.None, now) }
+    val channels = catalog.channels.map { it.toLiveChannel(guide[it.channel.epgChannelId] ?: NowNext.None, now) }
     return LiveUiState(
         loading = catalog.loading,
         categories = catalog.categories.map { LiveCategory(it.key, it.name) },
