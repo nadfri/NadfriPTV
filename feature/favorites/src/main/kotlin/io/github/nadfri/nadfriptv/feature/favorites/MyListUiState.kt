@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import io.github.nadfri.nadfriptv.core.data.repository.Favorites
 import io.github.nadfri.nadfriptv.core.domain.history.MyListHistory
 import io.github.nadfri.nadfriptv.core.domain.playback.ResumeRules
+import io.github.nadfri.nadfriptv.core.domain.title.ProviderTitle
 import io.github.nadfri.nadfriptv.core.model.HistoryEntry
 
 /** The filter tabs of Favoris, in their order on screen. */
@@ -63,14 +64,14 @@ internal fun myListOf(
             if (wanted(MyListFilter.SERIES)) {
                 favorites.series.forEach {
                     add(
-                        FavoriteItem(MyListTarget.Series(it.id), it.name, it.posterUrl, it.rating),
+                        FavoriteItem(MyListTarget.Series(it.id), ProviderTitle.card(it.name), it.posterUrl, it.rating),
                     )
                 }
             }
             if (wanted(MyListFilter.MOVIES)) {
                 favorites.movies.forEach {
                     add(
-                        FavoriteItem(MyListTarget.Movie(it.id), it.name, it.posterUrl, it.rating),
+                        FavoriteItem(MyListTarget.Movie(it.id), ProviderTitle.card(it.name), it.posterUrl, it.rating),
                     )
                 }
             }
@@ -96,11 +97,11 @@ private fun HistoryEntry.toItem(): HistoryItem {
     val watched = ResumeRules.isWatched(position)
     return when (this) {
         is HistoryEntry.MovieEntry ->
-            HistoryItem(MyListTarget.Movie(movie.id), movie.name, null, movie.posterUrl, progress, resumeAt, watched)
+            HistoryItem(MyListTarget.Movie(movie.id), ProviderTitle.card(movie.name), null, movie.posterUrl, progress, resumeAt, watched)
         is HistoryEntry.EpisodeEntry ->
             HistoryItem(
                 MyListTarget.Series(series.id),
-                series.name,
+                ProviderTitle.card(series.name),
                 episode.season to episode.number,
                 series.posterUrl,
                 progress,

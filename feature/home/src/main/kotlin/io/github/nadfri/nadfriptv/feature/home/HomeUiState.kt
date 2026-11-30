@@ -5,6 +5,7 @@ import io.github.nadfri.nadfriptv.core.data.repository.HomeContent
 import io.github.nadfri.nadfriptv.core.domain.browse.HomeRows
 import io.github.nadfri.nadfriptv.core.domain.browse.Title
 import io.github.nadfri.nadfriptv.core.domain.playback.ResumeRules
+import io.github.nadfri.nadfriptv.core.domain.title.ProviderTitle
 import io.github.nadfri.nadfriptv.core.model.HistoryEntry
 
 /** What a card of the Home screen opens. */
@@ -73,7 +74,7 @@ private fun HistoryEntry.toResumeCard(): ResumeCard? {
         is HistoryEntry.MovieEntry ->
             ResumeCard(
                 HomeTarget.Movie(movie.id),
-                movie.name,
+                ProviderTitle.card(movie.name),
                 episode = null,
                 movie.posterUrl,
                 movie.rating,
@@ -84,8 +85,8 @@ private fun HistoryEntry.toResumeCard(): ResumeCard? {
         is HistoryEntry.EpisodeEntry ->
             ResumeCard(
                 HomeTarget.Episode(series.id, episode.id),
-                series.name,
-                EpisodeLabel(episode.season, episode.number, episode.title),
+                ProviderTitle.card(series.name),
+                EpisodeLabel(episode.season, episode.number, ProviderTitle.episode(episode.title)),
                 series.posterUrl,
                 series.rating,
                 progress,
@@ -101,5 +102,5 @@ private fun Title.toPosterCard(): PosterCard {
             is Title.OfMovie -> HomeTarget.Movie(id)
             is Title.OfSeries -> HomeTarget.Series(id)
         }
-    return PosterCard(target, name, posterUrl, rating?.takeIf { it > 0f })
+    return PosterCard(target, ProviderTitle.card(name), posterUrl, rating?.takeIf { it > 0f })
 }

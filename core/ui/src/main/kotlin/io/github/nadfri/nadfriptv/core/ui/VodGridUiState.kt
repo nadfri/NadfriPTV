@@ -1,6 +1,7 @@
 package io.github.nadfri.nadfriptv.core.ui
 
 import androidx.compose.runtime.Immutable
+import io.github.nadfri.nadfriptv.core.domain.title.ProviderTitle
 import io.github.nadfri.nadfriptv.core.model.Movie
 import io.github.nadfri.nadfriptv.core.model.Series
 import io.github.nadfri.nadfriptv.core.model.VodSort
@@ -33,6 +34,6 @@ data class VodGridUiState(
     val favoriteIds: Set<Long> = emptySet(),
 )
 
-fun Movie.toPoster() = PosterItem(id, name, posterUrl, rating?.takeIf { it > 0f }, year)
+fun Movie.toPoster() = PosterItem(id, ProviderTitle.card(name), posterUrl, rating?.takeIf { it > 0f }, year)
 
-fun Series.toPoster() = PosterItem(id, name, posterUrl, rating?.takeIf { it > 0f }, year)
+fun Series.toPoster() = PosterItem(id, ProviderTitle.card(name), posterUrl, rating?.takeIf { it > 0f }, year)
