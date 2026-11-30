@@ -35,8 +35,11 @@ object NameParser {
     private val leadingLanguage = Regex("""^\s*[|\[(]?\s*([A-Z]{2})\s*[|\]):]+\s*-?\s*""")
     private val pipedLanguage = Regex("""\|\s*([A-Z]{2,3})\s*\|""")
 
-    /** « [FR] », but not « [HD] » or « [SD] », which are qualities. */
-    private val bracketedLanguage = Regex("""[\[(]\s*(?!HD|SD|4K)([A-Z]{2})\s*[\])]""")
+    /**
+     * « [FR] », but not « [HD] » or « [SD] », which are qualities, nor « [VF] » or « [VO] », versions
+     * that set two categories apart (« ANIME » and « ANIME [VF] »).
+     */
+    private val bracketedLanguage = Regex("""[\[(]\s*(?!HD|SD|4K|VF|VO)([A-Z]{2})\s*[\])]""")
     private val emptyBrackets = Regex("""[\[(]\s*[\])]""")
     private val spaces = Regex("""\s{2,}""")
     private val edgeSeparators = charArrayOf(' ', '|', '-', ':', '_', '.', '/')

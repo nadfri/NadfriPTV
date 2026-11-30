@@ -47,6 +47,16 @@ class NameParserTest {
     }
 
     @Test
+    fun `a version tag like VF or VO stays, so two categories never share a name`() {
+        val vf = NameParser.parse("FR ◉ ANIME [VF]")
+        assertThat(vf.displayName).isEqualTo("FR ◉ ANIME [VF]")
+        assertThat(vf.language).isNull()
+        assertThat(display("FR ✪ FILMS [VO]")).isEqualTo("FR ✪ FILMS [VO]")
+        assertThat(display("FR ✪ FILMS [VOSTFR]")).isEqualTo("FR ✪ FILMS [VOSTFR]")
+        assertThat(display("FR ✪ FILMS[4K]")).isEqualTo("FR ✪ FILMS")
+    }
+
+    @Test
     fun `does not touch words that merely contain a marker`() {
         assertThat(display("HDTV Classics")).isEqualTo("HDTV Classics")
         assertThat(display("RMC: Sport")).isEqualTo("RMC: Sport")
