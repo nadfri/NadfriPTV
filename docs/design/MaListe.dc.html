@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Ma liste</title>
+<title>Favoris</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -16,11 +16,11 @@ a{color:#FFB547}a:hover{color:#FFCB7D}
 </style>
 </helmet>
 <div style="width: 1920px; height: 1080px; display: flex; background: #0A0C10; color: #F2F4F8; font-family: Inter, system-ui, sans-serif; overflow: hidden">
-  <dc-import name="NavRail" active="list" expanded="{{ false }}" hint-size="112px,1080px"></dc-import>
+  <dc-import name="NavRail" active="list" expanded="{{ true }}" hint-size="300px,1080px"></dc-import>
 
   <main style="flex: 1; box-sizing: border-box; padding: 54px 96px 0 56px; display: flex; flex-direction: column; gap: 36px; min-width: 0">
     <header style="display: flex; align-items: center; justify-content: space-between">
-      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 48px; letter-spacing: -0.02em">Ma liste</h1>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 48px; letter-spacing: -0.02em">Favoris</h1>
       <div role="tablist" aria-label="Filtrer" style="display: flex; gap: 8px; background: #12151C; border-radius: 36px; padding: 6px">
         <sc-for list="{{filters}}" as="f" hint-placeholder-count="4">
           <button role="tab" aria-selected="{{f.sel}}" style="height: 60px; padding: 0 28px; border: 0; border-radius: 30px; background: {{f.bg}}; color: {{f.fg}}; font: 600 22px Inter, sans-serif">{{f.name}}</button>

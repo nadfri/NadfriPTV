@@ -45,9 +45,8 @@ a{color:#FFB547}a:hover{color:#FFCB7D}
 
     <label style="display: flex; align-items: center; gap: 18px; font-size: 24px; color: #D5D9E0">
       <input type="checkbox" checked="{{ true }}" onChange="{{noop}}" style="width: 32px; height: 32px; accent-color: {{accent}}; margin: 0">
-      Toujours utiliser ce lecteur pour les films
+      Toujours utiliser ce lecteur
     </label>
-    <p style="margin: 0; font-size: 21px; line-height: 1.45; color: #7C8494">Quel que soit le lecteur, NadfriPTV l'ouvre à l'endroit où vous vous étiez arrêté et récupère la position quand vous revenez. VLC et MX Player la transmettent exactement ; pour les autres, NadfriPTV l'estime d'après le temps passé dans le lecteur et vous propose de l'ajuster.</p>
   </div>
 </div>
 </x-dc>
@@ -56,10 +55,10 @@ class Component extends DCLogic {
   renderVals() {
     const accent = this.props.accent ?? '#FFB547';
     const defs = [
-      ['F', 'Lecteur NadfriPTV (intégré)', 'Reprise, vitesse, qualité, sous-titres, pistes audio', accent, '#1A1205', 'sel'],
-      ['V', 'VLC', 'Démarre à 47:12 · reprise exacte au retour', '#5A4A22', '#F2F4F8', 'focus'],
-      ['MX', 'MX Player', 'Démarre à 47:12 · reprise exacte au retour', '#2A3B5C', '#F2F4F8', ''],
-      ['J', 'Autre lecteur', 'Démarre à 47:12 · reprise estimée au retour', '#3E3E48', '#F2F4F8', '']
+      ['N', 'Lecteur NadfriPTV', 'Vitesse, qualité, pistes audio, sous-titres', accent, '#1A1205', 'sel'],
+      ['VLC', 'VLC', 'Reprise exacte au retour', '#222733', '#F2F4F8', 'focus'],
+      ['MP', 'MX Player', 'Reprise exacte au retour', '#222733', '#F2F4F8', ''],
+      ['AL', 'Autre lecteur', 'Reprise estimée au retour, à ajuster', '#222733', '#F2F4F8', '']
     ];
     const players = defs.map(([mono, name, desc, tone, toneFg, st]) => ({
       mono, name, desc, tone, toneFg,

@@ -63,8 +63,8 @@
     <string name="player_estimated_save">Enregistrer %1$s</string>
 
     <string name="player_chooser_title">Lire avec…</string>
-    <string name="player_chooser_builtin">Lecteur NadfriPTV</string>
-    <string name="player_chooser_builtin_badge" translatable="false">N</string>
+    <string name="player_chooser_builtin">Défaut</string>
+    <string name="player_chooser_builtin_badge" translatable="false">▶</string>
     <string name="player_chooser_resume_at">%1$s · reprise à %2$s</string>
     <string name="player_chooser_from_start">%1$s · depuis le début</string>
     <string name="player_chooser_builtin_hint">Vitesse, qualité, pistes audio, sous-titres</string>
