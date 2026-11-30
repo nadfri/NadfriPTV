@@ -28,7 +28,6 @@ import io.github.nadfri.nadfriptv.feature.player.R
 internal fun PlayerChooser(
     chooser: PlayerOverlay.Chooser,
     title: String,
-    positionMs: Long,
     onEvent: (PlayerEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -38,7 +37,7 @@ internal fun PlayerChooser(
     DialogBox(modifier) {
         Text(stringResource(R.string.player_chooser_title), style = MaterialTheme.typography.titleLarge)
         Text(title, style = MaterialTheme.typography.bodyMedium, color = NpTheme.colors.textSecondary)
-        PlayerRows(chooser, clockText(positionMs), focus) { app -> onEvent(PlayerEvent.ChoosePlayer(app, always)) }
+        PlayerRows(chooser, clockText(chooser.startMs), focus) { app -> onEvent(PlayerEvent.ChoosePlayer(app, always)) }
         NpSwitch(stringResource(R.string.player_chooser_always), always, { always = it })
         Text(
             stringResource(R.string.player_chooser_note),
@@ -64,14 +63,8 @@ private fun PlayerRows(
         description = stringResource(R.string.player_chooser_builtin_hint),
     )
     chooser.players.forEach { app ->
-        val hint =
-            if (app.kind ==
-                ExternalPlayerKind.OTHER
-            ) {
-                R.string.player_chooser_estimated
-            } else {
-                R.string.player_chooser_exact
-            }
+        val exact = app.kind != ExternalPlayerKind.OTHER
+        val hint = if (exact) R.string.player_chooser_exact else R.string.player_chooser_estimated
         NpRadioRow(
             label = app.label,
             selected = app.packageName == chooser.defaultPackage,

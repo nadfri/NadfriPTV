@@ -60,6 +60,29 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun `version 3 to 4 keeps the episodes and gives them a still`() {
+        helper.createDatabase(NAME, 3).use { db ->
+            db.execSQL("INSERT INTO playlists (id, name, kind, createdAt) VALUES (1, 'Maison', 'XTREAM', 1)")
+            db.execSQL(
+                "INSERT INTO series (id, playlistId, remoteId, name, contentHash, sortName) " +
+                    "VALUES (1, 1, 's1', 'S', 0, 's')",
+            )
+            db.execSQL(
+                "INSERT INTO episodes (seriesId, remoteId, season, number, title, contentHash) " +
+                    "VALUES (1, 'e1', 1, 1, 'Un', 0)",
+            )
+        }
+
+        helper.runMigrationsAndValidate(NAME, 4, true).use { db ->
+            db.query("SELECT title, imageUrl FROM episodes").use { cursor ->
+                cursor.moveToFirst()
+                assertThat(cursor.getString(0)).isEqualTo("Un")
+                assertThat(cursor.isNull(1)).isTrue()
+            }
+        }
+    }
+
     private companion object {
         const val NAME = "migration-test.db"
     }

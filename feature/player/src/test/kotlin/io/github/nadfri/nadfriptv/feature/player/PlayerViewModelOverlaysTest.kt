@@ -130,9 +130,12 @@ class PlayerViewModelOverlaysTest {
         runTest {
             fixture.installed = listOf(VLC)
             val viewModel = open(PlayRequest.Movie(1, PlayStart.BEGINNING))
+            fixture.playing(durationMs = 7_200_000, positionMs = 600_000)
+            runCurrent()
             viewModel.onEvent(PlayerEvent.OpenChooser)
             runCurrent()
-            assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.Chooser(listOf(VLC), null))
+            // The start shown is the position when the chooser opened: it does not tick with the picture.
+            assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.Chooser(listOf(VLC), null, 600_000))
             viewModel.onEvent(PlayerEvent.ChoosePlayer(VLC, always = true))
             runCurrent()
             assertThat(fixture.repository.preferences.value.defaultPlayerPackage).isEqualTo(VLC.packageName)

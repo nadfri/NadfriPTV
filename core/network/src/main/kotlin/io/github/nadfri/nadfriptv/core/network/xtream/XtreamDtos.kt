@@ -112,6 +112,9 @@ internal data class XtreamEpisodeDto(
 internal data class XtreamEpisodeInfoDto(
     @SerialName("duration_secs") val durationSecs: Flex = null,
     val plot: Flex = null,
+    /** A still of the episode; some panels call it `cover_big`. */
+    @SerialName("movie_image") val image: Flex = null,
+    @SerialName("cover_big") val cover: Flex = null,
 )
 
 @Serializable

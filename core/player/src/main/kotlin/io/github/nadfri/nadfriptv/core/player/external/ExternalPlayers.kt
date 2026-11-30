@@ -30,6 +30,7 @@ object ExternalPlayers {
     const val MX_PRO = "com.mxtech.videoplayer.pro"
     private const val MX_FREE_ACTIVITY = "com.mxtech.videoplayer.ad.ActivityScreen"
     private const val MX_PRO_ACTIVITY = "com.mxtech.videoplayer.ActivityScreen"
+    private const val VLC_ACTIVITY = "org.videolan.vlc.gui.video.VideoPlayerActivity"
     private const val VIDEO_MIME = "video/*"
     private const val MX_END_BY_COMPLETION = "playback_completion"
 
@@ -41,8 +42,9 @@ object ExternalPlayers {
         }
 
     /**
-     * Intents to try in order: MX Player is first asked by activity name (needed for its result
-     * with http links), then by package only if that activity moved in a newer version.
+     * Intents to try in order: VLC and MX Player are first asked by activity name, then by package
+     * only if that activity moved in a newer version. By package alone, VLC goes through a start
+     * screen that closes at once: the result came back before anything played, and NadfriPTV left.
      */
     fun intents(app: ExternalPlayerApp, url: String, title: String, startMs: Long): List<Intent> {
         val base =
@@ -51,8 +53,10 @@ object ExternalPlayers {
                 .setPackage(app.packageName)
                 .putExtra("title", title)
         return when (app.kind) {
-            ExternalPlayerKind.VLC ->
-                listOf(base.putExtra("position", startMs).putExtra("from_start", startMs <= 0))
+            ExternalPlayerKind.VLC -> {
+                val vlc = base.putExtra("position", startMs).putExtra("from_start", startMs <= 0)
+                listOf(Intent(vlc).setClassName(app.packageName, VLC_ACTIVITY), vlc)
+            }
             ExternalPlayerKind.MX_PLAYER -> {
                 val mx = base.putExtra("return_result", true)
                 if (startMs > 0) mx.putExtra("position", startMs.toInt())

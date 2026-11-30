@@ -125,6 +125,8 @@ data class EpisodeEntity(
     val streamUrl: String?,
     val containerExtension: String?,
     val contentHash: Int,
+    /** A still of the episode, from the provider (added in version 4). */
+    val imageUrl: String? = null,
 )
 
 @Entity(tableName = "playback_positions", primaryKeys = ["contentType", "contentId"])

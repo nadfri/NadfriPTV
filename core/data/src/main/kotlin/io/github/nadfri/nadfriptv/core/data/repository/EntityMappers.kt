@@ -63,6 +63,7 @@ internal fun EpisodeEntity.toModel() =
         durationSeconds = durationSeconds,
         plot = plot,
         stream = locator(remoteId, streamUrl, containerExtension),
+        imageUrl = imageUrl,
     )
 
 internal fun PlaybackPositionEntity.toModel() =

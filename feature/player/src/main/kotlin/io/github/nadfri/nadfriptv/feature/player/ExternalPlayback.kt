@@ -32,7 +32,8 @@ internal class ExternalPlayback(
         waitingAt = beforePlayingAt
         scope.launch {
             val defaultPackage = repository.preferences.first().defaultPlayerPackage
-            model.update { it.copy(overlay = PlayerOverlay.Chooser(players.list(), defaultPackage)) }
+            val startMs = beforePlayingAt ?: if (model.value.playable?.live == true) 0 else session.engine.positionMs
+            model.update { it.copy(overlay = PlayerOverlay.Chooser(players.list(), defaultPackage, startMs)) }
         }
     }
 

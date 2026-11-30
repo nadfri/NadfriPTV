@@ -87,7 +87,12 @@ sealed interface PlayerOverlay {
 
     /** Screen 12. */
     @Immutable
-    data class Chooser(val players: List<ExternalPlayerApp>, val defaultPackage: String?) : PlayerOverlay
+    /** [startMs] is where the chosen player opens, fixed when the chooser opens so it does not tick. */
+    data class Chooser(
+        val players: List<ExternalPlayerApp>,
+        val defaultPackage: String?,
+        val startMs: Long = 0,
+    ) : PlayerOverlay
 
     /** An external player is open: the screen stays dark until it hands back. */
     data object Away : PlayerOverlay

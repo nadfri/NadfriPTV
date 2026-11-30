@@ -82,6 +82,7 @@ internal fun XtreamEpisodeDto.toRemote(seasonKey: Int?, info: XtreamEpisodeInfoD
         plot = info?.plot,
         streamUrl = null,
         containerExtension = extension,
+        imageUrl = (info?.image ?: info?.cover)?.takeIf { it.isNotBlank() },
     )
 
 internal fun XtreamEpgListingDto.toProgram(fallbackChannelId: String): EpgProgram? =
