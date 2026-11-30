@@ -206,11 +206,9 @@ GC pendant la synchro). Piste si la vraie box confirme : threads de synchro en p
 ## Étape 6 — Accueil, TV en direct, guide (`step-06-browse`)
 
 - [ ] 03 Accueil : Reprendre, séries avec nouveaux épisodes, ajouts récents — en grilles verticales
-- [ ] Accueil, demande du propriétaire : **dernières nouveautés** (date d'ajout fournie par Xtream, champ `added`)
-      et **films et séries les plus regardés en ce moment**. Les fournisseurs Xtream / M3U ne donnent aucune
-      audience : à décider avec le propriétaire entre (a) les plus regardés **par l'utilisateur** (historique local),
-      (b) les mieux notés (champ `rating` Xtream), (c) une tendance publique externe (ex. TMDB : clé d'API,
-      requêtes vers un service tiers sans aucune donnée utilisateur, rapprochement des titres approximatif).
+- [ ] Accueil, demande du propriétaire (décidé le 2026-11-30, SPEC-UX § 9) : rangées **Nouveautés** (films par
+      date d'ajout, séries par dernière mise à jour) et **Les mieux notés** (note Xtream sur 10). Aucune audience
+      n'existe chez les fournisseurs : « les plus regardés » = les mieux notés.
 - [ ] Reprises de l'étape 5 : synchro du guide TV (tâche séparée, quotidienne) ; Macrobenchmark de fluidité
       pendant l'import ; mesure d'une mise à jour sans changement via le bouton « Mettre à jour »
 - [ ] 04 TV en direct : catégories à gauche, chaînes en liste, aperçu, programme en cours et suivant
@@ -223,6 +221,8 @@ GC pendant la synchro). Piste si la vraie box confirme : threads de synchro en p
 ## Étape 7 — Films et séries (`step-07-vod`)
 
 - [ ] 06 Films : catégories à gauche, grille paginée d'affiches (Paging 3 + Coil, décodage 240 × 360)
+- [ ] Films et séries : badge de note sur 10 sur chaque affiche ; tri **Plus récents** (défaut), **Mieux notés**,
+      **A → Z** (SPEC-UX § 9), index SQL adaptés pour paginer chaque tri sans lenteur
 - [ ] 07 Fiche film, 08 Fiche série (saisons en onglets, épisodes, pastilles, point sur l'onglet de saison)
 - [ ] Fiches enrichies : d'abord les infos du fournisseur (`get_vod_info`), TMDB en option (clé saisie par l'utilisateur,
       jamais dans le dépôt)
@@ -307,3 +307,4 @@ zapping ≤ 1 s mesuré ; pas de fuite du lecteur (LeakCanary en debug).
 | 2026-11-29 | Champ texte TV (`NpTextField`) : les échos de sa propre saisie renvoyés en retard par le parent sont ignorés (sinon des caractères disparaissaient en tapant vite). |
 | 2026-11-29 | OkHttp créé paresseusement (`dagger.Lazy`) au premier appel réseau : sa création (TLS) bloquait le fil principal 0,8 s à l'ouverture de l'écran Connexion (StrictMode). |
 | 2026-11-29 | Nombres formatés dans la langue de l'interface (`np_number_locale`), pas celle de l'appareil : « 6 500 » même sur une TV en anglais. |
+| 2026-11-30 | « Les plus regardés » remplacé par **les mieux notés** (note du fournisseur) : Xtream et M3U ne donnent aucune audience, et aucun service externe n'est ajouté. Badge de note sur 10 et tri Plus récents / Mieux notés / A → Z pour les films et les séries. |
