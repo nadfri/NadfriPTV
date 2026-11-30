@@ -5,6 +5,7 @@ import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 
 /**
@@ -32,9 +33,14 @@ class NpScrollOnlyIfHidden(
     }
 }
 
-/** The spec every screen uses, set once by the theme; the margin is the room lists keep for the focus. */
+/**
+ * The spec every screen uses, set once by the theme. Lists reach [NpDimens.FocusRoom] past the screen
+ * edge (see `npFocusRoom`): the margin covers that room, then keeps the focused item clear of the edge.
+ */
 @Composable
 fun rememberNpScrollOnlyIfHidden(): NpScrollOnlyIfHidden {
     val density = LocalDensity.current
-    return remember(density) { NpScrollOnlyIfHidden(with(density) { NpDimens.FocusRoom.toPx() }) }
+    return remember(density) { NpScrollOnlyIfHidden(with(density) { (NpDimens.FocusRoom + EdgeGap).toPx() }) }
 }
+
+private val EdgeGap = 20.dp
