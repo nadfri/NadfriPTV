@@ -8,7 +8,7 @@ class MainTabTest {
     fun `back from any tab returns home, back from home leaves`() {
         assertThat(MainTab.HOME.backStack).containsExactly(HomeRoute)
         assertThat(MainTab.LIVE.backStack).containsExactly(HomeRoute, LiveRoute).inOrder()
-        assertThat(MainTab.MOVIES.backStack).containsExactly(HomeRoute, ComingSoonRoute(Upcoming.MOVIES)).inOrder()
+        assertThat(MainTab.MOVIES.backStack).containsExactly(HomeRoute, MoviesRoute).inOrder()
     }
 
     @Test
@@ -18,5 +18,6 @@ class MainTabTest {
             .inOrder()
         assertThat(MainTab.of(GuideRoute)).isEqualTo(MainTab.GUIDE)
         assertThat(MainTab.of(ComingSoonRoute(Upcoming.PLAYER))).isNull()
+        assertThat(MainTab.of(MovieSheetRoute(1))).isNull()
     }
 }

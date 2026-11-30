@@ -1,5 +1,6 @@
 package io.github.nadfri.nadfriptv.core.database.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -54,9 +55,12 @@ data class ChannelEntity(
     foreignKeys = [ForeignKey(PlaylistEntity::class, ["id"], ["playlistId"], onDelete = ForeignKey.CASCADE)],
     indices = [
         Index(value = ["playlistId", "remoteId"], unique = true),
-        Index(value = ["playlistId", "categoryRemoteId"]),
         Index(value = ["playlistId", "addedAt"]),
         Index(value = ["playlistId", "rating"]),
+        // One per sort of the category grids (SPEC-UX § 9), so each page is read in index order.
+        Index(value = ["playlistId", "categoryRemoteId", "addedAt"]),
+        Index(value = ["playlistId", "categoryRemoteId", "rating"]),
+        Index(value = ["playlistId", "categoryRemoteId", "sortName"]),
     ],
 )
 data class MovieEntity(
@@ -72,6 +76,8 @@ data class MovieEntity(
     val streamUrl: String?,
     val containerExtension: String?,
     val contentHash: Int,
+    /** [name] without accents or case, for the A → Z sort: « Étoile » sits with the E. */
+    @ColumnInfo(defaultValue = "") val sortName: String = "",
 )
 
 @Entity(
@@ -79,9 +85,12 @@ data class MovieEntity(
     foreignKeys = [ForeignKey(PlaylistEntity::class, ["id"], ["playlistId"], onDelete = ForeignKey.CASCADE)],
     indices = [
         Index(value = ["playlistId", "remoteId"], unique = true),
-        Index(value = ["playlistId", "categoryRemoteId"]),
         Index(value = ["playlistId", "lastModifiedAt"]),
         Index(value = ["playlistId", "rating"]),
+        // One per sort of the category grids (SPEC-UX § 9), so each page is read in index order.
+        Index(value = ["playlistId", "categoryRemoteId", "lastModifiedAt"]),
+        Index(value = ["playlistId", "categoryRemoteId", "rating"]),
+        Index(value = ["playlistId", "categoryRemoteId", "sortName"]),
     ],
 )
 data class SeriesEntity(
@@ -95,6 +104,8 @@ data class SeriesEntity(
     val year: Int?,
     val lastModifiedAt: Long?,
     val contentHash: Int,
+    /** [name] without accents or case, for the A → Z sort. */
+    @ColumnInfo(defaultValue = "") val sortName: String = "",
 )
 
 @Entity(

@@ -1,0 +1,115 @@
+package io.github.nadfri.nadfriptv.feature.series.sheet
+
+import app.cash.turbine.test
+import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.model.ContentType
+import io.github.nadfri.nadfriptv.core.model.SeriesDetails
+import io.github.nadfri.nadfriptv.core.testing.MainDispatcherRule
+import io.github.nadfri.nadfriptv.core.testing.repository.FakeFavoritesRepository
+import io.github.nadfri.nadfriptv.core.testing.repository.FakeTitleRepository
+import io.github.nadfri.nadfriptv.core.testing.repository.TestTitles
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.junit.Rule
+import org.junit.Test
+import java.io.IOException
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class SeriesSheetViewModelTest {
+    @get:Rule
+    val main = MainDispatcherRule(UnconfinedTestDispatcher())
+
+    private val titles =
+        FakeTitleRepository().apply {
+            series.value = listOf(TestTitles.series(1, "Les Veilleurs", rating = 8.1f, year = 2023))
+            episodes.value =
+                listOf(
+                    TestTitles.episode(11, 1, season = 1, number = 1),
+                    TestTitles.episode(12, 1, season = 1, number = 2),
+                    TestTitles.episode(21, 1, season = 2, number = 1),
+                    TestTitles.episode(22, 1, season = 2, number = 2),
+                    TestTitles.episode(23, 1, season = 2, number = 3),
+                )
+        }
+    private val favorites = FakeFavoritesRepository()
+
+    private fun viewModel(id: Long = 1) = SeriesSheetViewModel(id, titles, favorites)
+
+    @Test
+    fun `opening the sheet asks the provider for the episodes and shows its summary`() =
+        runTest {
+            titles.seriesDetails = SeriesDetails("Un phare, l'hiver.", "Drame", null, null, null)
+            viewModel().uiState.test {
+                val state = expectMostRecentItem()
+                assertThat(titles.refreshed).containsExactly(1L)
+                assertThat(state.plot).isEqualTo("Un phare, l'hiver.")
+                assertThat(state.seasons.map { it.number to it.episodeCount }).containsExactly(1 to 2, 2 to 3).inOrder()
+            }
+        }
+
+    @Test
+    fun `a new series starts at the first episode of the first season`() =
+        runTest {
+            viewModel().uiState.test {
+                val state = expectMostRecentItem()
+                assertThat(state.selectedSeason).isEqualTo(1)
+                assertThat(state.play).isEqualTo(SeriesPlay(11, 1, 1, resumable = false, started = false))
+            }
+        }
+
+    @Test
+    fun `a series under way opens on the season of the episode to resume`() =
+        runTest {
+            titles.positions.value = listOf(TestTitles.position(ContentType.SERIES, 22, 600_000, 3_000_000))
+            viewModel().uiState.test {
+                val state = expectMostRecentItem()
+                assertThat(state.selectedSeason).isEqualTo(2)
+                assertThat(state.play).isEqualTo(SeriesPlay(22, 2, 2, resumable = true, started = true))
+                val episode = state.episodes.single { it.id == 22L }
+                assertThat(episode.remainingMs).isEqualTo(2_400_000L)
+            }
+        }
+
+    @Test
+    fun `a watched episode leads to the next one and shows as watched`() =
+        runTest {
+            titles.positions.value = listOf(TestTitles.position(ContentType.SERIES, 12, 2_990_000, 3_000_000))
+            viewModel().uiState.test {
+                val state = expectMostRecentItem()
+                assertThat(state.play).isEqualTo(SeriesPlay(21, 2, 1, resumable = false, started = true))
+                assertThat(state.selectedSeason).isEqualTo(2)
+            }
+        }
+
+    @Test
+    fun `choosing a season shows its episodes`() =
+        runTest {
+            val model = viewModel()
+            model.uiState.test {
+                model.onSelectSeason(2)
+                assertThat(expectMostRecentItem().episodes.map { it.number }).containsExactly(1, 2, 3).inOrder()
+            }
+        }
+
+    @Test
+    fun `offline, the known episodes stay`() =
+        runTest {
+            titles.failure = IOException("offline")
+            viewModel().uiState.test {
+                val state = expectMostRecentItem()
+                assertThat(state.episodesLoading).isFalse()
+                assertThat(state.episodes).hasSize(2)
+            }
+        }
+
+    @Test
+    fun `the list button adds the series to Ma liste`() =
+        runTest {
+            val model = viewModel()
+            model.uiState.test {
+                model.onToggleFavorite()
+                assertThat(expectMostRecentItem().favorite).isTrue()
+            }
+        }
+}

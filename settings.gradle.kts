@@ -31,6 +31,7 @@ include(":core:data")
 include(":core:domain")
 include(":core:player")
 include(":core:designsystem")
+include(":core:ui")
 include(":core:testing")
 
 include(":feature:onboarding")

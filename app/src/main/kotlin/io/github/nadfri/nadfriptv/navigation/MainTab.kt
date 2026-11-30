@@ -15,9 +15,9 @@ enum class MainTab(
     HOME(R.string.tab_home, HomeRoute),
     LIVE(R.string.tab_live, LiveRoute),
     GUIDE(R.string.tab_guide, GuideRoute),
-    MOVIES(R.string.tab_movies, ComingSoonRoute(Upcoming.MOVIES)),
-    SERIES(R.string.tab_series, ComingSoonRoute(Upcoming.SERIES)),
-    MY_LIST(R.string.tab_my_list, ComingSoonRoute(Upcoming.MY_LIST)),
+    MOVIES(R.string.tab_movies, MoviesRoute),
+    SERIES(R.string.tab_series, SeriesRoute),
+    MY_LIST(R.string.tab_my_list, MyListRoute),
     SETTINGS(R.string.tab_settings, ComingSoonRoute(Upcoming.SETTINGS)),
     ;
 

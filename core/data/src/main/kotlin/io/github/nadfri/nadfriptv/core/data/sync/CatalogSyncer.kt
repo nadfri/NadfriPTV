@@ -67,9 +67,9 @@ class CatalogSyncer
          * Loads the episodes of an Xtream series when the user opens it. M3U series need nothing: their
          * episodes come with the playlist.
          */
-        suspend fun syncEpisodes(seriesId: Long): SyncCounts {
-            val series = seriesDao.get(seriesId) ?: return SyncCounts()
+        suspend fun syncEpisodes(seriesId: Long): EpisodesSync {
+            val series = seriesDao.get(seriesId) ?: return EpisodesSync()
             val connection = credentials.get(series.playlistId) as? PlaylistConnection.Xtream
-            return connection?.let { xtream.syncEpisodes(seriesId, series.remoteId, it) } ?: SyncCounts()
+            return connection?.let { xtream.syncEpisodes(seriesId, series.remoteId, it) } ?: EpisodesSync()
         }
     }

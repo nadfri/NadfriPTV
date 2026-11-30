@@ -13,6 +13,7 @@ import io.github.nadfri.nadfriptv.core.network.RemoteChannel
 import io.github.nadfri.nadfriptv.core.network.RemoteEpisode
 import io.github.nadfri.nadfriptv.core.network.RemoteMovie
 import io.github.nadfri.nadfriptv.core.network.RemoteSeries
+import io.github.nadfri.nadfriptv.core.network.RemoteSeriesInfo
 import io.github.nadfri.nadfriptv.core.network.http.open
 import io.github.nadfri.nadfriptv.core.network.http.readingErrors
 import io.github.nadfri.nadfriptv.core.network.http.skipByteOrderMark
@@ -24,6 +25,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.DecodeSequenceMode
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.decodeFromStream
@@ -97,20 +99,16 @@ class XtreamClient
             return readingErrors { XtreamJson.decodeFromJsonElement<XtreamVodInfoBodyDto>(info) }.toDetails()
         }
 
-        suspend fun seriesEpisodes(connection: PlaylistConnection.Xtream, seriesId: String): List<RemoteEpisode> {
+        /** Detail sheet and episodes of a series, loaded when the user opens it. */
+        suspend fun seriesInfo(connection: PlaylistConnection.Xtream, seriesId: String): RemoteSeriesInfo {
             val url = XtreamUrls.api(connection, "get_series_info", "series_id" to seriesId)
-            val episodes = getObject(url, XtreamSeriesInfoDto.serializer()).episodes
+            val answer = getObject(url, XtreamSeriesInfoDto.serializer())
             return readingErrors {
-                episodeObjects(episodes).mapNotNull { (season, element) ->
-                    val dto = XtreamJson.decodeFromJsonElement<XtreamEpisodeDto>(element)
-                    val info =
-                        (dto.info as? JsonObject)?.let {
-                            XtreamJson.decodeFromJsonElement<XtreamEpisodeInfoDto>(
-                                it,
-                            )
-                        }
-                    dto.toRemote(season, info)
-                }
+                val details =
+                    (answer.info as? JsonObject)
+                        ?.let { XtreamJson.decodeFromJsonElement<XtreamSeriesInfoBodyDto>(it) }
+                        ?.toDetails()
+                RemoteSeriesInfo(details?.takeIf { it.hasContent() }, episodes(answer.episodes))
             }
         }
 
@@ -162,4 +160,12 @@ class XtreamClient
         private companion object {
             val AUTH_REFUSED_CODES = setOf(401, 403)
         }
+    }
+
+/** Episodes of `get_series_info`, in either panel format. */
+private fun episodes(episodes: JsonElement?): List<RemoteEpisode> =
+    episodeObjects(episodes).mapNotNull { (season, element) ->
+        val dto = XtreamJson.decodeFromJsonElement<XtreamEpisodeDto>(element)
+        val info = (dto.info as? JsonObject)?.let { XtreamJson.decodeFromJsonElement<XtreamEpisodeInfoDto>(it) }
+        dto.toRemote(season, info)
     }

@@ -15,4 +15,11 @@ class TextNormalizationTest {
         assertThat("M6 Boutique".normalizedForMatching()).isEqualTo("m6 boutique")
         assertThat("الجزيرة HD".normalizedForMatching()).isEqualTo("الجزيرة hd")
     }
+
+    @Test
+    fun `the a to z key puts accented and lower case titles with their letter`() {
+        val titles = listOf("Zénith", "Étoile", "avant", "L'Île")
+
+        assertThat(titles.sortedBy { it.sortName() }).containsExactly("avant", "Étoile", "L'Île", "Zénith").inOrder()
+    }
 }

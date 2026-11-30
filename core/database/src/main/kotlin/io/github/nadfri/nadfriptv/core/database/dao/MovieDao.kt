@@ -1,5 +1,6 @@
 package io.github.nadfri.nadfriptv.core.database.dao
 
+import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
@@ -45,6 +46,40 @@ interface MovieDao : CatalogTableDao<MovieEntity>, SearchIndexDao {
         ORDER BY rating DESC, addedAt DESC, id DESC LIMIT :limit""",
     )
     fun observeTopRated(playlistId: Long, limit: Int): Flow<List<MovieEntity>>
+
+    // Category grids, one query per sort (SPEC-UX § 9); missing dates or ratings come last.
+
+    @Query(
+        """SELECT * FROM movies WHERE playlistId = :playlistId AND categoryRemoteId IN (:categoryRemoteIds)
+        ORDER BY addedAt DESC, id DESC""",
+    )
+    fun pageNewest(playlistId: Long, categoryRemoteIds: List<String>): PagingSource<Int, MovieEntity>
+
+    @Query(
+        """SELECT * FROM movies WHERE playlistId = :playlistId AND categoryRemoteId IN (:categoryRemoteIds)
+        ORDER BY rating DESC, addedAt DESC, id DESC""",
+    )
+    fun pageTopRated(playlistId: Long, categoryRemoteIds: List<String>): PagingSource<Int, MovieEntity>
+
+    @Query(
+        """SELECT * FROM movies WHERE playlistId = :playlistId AND categoryRemoteId IN (:categoryRemoteIds)
+        ORDER BY sortName, id""",
+    )
+    fun pageAlphabetical(playlistId: Long, categoryRemoteIds: List<String>): PagingSource<Int, MovieEntity>
+
+    @Query("SELECT COUNT(*) FROM movies WHERE playlistId = :playlistId AND categoryRemoteId IN (:categoryRemoteIds)")
+    fun observeCount(playlistId: Long, categoryRemoteIds: List<String>): Flow<Int>
+
+    @Query("SELECT * FROM movies WHERE id = :id")
+    fun observe(id: Long): Flow<MovieEntity?>
+
+    /** Best rated of the same category, for « Dans la même veine ». */
+    @Query(
+        """SELECT * FROM movies WHERE playlistId = :playlistId AND categoryRemoteId = :categoryRemoteId
+        AND id != :exceptId
+        ORDER BY rating DESC, addedAt DESC, id DESC LIMIT :limit""",
+    )
+    fun observeSimilar(playlistId: Long, categoryRemoteId: String, exceptId: Long, limit: Int): Flow<List<MovieEntity>>
 
     @Query("SELECT * FROM movies WHERE id = :id")
     suspend fun get(id: Long): MovieEntity?

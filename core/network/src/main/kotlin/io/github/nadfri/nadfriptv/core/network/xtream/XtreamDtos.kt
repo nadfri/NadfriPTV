@@ -86,7 +86,17 @@ internal data class XtreamVodInfoBodyDto(
 
 /** `episodes` is `{"1": [...], "2": [...]}`, or a list of lists on some panels. */
 @Serializable
-internal data class XtreamSeriesInfoDto(val episodes: JsonElement? = null)
+internal data class XtreamSeriesInfoDto(val info: JsonElement? = null, val episodes: JsonElement? = null)
+
+@Serializable
+internal data class XtreamSeriesInfoBodyDto(
+    val plot: Flex = null,
+    val genre: Flex = null,
+    val director: Flex = null,
+    val cast: Flex = null,
+    /** A list of links or a single link, depending on the panel. */
+    @SerialName("backdrop_path") val backdrop: JsonElement? = null,
+)
 
 @Serializable
 internal data class XtreamEpisodeDto(

@@ -1,0 +1,95 @@
+package io.github.nadfri.nadfriptv.feature.series.sheet
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@OptIn(ExperimentalTestApi::class)
+@RunWith(RobolectricTestRunner::class)
+class SeriesSheetScreenTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val state =
+        SeriesSheetUiState(
+            loading = false,
+            title = "Les Veilleurs",
+            seasons = listOf(SeasonItem(1, 2), SeasonItem(2, 3)),
+            selectedSeason = 2,
+            episodes =
+                listOf(
+                    EpisodeItem(21, 1, "Le registre", 3_000_000, null, null, watched = true),
+                    EpisodeItem(22, 2, "La relève", 3_000_000, 0.2f, 2_400_000, watched = false),
+                ),
+            play = SeriesPlay(22, 2, 2, resumable = true, started = true),
+        )
+
+    private fun show(
+        uiState: SeriesSheetUiState,
+        actions: SeriesSheetActions = SeriesSheetActions(),
+    ) {
+        compose.setContent { NpTheme { SeriesSheetScreen(uiState, actions) } }
+    }
+
+    private fun press(key: Key) = compose.onRoot().performKeyInput { pressKey(key) }
+
+    @Test
+    fun `the main button resumes the episode where the user stopped`() {
+        val played = mutableListOf<Pair<Long, Boolean>>()
+        show(state, SeriesSheetActions(onPlay = { id, fromStart -> played += id to fromStart }))
+        compose.onNodeWithText("Reprendre S2 · É2").assertIsFocused()
+        press(Key.DirectionCenter)
+        assertThat(played).containsExactly(22L to false)
+    }
+
+    @Test
+    fun `episodes say how long they last, what is left and what is watched`() {
+        show(state)
+        compose.onNodeWithText("50 min · Vu").assertIsDisplayed()
+        compose.onNodeWithText("50 min · il reste 40 min").assertIsDisplayed()
+        compose.onNodeWithText("Saison 2").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a series never started offers to watch it`() {
+        show(state.copy(play = SeriesPlay(11, 1, 1, resumable = false, started = false)))
+        compose.onNodeWithText("Regarder").assertIsFocused()
+    }
+
+    @Test
+    fun `without episodes there is nothing to play, the list button has the focus`() {
+        show(state.copy(episodes = emptyList(), seasons = emptyList(), play = null))
+        compose.onNodeWithText("Regarder").assertDoesNotExist()
+        compose.onNodeWithText("Ma liste").assertIsFocused()
+    }
+
+    @Test
+    fun `episodes arriving after the sheet give the focus to the main button`() {
+        var uiState by mutableStateOf(state.copy(episodes = emptyList(), seasons = emptyList(), play = null))
+        compose.setContent { NpTheme { SeriesSheetScreen(uiState, SeriesSheetActions()) } }
+        compose.onNodeWithText("Ma liste").assertIsFocused()
+        uiState = state
+        compose.onNodeWithText("Reprendre S2 · É2").assertIsFocused()
+    }
+
+    @Test
+    fun `while the provider answers, the episodes are loading`() {
+        show(state.copy(episodes = emptyList(), episodesLoading = true))
+        compose.onNodeWithText("Chargement des épisodes…").assertIsDisplayed()
+    }
+}

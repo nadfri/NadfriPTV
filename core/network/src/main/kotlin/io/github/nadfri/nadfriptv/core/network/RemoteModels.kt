@@ -1,5 +1,7 @@
 package io.github.nadfri.nadfriptv.core.network
 
+import io.github.nadfri.nadfriptv.core.model.SeriesDetails
+
 /*
  * What a playlist source (Xtream server or M3U file) gives, before it is written to the database.
  * Stream links may embed credentials: never log these objects.
@@ -51,3 +53,6 @@ data class RemoteEpisode(
     val streamUrl: String?,
     val containerExtension: String?,
 )
+
+/** What `get_series_info` gives: the detail sheet, when the panel has one, and every episode. */
+data class RemoteSeriesInfo(val details: SeriesDetails?, val episodes: List<RemoteEpisode>)

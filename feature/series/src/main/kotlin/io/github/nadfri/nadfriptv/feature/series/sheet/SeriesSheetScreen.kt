@@ -1,0 +1,182 @@
+package io.github.nadfri.nadfriptv.feature.series.sheet
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpButton
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpButtonStyle
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpCategoryRow
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
+import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpNumberFormat
+import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
+import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+import io.github.nadfri.nadfriptv.core.ui.FavoriteButton
+import io.github.nadfri.nadfriptv.core.ui.SheetBackdrop
+import io.github.nadfri.nadfriptv.core.ui.SheetFacts
+import io.github.nadfri.nadfriptv.feature.series.R
+
+@Immutable
+data class SeriesSheetActions(
+    /** Plays an episode; true starts it from the beginning instead of where the user stopped. */
+    val onPlay: (episodeId: Long, fromStart: Boolean) -> Unit = { _, _ -> },
+    val onSelectSeason: (Int) -> Unit = {},
+    val onToggleFavorite: () -> Unit = {},
+)
+
+/**
+ * Fiche série (SPEC-UX screen 08), without state: what the series is and the main button on top;
+ * below, the seasons on the left and the episodes of the selected one, both in vertical lists.
+ */
+@Composable
+fun SeriesSheetScreen(
+    state: SeriesSheetUiState,
+    actions: SeriesSheetActions,
+    modifier: Modifier = Modifier,
+) {
+    val playFocus = remember { FocusRequester() }
+    Box(modifier.fillMaxSize()) {
+        SheetBackdrop(state.backdropUrl)
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(horizontal = NpDimens.SafeHorizontal, vertical = NpDimens.SafeVertical),
+            verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL),
+        ) {
+            if (state.missing) {
+                Text(stringResource(R.string.series_sheet_missing), style = MaterialTheme.typography.bodyLarge)
+                return@Column
+            }
+            Identity(state)
+            Actions(state, actions, playFocus)
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl)) {
+                Seasons(state, actions.onSelectSeason)
+                Episodes(state, actions.onPlay, Modifier.weight(1f))
+            }
+        }
+    }
+    val ready = !state.loading && !state.missing
+    // Episodes often arrive just after the sheet: the main button then takes the focus back.
+    val playable = state.play != null
+    LaunchedEffect(ready, playable) { if (ready) playFocus.requestFocus() }
+}
+
+@Composable
+private fun Identity(state: SeriesSheetUiState) {
+    val colors = NpTheme.colors
+    Column(verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs)) {
+        Text(
+            listOfNotNull(stringResource(R.string.series_sheet_kind), state.genre).joinToString(" · "),
+            style = MaterialTheme.typography.labelLarge,
+            color = colors.accent,
+        )
+        Text(state.title, style = MaterialTheme.typography.headlineLarge, color = colors.textPrimary, maxLines = 1)
+        val seasons =
+            state.seasons.size.takeIf { it > 0 }?.let {
+                pluralStringResource(R.plurals.series_sheet_seasons, it, it)
+            }
+        SheetFacts(listOfNotNull(state.year?.toString(), seasons), state.rating)
+        state.plot?.let {
+            Text(
+                it,
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textSecondary,
+                maxLines = PLOT_LINES,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun Actions(
+    state: SeriesSheetUiState,
+    actions: SeriesSheetActions,
+    playFocus: FocusRequester,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM)) {
+        // Without episodes there is nothing to play: the list button takes the focus.
+        val play = state.play
+        if (play != null) {
+            NpButton(
+                playLabel(play),
+                onClick = { actions.onPlay(play.episodeId, false) },
+                modifier = Modifier.focusRequester(playFocus),
+                style = NpButtonStyle.Primary,
+                icon = NpIcons.Play,
+            )
+        }
+        if (play != null && play.resumable) {
+            NpButton(
+                stringResource(R.string.series_sheet_from_start),
+                onClick = { actions.onPlay(play.episodeId, true) },
+            )
+        }
+        FavoriteButton(
+            state.favorite,
+            actions.onToggleFavorite,
+            if (play == null) Modifier.focusRequester(playFocus) else Modifier,
+        )
+    }
+}
+
+@Composable
+private fun playLabel(play: SeriesPlay): String =
+    when {
+        play.resumable -> stringResource(R.string.series_sheet_resume_episode, play.season, play.number)
+        play.started -> stringResource(R.string.series_sheet_watch_episode, play.season, play.number)
+        else -> stringResource(R.string.series_sheet_watch)
+    }
+
+@Composable
+private fun Seasons(
+    state: SeriesSheetUiState,
+    onSelect: (Int) -> Unit,
+) {
+    val numbers = rememberNpNumberFormat()
+    LazyColumn(
+        Modifier.width(SeasonWidth).fillMaxHeight(),
+        verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
+    ) {
+        items(state.seasons, key = { it.number }, contentType = { "season" }) { season ->
+            NpCategoryRow(
+                seasonName(season.number),
+                selected = season.number == state.selectedSeason,
+                onClick = { onSelect(season.number) },
+                count = numbers.format(season.episodeCount),
+            )
+        }
+    }
+}
+
+@Composable
+internal fun seasonName(number: Int): String =
+    if (number ==
+        0
+    ) {
+        stringResource(R.string.series_sheet_specials)
+    } else {
+        stringResource(R.string.series_sheet_season, number)
+    }
+
+private const val PLOT_LINES = 2
+private val SeasonWidth = 160.dp

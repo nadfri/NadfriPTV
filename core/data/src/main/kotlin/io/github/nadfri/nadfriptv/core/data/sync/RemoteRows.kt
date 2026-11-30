@@ -1,5 +1,6 @@
 package io.github.nadfri.nadfriptv.core.data.sync
 
+import io.github.nadfri.nadfriptv.core.common.sortName
 import io.github.nadfri.nadfriptv.core.database.entity.CategoryEntity
 import io.github.nadfri.nadfriptv.core.database.entity.ChannelEntity
 import io.github.nadfri.nadfriptv.core.database.entity.EpisodeEntity
@@ -58,6 +59,7 @@ internal fun RemoteMovie.toEntity(playlistId: Long, id: Long) =
         streamUrl = streamUrl,
         containerExtension = containerExtension,
         contentHash = hashCode(),
+        sortName = name.sortName(),
     )
 
 internal fun RemoteSeries.toEntity(playlistId: Long, id: Long) =
@@ -72,6 +74,7 @@ internal fun RemoteSeries.toEntity(playlistId: Long, id: Long) =
         year = year,
         lastModifiedAt = lastModifiedAt,
         contentHash = hashCode(),
+        sortName = name.sortName(),
     )
 
 internal fun EpisodeRow.toEntity(id: Long) =

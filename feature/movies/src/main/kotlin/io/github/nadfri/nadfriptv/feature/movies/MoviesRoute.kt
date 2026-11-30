@@ -1,0 +1,43 @@
+package io.github.nadfri.nadfriptv.feature.movies
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.compose.collectAsLazyPagingItems
+import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpNumberFormat
+import io.github.nadfri.nadfriptv.core.ui.VodGridActions
+import io.github.nadfri.nadfriptv.core.ui.VodGridScreen
+import io.github.nadfri.nadfriptv.core.ui.VodGridTexts
+
+/** Films of the active playlist; [onOpen] opens the sheet of a title. */
+@Composable
+fun MoviesRoute(
+    onOpen: (id: Long) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: MoviesViewModel = hiltViewModel(),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val posters = viewModel.posters.collectAsLazyPagingItems()
+    val numbers = rememberNpNumberFormat()
+    val heading =
+        state.selectedName?.let {
+            pluralStringResource(R.plurals.movies_heading, state.count, it, numbers.format(state.count))
+        }
+    val empty = if (state.categories.isEmpty()) R.string.movies_empty else R.string.movies_empty_category
+    val actions =
+        remember(viewModel, onOpen) {
+            VodGridActions(viewModel::onSelectCategory, viewModel::onSelectSort, onOpen)
+        }
+    VodGridScreen(
+        state,
+        posters,
+        VodGridTexts(stringResource(R.string.movies_title), heading, stringResource(empty)),
+        actions,
+        modifier,
+    )
+}

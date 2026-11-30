@@ -39,12 +39,12 @@ puis reprendre la première case non cochée.
 | | |
 |---|---|
 | **Dépôt** | https://github.com/nadfri/NadfriPTV (public) |
-| **Étape en cours** | 6 — Accueil, TV en direct, guide : code fini, en attente de fusion |
-| **Branche** | `step-06-browse` → PR vers `main` en auto-merge (voir `gh pr list`) |
+| **Étape en cours** | 7 — Films et séries : code fini, en attente de fusion |
+| **Branche** | `step-07-vod` → PR vers `main` en auto-merge (voir `gh pr list`) |
 | **Dernière mise à jour** | 2026-11-30 |
 | **État** | Étapes 1 à 5 fusionnées. Étape 6 : Accueil (Reprendre, Nouveautés, Les mieux notés, bouton « Mettre à jour »), TV en direct (catégories fusionnées, qualité préférée, programme en cours et suivant), Guide TV (grille par demi-heure sur 3 jours, fiche du programme), barre de navigation ; les autres onglets affichent « Bientôt disponible ». Défilement mesuré par Macrobenchmark, dans le budget. |
 | **Reste pour finir l'étape 6** | CI verte sur la PR → fusion automatique. Baseline Profile **non généré** : l'émulateur API 31 ne le permet pas sans `adb root` (voir l'étape 6). |
-| **Prochaine action** | Étape 7, films et séries (`step-07-vod`). |
+| **Prochaine action** | Étape 8, lecteur (`step-08-player`). Refaire les mesures de défilement sur une machine au calme ou une vraie box. |
 | **Points d'attention** | Un téléphone physique est souvent branché en USB : toujours cibler l'émulateur (`adb -s emulator-5554`, `ANDROID_SERIAL=emulator-5554` pour Gradle). Les mesures sur émulateur ou sur Mac sont optimistes : il faudra les refaire sur une vraie box. L'app ne réagit qu'au clavier / D-pad (pas à la souris ni au toucher) : normal sur TV, à traiter à l'étape 12. |
 
 ---
@@ -245,13 +245,19 @@ sont prêts ; à lancer dès qu'un émulateur API 33+ ou une box rootée est dis
 
 ## Étape 7 — Films et séries (`step-07-vod`)
 
-- [ ] 06 Films : catégories à gauche, grille paginée d'affiches (Paging 3 + Coil, décodage 240 × 360)
-- [ ] Films et séries : badge de note sur 10 sur chaque affiche ; tri **Plus récents** (défaut), **Mieux notés**,
+- [x] 06 Films : catégories à gauche, grille paginée d'affiches (Paging 3 + Coil, décodage 240 × 360)
+- [x] Films et séries : badge de note sur 10 sur chaque affiche ; tri **Plus récents** (défaut), **Mieux notés**,
       **A → Z** (SPEC-UX § 9), index SQL adaptés pour paginer chaque tri sans lenteur
-- [ ] 07 Fiche film, 08 Fiche série (saisons en onglets, épisodes, pastilles, point sur l'onglet de saison)
-- [ ] Fiches enrichies : d'abord les infos du fournisseur (`get_vod_info`), TMDB en option (clé saisie par l'utilisateur,
-      jamais dans le dépôt)
-- [ ] Favoris et « Ma liste » (14) avec filtre Nouveautés
+- [x] 07 Fiche film, 08 Fiche série (saisons en colonne verticale plutôt qu'en onglets : pas de défilement horizontal
+      avec beaucoup de saisons ; épisodes, reprise). **Reporté** : pastilles « nouveau » et point sur la saison.
+- [x] Fiches enrichies par les infos du fournisseur. **Reporté** : TMDB, bande-annonce, « Lire avec… ».
+- [x] Favoris et « Ma liste » (14) : favoris + historique, filtres Tout / Chaînes / Films / Séries.
+      **Reporté** : filtre Nouveautés, « Effacer l'historique », ajout d'une chaîne aux favoris depuis le Direct.
+
+Mesures (émulateur API 31, Mac saturé en mémoire pendant la mesure, build `benchmark`) : grille Films P50 39 ms,
+P95 82 ms ; dans la même séance la liste des chaînes faisait P95 67 ms (19,6 ms à l'étape 6 sur machine au calme).
+Le coût est surtout le dessin (RenderThread), identique aux deux écrans : **à refaire au calme / sur une vraie box**.
+Mémoire après 2 min de défilement (1 009 appuis) : tas Java 13,7 Mo (PSS), budget 180 Mo ✅ (affiches factices non chargées).
 
 **Critères de fin** : Macrobenchmark de défilement de la grille de films ; mémoire ≤ 180 Mo après 2 minutes de défilement.
 
@@ -339,3 +345,4 @@ zapping ≤ 1 s mesuré ; pas de fuite du lecteur (LeakCanary en debug).
 | 2026-11-30 | Images : Coil 3.6.3 avec le client OkHttp de l'app (créé paresseusement), cache mémoire à 15 % ; `NpRemoteImage` décode toujours à la taille affichée. |
 | 2026-11-30 | Baseline Profile : plugin `androidx.baselineprofile` 1.5.0, génération manuelle (`automaticGenerationDuringBuild = false`), profil fusionné dans `main`. |
 | 2026-11-30 | Mesures : l'horloge de l'émulateur retarde d'environ 10 h 30 sur le Mac ; le serveur factice commence donc son guide 15 h plus tôt plutôt que de modifier l'émulateur. Les parcours Macrobenchmark passent par le D-pad et `input text` (le toucher ne déclenche pas les boutons de l'app) ; défilement mesuré sans mode de démarrage, car `COLD` tue l'app entre la préparation et la mesure. |
+| 2026-11-30 | Étape 7 : module `core:ui` (grille Films/Séries, parties de fiche) car un `feature` ne dépend pas d'un autre ; fakes partagés dans `core:testing` ; base v3 (`sortName`, index par tri) ; Paging 3.5.3 ; `NpTabs.selectedFocus` ; `NpEpisodeRow`. Les chaînes de ressources des fiches sont préfixées par module (`movie_sheet_*`, `series_sheet_*`) : deux modules avec le même nom se remplaçaient à la fusion. |

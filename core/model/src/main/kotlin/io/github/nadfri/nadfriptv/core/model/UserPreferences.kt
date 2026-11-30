@@ -17,6 +17,9 @@ data class UserPreferences(
     val highContrast: Boolean = false,
     val reducedMotion: Boolean = false,
     val activePlaylistId: Long? = null,
+    /** Sort of the Films grid, remembered from one visit to the next. */
+    val movieSort: VodSort = VodSort.NEWEST,
+    val seriesSort: VodSort = VodSort.NEWEST,
 )
 
 enum class UpdateFrequency { ON_START, DAILY, EVERY_3_DAYS, WEEKLY, MANUAL }

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="movies_title">Films</string>
+    <string name="movies_empty">Aucun film dans cette playlist.</string>
+    <string name="movies_empty_category">Aucun film dans cette catégorie.</string>
+    <plurals name="movies_heading">
+        <item quantity="one">%1$s · %2$s film</item>
+        <item quantity="many">%1$s · %2$s de films</item>
+        <item quantity="other">%1$s · %2$s films</item>
+    </plurals>
+    <string name="movie_sheet_kind">Film</string>
+    <string name="movie_sheet_director">Réalisation</string>
+    <string name="movie_sheet_cast">Avec</string>
+    <string name="movie_sheet_stopped">Arrêté à %1$s · il reste %2$s</string>
+    <string name="movie_sheet_resume">Reprendre</string>
+    <string name="movie_sheet_play">Lecture</string>
+    <string name="movie_sheet_from_start">Depuis le début</string>
+    <string name="movie_sheet_similar">Dans la même veine</string>
+    <string name="movie_sheet_missing">Ce film n\'est plus proposé par votre fournisseur.</string>
+</resources>

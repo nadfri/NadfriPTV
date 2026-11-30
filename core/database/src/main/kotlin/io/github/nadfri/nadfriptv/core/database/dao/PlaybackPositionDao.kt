@@ -17,4 +17,15 @@ interface PlaybackPositionDao {
 
     @Query("SELECT * FROM playback_positions ORDER BY updatedAt DESC LIMIT :limit")
     fun observeRecent(limit: Int): Flow<List<PlaybackPositionEntity>>
+
+    @Query("SELECT * FROM playback_positions WHERE contentType = :type AND contentId = :contentId")
+    fun observe(type: ContentType, contentId: Long): Flow<PlaybackPositionEntity?>
+
+    /** Positions of the episodes of one series, for the « vu » marks and the resume button. */
+    @Query(
+        """SELECT playback_positions.* FROM playback_positions
+        JOIN episodes ON episodes.id = playback_positions.contentId
+        WHERE playback_positions.contentType = 'SERIES' AND episodes.seriesId = :seriesId""",
+    )
+    fun observeForSeries(seriesId: Long): Flow<List<PlaybackPositionEntity>>
 }

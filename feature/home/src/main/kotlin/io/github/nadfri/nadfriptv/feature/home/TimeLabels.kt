@@ -35,17 +35,6 @@ internal fun elapsedText(then: Long, now: Long): String =
         is Elapsed.Days -> stringResource(R.string.time_days_ago, elapsed.value)
     }
 
-/** A duration as « 18 min » or « 1 h 16 », rounded up to the minute so « 0 min » never shows. */
-@Composable
-internal fun durationText(ms: Long): String {
-    val minutes = ((ms + MINUTE_MS - 1) / MINUTE_MS).toInt()
-    return if (minutes < MINUTES_PER_HOUR) {
-        stringResource(R.string.duration_minutes, minutes)
-    } else {
-        stringResource(R.string.duration_hours, minutes / MINUTES_PER_HOUR, minutes % MINUTES_PER_HOUR)
-    }
-}
-
 private const val MINUTE_MS = 60_000L
 private const val MINUTES_PER_HOUR = 60
 private const val MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR

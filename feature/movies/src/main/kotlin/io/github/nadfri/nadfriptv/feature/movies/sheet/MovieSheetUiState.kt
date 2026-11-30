@@ -1,0 +1,67 @@
+package io.github.nadfri.nadfriptv.feature.movies.sheet
+
+import androidx.compose.runtime.Immutable
+import io.github.nadfri.nadfriptv.core.domain.playback.ResumeRules
+import io.github.nadfri.nadfriptv.core.model.Movie
+import io.github.nadfri.nadfriptv.core.model.MovieDetails
+import io.github.nadfri.nadfriptv.core.model.PlaybackPosition
+import io.github.nadfri.nadfriptv.core.ui.PosterItem
+import io.github.nadfri.nadfriptv.core.ui.toPoster
+
+/** Where the user stopped: « Arrêté à 47:12 · il reste 1 h 16 ». */
+@Immutable
+data class MovieResume(val positionMs: Long, val durationMs: Long) {
+    val remainingMs get() = (durationMs - positionMs).coerceAtLeast(0)
+    val progress get() = if (durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
+}
+
+/** Fiche film (SPEC-UX screen 07). The provider's sheet arrives after the title, or never (M3U, offline). */
+@Immutable
+data class MovieSheetUiState(
+    val loading: Boolean = true,
+    /** The provider removed the movie since the grid was shown. */
+    val missing: Boolean = false,
+    val title: String = "",
+    val year: Int? = null,
+    val rating: Float? = null,
+    val durationMs: Long? = null,
+    val posterUrl: String? = null,
+    val backdropUrl: String? = null,
+    val genre: String? = null,
+    val plot: String? = null,
+    val director: String? = null,
+    val cast: String? = null,
+    val resume: MovieResume? = null,
+    val favorite: Boolean = false,
+    val similar: List<PosterItem> = emptyList(),
+)
+
+private const val SECOND_MS = 1_000L
+
+internal fun movieSheetOf(
+    movie: Movie?,
+    details: MovieDetails?,
+    position: PlaybackPosition?,
+    favorite: Boolean,
+    similar: List<Movie>,
+): MovieSheetUiState {
+    if (movie == null) return MovieSheetUiState(loading = false, missing = true)
+    val durationMs =
+        details?.durationSeconds?.takeIf { it > 0 }?.let { it * SECOND_MS } ?: position?.durationMs?.takeIf { it > 0 }
+    return MovieSheetUiState(
+        loading = false,
+        title = movie.name,
+        year = movie.year,
+        rating = movie.rating?.takeIf { it > 0f },
+        durationMs = durationMs,
+        posterUrl = movie.posterUrl,
+        backdropUrl = details?.backdropUrl,
+        genre = details?.genre?.takeIf { it.isNotBlank() },
+        plot = details?.plot?.takeIf { it.isNotBlank() },
+        director = details?.director?.takeIf { it.isNotBlank() },
+        cast = details?.cast?.takeIf { it.isNotBlank() },
+        resume = ResumeRules.resumeAt(position)?.let { MovieResume(it, position?.durationMs ?: 0) },
+        favorite = favorite,
+        similar = similar.map { it.toPoster() },
+    )
+}

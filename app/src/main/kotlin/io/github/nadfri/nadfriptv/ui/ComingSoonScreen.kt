@@ -41,10 +41,6 @@ internal fun ComingSoonScreen(
 private fun Upcoming.title(): Int =
     when (this) {
         Upcoming.SEARCH -> R.string.tab_search
-        Upcoming.MOVIES -> R.string.tab_movies
-        Upcoming.SERIES -> R.string.tab_series
-        Upcoming.MY_LIST -> R.string.tab_my_list
         Upcoming.SETTINGS -> R.string.tab_settings
-        Upcoming.DETAILS -> R.string.coming_soon_details
         Upcoming.PLAYER -> R.string.coming_soon_player
     }

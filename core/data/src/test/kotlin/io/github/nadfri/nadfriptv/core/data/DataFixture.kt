@@ -7,12 +7,18 @@ import io.github.nadfri.nadfriptv.core.common.Clock
 import io.github.nadfri.nadfriptv.core.data.repository.BrowseRepository
 import io.github.nadfri.nadfriptv.core.data.repository.CatalogRepository
 import io.github.nadfri.nadfriptv.core.data.repository.CheckedPlaylistConnector
+import io.github.nadfri.nadfriptv.core.data.repository.FavoritesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.GuideRepository
 import io.github.nadfri.nadfriptv.core.data.repository.PlaybackRepository
 import io.github.nadfri.nadfriptv.core.data.repository.PlaylistConnector
 import io.github.nadfri.nadfriptv.core.data.repository.PlaylistRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomBrowseRepository
+import io.github.nadfri.nadfriptv.core.data.repository.RoomFavoritesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomPlaylistRepository
+import io.github.nadfri.nadfriptv.core.data.repository.RoomTitleRepository
+import io.github.nadfri.nadfriptv.core.data.repository.RoomVodRepository
+import io.github.nadfri.nadfriptv.core.data.repository.TitleRepository
+import io.github.nadfri.nadfriptv.core.data.repository.VodRepository
 import io.github.nadfri.nadfriptv.core.data.repository.WatchHistoryRepository
 import io.github.nadfri.nadfriptv.core.data.sync.CatalogSyncer
 import io.github.nadfri.nadfriptv.core.data.sync.CatalogTables
@@ -123,17 +129,31 @@ class DataFixture(scope: CoroutineScope, folder: File, dispatchers: AppDispatche
         UserPreferencesDataSource(
             PreferenceDataStoreFactory.create(scope = scope) { File(folder, "prefs.preferences_pb") },
         )
+    private val categorySettings =
+        CategorySettingsDataSource(
+            PreferenceDataStoreFactory.create(scope = scope) { File(folder, "categories.preferences_pb") },
+        )
     val browse: BrowseRepository =
         RoomBrowseRepository(
             preferences,
-            CategorySettingsDataSource(
-                PreferenceDataStoreFactory.create(scope = scope) { File(folder, "categories.preferences_pb") },
-            ),
+            categorySettings,
             playlists,
             catalog,
             history,
             GuideRepository(database.epgDao()),
         )
+    val vod: VodRepository =
+        RoomVodRepository(catalog, categorySettings, preferences, database.movieDao(), database.seriesDao())
+    val titles: TitleRepository =
+        RoomTitleRepository(
+            database.movieDao(),
+            database.seriesDao(),
+            database.episodeDao(),
+            database.playbackPositionDao(),
+            playback,
+            syncer,
+        )
+    val favorites: FavoritesRepository = RoomFavoritesRepository(database.favoriteDao(), history, clock)
     val syncRequests = mutableListOf<Playlist>()
     private val recordingSync =
         object : CatalogSyncController {

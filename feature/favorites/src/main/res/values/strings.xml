@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="my_list_title">Ma liste</string>
+    <string name="my_list_filter_all">Tout</string>
+    <string name="my_list_filter_channels">Chaînes</string>
+    <string name="my_list_filter_movies">Films</string>
+    <string name="my_list_filter_series">Séries</string>
+    <string name="my_list_favorites">Favoris</string>
+    <string name="my_list_favorites_empty">Rien ici pour l\'instant : ajoutez un film ou une série depuis sa fiche avec « Ma liste ».</string>
+    <string name="my_list_history">Historique</string>
+    <string name="my_list_history_empty">Ce que vous regardez apparaîtra ici.</string>
+    <string name="my_list_kind_movie">Film</string>
+    <string name="my_list_kind_series">Série</string>
+    <string name="my_list_kind_channel">Chaîne</string>
+    <string name="my_list_episode">Série · S%1$d É%2$d</string>
+    <string name="my_list_stopped_at">Arrêté à %1$s</string>
+    <string name="my_list_watched">Vu</string>
+</resources>

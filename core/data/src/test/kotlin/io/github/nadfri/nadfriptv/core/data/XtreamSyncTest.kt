@@ -157,8 +157,9 @@ class XtreamSyncTest {
             val first = data.syncer.syncEpisodes(seriesId)
             val second = data.syncer.syncEpisodes(seriesId)
 
-            assertThat(first).isEqualTo(SyncCounts(added = 3))
-            assertThat(second).isEqualTo(SyncCounts(unchanged = 3))
+            assertThat(first.counts).isEqualTo(SyncCounts(added = 3))
+            assertThat(second.counts).isEqualTo(SyncCounts(unchanged = 3))
+            assertThat(first.details?.genre).isEqualTo("Drame")
             assertThat(
                 data.catalog
                     .episodes(seriesId)
