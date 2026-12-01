@@ -216,4 +216,26 @@ class VodGridViewModelTest {
                 assertThat(awaitLoaded().seasonCounts).isEmpty()
             }
         }
+
+    @Test
+    fun `film posters show how far each started film was watched, series none`() =
+        runTest {
+            browse.signIn()
+            vod.positions.value =
+                listOf(
+                    TestTitles.position(ContentType.MOVIE, 1, 1_800_000, 7_200_000),
+                    // Barely started, and watched: no bar, as on Home.
+                    TestTitles.position(ContentType.MOVIE, 2, 10_000, 7_200_000),
+                    TestTitles.position(ContentType.MOVIE, 3, 7_000_000, 7_200_000),
+                )
+            val dispatchers = AppDispatchers(main.dispatcher, main.dispatcher)
+
+            viewModel().uiState.test {
+                assertThat(awaitUntil { it.progress.isNotEmpty() }.progress).containsExactly(1L, 0.25f)
+            }
+            vod.categories.value += TestTitles.category(ContentType.SERIES, "30", "Drame", 0)
+            SeriesGrid(browse, vod, favorites, dispatchers).uiState.test {
+                assertThat(awaitLoaded().progress).isEmpty()
+            }
+        }
 }

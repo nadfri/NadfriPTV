@@ -133,6 +133,9 @@ private class PosterDecor(
     val favorite: Boolean,
 )
 
+/** Test tag of the progress bar under a started title's poster. */
+const val NP_PROGRESS_TAG = "npProgress"
+
 /** Test tag of [NpFavoriteMark]. */
 const val NP_FAVORITE_TAG = "npFavorite"
 
@@ -183,7 +186,13 @@ private fun ProgressBar(
     modifier: Modifier = Modifier,
 ) {
     val colors = NpTheme.colors
-    Box(modifier.fillMaxWidth().height(3.dp).background(colors.background.copy(alpha = 0.6f))) {
+    Box(
+        modifier
+            .testTag(NP_PROGRESS_TAG)
+            .fillMaxWidth()
+            .height(3.dp)
+            .background(colors.background.copy(alpha = 0.6f)),
+    ) {
         Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).height(3.dp).background(colors.accent))
     }
 }

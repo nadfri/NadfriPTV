@@ -7,9 +7,13 @@ import androidx.compose.ui.platform.LocalResources
 
 /** What the grid adds to its posters besides their own titles: hearts and season counts. */
 @Immutable
-internal data class GridMarks(val favoriteIds: Set<Long>, val seasonCounts: Map<Long, Int>)
+internal data class GridMarks(
+    val favoriteIds: Set<Long>,
+    val seasonCounts: Map<Long, Int>,
+    val progress: Map<Long, Float>,
+)
 
-internal fun VodGridUiState.marks() = GridMarks(favoriteIds, seasonCounts)
+internal fun VodGridUiState.marks() = GridMarks(favoriteIds, seasonCounts, progress)
 
 /**
  * Texts of the marks on a poster, read once per grid. The language the interface is written in is not

@@ -140,6 +140,17 @@ class CatalogDatabaseTest {
         }
 
     @Test
+    fun `the positions of one kind of content are read together`() =
+        runTest {
+            val dao = database.playbackPositionDao()
+            dao.save(PlaybackPositionEntity(ContentType.MOVIE, 7, 60_000, 600_000, updatedAt = 1))
+            dao.save(PlaybackPositionEntity(ContentType.MOVIE, 8, 90_000, 600_000, updatedAt = 2))
+            dao.save(PlaybackPositionEntity(ContentType.SERIES, 9, 60_000, 600_000, updatedAt = 3))
+
+            assertThat(dao.observeOfType(ContentType.MOVIE).first().map { it.contentId }).containsExactly(7L, 8L)
+        }
+
+    @Test
     fun `a sheet is kept per series, replaced when opened again, and removed with the series`() =
         runTest {
             val playlistId = playlist()

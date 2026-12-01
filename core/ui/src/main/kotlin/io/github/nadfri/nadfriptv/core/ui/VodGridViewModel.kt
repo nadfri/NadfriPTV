@@ -12,6 +12,7 @@ import io.github.nadfri.nadfriptv.core.data.repository.BrowseSession
 import io.github.nadfri.nadfriptv.core.data.repository.FavoritesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.VodRepository
 import io.github.nadfri.nadfriptv.core.domain.browse.VodSelection
+import io.github.nadfri.nadfriptv.core.domain.playback.ResumeRules
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.VodSort
 import kotlinx.coroutines.CoroutineScope
@@ -73,6 +74,19 @@ abstract class VodGridViewModel(
             }
         }
 
+    /** How far each started film was watched, by film id; series show none on their posters. */
+    private val progress: Flow<Map<Long, Float>> =
+        if (type != ContentType.MOVIE) {
+            flowOf(emptyMap())
+        } else {
+            vod.positions(type).map { positions ->
+                positions
+                    .mapNotNull { position ->
+                        ResumeRules.progress(position)?.let { position.contentId to it }
+                    }.toMap()
+            }
+        }
+
     val uiState: StateFlow<VodGridUiState> =
         selection
             .flatMapLatest { selection ->
@@ -83,6 +97,7 @@ abstract class VodGridViewModel(
                 vod.count(selection.playlistId, type, selected.remoteIds).map { selection.toUiState(it) }
             }.combine(favoriteIds) { state, ids -> state.copy(favoriteIds = ids) }
             .combine(seasonCounts) { state, seasons -> state.copy(seasonCounts = seasons) }
+            .combine(progress) { state, progress -> state.copy(progress = progress) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), VodGridUiState())
 
     val posters: Flow<PagingData<PosterItem>> =

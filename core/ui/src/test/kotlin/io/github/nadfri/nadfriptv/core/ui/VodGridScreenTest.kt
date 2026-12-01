@@ -30,6 +30,7 @@ import androidx.paging.PagingState
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.designsystem.component.NP_FAVORITE_TAG
+import io.github.nadfri.nadfriptv.core.designsystem.component.NP_PROGRESS_TAG
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.model.VodSort
 import kotlinx.coroutines.CompletableDeferred
@@ -108,6 +109,13 @@ class VodGridScreenTest {
 
         compose.onAllNodesWithText("--").assertCountEquals(1)
         compose.onNodeWithText("HD").assertExists()
+    }
+
+    @Test
+    fun `a started film shows its progress under the poster`() {
+        show(posters(2), uiState = state.copy(progress = mapOf(1L to 0.25f)))
+
+        compose.onAllNodesWithTag(NP_PROGRESS_TAG, useUnmergedTree = true).assertCountEquals(1)
     }
 
     @Test

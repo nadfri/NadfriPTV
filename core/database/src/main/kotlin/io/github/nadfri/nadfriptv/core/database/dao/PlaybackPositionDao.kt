@@ -18,6 +18,10 @@ interface PlaybackPositionDao {
     @Query("SELECT * FROM playback_positions ORDER BY updatedAt DESC LIMIT :limit")
     fun observeRecent(limit: Int): Flow<List<PlaybackPositionEntity>>
 
+    /** Every position of one kind of content: a few hundred rows at most, read for a whole grid. */
+    @Query("SELECT * FROM playback_positions WHERE contentType = :type")
+    fun observeOfType(type: ContentType): Flow<List<PlaybackPositionEntity>>
+
     @Query("SELECT * FROM playback_positions WHERE contentType = :type AND contentId = :contentId")
     fun observe(type: ContentType, contentId: Long): Flow<PlaybackPositionEntity?>
 

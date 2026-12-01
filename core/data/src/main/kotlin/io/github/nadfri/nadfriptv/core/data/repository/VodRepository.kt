@@ -6,6 +6,7 @@ import androidx.paging.PagingData
 import androidx.paging.PagingSource
 import androidx.paging.map
 import io.github.nadfri.nadfriptv.core.database.dao.MovieDao
+import io.github.nadfri.nadfriptv.core.database.dao.PlaybackPositionDao
 import io.github.nadfri.nadfriptv.core.database.dao.SeriesDao
 import io.github.nadfri.nadfriptv.core.datastore.CategorySettingsDataSource
 import io.github.nadfri.nadfriptv.core.datastore.UserPreferencesDataSource
@@ -13,6 +14,7 @@ import io.github.nadfri.nadfriptv.core.model.Category
 import io.github.nadfri.nadfriptv.core.model.CategorySettings
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.Movie
+import io.github.nadfri.nadfriptv.core.model.PlaybackPosition
 import io.github.nadfri.nadfriptv.core.model.Series
 import io.github.nadfri.nadfriptv.core.model.VodSort
 import kotlinx.coroutines.flow.Flow
@@ -40,6 +42,9 @@ interface VodRepository {
 
     /** Seasons of each series whose sheet was opened, by series id; the others are unknown. */
     fun seasonCounts(playlistId: Long): Flow<Map<Long, Int>>
+
+    /** Where each started film or episode of [type] was left, for the bars under the posters. */
+    fun positions(type: ContentType): Flow<List<PlaybackPosition>>
 }
 
 internal class RoomVodRepository
@@ -50,6 +55,7 @@ internal class RoomVodRepository
         private val preferences: UserPreferencesDataSource,
         private val movies: MovieDao,
         private val series: SeriesDao,
+        private val positions: PlaybackPositionDao,
     ) : VodRepository {
         override fun categories(playlistId: Long, type: ContentType) = catalog.categories(playlistId, type)
 
@@ -96,6 +102,9 @@ internal class RoomVodRepository
 
         override fun seasonCounts(playlistId: Long): Flow<Map<Long, Int>> =
             series.observeSeasonCounts(playlistId).map { counts -> counts.associate { it.seriesId to it.seasons } }
+
+        override fun positions(type: ContentType): Flow<List<PlaybackPosition>> =
+            positions.observeOfType(type).map { list -> list.map { it.toModel() } }
 
         private fun <T : Any> pages(source: () -> PagingSource<Int, T>): Flow<PagingData<T>> =
             Pager(
