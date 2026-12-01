@@ -43,7 +43,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
  * @param badge optional pill on the poster, e.g. « 3 nouveaux épisodes ».
  * @param progress resume progress in 0..1, shown as a bar at the bottom of the poster.
  * @param rating provider rating already formatted (« 7,4 »), shown top right (SPEC-UX § 9).
- * @param qualities « 4K », « HD »…: the versions available, stacked under the rating.
+ * @param qualities « 4K », « HD »…: the versions available, stacked under the rating, 4K highlighted.
  * @param tags short facts at the bottom left of the poster: a language, « 3 saisons ».
  * @param favorite a pink heart top left: the user keeps this title in Favoris.
  * @param format [NpCardFormat.Wide] (16:9) for « Continuer à regarder », posters elsewhere.
@@ -58,7 +58,7 @@ fun NpCard(
     badge: String? = null,
     progress: Float? = null,
     rating: String? = null,
-    qualities: List<String> = emptyList(),
+    qualities: List<NpMark> = emptyList(),
     tags: List<String> = emptyList(),
     favorite: Boolean = false,
     format: NpCardFormat = NpCardFormat.Poster,
@@ -127,7 +127,7 @@ enum class NpCardFormat(val width: Dp, val height: Dp) {
 private class PosterDecor(
     val badge: String?,
     val rating: String?,
-    val qualities: List<String>,
+    val qualities: List<NpMark>,
     val tags: List<String>,
     val progress: Float?,
     val favorite: Boolean,

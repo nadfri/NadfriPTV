@@ -40,6 +40,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.NpBackdropState
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpCard
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpCategoryRow
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpFocusBackdrop
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpMark
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpRemoteImage
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpTabs
 import io.github.nadfri.nadfriptv.core.designsystem.component.npBackdropSource
@@ -49,6 +50,8 @@ import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoomPadding
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpRatingFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+import io.github.nadfri.nadfriptv.core.domain.title.ProviderTitle
+import io.github.nadfri.nadfriptv.core.model.Quality
 import io.github.nadfri.nadfriptv.core.model.VodSort
 
 /**
@@ -200,7 +203,7 @@ private fun PosterGrid(
                 subtitle = poster.year?.toString(),
                 badge = texts.newBadge.takeIf { poster.isNew },
                 rating = poster.rating?.let(ratings::format) ?: texts.noRating.takeIf { poster.qualities.isNotEmpty() },
-                qualities = poster.qualities,
+                qualities = poster.qualities.map { NpMark(it, highlighted = it == HIGHLIGHTED_QUALITY) },
                 tags = texts.tags(poster, marks.seasonCounts[poster.id]),
                 favorite = poster.id in marks.favoriteIds,
                 poster = { NpRemoteImage(poster.posterUrl, NpDimens.PosterWidth, NpDimens.PosterHeight) },
@@ -258,4 +261,7 @@ private fun VodSort.label() =
     }
 
 private const val COLUMNS = 5
+
+/** The only quality drawn in the accent: the others read as plainly as the rating. */
+private val HIGHLIGHTED_QUALITY = ProviderTitle.label(Quality.UHD)
 private val CategoryWidth = 160.dp
