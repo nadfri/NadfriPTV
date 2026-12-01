@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.nadfri.nadfriptv.core.data.repository.BrowseRepository
 import io.github.nadfri.nadfriptv.core.data.repository.FavoritesRepository
+import io.github.nadfri.nadfriptv.core.data.repository.NewEpisodesRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -23,6 +24,7 @@ class MyListViewModel
     constructor(
         browse: BrowseRepository,
         private val favorites: FavoritesRepository,
+        private val newEpisodes: NewEpisodesRepository,
     ) : ViewModel() {
         private val filter = MutableStateFlow(MyListFilter.ALL)
 
@@ -31,7 +33,13 @@ class MyListViewModel
                 .flatMapLatest { session ->
                     if (session == null) return@flatMapLatest flowOf(MyListUiState(loading = false))
                     val id = session.playlist.id
-                    combine(favorites.favorites(id), favorites.history(id), filter, ::myListOf)
+                    combine(
+                        favorites.favorites(id),
+                        favorites.history(id),
+                        filter,
+                        newEpisodes.newEpisodes(id),
+                        ::myListOf,
+                    )
                 }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), MyListUiState())
 
         fun onSelectFilter(filter: MyListFilter) {

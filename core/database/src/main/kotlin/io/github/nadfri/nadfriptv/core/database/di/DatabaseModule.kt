@@ -11,6 +11,8 @@ import io.github.nadfri.nadfriptv.core.database.RoomTransactionRunner
 import io.github.nadfri.nadfriptv.core.database.TransactionRunner
 import javax.inject.Singleton
 
+/** One provider per DAO: the count grows with the tables, not with what the module does. */
+@Suppress("TooManyFunctions")
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
@@ -46,6 +48,9 @@ object DatabaseModule {
 
     @Provides
     fun favoriteDao(database: CatalogDatabase) = database.favoriteDao()
+
+    @Provides
+    fun newEpisodesDao(database: CatalogDatabase) = database.newEpisodesDao()
 
     @Provides
     fun epgDao(database: CatalogDatabase) = database.epgDao()

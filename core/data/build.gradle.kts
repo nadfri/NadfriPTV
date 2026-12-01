@@ -7,6 +7,7 @@ dependencies {
     api(projects.core.model)
     api(libs.paging.common)
     implementation(projects.core.common)
+    api(projects.core.domain)
     implementation(projects.core.network)
     implementation(projects.core.database)
     implementation(projects.core.datastore)

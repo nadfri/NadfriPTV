@@ -12,6 +12,7 @@ import io.github.nadfri.nadfriptv.core.database.dao.EpgDao
 import io.github.nadfri.nadfriptv.core.database.dao.EpisodeDao
 import io.github.nadfri.nadfriptv.core.database.dao.FavoriteDao
 import io.github.nadfri.nadfriptv.core.database.dao.MovieDao
+import io.github.nadfri.nadfriptv.core.database.dao.NewEpisodesDao
 import io.github.nadfri.nadfriptv.core.database.dao.PlaybackPositionDao
 import io.github.nadfri.nadfriptv.core.database.dao.PlaylistDao
 import io.github.nadfri.nadfriptv.core.database.dao.SeriesDao
@@ -24,6 +25,7 @@ import io.github.nadfri.nadfriptv.core.database.entity.FavoriteEntity
 import io.github.nadfri.nadfriptv.core.database.entity.MovieDetailsEntity
 import io.github.nadfri.nadfriptv.core.database.entity.MovieEntity
 import io.github.nadfri.nadfriptv.core.database.entity.MovieFtsEntity
+import io.github.nadfri.nadfriptv.core.database.entity.NewEpisodesEntity
 import io.github.nadfri.nadfriptv.core.database.entity.PlaybackPositionEntity
 import io.github.nadfri.nadfriptv.core.database.entity.PlaylistEntity
 import io.github.nadfri.nadfriptv.core.database.entity.SeriesDetailsEntity
@@ -36,9 +38,9 @@ import io.github.nadfri.nadfriptv.core.database.entity.SeriesFtsEntity
         PlaylistEntity::class, CategoryEntity::class, ChannelEntity::class, MovieEntity::class,
         SeriesEntity::class, EpisodeEntity::class, PlaybackPositionEntity::class,
         ChannelFtsEntity::class, MovieFtsEntity::class, SeriesFtsEntity::class, EpgProgramEntity::class,
-        FavoriteEntity::class, MovieDetailsEntity::class, SeriesDetailsEntity::class,
+        FavoriteEntity::class, MovieDetailsEntity::class, SeriesDetailsEntity::class, NewEpisodesEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
     autoMigrations = [
         // 2: TV guide table, sort indexes for the home rows (newest series, top rated).
@@ -49,6 +51,8 @@ import io.github.nadfri.nadfriptv.core.database.entity.SeriesFtsEntity
         AutoMigration(from = 3, to = 4),
         // 5: the sheets of the titles opened, shown at once the next time.
         AutoMigration(from = 4, to = 5),
+        // 6: the new episodes of the followed series.
+        AutoMigration(from = 5, to = 6),
     ],
 )
 abstract class CatalogDatabase : RoomDatabase() {
@@ -69,6 +73,8 @@ abstract class CatalogDatabase : RoomDatabase() {
     abstract fun epgDao(): EpgDao
 
     abstract fun favoriteDao(): FavoriteDao
+
+    abstract fun newEpisodesDao(): NewEpisodesDao
 
     companion object {
         const val FILE_NAME = "catalog.db"

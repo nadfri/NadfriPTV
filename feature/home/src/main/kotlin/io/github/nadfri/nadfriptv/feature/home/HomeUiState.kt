@@ -4,6 +4,8 @@ import androidx.compose.runtime.Immutable
 import io.github.nadfri.nadfriptv.core.data.repository.HomeContent
 import io.github.nadfri.nadfriptv.core.domain.browse.HomeRows
 import io.github.nadfri.nadfriptv.core.domain.browse.Title
+import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodes
+import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
 import io.github.nadfri.nadfriptv.core.domain.playback.ResumeRules
 import io.github.nadfri.nadfriptv.core.domain.title.ProviderTitle
 import io.github.nadfri.nadfriptv.core.model.HistoryEntry
@@ -30,6 +32,8 @@ data class ResumeCard(
     val progress: Float,
     val remainingMs: Long,
     val watchedAt: Long,
+    /** What came out since, for an episode of a followed series (SPEC-UX § 4). */
+    val newEpisodes: NewEpisodesBadge? = null,
 )
 
 @Immutable
@@ -60,14 +64,16 @@ internal const val ROW_SIZE = 5
 /** The hero, then one full row. */
 internal const val RESUME_SIZE = ROW_SIZE + 1
 
-internal fun HomeContent.toCards(): Triple<List<ResumeCard>, List<PosterCard>, List<PosterCard>> =
+internal fun HomeContent.toCards(
+    newEpisodes: Map<Long, NewEpisodes> = emptyMap(),
+): Triple<List<ResumeCard>, List<PosterCard>, List<PosterCard>> =
     Triple(
-        HomeRows.resume(history, RESUME_SIZE).mapNotNull { it.toResumeCard() },
+        HomeRows.resume(history, RESUME_SIZE).mapNotNull { it.toResumeCard(newEpisodes) },
         HomeRows.newest(newMovies, newSeries, ROW_SIZE).map { it.toPosterCard() },
         HomeRows.topRated(topMovies, topSeries, ROW_SIZE).map { it.toPosterCard() },
     )
 
-private fun HistoryEntry.toResumeCard(): ResumeCard? {
+private fun HistoryEntry.toResumeCard(newEpisodes: Map<Long, NewEpisodes>): ResumeCard? {
     val progress = ResumeRules.progress(position) ?: return null
     val remaining = (position.durationMs - position.positionMs).coerceAtLeast(0)
     return when (this) {
@@ -92,6 +98,7 @@ private fun HistoryEntry.toResumeCard(): ResumeCard? {
                 progress,
                 remaining,
                 position.updatedAt,
+                newEpisodes[series.id]?.badge,
             )
     }
 }

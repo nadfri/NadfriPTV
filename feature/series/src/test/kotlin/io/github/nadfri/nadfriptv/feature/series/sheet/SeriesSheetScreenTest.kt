@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
 import io.github.nadfri.nadfriptv.core.model.PlayStart
 import org.junit.Rule
 import org.junit.Test
@@ -65,6 +66,15 @@ class SeriesSheetScreenTest {
         compose.onNodeWithText("50 min · Vu").assertIsDisplayed()
         compose.onNodeWithText("50 min · il reste 40 min").assertIsDisplayed()
         compose.onNodeWithText("Saison 2").assertIsDisplayed()
+    }
+
+    @Test
+    fun `new episodes wear a pill by the actions and a dot on their season`() {
+        val fresh = state.copy(seasons = listOf(SeasonItem(1, 2), SeasonItem(2, 3, hasNew = true)))
+        show(fresh.copy(newEpisodes = NewEpisodesBadge.Episodes(2)))
+
+        compose.onNodeWithText("2 nouveaux épisodes").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Nouveaux épisodes", useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test

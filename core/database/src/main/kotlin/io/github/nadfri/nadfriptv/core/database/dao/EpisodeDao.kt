@@ -33,6 +33,13 @@ interface EpisodeDao : CatalogTableDao<EpisodeEntity> {
     @Query("SELECT * FROM episodes WHERE seriesId = :seriesId ORDER BY season, number, id")
     fun observeForSeries(seriesId: Long): Flow<List<EpisodeEntity>>
 
+    /** Season and number of every episode of a series, to tell which ones are new after an update. */
+    @Query("SELECT season, number FROM episodes WHERE seriesId = :seriesId")
+    suspend fun numbersOfSeries(seriesId: Long): List<EpisodeNumber>
+
     @Query("SELECT * FROM episodes WHERE id = :id")
     suspend fun get(id: Long): EpisodeEntity?
 }
+
+/** Season and number of one episode. */
+data class EpisodeNumber(val season: Int, val number: Int)

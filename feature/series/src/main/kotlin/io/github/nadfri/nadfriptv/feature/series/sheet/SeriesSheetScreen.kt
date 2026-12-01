@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -26,6 +27,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.NpButton
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpButtonStyle
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpCategoryRow
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpPill
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpSheetBackdrop
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoom
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoomPadding
@@ -40,6 +42,7 @@ import io.github.nadfri.nadfriptv.core.ui.SheetFacts
 import io.github.nadfri.nadfriptv.core.ui.SheetKind
 import io.github.nadfri.nadfriptv.core.ui.SheetPlot
 import io.github.nadfri.nadfriptv.core.ui.SheetTitle
+import io.github.nadfri.nadfriptv.core.ui.newEpisodesText
 import io.github.nadfri.nadfriptv.feature.series.R
 
 @Immutable
@@ -143,6 +146,7 @@ private fun Actions(
             if (play == null) Modifier.focusRequester(playFocus) else Modifier,
         )
         if (play != null) PlayWithButton(state.playerName, { actions.onPlay(play.episodeId, PlayStart.CHOOSE) })
+        newEpisodesText(state.newEpisodes)?.let { NpPill(it, Modifier.align(Alignment.CenterVertically)) }
     }
 }
 
@@ -172,6 +176,7 @@ private fun Seasons(
                 onClick = { onSelect(season.number) },
                 count = stringResource(R.string.series_sheet_season_count, numbers.format(season.episodeCount)),
                 countPill = true,
+                dot = stringResource(R.string.series_sheet_season_new).takeIf { season.hasNew },
             )
         }
     }

@@ -2,6 +2,9 @@ package io.github.nadfri.nadfriptv.core.data
 
 import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.data.sync.SyncCounts
+import io.github.nadfri.nadfriptv.core.domain.episodes.EpisodeKey
+import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodes
+import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.PlaylistConnection
 import io.github.nadfri.nadfriptv.core.network.CatalogException
@@ -167,6 +170,73 @@ class XtreamSyncTest {
                     .map { it.season to it.number },
             ).containsExactly(1 to 1, 1 to 2, 2 to 1)
                 .inOrder()
+        }
+
+    private suspend fun DataFixture.loadedSeries(playlistId: Long): Long {
+        syncer.sync(playlistId)
+        answer("get_series_info", TestResources.text("xtream/series_info.json"))
+        val seriesId =
+            database
+                .seriesDao()
+                .syncKeys(playlistId)
+                .single()
+                .id
+        syncer.syncEpisodes(seriesId)
+        answer("get_series_info", TestResources.text("xtream/series_info_more.json"))
+        return seriesId
+    }
+
+    @Test
+    fun `episodes loaded again keep the new ones for the badge, until each is launched`() =
+        runTest {
+            val (data, playlistId) = setUp(series = 1)
+            val seriesId = data.loadedSeries(playlistId)
+
+            data.syncer.syncEpisodes(seriesId)
+
+            val news =
+                data.newEpisodes
+                    .newEpisodes(playlistId)
+                    .first()
+                    .getValue(seriesId)
+            assertThat(news.episodes).containsExactly(EpisodeKey(2, 2), EpisodeKey(3, 1))
+            assertThat(news.badge).isEqualTo(NewEpisodesBadge.NewSeasonAndEpisodes(season = 3, otherEpisodes = 1))
+            data.newEpisodes.launched(seriesId, EpisodeKey(2, 2))
+            data.newEpisodes.launched(seriesId, EpisodeKey(3, 1))
+            assertThat(data.newEpisodes.newEpisodes(playlistId).first()).isEmpty()
+        }
+
+    @Test
+    fun `after an update the followed series are checked, unless the badges are off`() =
+        runTest {
+            val (data, playlistId) = setUp(series = 1)
+            val seriesId = data.loadedSeries(playlistId)
+            data.favorites.setFavorite(playlistId, ContentType.SERIES, seriesId, true)
+
+            data.preferences.update { it.copy(notifyNewEpisodes = false) }
+            data.syncer.checkFollowedSeries(playlistId)
+            assertThat(data.database.episodeDao().numbersOfSeries(seriesId)).hasSize(3)
+
+            data.preferences.update { it.copy(notifyNewEpisodes = true) }
+            data.syncer.checkFollowedSeries(playlistId)
+            assertThat(
+                data.newEpisodes
+                    .newEpisodes(playlistId)
+                    .first()
+                    .keys,
+            ).containsExactly(seriesId)
+        }
+
+    @Test
+    fun `badges older than 14 days are gone`() =
+        runTest {
+            val (data, playlistId) = setUp(series = 1)
+            val seriesId = data.loadedSeries(playlistId)
+            data.syncer.syncEpisodes(seriesId)
+
+            data.now += NewEpisodes.EXPIRY_MS
+
+            assertThat(data.newEpisodes.newEpisodes(playlistId).first()).isEmpty()
         }
 
     @Test
