@@ -8,6 +8,7 @@ dependencies {
     api(projects.core.designsystem)
     api(projects.core.model)
     api(projects.core.data)
+    api(projects.core.common)
     implementation(projects.core.domain)
     api(libs.paging.compose)
     api(libs.androidx.lifecycle.viewmodel.compose)

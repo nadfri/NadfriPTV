@@ -6,6 +6,7 @@ import androidx.paging.LoadState
 import androidx.paging.LoadStates
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import io.github.nadfri.nadfriptv.core.common.AppDispatchers
 import io.github.nadfri.nadfriptv.core.data.repository.BrowseRepository
 import io.github.nadfri.nadfriptv.core.data.repository.BrowseSession
 import io.github.nadfri.nadfriptv.core.data.repository.FavoritesRepository
@@ -13,6 +14,7 @@ import io.github.nadfri.nadfriptv.core.data.repository.VodRepository
 import io.github.nadfri.nadfriptv.core.domain.browse.VodSelection
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.VodSort
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,6 +40,7 @@ abstract class VodGridViewModel(
     browse: BrowseRepository,
     private val vod: VodRepository,
     favorites: FavoritesRepository,
+    dispatchers: AppDispatchers,
 ) : ViewModel() {
     private val selectedKey = MutableStateFlow<String?>(null)
 
@@ -74,7 +77,9 @@ abstract class VodGridViewModel(
             .map { it?.query() }
             .distinctUntilChanged()
             .flatMapLatest { query -> if (query == null) flowOf(NoPosters) else pages(query) }
-            .cachedIn(viewModelScope)
+            // Paging reads and maps in the scope it is cached in: on the main thread, the database read and
+            // the parsing of every title into a poster took about 0.1 s of a new category on the Wanbo.
+            .cachedIn(CoroutineScope(viewModelScope.coroutineContext + dispatchers.default))
 
     /** The titles of one category in one sort, as posters. */
     protected abstract fun pages(query: Query): Flow<PagingData<PosterItem>>
