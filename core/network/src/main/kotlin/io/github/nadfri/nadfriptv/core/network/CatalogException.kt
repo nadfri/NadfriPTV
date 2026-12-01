@@ -19,4 +19,7 @@ sealed class CatalogException(message: String, cause: Throwable? = null) : IOExc
         CatalogException("The server sent something that is not a playlist", cause)
 
     class InvalidAddress : CatalogException("The server address is not valid")
+
+    /** The server is on the local network, which the user has not allowed the app to reach. */
+    class LocalNetworkBlocked : CatalogException("The local network is not allowed")
 }

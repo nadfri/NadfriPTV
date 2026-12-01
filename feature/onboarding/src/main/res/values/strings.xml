@@ -37,6 +37,7 @@
     <string name="error_invalid_address">Adresse introuvable. Vérifiez l\'URL du serveur.</string>
     <string name="error_not_a_playlist">Cette adresse ne renvoie pas une playlist IPTV.</string>
     <string name="error_file_unreadable">Impossible de lire ce fichier. Choisissez-le à nouveau.</string>
+    <string name="error_local_network_denied">Ce serveur est sur votre réseau local et NadfriPTV n\'a pas le droit de le joindre. Autorisez « Appareils à proximité » pour NadfriPTV dans les paramètres d\'Android.</string>
     <string name="error_missing_connection">Les informations de connexion sont introuvables. Reconnectez la playlist.</string>
 
     <!-- 02 Synchronisation -->

@@ -54,6 +54,7 @@ class SyncWorkDataTest {
                 CatalogException.ServerUnreachable(IOException()) to SyncError.SERVER_UNREACHABLE,
                 CatalogException.InvalidResponse() to SyncError.NOT_A_PLAYLIST,
                 CatalogException.InvalidAddress() to SyncError.INVALID_ADDRESS,
+                CatalogException.LocalNetworkBlocked() to SyncError.LOCAL_NETWORK_DENIED,
                 CatalogException.HttpError(401) to SyncError.INVALID_CREDENTIALS,
                 CatalogException.HttpError(404) to SyncError.INVALID_ADDRESS,
                 CatalogException.HttpError(503) to SyncError.SERVER_ERROR,

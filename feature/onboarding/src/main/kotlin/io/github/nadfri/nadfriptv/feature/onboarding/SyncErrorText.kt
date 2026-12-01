@@ -15,4 +15,5 @@ internal fun SyncError.message(): Int =
         SyncError.NOT_A_PLAYLIST -> R.string.error_not_a_playlist
         SyncError.FILE_UNREADABLE -> R.string.error_file_unreadable
         SyncError.MISSING_CONNECTION -> R.string.error_missing_connection
+        SyncError.LOCAL_NETWORK_DENIED -> R.string.error_local_network_denied
     }

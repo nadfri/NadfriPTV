@@ -1,5 +1,9 @@
 package io.github.nadfri.nadfriptv.feature.onboarding.connection
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,6 +37,16 @@ fun ConnectionRoute(
                 onConnect = { viewModel.onConnect(defaultName) },
             )
         }
+    val localNetwork =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            viewModel.onLocalNetworkAnswer(granted, defaultName)
+        }
+    LaunchedEffect(state.askLocalNetwork) {
+        // Only Android 17 and later refuse the local network: earlier versions never get here.
+        if (state.askLocalNetwork && Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
+            localNetwork.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
+        }
+    }
     LaunchedEffect(state.connectedPlaylistId) {
         state.connectedPlaylistId?.let {
             viewModel.onConnectedHandled()
