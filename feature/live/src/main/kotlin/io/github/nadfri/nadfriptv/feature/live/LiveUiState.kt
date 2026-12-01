@@ -42,10 +42,10 @@ data class LiveUiState(
     val selectedName: String? get() = categories.firstOrNull { it.key == selectedCategory }?.name
 }
 
+/** The screen without the focus: the preview is the first channel until [previewing] picks another. */
 internal fun liveUiStateOf(
     catalog: LiveSelection,
     programs: List<EpgProgram>,
-    focusedKey: String?,
     now: Long,
     favoriteIds: Set<Long> = emptySet(),
 ): LiveUiState {
@@ -59,9 +59,13 @@ internal fun liveUiStateOf(
         categories = catalog.categories.map { LiveCategory(it.key, it.name) },
         selectedCategory = catalog.selected?.key,
         channels = channels,
-        preview = channels.firstOrNull { it.key == focusedKey } ?: channels.firstOrNull(),
+        preview = channels.firstOrNull(),
     )
 }
+
+/** The focused channel in the preview panel; the list itself is kept as it is. */
+internal fun LiveUiState.previewing(focusedKey: String?): LiveUiState =
+    copy(preview = channels.firstOrNull { it.key == focusedKey } ?: channels.firstOrNull())
 
 private fun ChannelChoice.toLiveChannel(nowNext: NowNext, now: Long, favorite: Boolean) =
     LiveChannel(

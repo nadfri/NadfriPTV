@@ -3,6 +3,7 @@ package io.github.nadfri.nadfriptv.feature.epg
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.nadfri.nadfriptv.core.common.AppDispatchers
 import io.github.nadfri.nadfriptv.core.common.Clock
 import io.github.nadfri.nadfriptv.core.common.ticks
 import io.github.nadfri.nadfriptv.core.data.repository.BrowseRepository
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
@@ -34,6 +36,7 @@ class GuideViewModel
     @Inject
     constructor(
         private val browse: BrowseRepository,
+        dispatchers: AppDispatchers,
         clock: Clock,
     ) : ViewModel() {
         private val selectedKey = MutableStateFlow<String?>(null)
@@ -73,10 +76,18 @@ class GuideViewModel
                     }
                 }
 
+        /**
+         * The rows of programmes placed in the window, built off the main thread: rebuilt when the list,
+         * the window or the minute changes, never on a focus move.
+         */
+        private val grid: Flow<GuideUiState> =
+            combine(selection, window, programs, minutes) { selection, window, programs, now ->
+                guideUiStateOf(selection, window, offset.value, programs, now)
+            }.flowOn(dispatchers.default)
+
         val uiState: StateFlow<GuideUiState> =
-            combine(selection, window, programs, focusedKey, minutes) { selection, window, programs, focused, now ->
-                guideUiStateOf(selection, window, offset.value, programs, focused, now)
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), GuideUiState())
+            combine(grid, focusedKey) { grid, focused -> grid.focusing(focused) }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), GuideUiState())
 
         fun onSelectCategory(key: String) {
             selectedKey.value = key

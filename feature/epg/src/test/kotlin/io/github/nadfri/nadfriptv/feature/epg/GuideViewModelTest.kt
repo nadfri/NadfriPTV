@@ -3,6 +3,7 @@ package io.github.nadfri.nadfriptv.feature.epg
 import app.cash.turbine.TurbineTestContext
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.common.AppDispatchers
 import io.github.nadfri.nadfriptv.core.data.repository.BrowseSession
 import io.github.nadfri.nadfriptv.core.model.EpgProgram
 import io.github.nadfri.nadfriptv.core.model.Playlist
@@ -34,7 +35,7 @@ class GuideViewModelTest {
                 )
         }
 
-    private fun viewModel() = GuideViewModel(browse) { NOW }
+    private fun viewModel() = GuideViewModel(browse, AppDispatchers(main.dispatcher, main.dispatcher)) { NOW }
 
     @Test
     fun `the window starts half an hour before now and places the programmes`() =
@@ -58,6 +59,25 @@ class GuideViewModelTest {
                 assertThat(state.rows[1].programs).isEmpty()
                 assertThat(state.canGoBack).isFalse()
                 assertThat(state.canGoForward).isTrue()
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `a focus move details the programme without rebuilding the rows`() =
+        runTest {
+            val viewModel = viewModel()
+            viewModel.uiState.test {
+                val first =
+                    awaitUntil {
+                        it.rows
+                            .firstOrNull()
+                            ?.programs
+                            ?.isNotEmpty() == true
+                    }
+                viewModel.onFocusProgram(first.rows[0].programs[1].key)
+                val focused = awaitUntil { it.focused != null }
+                assertThat(focused.rows).isSameInstanceAs(first.rows)
                 cancelAndIgnoreRemainingEvents()
             }
         }

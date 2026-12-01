@@ -3,6 +3,7 @@ package io.github.nadfri.nadfriptv.feature.live
 import app.cash.turbine.TurbineTestContext
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.common.AppDispatchers
 import io.github.nadfri.nadfriptv.core.data.repository.BrowseSession
 import io.github.nadfri.nadfriptv.core.model.CategorySettings
 import io.github.nadfri.nadfriptv.core.model.ContentType
@@ -48,7 +49,7 @@ class LiveViewModelTest {
 
     private val favorites = FakeFavoritesRepository()
 
-    private fun viewModel() = LiveViewModel(browse, favorites) { NOW }
+    private fun viewModel() = LiveViewModel(browse, favorites, AppDispatchers(main.dispatcher, main.dispatcher)) { NOW }
 
     @Test
     fun `holding OK on a channel keeps it, holding it again takes it out`() =
@@ -99,6 +100,18 @@ class LiveViewModelTest {
                 val info = awaitUntil { it.selectedName == "Info" }
                 assertThat(info.channels.map { it.name }).containsExactly("Info 24")
                 assertThat(info.preview?.current).isNull()
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `a focus move changes only the preview, the channel list is not rebuilt`() =
+        runTest {
+            val viewModel = viewModel()
+            viewModel.uiState.test {
+                val sport = expectMostRecentItemAfterLoading()
+                viewModel.onFocusChannel(sport.channels[1].key)
+                assertThat(awaitItem().channels).isSameInstanceAs(sport.channels)
                 cancelAndIgnoreRemainingEvents()
             }
         }
