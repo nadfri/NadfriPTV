@@ -29,13 +29,24 @@ sealed interface Title {
 
 /** What goes in each Home row (SPEC-UX screen 03 and § 9). */
 object HomeRows {
-    /** « Continuer à regarder »: started and not finished, latest first. */
+    /**
+     * « Continuer à regarder »: started and not finished, latest first. A series shows once, at the episode
+     * watched last: when that one was finished, its older episodes do not come back.
+     */
     fun resume(history: List<HistoryEntry>, size: Int): List<HistoryEntry> =
         history
-            .distinctBy { it.position.contentType to it.position.contentId }
-            .filter { ResumeRules.resumeAt(it.position) != null }
             .sortedByDescending { it.position.updatedAt }
+            .distinctBy { it.title }
+            .filter { ResumeRules.resumeAt(it.position) != null }
             .take(size)
+
+    /** What a resume card stands for: a film, or a whole series. */
+    private val HistoryEntry.title: Pair<String, Long>
+        get() =
+            when (this) {
+                is HistoryEntry.MovieEntry -> "movie" to movie.id
+                is HistoryEntry.EpisodeEntry -> "series" to series.id
+            }
 
     /** « Nouveautés »: movies by date added and series by last update, newest first; undated ones last. */
     fun newest(movies: List<Movie>, series: List<Series>, size: Int): List<Title> =
