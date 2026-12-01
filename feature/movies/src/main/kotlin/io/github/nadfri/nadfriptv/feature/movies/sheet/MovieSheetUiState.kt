@@ -12,7 +12,8 @@ import io.github.nadfri.nadfriptv.core.ui.toPoster
 /** Where the user stopped: « Arrêté à 47:12 · il reste 1 h 16 ». */
 @Immutable
 data class MovieResume(val positionMs: Long, val durationMs: Long) {
-    val remainingMs get() = (durationMs - positionMs).coerceAtLeast(0)
+    /** Null when the duration is unknown: nothing is said about what is left. */
+    val remainingMs get() = if (durationMs > 0) (durationMs - positionMs).coerceAtLeast(0) else null
     val progress get() = if (durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
 }
 
@@ -70,7 +71,11 @@ internal fun movieSheetOf(
         director = details?.director?.takeIf { it.isNotBlank() },
         cast = details?.cast?.takeIf { it.isNotBlank() },
         trailerId = details?.trailerYoutubeId?.takeIf { it.isNotBlank() },
-        resume = ResumeRules.resumeAt(position)?.let { MovieResume(it, position?.durationMs ?: 0) },
+        // A player that gives no duration (VLC) leaves it unknown: the sheet's own is used then.
+        resume =
+            ResumeRules.resumeAt(position)?.let {
+                MovieResume(it, position?.durationMs?.takeIf { known -> known > 0 } ?: durationMs ?: 0)
+            },
         favorite = favorite,
         similar = similar.map { it.toPoster() },
     )

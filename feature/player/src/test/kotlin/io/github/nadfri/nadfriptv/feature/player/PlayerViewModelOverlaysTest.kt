@@ -2,7 +2,9 @@ package io.github.nadfri.nadfriptv.feature.player
 
 import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.domain.playback.ExternalResult
+import io.github.nadfri.nadfriptv.core.domain.playback.ResumeRules
 import io.github.nadfri.nadfriptv.core.model.ContentType
+import io.github.nadfri.nadfriptv.core.model.MovieDetails
 import io.github.nadfri.nadfriptv.core.model.PlayStart
 import io.github.nadfri.nadfriptv.core.model.Quality
 import io.github.nadfri.nadfriptv.core.player.PlayerError
@@ -143,6 +145,29 @@ class PlayerViewModelOverlaysTest {
                     .positionMs,
             ).isEqualTo(870_000)
             assertThat(viewModel.uiState.value.exit).isTrue()
+        }
+
+    @Test
+    fun `from a sheet, the estimate after another player is saved with the duration the sheet knows`() =
+        runTest {
+            fixture.installed = listOf(VLC)
+            fixture.titles.savedMovieDetails[1] = MovieDetails(null, null, null, null, 17_760, null, null, null)
+            val viewModel = open(PlayRequest.Movie(1, PlayStart.CHOOSE))
+            runCurrent()
+            viewModel.onEvent(PlayerEvent.ChoosePlayer(VLC, always = false))
+            runCurrent()
+            viewModel.onEvent(PlayerEvent.ExternalLaunched)
+
+            fixture.now += 47_000
+            viewModel.onEvent(PlayerEvent.ExternalReturned(ExternalResult.Unreported))
+            runCurrent()
+            viewModel.onEvent(PlayerEvent.ResumeHere)
+            runCurrent()
+
+            val saved = fixture.repository.saved.last()
+            assertThat(saved.positionMs).isEqualTo(47_000)
+            assertThat(saved.durationMs).isEqualTo(17_760_000)
+            assertThat(ResumeRules.progress(saved)).isGreaterThan(0f)
         }
 
     @Test

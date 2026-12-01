@@ -44,7 +44,8 @@ internal class PlayableLoader
                 title = ProviderTitle.parse(movie.name).title,
                 episode = null,
                 stream = movie.stream,
-                durationHintMs = 0,
+                // Known once its sheet was opened: kept with the position of a player that gives none.
+                durationHintMs = (titles.savedMovieDetails(movie.id)?.durationSeconds ?: 0) * MS_PER_SECOND,
                 position = titles.position(ContentType.MOVIE, movie.id).first(),
                 memory = SpeedScope.OfMovie(movie.id),
                 previous = null,

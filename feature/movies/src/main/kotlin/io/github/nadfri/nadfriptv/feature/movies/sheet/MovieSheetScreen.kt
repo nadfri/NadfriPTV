@@ -140,12 +140,13 @@ private fun Credits(state: MovieSheetUiState) {
 private fun Stopped(resume: MovieResume) {
     Row(horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM), verticalAlignment = Alignment.CenterVertically) {
         NpProgressBar(resume.progress, Modifier.width(ProgressWidth))
+        val remaining = resume.remainingMs
         Text(
-            stringResource(
-                R.string.movie_sheet_stopped,
-                clockText(resume.positionMs),
-                durationText(resume.remainingMs),
-            ),
+            if (remaining == null) {
+                stringResource(R.string.movie_sheet_stopped_at, clockText(resume.positionMs))
+            } else {
+                stringResource(R.string.movie_sheet_stopped, clockText(resume.positionMs), durationText(remaining))
+            },
             style = MaterialTheme.typography.bodyMedium,
             color = NpTheme.colors.textSecondary,
         )

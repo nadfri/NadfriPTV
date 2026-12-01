@@ -49,7 +49,7 @@ puis reprendre la première case non cochée.
 |---|---|
 | **Dépôt** | https://github.com/nadfri/NadfriPTV (public) |
 | **Étape en cours** | Retouches après essai sur une vraie box (Wanbo X7 Pro Max), avant l'étape 9 |
-| **Branche** | `docs-veil-decision` → PR vers `main` en auto-merge (voir `gh pr list`) |
+| **Branche** | `vlc-external-return` → PR vers `main` en auto-merge (voir `gh pr list`) |
 | **Dernière mise à jour** | 2026-12-01 |
 | **État** | Étapes 1 à 8 fusionnées, puis les retouches de décembre (#19 : sortie confirmée, épisodes avec image et résumé, Favoris avec cœurs, rail ouvert, barre de progression, « Lire avec… », fond flou) et la PR de performance #20 (fond peint une seule fois). |
 | **Reste** | Changement de catégorie : gel ≈ 0,6 s sur la Wanbo (composition des cartes) ; regrouper les versions d'un même titre (toutes ses qualités sur une affiche) ; progression des films sur la grille ; badge « nouveaux épisodes » à brancher ; VLC qui se ferme seul ; erreurs 403/503. |
@@ -339,6 +339,7 @@ Retouches notées en testant avec une vraie playlist (à traiter ensemble, sur u
       arrive-t-elle au premier lancement ou en zappant vite (l'ancien flux pas encore fermé) ?
 - [ ] VLC se ferme seul ~2 s après son lancement (Wanbo, VLC 3.0.25) : il se relance lui-même
       (`PLAY_FROM_VIDEOGRID`), et la connexion refusée ci-dessus le fait sortir en erreur.
+      Pas reproduit le 2026-12-01 (VLC 3.7.2) : deux connexions refusées au relancement, puis la lecture part.
 - [x] Titres des cartes (Accueil, grilles, « Dans la même veine », Favoris) : nettoyés comme sur les fiches.
 - [x] Pastilles d'initiales des lecteurs invisibles dans « Lire avec… » (même couleur que la fenêtre).
 - [ ] Saccades de ~150 ms sur le fil principal en se déplaçant dans une rangée de l'Accueil (Wanbo seulement,
@@ -414,3 +415,4 @@ Retouches notées en testant avec une vraie playlist (à traiter ensemble, sur u
 | 2026-12-01 | Films et Séries : une autre catégorie ou un autre tri repart du haut de la grille (elle gardait la position de la précédente). Reconstruit avec la même catégorie (après le lecteur), l'écran garde sa position. |
 | 2026-12-01 | Affiches enrichies (proposition B) : la qualité lue dans le nom (4K, FHD, HD, SD) sous la note, dorée, même taille qu'elle, « -- » à la place d'une note absente ; en bas, la langue si ce n'est pas celle de l'interface et le nombre de saisons des séries dont la fiche a déjà été ouverte (épisodes gardés) ; « Nouveau » sur un film ajouté depuis moins de 7 jours. Rien de demandé au fournisseur en plus. Playlist de test : 99 % des films annoncent leur qualité, 1 % des séries seulement (toutes en 4K). Plus tard : regrouper les versions d'un même titre pour afficher toutes ses qualités (3 924 films en ont plusieurs). |
 | 2026-12-01 | Voile du changement de catégorie à 0 ms, sans fondu (pour qu'il couvre le gel de la Wanbo) : essayé sur la box et refusé, il apparaît d'un coup et c'est laid. On garde 150 ms avec le fondu ; la vraie piste reste de réduire le gel. |
+| 2026-12-01 | Retour d'un lecteur externe (VLC) : la fiche affichait la position d'avant et Retour sautait Films (ou quittait l'app depuis une fiche ouverte de l'Accueil). Cause : une fiche réaffichée après une scène pleine (le lecteur) ne récupère plus son cycle de vie dans Navigation 3 (resté à INITIALIZED), donc elle ne lit plus son état et son Retour est inactif. Le lecteur s'ouvre maintenant lui aussi par-dessus l'écran qui l'appelle (`SheetOver`), qui reste construit dessous. Position estimée d'un film : enregistrée avec la durée connue de sa fiche (elle valait 0, d'où « il reste 0 min » et rien dans « Continuer ») ; sans durée, la fiche dit « Arrêté à 0:47 ». Vérifié sur la Wanbo. |

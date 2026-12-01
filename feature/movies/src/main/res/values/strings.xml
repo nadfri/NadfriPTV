@@ -12,6 +12,7 @@
     <string name="movie_sheet_director">Réalisation</string>
     <string name="movie_sheet_cast">Avec</string>
     <string name="movie_sheet_stopped">Arrêté à %1$s · il reste %2$s</string>
+    <string name="movie_sheet_stopped_at">Arrêté à %1$s</string>
     <string name="movie_sheet_resume">Reprendre</string>
     <string name="movie_sheet_play">Lecture</string>
     <string name="movie_sheet_from_start">Depuis le début</string>
