@@ -26,6 +26,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +39,11 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -80,7 +86,9 @@ fun NpNavRail(
     onOpenChange: (Boolean) -> Unit = {},
 ) {
     val selectedRequester = remember { FocusRequester() }
-    var open by remember { mutableStateOf(false) }
+    val openChange by rememberUpdatedState(onOpenChange)
+    val opening = remember { RailOpening { openChange(it) } }
+    val open = opening.open
     val width by animateDpAsState(
         if (open) NpDimens.NavRailExpanded else NpDimens.NavRailCollapsed,
         railAnimation(),
@@ -94,18 +102,24 @@ fun NpNavRail(
                 .width(width)
                 .fillMaxHeight()
                 .background(NpTheme.colors.surface1)
-                .onFocusChanged {
-                    if (open != it.hasFocus) {
-                        open = it.hasFocus
-                        onOpenChange(it.hasFocus)
-                    }
-                }.focusProperties { onEnter = { selectedRequester.requestFocus() } }
+                .onFocusChanged { opening.onFocus(it.hasFocus) }
+                .onPreviewKeyEvent { opening.onKey(it.key, it.type) }
+                .focusProperties { onEnter = { selectedRequester.requestFocus() } }
                 .focusGroup()
                 .padding(horizontal = RailPadding, vertical = NpDimens.SafeVertical),
         verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl),
     ) {
         RailLogo(appName = appName, labelAlpha = labelAlpha)
-        RailItems(items, selectedId, onSelect, selectedRequester, labelAlpha)
+        RailItems(
+            items,
+            selectedId,
+            onSelect = {
+                opening.onSelected()
+                onSelect(it)
+            },
+            selectedRequester,
+            labelAlpha,
+        )
     }
 }
 
@@ -128,6 +142,46 @@ private fun RailItems(
                 modifier = if (isSelected) Modifier.focusRequester(selectedRequester) else Modifier,
             )
         }
+    }
+}
+
+/**
+ * Open while the rail has the focus. OK closes it at once, though it keeps the focus until the new
+ * screen takes it; moving again in it opens it again.
+ */
+private class RailOpening(private val onOpenChange: (Boolean) -> Unit) {
+    var open by mutableStateOf(false)
+        private set
+    private var dismissed = false
+
+    fun onFocus(hasFocus: Boolean) {
+        if (!hasFocus) dismissed = false
+        show(hasFocus && !dismissed)
+    }
+
+    /** Never consumes the key: it only reopens the rail. */
+    fun onKey(key: Key, type: KeyEventType): Boolean {
+        if (dismissed && type == KeyEventType.KeyDown && key in Moves) {
+            dismissed = false
+            show(true)
+        }
+        return false
+    }
+
+    fun onSelected() {
+        dismissed = true
+        show(false)
+    }
+
+    private fun show(visible: Boolean) {
+        if (open != visible) {
+            open = visible
+            onOpenChange(visible)
+        }
+    }
+
+    private companion object {
+        val Moves = setOf(Key.DirectionUp, Key.DirectionDown)
     }
 }
 

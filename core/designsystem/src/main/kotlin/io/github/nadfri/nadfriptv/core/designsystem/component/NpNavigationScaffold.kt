@@ -35,7 +35,7 @@ private const val RAIL_SCRIM_ALPHA = 0.6f
  *
  * One frame for every screen: with [selectedId] null (sheets, player) the rail is hidden and the
  * content takes the whole screen, without being rebuilt. → and Back close the rail and give the
- * focus back where it was in the content.
+ * focus back where it was in the content. The screens of the rail share one backdrop ([NpBackdropHost]).
  */
 @Composable
 fun NpNavigationScaffold(
@@ -63,7 +63,7 @@ fun NpNavigationScaffold(
                 }.focusRequester(contentFocus)
                 .focusRestorer()
                 .focusGroup(),
-        ) { content() }
+        ) { NpBackdropHost(content) }
         if (selectedId != null) {
             NpNavRail(
                 items = items,

@@ -14,6 +14,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
+import androidx.paging.LoadState
+import androidx.paging.LoadStates
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.google.common.truth.Truth.assertThat
@@ -21,6 +23,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.NP_FAVORITE_TAG
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.model.VodSort
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Rule
 import org.junit.Test
@@ -41,6 +44,8 @@ class VodGridScreenTest {
             loading = false,
         )
 
+    private val read = LoadState.NotLoading(endOfPaginationReached = true).let { LoadStates(it, it, it) }
+
     private fun posters(count: Int) = (1L..count).map { PosterItem(it, "Film $it", null, 7.5f, 2024) }
 
     private fun show(
@@ -49,7 +54,7 @@ class VodGridScreenTest {
         uiState: VodGridUiState = state,
     ) {
         compose.setContent {
-            val items = flowOf(PagingData.from(posters)).collectAsLazyPagingItems()
+            val items = flowOf(PagingData.from(posters, sourceLoadStates = read)).collectAsLazyPagingItems()
             NpTheme {
                 VodGridScreen(uiState, items, VodGridTexts("Films", "Action · 7 films", "Aucun film ici."), actions)
             }
@@ -158,6 +163,16 @@ class VodGridScreenTest {
 
         assertThat(sorts).hasSize(1)
         compose.onNodeWithText("Mieux notés").assertExists()
+    }
+
+    @Test
+    fun `nothing says the category is empty while its titles load`() {
+        compose.setContent {
+            val items = emptyFlow<PagingData<PosterItem>>().collectAsLazyPagingItems()
+            NpTheme { VodGridScreen(state, items, VodGridTexts("Films", null, "Aucun film ici."), VodGridActions()) }
+        }
+
+        compose.onNodeWithText("Aucun film ici.").assertDoesNotExist()
     }
 
     @Test
