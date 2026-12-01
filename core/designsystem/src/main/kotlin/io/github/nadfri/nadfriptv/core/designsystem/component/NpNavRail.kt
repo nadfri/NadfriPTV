@@ -84,8 +84,8 @@ fun NpNavRail(
     appName: String,
     modifier: Modifier = Modifier,
     onOpenChange: (Boolean) -> Unit = {},
+    selectedRequester: FocusRequester = remember { FocusRequester() },
 ) {
-    val selectedRequester = remember { FocusRequester() }
     val openChange by rememberUpdatedState(onOpenChange)
     val opening = remember { RailOpening { openChange(it) } }
     val open = opening.open

@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -24,6 +25,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpProgressBar
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpRemoteImage
 import io.github.nadfri.nadfriptv.core.designsystem.component.npBackdropSource
+import io.github.nadfri.nadfriptv.core.designsystem.component.npRailFocus
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpRatingFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
@@ -88,11 +90,15 @@ internal fun ResumeHero(
                 color = NpTheme.colors.textTertiary,
             )
             NpProgressBar(card.progress, Modifier.width(HeroTextWidth))
+            val rail = npRailFocus
             Row(horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM)) {
                 NpButton(
                     stringResource(R.string.home_resume),
                     onClick = { onPlay(card.target, false) },
-                    modifier = if (focus != null) Modifier.focusRequester(focus) else Modifier,
+                    // ◀ goes to the rail, not to the « Continuer à regarder » card below-left.
+                    modifier =
+                        (if (focus != null) Modifier.focusRequester(focus) else Modifier)
+                            .focusProperties { if (rail != null) left = rail },
                     style = NpButtonStyle.Primary,
                     icon = NpIcons.Play,
                 )

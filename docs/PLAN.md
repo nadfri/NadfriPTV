@@ -49,10 +49,10 @@ puis reprendre la première case non cochée.
 |---|---|
 | **Dépôt** | https://github.com/nadfri/NadfriPTV (public) |
 | **Étape en cours** | Retouches après essai sur une vraie box (Wanbo X7 Pro Max), avant l'étape 9 |
-| **Branche** | `retouches-flash-onglets` → PR vers `main` en auto-merge (voir `gh pr list`) |
+| **Branche** | `fix-home-left-to-rail` → PR vers `main` en auto-merge (voir `gh pr list`) |
 | **Dernière mise à jour** | 2026-12-01 |
 | **État** | Étapes 1 à 8 fusionnées, puis les retouches de décembre (#19 : sortie confirmée, épisodes avec image et résumé, Favoris avec cœurs, rail ouvert, barre de progression, « Lire avec… », fond flou) et la PR de performance #20 (fond peint une seule fois). |
-| **Reste** | Sur l'Accueil, ◀ depuis « Reprendre » va sur « Continuer à regarder » au lieu du menu ; VLC qui se ferme seul ; erreurs 403/503. |
+| **Reste** | VLC qui se ferme seul ; erreurs 403/503. |
 | **Prochaine action** | Étape 9, recherche (`step-09-search`). |
 | **Points d'attention** | Un téléphone physique est souvent branché en USB : toujours cibler l'émulateur (`adb -s emulator-5554`, `ANDROID_SERIAL=emulator-5554` pour Gradle). Les mesures sur émulateur ou sur Mac sont optimistes : il faudra les refaire sur une vraie box. L'app ne réagit qu'au clavier / D-pad (pas à la souris ni au toucher) : normal sur TV, à traiter à l'étape 12. |
 
@@ -407,3 +407,4 @@ Retouches notées en testant avec une vraie playlist (à traiter ensemble, sur u
 | 2026-12-01 | Réseau local (Android 17) : permission `ACCESS_LOCAL_NETWORK` déclarée. Un intercepteur OkHttp refuse tout de suite un serveur du réseau local (IPv4 privées, lien local, IPv6 ULA ; la boucle locale reste ouverte) tant qu'elle n'est pas accordée, au lieu d'une attente muette. La Connexion demande alors la permission et se reconnecte seule ; refusée, un message dit où l'autoriser. Vérifié sur l'émulateur API 37 avec `10.0.2.2`. Les parcours de mesure gardent `adb reverse`, sans fenêtre de permission. |
 | 2026-12-01 | Films et Séries : grille de 5 colonnes (le menu replié laisse la place ; les affiches gardent leurs 120 dp). La première affiche demande elle-même le focus une fois posée, une seule fois par écran : demandé par l'écran dès l'arrivée des titres, il restait parfois sur les catégories (vu pendant la génération du profil, non reproduit sur l'émulateur TV ni la Wanbo). |
 | 2026-12-01 | Changement d'onglet sans passage au noir : un seul fond flou pour les écrans du menu (`NpBackdropHost`), gardé d'un écran à l'autre jusqu'à ce que le focus du nouvel écran choisisse son affiche (Direct et Guide n'en montrent pas) ; OK dans le menu le ferme tout de suite, voile compris, même s'il garde le focus jusqu'à ce que l'écran le prenne. Films / Séries : « aucun titre » n'apparaît plus pendant le chargement. |
+| 2026-12-01 | Accueil : ◀ depuis « Reprendre » ouvre le menu au lieu d'aller sur la carte « Continuer à regarder » en dessous à gauche (recherche géométrique). Le cadre de navigation expose la destination du menu (`npRailFocus`) aux contrôles éloignés du bord gauche. |
