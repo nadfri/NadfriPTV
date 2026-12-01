@@ -1,11 +1,15 @@
 package io.github.nadfri.nadfriptv.core.ui
 
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -147,6 +151,38 @@ class VodGridScreenTest {
         compose.waitForIdle()
 
         compose.onNode(isFocused()).assert(hasText("Action") or hasText("Thriller"))
+    }
+
+    @Test
+    fun `another category starts at the top of the grid`() {
+        val ui = MutableStateFlow(state.copy(count = 40))
+        val pages = MutableStateFlow(PagingData.from(posters(40), sourceLoadStates = read))
+        compose.setContent {
+            val items = pages.collectAsLazyPagingItems()
+            val uiState by ui.collectAsState()
+            NpTheme {
+                VodGridScreen(
+                    uiState,
+                    items,
+                    VodGridTexts("Films", "Action", "Aucun film ici."),
+                    VodGridActions(),
+                )
+            }
+        }
+        compose.waitForIdle()
+        repeat(6) { press(Key.DirectionDown) }
+        compose.onNodeWithText("Film 1").assertIsNotDisplayed()
+
+        press(Key.DirectionLeft)
+        ui.value = ui.value.copy(selectedCategory = "thriller", selectedName = "Thriller")
+        pages.value =
+            PagingData.from(
+                posters(40).map { it.copy(id = it.id + 100, title = "Autre ${it.id}") },
+                sourceLoadStates = read,
+            )
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Autre 1").assertIsDisplayed()
     }
 
     @Test
