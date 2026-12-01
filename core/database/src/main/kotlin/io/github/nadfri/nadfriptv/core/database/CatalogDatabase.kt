@@ -21,10 +21,12 @@ import io.github.nadfri.nadfriptv.core.database.entity.ChannelFtsEntity
 import io.github.nadfri.nadfriptv.core.database.entity.EpgProgramEntity
 import io.github.nadfri.nadfriptv.core.database.entity.EpisodeEntity
 import io.github.nadfri.nadfriptv.core.database.entity.FavoriteEntity
+import io.github.nadfri.nadfriptv.core.database.entity.MovieDetailsEntity
 import io.github.nadfri.nadfriptv.core.database.entity.MovieEntity
 import io.github.nadfri.nadfriptv.core.database.entity.MovieFtsEntity
 import io.github.nadfri.nadfriptv.core.database.entity.PlaybackPositionEntity
 import io.github.nadfri.nadfriptv.core.database.entity.PlaylistEntity
+import io.github.nadfri.nadfriptv.core.database.entity.SeriesDetailsEntity
 import io.github.nadfri.nadfriptv.core.database.entity.SeriesEntity
 import io.github.nadfri.nadfriptv.core.database.entity.SeriesFtsEntity
 
@@ -34,9 +36,9 @@ import io.github.nadfri.nadfriptv.core.database.entity.SeriesFtsEntity
         PlaylistEntity::class, CategoryEntity::class, ChannelEntity::class, MovieEntity::class,
         SeriesEntity::class, EpisodeEntity::class, PlaybackPositionEntity::class,
         ChannelFtsEntity::class, MovieFtsEntity::class, SeriesFtsEntity::class, EpgProgramEntity::class,
-        FavoriteEntity::class,
+        FavoriteEntity::class, MovieDetailsEntity::class, SeriesDetailsEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
     autoMigrations = [
         // 2: TV guide table, sort indexes for the home rows (newest series, top rated).
@@ -45,6 +47,8 @@ import io.github.nadfri.nadfriptv.core.database.entity.SeriesFtsEntity
         AutoMigration(from = 2, to = 3, spec = FillSortNames::class),
         // 4: a still per episode.
         AutoMigration(from = 3, to = 4),
+        // 5: the sheets of the titles opened, shown at once the next time.
+        AutoMigration(from = 4, to = 5),
     ],
 )
 abstract class CatalogDatabase : RoomDatabase() {

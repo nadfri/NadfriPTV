@@ -1,28 +1,34 @@
 package io.github.nadfri.nadfriptv.core.designsystem.component
 
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import coil3.compose.AsyncImage
+import coil3.compose.AsyncImagePainter
+import coil3.compose.rememberAsyncImagePainter
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.request.transformations
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 
 /** Which poster the backdrop shows: the cards tell it with [npBackdropSource] when they take the focus. */
 @Stable
@@ -59,18 +65,72 @@ fun NpFocusBackdrop(
         delay(SETTLE_MS)
         shown = url
     }
-    val reduced = NpTheme.motion.reduced
-    val background = NpTheme.colors.background.toArgb()
-    // No poster: nothing is drawn, the app background shows through.
-    Crossfade(shown, modifier.fillMaxSize(), if (reduced) snap() else tween(FADE_MS), label = "npFocusBackdrop") {
-        if (!it.isNullOrBlank()) BlurredPoster(it, background)
+    Box(modifier.fillMaxSize()) {
+        BackdropLayers(shown?.takeIf { it.isNotBlank() }, NpTheme.colors.background.toArgb(), NpTheme.motion.reduced)
     }
 }
+
+/**
+ * The new poster fades in over the one shown, which stays drawn below until the fade ends. The fade
+ * changes the alpha of the image as it is drawn ([CompositingStrategy.ModulateAlpha]): no offscreen
+ * layer, which on the reference box halves the cost of each frame of a focus move against a crossfade
+ * of two layers. The fade starts once the new poster is decoded, so it never fades in an empty frame.
+ * No poster: nothing is drawn, the app background shows through.
+ */
+@Composable
+private fun BackdropLayers(
+    url: String?,
+    background: Int,
+    reduced: Boolean,
+) {
+    var below by remember { mutableStateOf(url) }
+    var above by remember { mutableStateOf<String?>(null) }
+    val fade = remember { Animatable(0f) }
+    LaunchedEffect(url) {
+        if (url == below || url == null) {
+            if (url == null) below = null
+            above = null
+            return@LaunchedEffect
+        }
+        fade.snapTo(0f)
+        above = url
+    }
+    // One loop with stable keys: the poster that ends its fade moves below without being reloaded.
+    listOfNotNull(below, above).forEach { layer ->
+        key(layer) {
+            val fading = layer == above
+            BlurredPoster(
+                url = layer,
+                background = background,
+                modifier = if (fading) Modifier.fadingWith(fade) else Modifier,
+                onShown =
+                    if (fading) {
+                        {
+                            if (reduced) fade.snapTo(1f) else fade.animateTo(1f, tween(FADE_MS))
+                            below = layer
+                            above = null
+                        }
+                    } else {
+                        null
+                    },
+            )
+        }
+    }
+}
+
+/** Read in the draw phase: the fade redraws the poster, never recomposes it. */
+private fun Modifier.fadingWith(fade: Animatable<Float, *>): Modifier =
+    graphicsLayer {
+        alpha = fade.value
+        compositingStrategy = CompositingStrategy.ModulateAlpha
+    }
 
 @Composable
 private fun BlurredPoster(
     url: String,
     background: Int,
+    modifier: Modifier,
+    onShown: (suspend () -> Unit)?,
 ) {
     val context = LocalContext.current
     val request =
@@ -83,13 +143,15 @@ private fun BlurredPoster(
                 .crossfade(false)
                 .build()
         }
-    AsyncImage(
-        model = request,
-        contentDescription = null,
-        modifier = Modifier.fillMaxSize(),
-        contentScale = ContentScale.Crop,
-        filterQuality = FilterQuality.Low,
-    )
+    val painter =
+        rememberAsyncImagePainter(request, contentScale = ContentScale.Crop, filterQuality = FilterQuality.Low)
+    if (onShown != null) {
+        LaunchedEffect(painter) {
+            painter.state.first { it is AsyncImagePainter.State.Success || it is AsyncImagePainter.State.Error }
+            onShown()
+        }
+    }
+    Image(painter, contentDescription = null, modifier = modifier.fillMaxSize(), contentScale = ContentScale.Crop)
 }
 
 private const val SETTLE_MS = 300L

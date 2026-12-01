@@ -29,13 +29,13 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.NpCard
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpProgressBar
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpRemoteImage
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpSheetBackdrop
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpRatingFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.ui.FavoriteButton
 import io.github.nadfri.nadfriptv.core.ui.PlayWithButton
 import io.github.nadfri.nadfriptv.core.ui.SheetBackButton
-import io.github.nadfri.nadfriptv.core.ui.SheetBackdrop
 import io.github.nadfri.nadfriptv.core.ui.SheetCredits
 import io.github.nadfri.nadfriptv.core.ui.SheetFacts
 import io.github.nadfri.nadfriptv.core.ui.SheetKind
@@ -70,7 +70,7 @@ fun MovieSheetScreen(
 ) {
     val playFocus = remember { FocusRequester() }
     Box(modifier.fillMaxSize()) {
-        SheetBackdrop(state.backdropUrl)
+        NpSheetBackdrop(state.backdropUrl)
         Page(state, actions, playFocus)
     }
     val ready = !state.loading && !state.missing

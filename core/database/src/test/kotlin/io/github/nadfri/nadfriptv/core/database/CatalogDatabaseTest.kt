@@ -6,6 +6,7 @@ import io.github.nadfri.nadfriptv.core.database.entity.ChannelEntity
 import io.github.nadfri.nadfriptv.core.database.entity.EpisodeEntity
 import io.github.nadfri.nadfriptv.core.database.entity.PlaybackPositionEntity
 import io.github.nadfri.nadfriptv.core.database.entity.PlaylistEntity
+import io.github.nadfri.nadfriptv.core.database.entity.SeriesDetailsEntity
 import io.github.nadfri.nadfriptv.core.database.entity.SeriesEntity
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.PlaylistKind
@@ -136,5 +137,24 @@ class CatalogDatabaseTest {
 
             assertThat(dao.get(ContentType.MOVIE, 7)?.positionMs).isEqualTo(5_000)
             assertThat(dao.observeRecent(10).first()).hasSize(1)
+        }
+
+    @Test
+    fun `a sheet is kept per series, replaced when opened again, and removed with the series`() =
+        runTest {
+            val playlistId = playlist()
+            val dao = database.seriesDao()
+            val seriesId =
+                dao
+                    .insertAll(
+                        listOf(SeriesEntity(0, playlistId, "s", "Série", null, null, null, null, null, 0)),
+                    ).single()
+            dao.saveDetails(SeriesDetailsEntity(seriesId, "Avant", null, null, null, "http://img.test/1.jpg"))
+            dao.saveDetails(SeriesDetailsEntity(seriesId, "Après", null, null, null, "http://img.test/2.jpg"))
+
+            assertThat(dao.details(seriesId)?.plot).isEqualTo("Après")
+
+            dao.deleteByIds(listOf(seriesId))
+            assertThat(dao.details(seriesId)).isNull()
         }
 }
