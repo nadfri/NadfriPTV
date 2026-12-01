@@ -104,7 +104,11 @@ class PlayerViewModel
                 is PlayerEvent.AdjustResume -> timers.adjustResume(event.deltaMs)
                 PlayerEvent.NextUpNow -> follower.skip(1)
                 PlayerEvent.NextUpCancel -> model.update { it.copy(nextUpCancelled = true) }
-                else -> viewModelScope.launch { PlayerSettingsActions.apply(event, session, repository, ::open) }
+                // A choice in the settings bubble: applied, and the bubble closes on the controls.
+                else -> {
+                    if (model.value.overlay is PlayerOverlay.Settings) timers.backToControls()
+                    viewModelScope.launch { PlayerSettingsActions.apply(event, session, repository, ::open) }
+                }
             }
         }
 
@@ -173,10 +177,7 @@ class PlayerViewModel
             if (model.value.problem != null || engine.state.value.status == PlayerStatus.ERROR) return leave()
             when (val overlay = model.value.overlay) {
                 PlayerOverlay.None, PlayerOverlay.Away, is PlayerOverlay.Resume -> leave()
-                is PlayerOverlay.Settings ->
-                    model.update {
-                        it.copy(overlay = if (overlay.section == null) PlayerOverlay.None else PlayerOverlay.Settings())
-                    }
+                is PlayerOverlay.Settings -> timers.backToControls()
                 // Opened from a sheet, nothing plays behind the chooser: Back goes back to the sheet.
                 is PlayerOverlay.Chooser -> if (external.waiting) leave(save = false) else closeOverlay()
                 PlayerOverlay.Controls -> closeOverlay()

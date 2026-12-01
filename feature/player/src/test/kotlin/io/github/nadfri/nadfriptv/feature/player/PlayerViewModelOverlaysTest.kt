@@ -195,13 +195,14 @@ class PlayerViewModelOverlaysTest {
         }
 
     @Test
-    fun `Back closes a settings list, then the panel, then leaves`() =
+    fun `Back closes the settings bubble on the controls, then hides them, then leaves`() =
         runTest {
             val viewModel = open(PlayRequest.Movie(1, PlayStart.BEGINNING))
+            viewModel.onEvent(PlayerEvent.KeyPressed)
             viewModel.onEvent(PlayerEvent.OpenSettings(SettingsSection.SPEED))
             viewModel.onEvent(PlayerEvent.Back)
             runCurrent()
-            assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.Settings(null))
+            assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.Controls)
             viewModel.onEvent(PlayerEvent.Back)
             runCurrent()
             assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.None)
@@ -209,5 +210,26 @@ class PlayerViewModelOverlaysTest {
             runCurrent()
             assertThat(viewModel.uiState.value.exit).isTrue()
             assertThat(engine.stopped).isEqualTo(1)
+        }
+
+    @Test
+    fun `a choice in the bubble applies and closes it on the controls, which hide 5 s later`() =
+        runTest {
+            val viewModel = open(PlayRequest.Movie(1, PlayStart.BEGINNING))
+            viewModel.onEvent(PlayerEvent.KeyPressed)
+            advanceTimeBy(4_000)
+            viewModel.onEvent(PlayerEvent.OpenSettings(SettingsSection.SPEED))
+            // The controls stay while the bubble is open, past their 5 s.
+            advanceTimeBy(3_000)
+            assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.Settings(SettingsSection.SPEED))
+
+            viewModel.onEvent(PlayerEvent.SelectSpeed(1.25f))
+            runCurrent()
+            assertThat(viewModel.uiState.value.speed).isEqualTo(1.25f)
+            assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.Controls)
+            advanceTimeBy(4_000)
+            assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.Controls)
+            advanceTimeBy(1_100)
+            assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.None)
         }
 }

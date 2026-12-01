@@ -1,10 +1,14 @@
 package io.github.nadfri.nadfriptv.feature.player
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -12,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
+import com.google.common.collect.Range
 import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.player.external.ExternalPlayerApp
@@ -124,6 +129,34 @@ class PlayerScreenTest {
         press(Key.DirectionDown)
         press(Key.DirectionCenter)
         assertThat(events).containsExactly(PlayerEvent.SelectAudio("0:0"))
+    }
+
+    @Test
+    fun `the bubble opens above its button and keeps the focus`() {
+        show(episode.copy(overlay = PlayerOverlay.Settings(SettingsSection.AUDIO)))
+        val button = compose.onNodeWithContentDescription("Piste audio").fetchSemanticsNode().boundsInRoot
+        val choice = compose.onNodeWithText("Anglais · 2.0").fetchSemanticsNode().boundsInRoot
+        assertThat(choice.bottom).isLessThan(button.top)
+        assertThat(button.center.x).isIn(Range.closed(choice.left - 120f, choice.right + 120f))
+
+        press(Key.DirectionUp)
+        press(Key.DirectionLeft)
+        press(Key.DirectionRight)
+        compose.onNodeWithText("Français · 5.1").assertIsFocused()
+        press(Key.DirectionDown)
+        press(Key.DirectionDown)
+        compose.onNodeWithText("Anglais · 2.0").assertIsFocused()
+    }
+
+    @Test
+    fun `when the bubble closes, its button gets the focus back`() {
+        var state by mutableStateOf(episode.copy(overlay = PlayerOverlay.Settings(SettingsSection.SPEED)))
+        compose.setContent { NpTheme { PlayerScreen(state, { events += it }, player = null) } }
+        compose.onNodeWithContentDescription("Vitesse").assertIsNotFocused()
+
+        state = state.copy(overlay = PlayerOverlay.Controls)
+
+        compose.onNodeWithContentDescription("Vitesse").assertIsFocused()
     }
 
     @Test

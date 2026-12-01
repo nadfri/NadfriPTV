@@ -31,6 +31,12 @@ internal class OverlayTimers(
             }
     }
 
+    /** From the settings bubble: the controls again, for 5 s; the focus goes back to the bubble's button. */
+    fun backToControls() {
+        model.update { it.copy(overlay = PlayerOverlay.Controls) }
+        showControls()
+    }
+
     /** Opens the resume window; [onTimeout] resumes when nobody answered. */
     fun askResume(positionMs: Long, durationMs: Long, onTimeout: () -> Unit) {
         val seconds = (PlayerTimings.RESUME_AUTOSTART_MS / MS_PER_SECOND).toInt()
