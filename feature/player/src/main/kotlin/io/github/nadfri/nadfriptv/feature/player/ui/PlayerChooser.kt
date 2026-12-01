@@ -40,7 +40,8 @@ internal fun PlayerChooser(
     onEvent: (PlayerEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var always by rememberSaveable { mutableStateOf(chooser.remember) }
+    // Off until the user turns it on: picking a player for one title never changes the default.
+    var always by rememberSaveable { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
     DialogBox(modifier) {

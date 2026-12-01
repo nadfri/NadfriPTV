@@ -36,13 +36,7 @@ internal class ExternalPlayback(
             model.update {
                 it.copy(
                     overlay =
-                        PlayerOverlay.Chooser(
-                            players.list(),
-                            defaultPackage,
-                            startMs,
-                            remember =
-                                beforePlayingAt != null,
-                        ),
+                        PlayerOverlay.Chooser(players.list(), defaultPackage, startMs),
                 )
             }
         }
