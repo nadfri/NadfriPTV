@@ -46,8 +46,9 @@ class SeriesSheetViewModelTest {
     private fun viewModel(id: Long = 1) = SeriesSheetViewModel(id, titles, favorites, player, newEpisodes)
 
     @Test
-    fun `the sheet says what came out and dots the seasons that hold it`() =
+    fun `the sheet says what came out, dots its season and opens on it`() =
         runTest {
+            titles.positions.value = listOf(TestTitles.position(ContentType.SERIES, 11, 600_000, 3_000_000, 1))
             newEpisodes.bySeries.value =
                 mapOf(1L to NewEpisodes(setOf(EpisodeKey(2, 3)), seasonsKnownBefore = setOf(1, 2), detectedAt = 0))
             viewModel().uiState.test {

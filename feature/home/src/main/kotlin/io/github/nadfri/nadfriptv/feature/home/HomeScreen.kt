@@ -57,7 +57,7 @@ fun HomeScreen(
             }
         }
     }
-    val hasCard = state.resume.isNotEmpty() || state.newest.isNotEmpty() || state.topRated.isNotEmpty()
+    val hasCard = !state.isEmpty && !state.loading
     LaunchedEffect(hasCard) {
         // Land on content, not on « Mettre à jour », when the screen opens.
         if (hasCard) firstFocus.requestFocus()
@@ -73,7 +73,12 @@ private fun LazyListScope.cardRows(
     if (rest.isNotEmpty()) {
         item(key = "resume", contentType = "row") { ResumeRow(rest, actions) }
     }
-    val newestFocus = firstFocus?.takeIf { state.newest.isNotEmpty() }
+    // With nothing to resume, the focus lands on the first row there is.
+    val newsFocus = firstFocus?.takeIf { state.newEpisodes.isNotEmpty() }
+    if (state.newEpisodes.isNotEmpty()) {
+        item(key = "new-episodes", contentType = "row") { NewEpisodesRow(state.newEpisodes, actions, newsFocus) }
+    }
+    val newestFocus = firstFocus?.takeIf { newsFocus == null && state.newest.isNotEmpty() }
     if (state.newest.isNotEmpty()) {
         item(key = "newest", contentType = "row") {
             PosterRow(stringResource(R.string.home_newest), state.newest, actions, newestFocus)
@@ -85,7 +90,7 @@ private fun LazyListScope.cardRows(
                 stringResource(R.string.home_top_rated),
                 state.topRated,
                 actions,
-                firstFocus.takeIf { newestFocus == null },
+                firstFocus.takeIf { newsFocus == null && newestFocus == null },
             )
         }
     }

@@ -40,7 +40,9 @@ import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
  * Poster card (film, series). Only the poster grows on focus, from its bottom edge, with the ring
  * around it: the title below never moves and is never covered, and the grid stays still.
  *
- * @param badge optional pill on the poster, e.g. « 3 nouveaux épisodes ».
+ * @param badge optional pill top left of the poster, e.g. « Nouveau ».
+ * @param newEpisodes what came out in a followed series (« 3 nouveaux épisodes »), a pill at the bottom left,
+ *   where it never meets the rating and the qualities.
  * @param progress resume progress in 0..1, shown as a bar at the bottom of the poster.
  * @param rating provider rating already formatted (« 7,4 »), shown top right (SPEC-UX § 9).
  * @param qualities « 4K », « HD »…: the versions available, stacked under the rating, 4K highlighted.
@@ -56,6 +58,7 @@ fun NpCard(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     badge: String? = null,
+    newEpisodes: String? = null,
     progress: Float? = null,
     rating: String? = null,
     qualities: List<NpMark> = emptyList(),
@@ -75,7 +78,7 @@ fun NpCard(
                 .npClickable(interaction, Role.Button, onClick),
         verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceS),
     ) {
-        PosterBox(focused, format, PosterDecor(badge, rating, qualities, tags, progress, favorite), poster)
+        PosterBox(focused, format, PosterDecor(badge, newEpisodes, rating, qualities, tags, progress, favorite), poster)
         CardTexts(title = title, subtitle = subtitle)
     }
 }
@@ -107,9 +110,15 @@ private fun PosterBox(
             decor.badge?.let { NpPill(text = it) }
         }
         RatingAndQualities(decor.rating, decor.qualities, Modifier.align(Alignment.TopEnd).padding(MarkInset))
-        if (decor.tags.isNotEmpty()) {
-            // Above the progress bar, when there is one.
-            PosterTags(decor.tags, Modifier.align(Alignment.BottomStart).padding(MarkInset, NpDimens.SpaceS))
+        // Above the progress bar, when there is one: the new episodes over the tags.
+        if (decor.tags.isNotEmpty() || decor.newEpisodes != null) {
+            Column(
+                Modifier.align(Alignment.BottomStart).padding(MarkInset, NpDimens.SpaceS),
+                verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
+            ) {
+                decor.newEpisodes?.let { NpPill(text = it) }
+                if (decor.tags.isNotEmpty()) PosterTags(decor.tags)
+            }
         }
         decor.progress?.let { ProgressBar(it, Modifier.align(Alignment.BottomStart)) }
     }
@@ -126,6 +135,7 @@ enum class NpCardFormat(val width: Dp, val height: Dp) {
 
 private class PosterDecor(
     val badge: String?,
+    val newEpisodes: String?,
     val rating: String?,
     val qualities: List<NpMark>,
     val tags: List<String>,

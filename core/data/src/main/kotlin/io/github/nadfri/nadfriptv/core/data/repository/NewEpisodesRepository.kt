@@ -6,6 +6,7 @@ import io.github.nadfri.nadfriptv.core.database.entity.NewEpisodesEntity
 import io.github.nadfri.nadfriptv.core.datastore.UserPreferencesDataSource
 import io.github.nadfri.nadfriptv.core.domain.episodes.EpisodeKey
 import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodes
+import io.github.nadfri.nadfriptv.core.model.Series
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -14,10 +15,16 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
+/** A followed series and what came out in it. */
+data class SeriesNews(val series: Series, val newEpisodes: NewEpisodes)
+
 /** The new episodes of the followed series (SPEC-UX § 4), for their badges. */
 interface NewEpisodesRepository {
     /** By series id; nothing once expired, and nothing at all when the user turned the badges off. */
     fun newEpisodes(playlistId: Long): Flow<Map<Long, NewEpisodes>>
+
+    /** The followed series that have new episodes, the latest found first; same rules as [newEpisodes]. */
+    fun seriesWithNewEpisodes(playlistId: Long): Flow<List<SeriesNews>>
 
     /** [episode] of [seriesId] was launched: it is no longer new. */
     suspend fun launched(
@@ -35,19 +42,32 @@ internal class RoomNewEpisodesRepository
         private val clock: Clock,
     ) : NewEpisodesRepository {
         override fun newEpisodes(playlistId: Long): Flow<Map<Long, NewEpisodes>> =
+            whenOn(emptyMap()) {
+                store.observeForPlaylist(playlistId).map { list ->
+                    val now = clock.now()
+                    list.associate { it.seriesId to it.toModel() }.filterValues { !it.isExpired(now) }
+                }
+            }
+
+        override fun seriesWithNewEpisodes(playlistId: Long): Flow<List<SeriesNews>> =
+            whenOn(emptyList()) {
+                store.observeSeriesForPlaylist(playlistId).map { list ->
+                    val now = clock.now()
+                    list
+                        .map { SeriesNews(it.series.toModel(), it.newEpisodes.toModel()) }
+                        .filterNot { it.newEpisodes.isExpired(now) }
+                }
+            }
+
+        /** [read] while the user wants the badges, [off] otherwise. */
+        private fun <T> whenOn(
+            off: T,
+            read: () -> Flow<T>,
+        ): Flow<T> =
             preferences.preferences
                 .map { it.notifyNewEpisodes }
                 .distinctUntilChanged()
-                .flatMapLatest { on ->
-                    if (!on) {
-                        flowOf(emptyMap())
-                    } else {
-                        store.observeForPlaylist(playlistId).map { list ->
-                            val now = clock.now()
-                            list.associate { it.seriesId to it.toModel() }.filterValues { !it.isExpired(now) }
-                        }
-                    }
-                }
+                .flatMapLatest { on -> if (on) read() else flowOf(off) }
 
         override suspend fun launched(
             seriesId: Long,

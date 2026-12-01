@@ -137,8 +137,30 @@ internal fun ResumeRow(
                 modifier = Modifier.npBackdropSource(actions.backdrop, card.posterUrl),
                 subtitle = stringResource(R.string.home_card_time_left, what, durationText(card.remainingMs)),
                 progress = card.progress,
-                badge = newEpisodesText(card.newEpisodes),
+                newEpisodes = newEpisodesText(card.newEpisodes),
                 rating = card.rating?.takeIf { it > 0f }?.let(ratings::format),
+                poster = { NpRemoteImage(card.posterUrl, NpDimens.PosterWidth, NpDimens.PosterHeight) },
+            )
+        }
+    }
+}
+
+@Composable
+internal fun NewEpisodesRow(
+    cards: List<NewEpisodesCard>,
+    actions: HomeCardActions,
+    focus: FocusRequester?,
+) {
+    val ratings = rememberNpRatingFormat()
+    Section(stringResource(R.string.home_new_episodes), stringResource(R.string.home_new_episodes_hint)) {
+        cards.forEachIndexed { index, card ->
+            NpCard(
+                title = card.title,
+                onClick = { actions.onOpen(HomeTarget.Series(card.seriesId)) },
+                modifier = Modifier.firstFocus(focus, index).npBackdropSource(actions.backdrop, card.posterUrl),
+                subtitle = stringResource(R.string.home_new_episode_next, card.nextSeason, card.nextNumber),
+                newEpisodes = newEpisodesText(card.badge),
+                rating = card.rating?.let(ratings::format),
                 poster = { NpRemoteImage(card.posterUrl, NpDimens.PosterWidth, NpDimens.PosterHeight) },
             )
         }

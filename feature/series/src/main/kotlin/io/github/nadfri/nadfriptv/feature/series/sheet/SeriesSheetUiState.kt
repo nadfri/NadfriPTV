@@ -86,6 +86,11 @@ internal fun seriesSheetOf(input: SeriesSheetInput): SeriesSheetUiState {
     val seasons = seasonsOf(input.episodes, input.newEpisodes)
     val selected =
         input.chosenSeason?.takeIf { chosen -> seasons.any { it.number == chosen } }
+            // The season with the dot: what the badge that led here announced.
+            ?: input.newEpisodes
+                ?.episodes
+                ?.minOrNull()
+                ?.season
             ?: resume?.episode?.season
             ?: seasons.firstOrNull()?.number
     val details = input.details

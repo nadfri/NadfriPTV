@@ -126,6 +126,7 @@ class HomeViewModelTest {
             val episode = Episode(70, 7, season = 2, number = 4, "Brume", 3_000, null, StreamLocator.Direct("x"))
             val position = PlaybackPosition(ContentType.SERIES, 70, 1_920_000, 3_000_000, updatedAt = NOW - 1)
             browse.home.value = HomeContent(history = listOf(HistoryEntry.EpisodeEntry(series, episode, position)))
+            newEpisodes.series.value = listOf(series)
             newEpisodes.bySeries.value = mapOf(7L to NewEpisodes(setOf(EpisodeKey(2, 5)), setOf(1, 2), NOW))
 
             viewModel().uiState.test {
@@ -135,6 +136,32 @@ class HomeViewModelTest {
 
                 newEpisodes.launched(7, EpisodeKey(2, 5))
                 assertThat(awaitItem().resume.single().newEpisodes).isNull()
+            }
+        }
+
+    @Test
+    fun `followed series with something new get their row, except those already resumed`() =
+        runTest {
+            browse.session.value = BrowseSession(salon, UserPreferences(activePlaylistId = 3))
+            val resumed = Series(7, 3, "Atlas", null, null, 7.9f, null, 5)
+            val finished = Series(8, 3, "Les Veilleurs", null, "http://example.test/8.jpg", 0f, null, 5)
+            val episode = Episode(70, 7, season = 2, number = 4, "Brume", 3_000, null, StreamLocator.Direct("x"))
+            val position = PlaybackPosition(ContentType.SERIES, 70, 1_920_000, 3_000_000, updatedAt = NOW - 1)
+            browse.home.value = HomeContent(history = listOf(HistoryEntry.EpisodeEntry(resumed, episode, position)))
+            newEpisodes.series.value = listOf(resumed, finished)
+            newEpisodes.bySeries.value =
+                mapOf(
+                    7L to NewEpisodes(setOf(EpisodeKey(2, 5)), setOf(1, 2), NOW),
+                    8L to NewEpisodes(setOf(EpisodeKey(3, 2), EpisodeKey(3, 1)), setOf(1, 2), NOW - 10),
+                )
+
+            viewModel().uiState.test {
+                skipItems(1)
+                val card = awaitItem().newEpisodes.single()
+                assertThat(card.seriesId).isEqualTo(8)
+                assertThat(card.badge).isEqualTo(NewEpisodesBadge.NewSeason(3))
+                assertThat(card.nextSeason to card.nextNumber).isEqualTo(3 to 1)
+                assertThat(card.rating).isNull()
             }
         }
 

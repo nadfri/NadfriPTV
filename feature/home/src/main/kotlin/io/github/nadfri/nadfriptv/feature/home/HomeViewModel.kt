@@ -38,9 +38,10 @@ class HomeViewModel
                     combine(
                         browse.home(playlist.id, ROW_SIZE),
                         sync.status(playlist.id),
-                        newEpisodes.newEpisodes(playlist.id),
-                    ) { content, status, fresh ->
-                        val (resume, newest, topRated) = content.toCards(fresh)
+                        newEpisodes.seriesWithNewEpisodes(playlist.id),
+                    ) { content, status, news ->
+                        val (resume, newest, topRated) =
+                            content.toCards(news.associate { it.series.id to it.newEpisodes })
                         HomeUiState(
                             loading = false,
                             lastSyncAt = playlist.lastSyncAt,
@@ -48,6 +49,7 @@ class HomeViewModel
                             updating = status == SyncStatus.Queued || status is SyncStatus.Running,
                             updateFailed = status is SyncStatus.Failed,
                             resume = resume,
+                            newEpisodes = newEpisodesCards(news, resume),
                             newest = newest,
                             topRated = topRated,
                         )

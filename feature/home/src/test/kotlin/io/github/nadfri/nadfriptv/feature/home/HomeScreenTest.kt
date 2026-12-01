@@ -93,6 +93,23 @@ class HomeScreenTest {
     }
 
     @Test
+    fun `without anything to resume, the new episodes row comes first and opens its series`() {
+        var opened: HomeTarget? = null
+        val news = NewEpisodesCard(8, "Les Veilleurs", null, 7.9f, NewEpisodesBadge.NewSeason(3), 3, 1)
+        show(
+            HomeUiState(loading = false, now = NOW, newEpisodes = listOf(news), newest = listOf(poster(1))),
+            onOpen = { opened = it },
+        )
+
+        compose.onNodeWithText("Nouveaux épisodes").assertExists()
+        compose.onNodeWithText("Saison 3 disponible", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("S3 É1 à voir", useUnmergedTree = true).assertExists()
+        compose.waitForIdle()
+        press(Key.DirectionCenter)
+        assertThat(opened).isEqualTo(HomeTarget.Series(8))
+    }
+
+    @Test
     fun leftFromResumeOpensTheRailRatherThanTheCardBelow() {
         val items = listOf(NpNavItem("home", "Accueil", NpIcons.Home), NpNavItem("movies", "Films", NpIcons.Movies))
         val state =
