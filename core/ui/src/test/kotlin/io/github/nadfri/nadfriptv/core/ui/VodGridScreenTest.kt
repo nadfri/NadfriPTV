@@ -1,5 +1,6 @@
 package io.github.nadfri.nadfriptv.core.ui
 
+import androidx.compose.runtime.remember
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
@@ -10,20 +11,28 @@ import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.paging.LoadState
 import androidx.paging.LoadStates
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import androidx.paging.PagingSource
+import androidx.paging.PagingState
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.designsystem.component.NP_FAVORITE_TAG
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.model.VodSort
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Rule
 import org.junit.Test
@@ -163,6 +172,80 @@ class VodGridScreenTest {
 
         assertThat(sorts).hasSize(1)
         compose.onNodeWithText("Mieux notés").assertExists()
+    }
+
+    /** One page of [items], given only once [gate] opens: a category being read from the base. */
+    private class GatedSource(
+        private val items: List<PosterItem>,
+        private val gate: CompletableDeferred<Unit>,
+    ) : PagingSource<Int, PosterItem>() {
+        override suspend fun load(params: LoadParams<Int>): LoadResult<Int, PosterItem> {
+            gate.await()
+            return LoadResult.Page(items, prevKey = null, nextKey = null)
+        }
+
+        override fun getRefreshKey(state: PagingState<Int, PosterItem>): Int? = null
+    }
+
+    private fun pager(items: List<PosterItem>, gate: CompletableDeferred<Unit>) =
+        Pager(PagingConfig(pageSize = 20)) { GatedSource(items, gate) }.flow
+
+    /** Shows the posters of one category, then switches to [next], which loads until its gate opens. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun switchCategory(next: CompletableDeferred<Unit>) {
+        val category = MutableStateFlow(pager(posters(7), CompletableDeferred(Unit)))
+        compose.setContent {
+            val items = remember { category.flatMapLatest { it } }.collectAsLazyPagingItems()
+            NpTheme {
+                VodGridScreen(
+                    state,
+                    items,
+                    VodGridTexts("Films", "Action · 7 films", "Aucun film ici."),
+                    VodGridActions(),
+                )
+            }
+        }
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        category.value = pager(posters(3).map { it.copy(id = it.id + 100, title = "Autre ${it.id}") }, next)
+        compose.mainClock.advanceTimeByFrame()
+    }
+
+    @Test
+    fun `the old posters stay veiled, with the dots, while the new category loads`() {
+        switchCategory(CompletableDeferred())
+
+        compose.mainClock.autoAdvance = true
+        compose.waitUntil { compose.onAllNodesWithTag(POSTER_DOTS_TAG).fetchSemanticsNodes().isNotEmpty() }
+
+        compose.onNodeWithText("Film 1").assertExists()
+        compose.onNodeWithTag(POSTER_VEIL_TAG).assertExists()
+        compose.onNodeWithTag(POSTER_DOTS_TAG).assertExists()
+    }
+
+    @Test
+    fun `the veil goes with the old posters`() {
+        val next = CompletableDeferred<Unit>()
+        switchCategory(next)
+        compose.mainClock.advanceTimeBy(DOTS_DELAY_MS + 100)
+
+        next.complete(Unit)
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Autre 1").assertExists()
+        compose.onNodeWithText("Film 1").assertDoesNotExist()
+        compose.onNodeWithTag(POSTER_VEIL_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a category read at once never shows the veil`() {
+        switchCategory(CompletableDeferred(Unit))
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Autre 1").assertExists()
+        compose.onNodeWithTag(POSTER_VEIL_TAG).assertDoesNotExist()
     }
 
     @Test

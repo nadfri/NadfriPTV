@@ -49,10 +49,10 @@ puis reprendre la première case non cochée.
 |---|---|
 | **Dépôt** | https://github.com/nadfri/NadfriPTV (public) |
 | **Étape en cours** | Retouches après essai sur une vraie box (Wanbo X7 Pro Max), avant l'étape 9 |
-| **Branche** | `fix-home-left-to-rail` → PR vers `main` en auto-merge (voir `gh pr list`) |
+| **Branche** | `vod-category-veil` → PR vers `main` en auto-merge (voir `gh pr list`) |
 | **Dernière mise à jour** | 2026-12-01 |
 | **État** | Étapes 1 à 8 fusionnées, puis les retouches de décembre (#19 : sortie confirmée, épisodes avec image et résumé, Favoris avec cœurs, rail ouvert, barre de progression, « Lire avec… », fond flou) et la PR de performance #20 (fond peint une seule fois). |
-| **Reste** | VLC qui se ferme seul ; erreurs 403/503. |
+| **Reste** | Gel de 0,5 à 0,8 s sur la Wanbo au retour d'une fiche et au changement de catégorie (reconstruction de la grille, voir journal) ; VLC qui se ferme seul ; erreurs 403/503. |
 | **Prochaine action** | Étape 9, recherche (`step-09-search`). |
 | **Points d'attention** | Un téléphone physique est souvent branché en USB : toujours cibler l'émulateur (`adb -s emulator-5554`, `ANDROID_SERIAL=emulator-5554` pour Gradle). Les mesures sur émulateur ou sur Mac sont optimistes : il faudra les refaire sur une vraie box. L'app ne réagit qu'au clavier / D-pad (pas à la souris ni au toucher) : normal sur TV, à traiter à l'étape 12. |
 
@@ -408,3 +408,5 @@ Retouches notées en testant avec une vraie playlist (à traiter ensemble, sur u
 | 2026-12-01 | Films et Séries : grille de 5 colonnes (le menu replié laisse la place ; les affiches gardent leurs 120 dp). La première affiche demande elle-même le focus une fois posée, une seule fois par écran : demandé par l'écran dès l'arrivée des titres, il restait parfois sur les catégories (vu pendant la génération du profil, non reproduit sur l'émulateur TV ni la Wanbo). |
 | 2026-12-01 | Changement d'onglet sans passage au noir : un seul fond flou pour les écrans du menu (`NpBackdropHost`), gardé d'un écran à l'autre jusqu'à ce que le focus du nouvel écran choisisse son affiche (Direct et Guide n'en montrent pas) ; OK dans le menu le ferme tout de suite, voile compris, même s'il garde le focus jusqu'à ce que l'écran le prenne. Films / Séries : « aucun titre » n'apparaît plus pendant le chargement. |
 | 2026-12-01 | Accueil : ◀ depuis « Reprendre » ouvre le menu au lieu d'aller sur la carte « Continuer à regarder » en dessous à gauche (recherche géométrique). Le cadre de navigation expose la destination du menu (`npRailFocus`) aux contrôles éloignés du bord gauche. |
+| 2026-12-01 | Films et Séries, changement de catégorie : les affiches de l'ancienne catégorie passent sous un voile (celui du menu) si les nouvelles tardent plus de 150 ms, avec trois points après 600 ms (proposition A). La pagination (lecture Room et conversion des titres en affiches) tourne sur `dispatchers.default` au lieu du fil principal. |
+| 2026-12-01 | Wanbo, profil simpleperf : changer de catégorie bloque le fil principal ≈ 0,6 s et revenir d'une fiche ≈ 0,8 s. La pagination n'en prenait qu'environ 0,1 s ; le reste est la composition des cartes de la grille (≈ 20 cartes) et, au retour, de tout l'écran Films (Navigation 3 le retire pendant la fiche). Profil plat, code déjà compilé : pas de coupable unique. Les données arrivant en moins de 150 ms, le voile ne paraît pas avant ce gel. |

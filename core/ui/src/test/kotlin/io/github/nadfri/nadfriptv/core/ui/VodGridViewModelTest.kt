@@ -5,6 +5,7 @@ import androidx.paging.map
 import app.cash.turbine.TurbineTestContext
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.common.AppDispatchers
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.UserPreferences
 import io.github.nadfri.nadfriptv.core.model.VodSort
@@ -14,14 +15,17 @@ import io.github.nadfri.nadfriptv.core.testing.repository.FakeFavoritesRepositor
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeVodRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.TestTitles
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
+import kotlin.coroutines.ContinuationInterceptor
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class VodGridViewModelTest {
@@ -53,12 +57,20 @@ class VodGridViewModelTest {
         browse: FakeBrowseRepository,
         private val vod: FakeVodRepository,
         favorites: FakeFavoritesRepository,
-    ) : VodGridViewModel(ContentType.MOVIE, browse, vod, favorites) {
+        dispatchers: AppDispatchers,
+    ) : VodGridViewModel(ContentType.MOVIE, browse, vod, favorites, dispatchers) {
+        /** Where the pages were read: Paging reads and maps each page there too. */
+        val readOn = mutableListOf<ContinuationInterceptor?>()
+
         override fun pages(query: Query): Flow<PagingData<PosterItem>> =
-            vod.movies(query.playlistId, query.categoryRemoteIds, query.sort).map { page -> page.map { it.toPoster() } }
+            vod
+                .movies(query.playlistId, query.categoryRemoteIds, query.sort)
+                .onStart { readOn += currentCoroutineContext()[ContinuationInterceptor] }
+                .map { page -> page.map { it.toPoster() } }
     }
 
-    private fun viewModel() = MoviesGrid(browse, vod, favorites)
+    private fun viewModel(dispatchers: AppDispatchers = AppDispatchers(main.dispatcher, main.dispatcher)) =
+        MoviesGrid(browse, vod, favorites, dispatchers)
 
     @Test
     fun `nothing is read before a playlist is active`() =
@@ -110,6 +122,20 @@ class VodGridViewModelTest {
             backgroundScope.launch { model.posters.collect {} }
             runCurrent()
             assertThat(vod.pageRequests.last().second).containsExactly("20")
+        }
+
+    @Test
+    fun `titles are read and turned into posters off the main thread`() =
+        runTest {
+            browse.signIn()
+            val background = UnconfinedTestDispatcher(testScheduler, name = "default")
+            val model = viewModel(AppDispatchers(io = background, default = background))
+
+            backgroundScope.launch { model.posters.collect {} }
+            runCurrent()
+
+            assertThat(model.readOn).isNotEmpty()
+            assertThat(model.readOn.toSet()).containsExactly(background)
         }
 
     @Test

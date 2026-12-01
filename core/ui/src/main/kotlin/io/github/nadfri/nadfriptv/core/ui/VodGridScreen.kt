@@ -91,7 +91,13 @@ fun VodGridScreen(
                 if (!state.loading && read && posters.itemCount == 0) {
                     Text(texts.empty, style = MaterialTheme.typography.bodyLarge, color = NpTheme.colors.textTertiary)
                 }
-                PosterGrid(posters, state.favoriteIds, actions.onOpen, focus)
+                // A new category or sort: its heading is up at once, the old posters stay until the new ones come.
+                val stale = posters.loadState.refresh is LoadState.Loading && posters.itemCount > 0
+                val veil = rememberPosterVeil(stale)
+                Box {
+                    PosterGrid(posters, state.favoriteIds, actions.onOpen, focus)
+                    PosterVeilOverlay(veil, Modifier.matchParentSize())
+                }
             }
         }
     }
