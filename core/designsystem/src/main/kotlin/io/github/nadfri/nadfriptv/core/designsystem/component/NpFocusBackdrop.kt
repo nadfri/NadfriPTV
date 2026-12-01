@@ -61,9 +61,12 @@ private val LocalNpBackdrop = staticCompositionLocalOf<NpBackdropState?> { null 
  * (Direct, Guide) shows none.
  */
 @Composable
-fun NpBackdropHost(content: @Composable () -> Unit) {
+fun NpBackdropHost(
+    visible: Boolean = true,
+    content: @Composable () -> Unit,
+) {
     val shared = remember { NpBackdropState(hosted = true) }
-    if (shared.users > 0) NpFocusBackdropLayers(shared)
+    if (visible && shared.users > 0) NpFocusBackdropLayers(shared)
     CompositionLocalProvider(LocalNpBackdrop provides shared, content)
 }
 
