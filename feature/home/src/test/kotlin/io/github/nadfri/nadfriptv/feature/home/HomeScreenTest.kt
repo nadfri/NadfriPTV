@@ -5,12 +5,16 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpNavItem
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpNavigationScaffold
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import org.junit.Rule
 import org.junit.Test
@@ -77,6 +81,29 @@ class HomeScreenTest {
         press(Key.DirectionDown)
         press(Key.DirectionCenter)
         assertThat(opened).isEqualTo(HomeTarget.Movie(2))
+    }
+
+    @Test
+    fun leftFromResumeOpensTheRailRatherThanTheCardBelow() {
+        val items = listOf(NpNavItem("home", "Accueil", NpIcons.Home), NpNavItem("movies", "Films", NpIcons.Movies))
+        val state =
+            HomeUiState(
+                loading = false,
+                now = NOW,
+                resume = listOf(hero, hero.copy(target = HomeTarget.Movie(8), title = "Brume")),
+            )
+        compose.setContent {
+            NpTheme {
+                NpNavigationScaffold(items, "home", onSelect = {}, appName = "NadfriPTV") {
+                    HomeScreen(state, {}, {}, { _, _ -> })
+                }
+            }
+        }
+        compose.onNodeWithText("Reprendre").assertIsFocused()
+
+        press(Key.DirectionLeft)
+
+        compose.onNodeWithContentDescription("Accueil").assertIsFocused()
     }
 
     @Test

@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,6 +39,7 @@ private const val RAIL_SCRIM_ALPHA = 0.6f
  * One frame for every screen: with [selectedId] null (sheets, player) the rail is hidden and the
  * content takes the whole screen, without being rebuilt. → and Back close the rail and give the
  * focus back where it was in the content. The screens of the rail share one backdrop ([NpBackdropHost]).
+ * Content far from the left edge reaches the rail with ◀ through [npRailFocus].
  */
 @Composable
 fun NpNavigationScaffold(
@@ -47,6 +51,7 @@ fun NpNavigationScaffold(
     content: @Composable () -> Unit,
 ) {
     val contentFocus = remember { FocusRequester() }
+    val railFocus = remember { FocusRequester() }
     val keys = remember { RailKeys(contentFocus) }
     var railOpen by remember { mutableStateOf(false) }
     val dimmed = railOpen && selectedId != null
@@ -63,7 +68,11 @@ fun NpNavigationScaffold(
                 }.focusRequester(contentFocus)
                 .focusRestorer()
                 .focusGroup(),
-        ) { NpBackdropHost(content) }
+        ) {
+            CompositionLocalProvider(LocalNpRailFocus provides railFocus.takeIf { selectedId != null }) {
+                NpBackdropHost(content)
+            }
+        }
         if (selectedId != null) {
             NpNavRail(
                 items = items,
@@ -72,10 +81,21 @@ fun NpNavigationScaffold(
                 appName = appName,
                 modifier = Modifier.zIndex(1f),
                 onOpenChange = { railOpen = it },
+                selectedRequester = railFocus,
             )
         }
     }
 }
+
+private val LocalNpRailFocus = compositionLocalOf<FocusRequester?> { null }
+
+/**
+ * The rail's current destination, or null where the rail is hidden. For the leftmost control of a
+ * row that does not start at the left edge: ◀ would otherwise land on whatever lies below-left.
+ */
+val npRailFocus: FocusRequester?
+    @Composable @ReadOnlyComposable
+    get() = LocalNpRailFocus.current
 
 /** → and Back in the open rail go back to the content. Back acts on its press; its release is eaten. */
 private class RailKeys(private val content: FocusRequester) {
