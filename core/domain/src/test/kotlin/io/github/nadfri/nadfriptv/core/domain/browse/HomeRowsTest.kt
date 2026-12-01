@@ -2,6 +2,7 @@ package io.github.nadfri.nadfriptv.core.domain.browse
 
 import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.model.ContentType
+import io.github.nadfri.nadfriptv.core.model.Episode
 import io.github.nadfri.nadfriptv.core.model.HistoryEntry
 import io.github.nadfri.nadfriptv.core.model.Movie
 import io.github.nadfri.nadfriptv.core.model.PlaybackPosition
@@ -21,6 +22,38 @@ class HomeRowsTest {
             movie(id, "Film $id"),
             PlaybackPosition(ContentType.MOVIE, id, positionMs, durationMs = 6_000_000, updatedAt = updatedAt),
         )
+
+    private fun episode(seriesId: Long, id: Long, positionMs: Long, updatedAt: Long) =
+        HistoryEntry.EpisodeEntry(
+            series(seriesId, "Série $seriesId"),
+            Episode(id, seriesId, 1, id.toInt(), "Épisode $id", null, null, StreamLocator.Direct("http://e.test/$id")),
+            PlaybackPosition(ContentType.SERIES, id, positionMs, durationMs = 3_000_000, updatedAt = updatedAt),
+        )
+
+    @Test
+    fun `resume shows a series once, at the episode watched last`() {
+        val history =
+            listOf(
+                episode(seriesId = 7, id = 2, positionMs = 600_000, updatedAt = 10),
+                episode(seriesId = 7, id = 3, positionMs = 120_000, updatedAt = 30),
+                watched(1, positionMs = 60_000, updatedAt = 20),
+            )
+
+        val ids = HomeRows.resume(history, size = 5).map { it.position.contentId }
+
+        assertThat(ids).containsExactly(3L, 1L).inOrder()
+    }
+
+    @Test
+    fun `a series whose last episode was finished leaves resume, older episodes too`() {
+        val history =
+            listOf(
+                episode(seriesId = 7, id = 2, positionMs = 600_000, updatedAt = 10),
+                episode(seriesId = 7, id = 3, positionMs = 2_990_000, updatedAt = 30),
+            )
+
+        assertThat(HomeRows.resume(history, size = 5)).isEmpty()
+    }
 
     @Test
     fun `resume keeps what was started and not finished, latest first`() {

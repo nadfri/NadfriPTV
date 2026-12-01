@@ -85,6 +85,14 @@ class HomeScreenTest {
     }
 
     @Test
+    fun `a card of the « Continuer » row says what is left in a few words`() {
+        val older = hero.copy(watchedAt = NOW - 3_600_000L, remainingMs = 14 * 60_000L)
+        show(HomeUiState(loading = false, now = NOW, resume = listOf(hero, older)))
+
+        compose.onNodeWithText("S2 É4 · 14 min", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
     fun `a card of the « Continuer » row wears what came out in its series`() {
         val older = hero.copy(newEpisodes = NewEpisodesBadge.Episodes(3), watchedAt = NOW - 3_600_000L)
         show(HomeUiState(loading = false, now = NOW, resume = listOf(hero, older)))
