@@ -8,10 +8,10 @@ import io.github.nadfri.nadfriptv.R
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpNavItem
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpNavigationScaffold
 
-/** A main screen with the navigation rail on its left. */
+/** The frame of every screen: the navigation rail on the left of a main screen, none for the others. */
 @Composable
 internal fun MainShell(
-    selected: MainTab,
+    selected: MainTab?,
     onSelect: (MainTab) -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
@@ -28,7 +28,7 @@ internal fun MainShell(
         }
     NpNavigationScaffold(
         items = items,
-        selectedId = selected.name,
+        selectedId = selected?.name,
         onSelect = { item -> onSelect(MainTab.valueOf(item.id)) },
         appName = stringResource(R.string.app_name),
         modifier = modifier,

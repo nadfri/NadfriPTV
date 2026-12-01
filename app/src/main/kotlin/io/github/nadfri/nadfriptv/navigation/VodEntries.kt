@@ -10,29 +10,20 @@ import io.github.nadfri.nadfriptv.feature.movies.sheet.MovieSheetRoute as MovieS
 import io.github.nadfri.nadfriptv.feature.series.SeriesRoute as SeriesScreenRoute
 import io.github.nadfri.nadfriptv.feature.series.sheet.SeriesSheetRoute as SeriesSheetScreenRoute
 
-/** Films, Séries and Favoris with the rail; the sheets they open, full screen. */
-internal fun EntryProviderScope<NavKey>.vodEntries(
-    openTab: (MainTab) -> Unit,
-    open: (NavKey) -> Unit,
-) {
-    entry<MoviesRoute> {
-        MainShell(MainTab.MOVIES, openTab) { MoviesScreenRoute(onOpen = { open(MovieSheetRoute(it)) }) }
-    }
-    entry<SeriesRoute> {
-        MainShell(MainTab.SERIES, openTab) { SeriesScreenRoute(onOpen = { open(SeriesSheetRoute(it)) }) }
-    }
+/** Films, Séries and Favoris (shown with the rail); the sheets they open, full screen. */
+internal fun EntryProviderScope<NavKey>.vodEntries(open: (NavKey) -> Unit) {
+    entry<MoviesRoute> { MoviesScreenRoute(onOpen = { open(MovieSheetRoute(it)) }) }
+    entry<SeriesRoute> { SeriesScreenRoute(onOpen = { open(SeriesSheetRoute(it)) }) }
     entry<MyListRoute> {
-        MainShell(MainTab.MY_LIST, openTab) {
-            MyListScreenRoute(
-                onOpen = { target ->
-                    when (target) {
-                        is MyListTarget.Movie -> open(MovieSheetRoute(target.id))
-                        is MyListTarget.Series -> open(SeriesSheetRoute(target.id))
-                        is MyListTarget.Channel -> open(channelPlayer(target.id))
-                    }
-                },
-            )
-        }
+        MyListScreenRoute(
+            onOpen = { target ->
+                when (target) {
+                    is MyListTarget.Movie -> open(MovieSheetRoute(target.id))
+                    is MyListTarget.Series -> open(SeriesSheetRoute(target.id))
+                    is MyListTarget.Channel -> open(channelPlayer(target.id))
+                }
+            },
+        )
     }
     entry<MovieSheetRoute> { route ->
         MovieSheetScreenRoute(
