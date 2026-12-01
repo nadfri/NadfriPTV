@@ -49,10 +49,10 @@ puis reprendre la première case non cochée.
 |---|---|
 | **Dépôt** | https://github.com/nadfri/NadfriPTV (public) |
 | **Étape en cours** | Retouches après essai sur une vraie box (Wanbo X7 Pro Max), avant l'étape 9 |
-| **Branche** | `vod-rich-cards` → PR vers `main` en auto-merge (voir `gh pr list`) |
+| **Branche** | `docs-veil-decision` → PR vers `main` en auto-merge (voir `gh pr list`) |
 | **Dernière mise à jour** | 2026-12-01 |
 | **État** | Étapes 1 à 8 fusionnées, puis les retouches de décembre (#19 : sortie confirmée, épisodes avec image et résumé, Favoris avec cœurs, rail ouvert, barre de progression, « Lire avec… », fond flou) et la PR de performance #20 (fond peint une seule fois). |
-| **Reste** | Changement de catégorie : gel ≈ 0,6 s sur la Wanbo (composition des cartes) ; VLC qui se ferme seul ; erreurs 403/503. |
+| **Reste** | Changement de catégorie : gel ≈ 0,6 s sur la Wanbo (composition des cartes) ; regrouper les versions d'un même titre (toutes ses qualités sur une affiche) ; progression des films sur la grille ; badge « nouveaux épisodes » à brancher ; VLC qui se ferme seul ; erreurs 403/503. |
 | **Prochaine action** | Étape 9, recherche (`step-09-search`). |
 | **Points d'attention** | Un téléphone physique est souvent branché en USB : toujours cibler l'émulateur (`adb -s emulator-5554`, `ANDROID_SERIAL=emulator-5554` pour Gradle). Les mesures sur émulateur ou sur Mac sont optimistes : il faudra les refaire sur une vraie box. L'app ne réagit qu'au clavier / D-pad (pas à la souris ni au toucher) : normal sur TV, à traiter à l'étape 12. |
 
@@ -413,3 +413,4 @@ Retouches notées en testant avec une vraie playlist (à traiter ensemble, sur u
 | 2026-12-01 | Fiches par-dessus l'écran qui les ouvre (`SheetOver`, scène superposée de Navigation 3) : Films, Séries, Favoris et Accueil restent construits sous la fiche, ni placés ni dessinés, et Back les retrouve tels quels, focus compris (mémorisé avant que l'écran soit caché). Wanbo, retour d'une fiche vers Films : fil principal occupé 0,78 → 0,26 s. Une fiche ouverte depuis une fiche est reconstruite au retour, comme avant ; le lecteur reste un écran plein (tout est reconstruit après). Le fond partagé ne se dessine plus derrière une fiche. |
 | 2026-12-01 | Films et Séries : une autre catégorie ou un autre tri repart du haut de la grille (elle gardait la position de la précédente). Reconstruit avec la même catégorie (après le lecteur), l'écran garde sa position. |
 | 2026-12-01 | Affiches enrichies (proposition B) : la qualité lue dans le nom (4K, FHD, HD, SD) sous la note, dorée, même taille qu'elle, « -- » à la place d'une note absente ; en bas, la langue si ce n'est pas celle de l'interface et le nombre de saisons des séries dont la fiche a déjà été ouverte (épisodes gardés) ; « Nouveau » sur un film ajouté depuis moins de 7 jours. Rien de demandé au fournisseur en plus. Playlist de test : 99 % des films annoncent leur qualité, 1 % des séries seulement (toutes en 4K). Plus tard : regrouper les versions d'un même titre pour afficher toutes ses qualités (3 924 films en ont plusieurs). |
+| 2026-12-01 | Voile du changement de catégorie à 0 ms, sans fondu (pour qu'il couvre le gel de la Wanbo) : essayé sur la box et refusé, il apparaît d'un coup et c'est laid. On garde 150 ms avec le fondu ; la vraie piste reste de réduire le gel. |
