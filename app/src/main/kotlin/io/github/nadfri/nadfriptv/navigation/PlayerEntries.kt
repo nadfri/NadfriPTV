@@ -6,9 +6,9 @@ import io.github.nadfri.nadfriptv.core.model.PlayStart
 import io.github.nadfri.nadfriptv.feature.player.PlayRequest
 import io.github.nadfri.nadfriptv.feature.player.PlayerRoute as PlayerScreenRoute
 
-/** The player, full screen; leaving it goes back to the screen that opened it. */
+/** The player, full screen over the screen that opened it (SheetOver); leaving it goes back there. */
 internal fun EntryProviderScope<NavKey>.playerEntries(close: () -> Unit) {
-    entry<PlayerRoute> { route -> PlayerScreenRoute(route.request(), onExit = close) }
+    entry<PlayerRoute>(metadata = SheetOver.metadata) { route -> PlayerScreenRoute(route.request(), onExit = close) }
 }
 
 internal fun PlayerRoute.request(): PlayRequest =

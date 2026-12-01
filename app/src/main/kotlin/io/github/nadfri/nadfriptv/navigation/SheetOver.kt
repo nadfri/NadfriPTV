@@ -20,8 +20,13 @@ import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.scene.SceneStrategyScope
 
 /**
- * A sheet opens over the screen it came from. That screen stays built underneath, neither drawn nor
- * focusable, and Back finds it as it was: rebuilding Films and its grid took 0.8 s on a TV box.
+ * A sheet, or the player, opens over the screen it came from. That screen stays built underneath,
+ * neither drawn nor focusable, and Back finds it as it was: rebuilding Films and its grid took 0.8 s
+ * on a TV box.
+ *
+ * The player opens over too, not as a full scene: a sheet shown again after a full scene never got its
+ * lifecycle back from Navigation 3. It then no longer read what the player had saved, and its Back
+ * handler stayed off (Back skipped Films, or closed the app from Home).
  */
 internal object SheetOver {
     private const val KEY = "nadfri.sheetOver"

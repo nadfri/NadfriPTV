@@ -124,6 +124,19 @@ class MovieSheetViewModelTest {
         }
 
     @Test
+    fun `a position saved without duration (VLC) takes the sheet's, or says nothing of what is left`() =
+        runTest {
+            titles.positions.value = listOf(TestTitles.position(ContentType.MOVIE, 1, 47_000, 0))
+            viewModel().uiState.test {
+                assertThat(expectMostRecentItem().resume?.remainingMs).isNull()
+            }
+            titles.movieDetails = details.copy(durationSeconds = 6_000)
+            viewModel().uiState.test {
+                assertThat(expectMostRecentItem().resume?.remainingMs).isEqualTo(5_953_000L)
+            }
+        }
+
+    @Test
     fun `a movie the provider removed says so`() =
         runTest {
             viewModel(id = 99).uiState.test {
