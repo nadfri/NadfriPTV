@@ -156,7 +156,7 @@ private fun PosterGrid(
     val ratings = rememberNpRatingFormat()
     LazyVerticalGrid(
         columns = GridCells.Fixed(COLUMNS),
-        // 4 × 120 dp posters and their gaps fit the 578 dp left by the open rail and the categories.
+        // 4 columns of posters beside the categories; with the rail closed to its icons they get a little wider.
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM),
         verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL),
         modifier = Modifier.npFocusRoom().focusRestorer(),
