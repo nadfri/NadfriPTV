@@ -3,6 +3,7 @@ package io.github.nadfri.nadfriptv.feature.live
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.nadfri.nadfriptv.core.common.AppDispatchers
 import io.github.nadfri.nadfriptv.core.common.Clock
 import io.github.nadfri.nadfriptv.core.common.ticks
 import io.github.nadfri.nadfriptv.core.data.repository.BrowseRepository
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
@@ -37,6 +39,7 @@ class LiveViewModel
     constructor(
         private val browse: BrowseRepository,
         private val favorites: FavoritesRepository,
+        dispatchers: AppDispatchers,
         clock: Clock,
     ) : ViewModel() {
         private val selectedKey = MutableStateFlow<String?>(null)
@@ -81,8 +84,15 @@ class LiveViewModel
                 if (id == null) flowOf(emptySet()) else favorites.favoriteIds(id, ContentType.LIVE)
             }
 
+        /**
+         * The channels with what each shows now, built off the main thread: hundreds of channels and
+         * their programmes, rebuilt when the list, the guide or the minute changes, never on a focus move.
+         */
+        private val listing: Flow<LiveUiState> =
+            combine(catalog, programs, minutes, favoriteIds, ::liveUiStateOf).flowOn(dispatchers.default)
+
         val uiState: StateFlow<LiveUiState> =
-            combine(catalog, programs, focusedKey, minutes, favoriteIds, ::liveUiStateOf)
+            combine(listing, focusedKey) { listing, focused -> listing.previewing(focused) }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), LiveUiState())
 
         fun onSelectCategory(key: String) {

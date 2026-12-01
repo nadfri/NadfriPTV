@@ -73,20 +73,16 @@ private fun localDay(time: Long, zone: TimeZone): Long = Math.floorDiv(time + zo
 
 private const val DAY_MS = 86_400_000L
 
+/** The grid without the focus: [focusing] then names the focused programme. */
 internal fun guideUiStateOf(
     selection: LiveSelection,
     window: GuideWindow,
     offset: Int,
     programs: List<EpgProgram>,
-    focusedKey: String?,
     now: Long,
 ): GuideUiState {
     val byChannel = programs.groupBy { it.epgChannelId }
     val rows = selection.channels.map { it.toRow(byChannel[it.channel.epgChannelId].orEmpty(), window) }
-    val focused =
-        rows.firstNotNullOfOrNull { row ->
-            row.programs.firstOrNull { it.key == focusedKey }?.let { FocusedProgram(row.name, it) }
-        }
     return GuideUiState(
         loading = selection.loading,
         categories = selection.categories.map { GuideCategory(it.key, it.name) },
@@ -97,9 +93,17 @@ internal fun guideUiStateOf(
         canGoBack = offset > GuideBounds.MIN_OFFSET,
         canGoForward = offset < GuideBounds.MAX_OFFSET,
         rows = rows,
-        focused = focused,
     )
 }
+
+/** The focused programme under the grid; the rows themselves are kept as they are. */
+internal fun GuideUiState.focusing(focusedKey: String?): GuideUiState =
+    copy(
+        focused =
+            rows.firstNotNullOfOrNull { row ->
+                row.programs.firstOrNull { it.key == focusedKey }?.let { FocusedProgram(row.name, it) }
+            },
+    )
 
 private fun ChannelChoice.toRow(programs: List<EpgProgram>, window: GuideWindow) =
     GuideRow(
