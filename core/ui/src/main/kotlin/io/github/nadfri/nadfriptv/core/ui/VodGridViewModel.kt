@@ -61,6 +61,18 @@ abstract class VodGridViewModel(
             if (session == null) flowOf(emptySet()) else favorites.favoriteIds(session.playlist.id, type)
         }
 
+    /** Seasons of the opened series, for their posters; films have none. */
+    private val seasonCounts: Flow<Map<Long, Int>> =
+        browse.session.flatMapLatest { session ->
+            if (session == null ||
+                type != ContentType.SERIES
+            ) {
+                flowOf(emptyMap())
+            } else {
+                vod.seasonCounts(session.playlist.id)
+            }
+        }
+
     val uiState: StateFlow<VodGridUiState> =
         selection
             .flatMapLatest { selection ->
@@ -70,6 +82,7 @@ abstract class VodGridViewModel(
                 }
                 vod.count(selection.playlistId, type, selected.remoteIds).map { selection.toUiState(it) }
             }.combine(favoriteIds) { state, ids -> state.copy(favoriteIds = ids) }
+            .combine(seasonCounts) { state, seasons -> state.copy(seasonCounts = seasons) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), VodGridUiState())
 
     val posters: Flow<PagingData<PosterItem>> =

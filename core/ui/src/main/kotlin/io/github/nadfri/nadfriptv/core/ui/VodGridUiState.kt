@@ -1,6 +1,7 @@
 package io.github.nadfri.nadfriptv.core.ui
 
 import androidx.compose.runtime.Immutable
+import io.github.nadfri.nadfriptv.core.domain.title.NewTitle
 import io.github.nadfri.nadfriptv.core.domain.title.ProviderTitle
 import io.github.nadfri.nadfriptv.core.model.Movie
 import io.github.nadfri.nadfriptv.core.model.Series
@@ -18,6 +19,12 @@ data class PosterItem(
     val posterUrl: String?,
     val rating: Float?,
     val year: Int?,
+    /** « 4K », « FHD »…: the qualities the provider's name announces, under the rating. */
+    val qualities: List<String> = emptyList(),
+    /** « EN »: the language the provider's name announces, or null. */
+    val language: String? = null,
+    /** A film added this week (« Nouveau »). */
+    val isNew: Boolean = false,
 )
 
 /** Films or Séries grid (SPEC-UX screens 06): the posters themselves are paged apart. */
@@ -32,8 +39,27 @@ data class VodGridUiState(
     val loading: Boolean = true,
     /** Titles the user keeps in Favoris: their poster wears a heart. */
     val favoriteIds: Set<Long> = emptySet(),
+    /** Seasons of the series whose sheet was opened, by id: the others show none. */
+    val seasonCounts: Map<Long, Int> = emptyMap(),
 )
 
-fun Movie.toPoster() = PosterItem(id, ProviderTitle.card(name), posterUrl, rating?.takeIf { it > 0f }, year)
+/** [now] tells a film added this week; without it, none is new (« Dans la même veine »). */
+fun Movie.toPoster(now: Long? = null) =
+    poster(id, name, posterUrl, rating, year, isNew = now != null && NewTitle.isNew(addedAt, now))
 
-fun Series.toPoster() = PosterItem(id, ProviderTitle.card(name), posterUrl, rating?.takeIf { it > 0f }, year)
+fun Series.toPoster() = poster(id, name, posterUrl, rating, year, isNew = false)
+
+@Suppress("LongParameterList")
+private fun poster(id: Long, name: String, posterUrl: String?, rating: Float?, year: Int?, isNew: Boolean): PosterItem {
+    val parts = ProviderTitle.parse(name)
+    return PosterItem(
+        id = id,
+        title = parts.title,
+        posterUrl = posterUrl,
+        rating = rating?.takeIf { it > 0f },
+        year = year,
+        qualities = listOfNotNull(parts.quality?.let(ProviderTitle::label)),
+        language = parts.language,
+        isNew = isNew,
+    )
+}
