@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
@@ -80,7 +81,7 @@ private fun CategoryColumn(
             color = NpTheme.colors.textPrimary,
         )
         LazyColumn(
-            Modifier.npFocusRoom(),
+            Modifier.npFocusRoom().focusRestorer(),
             contentPadding = npFocusRoomPadding(),
             verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
         ) {
@@ -113,7 +114,7 @@ private fun ChannelColumn(
             Text(stringResource(empty), style = MaterialTheme.typography.bodyLarge, color = NpTheme.colors.textTertiary)
         }
         LazyColumn(
-            Modifier.npFocusRoom(),
+            Modifier.npFocusRoom().focusRestorer(),
             contentPadding = npFocusRoomPadding(),
             verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
         ) {

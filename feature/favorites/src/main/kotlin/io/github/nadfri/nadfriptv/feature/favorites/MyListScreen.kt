@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.res.stringResource
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -46,7 +47,7 @@ fun MyListScreen(
     val filterFocus = remember { FocusRequester() }
     LazyVerticalGrid(
         columns = GridCells.Fixed(COLUMNS),
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().focusRestorer(),
         contentPadding = PaddingValues(horizontal = NpDimens.SpaceXl, vertical = NpDimens.SafeVertical),
         verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL),
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM),

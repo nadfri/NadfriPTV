@@ -36,11 +36,21 @@ fun NadfriNavDisplay(
     var askExit by rememberSaveable { mutableStateOf(false) }
     // Back on the last screen would close the app: ask first.
     BackHandler(enabled = backStack.size == 1 && !askExit) { askExit = true }
+    // One rail for every main screen, kept while the screens change under it.
+    MainShell(MainTab.of(backStack.last()), openTab, modifier) { Screens(backStack, openTab) { askExit = true } }
+    if (askExit) ExitConfirmation(onExit = { activity?.finish() }, onStay = { askExit = false })
+}
+
+@Composable
+private fun Screens(
+    backStack: NavBackStack<NavKey>,
+    openTab: (MainTab) -> Unit,
+    askExit: () -> Unit,
+) {
     NavDisplay(
         backStack = backStack,
-        modifier = modifier,
         onBack = {
-            if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) else askExit = true
+            if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) else askExit()
         },
         entryDecorators =
             listOf(
@@ -53,12 +63,11 @@ fun NadfriNavDisplay(
         entryProvider =
             entryProvider {
                 onboardingEntries(backStack, openTab)
-                mainEntries(openTab, backStack::add)
-                vodEntries(openTab, backStack::add)
+                mainEntries(backStack::add)
+                vodEntries(backStack::add)
                 playerEntries(close = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) })
             },
     )
-    if (askExit) ExitConfirmation(onExit = { activity?.finish() }, onStay = { askExit = false })
 }
 
 private fun EntryProviderScope<NavKey>.onboardingEntries(
@@ -69,32 +78,14 @@ private fun EntryProviderScope<NavKey>.onboardingEntries(
     entry<SyncRoute> { route -> SyncScreenRoute(route.playlistId, onStartWatching = { openTab(MainTab.HOME) }) }
 }
 
-/** The screens with the rail; what is not built yet shows « bientôt disponible ». */
-private fun EntryProviderScope<NavKey>.mainEntries(
-    openTab: (MainTab) -> Unit,
-    open: (NavKey) -> Unit,
-) {
+/** The screens shown with the rail; what is not built yet shows « bientôt disponible ». */
+private fun EntryProviderScope<NavKey>.mainEntries(open: (NavKey) -> Unit) {
     entry<HomeRoute> {
-        MainShell(MainTab.HOME, openTab) {
-            HomeScreenRoute(onOpen = { open(it.sheet()) }, onPlay = {
-                target,
-                fromStart,
-                ->
-                open(target.player(fromStart))
-            })
-        }
+        HomeScreenRoute(onOpen = { open(it.sheet()) }, onPlay = { target, fromStart -> open(target.player(fromStart)) })
     }
-    entry<LiveRoute> { MainShell(MainTab.LIVE, openTab) { LiveScreenRoute(onPlay = { open(channelPlayer(it)) }) } }
-    entry<GuideRoute> {
-        MainShell(
-            MainTab.GUIDE,
-            openTab,
-        ) { GuideScreenRoute(onPlay = { open(channelPlayer(it)) }) }
-    }
-    entry<ComingSoonRoute> { route ->
-        val tab = MainTab.of(route)
-        if (tab == null) ComingSoonScreen(route.place) else MainShell(tab, openTab) { ComingSoonScreen(route.place) }
-    }
+    entry<LiveRoute> { LiveScreenRoute(onPlay = { open(channelPlayer(it)) }) }
+    entry<GuideRoute> { GuideScreenRoute(onPlay = { open(channelPlayer(it)) }) }
+    entry<ComingSoonRoute> { route -> ComingSoonScreen(route.place) }
 }
 
 /** What « Reprendre » plays on Home: a series card without episode opens its sheet instead. */
