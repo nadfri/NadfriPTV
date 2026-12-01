@@ -11,12 +11,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -95,7 +99,7 @@ fun VodGridScreen(
                 val stale = posters.loadState.refresh is LoadState.Loading && posters.itemCount > 0
                 val veil = rememberPosterVeil(stale)
                 Box {
-                    PosterGrid(posters, state.favoriteIds, actions.onOpen, focus)
+                    PosterGrid(posters, state.favoriteIds, actions.onOpen, focus, state.selectedCategory to state.sort)
                     PosterVeilOverlay(veil, Modifier.matchParentSize())
                 }
             }
@@ -159,10 +163,14 @@ private fun PosterGrid(
     favoriteIds: Set<Long>,
     onOpen: (Long) -> Unit,
     focus: GridFocus,
+    selection: Any,
 ) {
     val ratings = rememberNpRatingFormat()
+    val grid = rememberLazyGridState()
+    StartsAtTheTop(grid, selection)
     LazyVerticalGrid(
         columns = GridCells.Fixed(COLUMNS),
+        state = grid,
         // 5 columns of posters beside the categories, now that the rail is closed to its icons.
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM),
         verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL),
@@ -198,6 +206,25 @@ private fun PosterGrid(
                 favorite = poster.id in favoriteIds,
                 poster = { NpRemoteImage(poster.posterUrl, NpDimens.PosterWidth, NpDimens.PosterHeight) },
             )
+        }
+    }
+}
+
+/**
+ * Another category or sort starts at the top of the grid. Not when the screen is built again with the
+ * same one (after the player): the grid keeps where it was then.
+ */
+@Composable
+private fun StartsAtTheTop(
+    grid: LazyGridState,
+    selection: Any,
+) {
+    val shown = rememberSaveable { mutableStateOf(selection.toString()) }
+    LaunchedEffect(selection) {
+        val key = selection.toString()
+        if (key != shown.value) {
+            shown.value = key
+            grid.scrollToItem(0)
         }
     }
 }
