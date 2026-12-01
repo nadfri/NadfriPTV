@@ -12,13 +12,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.tv.material3.MaterialTheme
@@ -37,16 +41,23 @@ import io.github.nadfri.nadfriptv.feature.player.PlayerUiState
 import io.github.nadfri.nadfriptv.feature.player.R
 import io.github.nadfri.nadfriptv.feature.player.SettingsSection
 
-/** Screen 09: what is playing at the top, the position and the buttons at the bottom (SPEC-UX § 5). */
+/**
+ * Screen 09: what is playing at the top, the position and the buttons at the bottom (SPEC-UX § 5).
+ * With [openSection], that setting's choices show in a bubble above its button; when it closes, the
+ * focus goes back to the button.
+ */
 @Composable
 internal fun PlayerControls(
     state: PlayerUiState,
     onEvent: (PlayerEvent) -> Unit,
     languageTag: String,
     modifier: Modifier = Modifier,
+    openSection: SettingsSection? = null,
 ) {
     val playFocus = remember { FocusRequester() }
+    val anchors = remember { SettingAnchors() }
     LaunchedEffect(Unit) { playFocus.requestFocus() }
+    LaunchedEffect(openSection) { anchors.closed(openSection) }
     Box(modifier.fillMaxSize()) {
         Heading(state, Modifier.align(Alignment.TopStart))
         Column(
@@ -64,9 +75,10 @@ internal fun PlayerControls(
             ) {
                 TransportButtons(state, onEvent, playFocus)
                 Spacer(Modifier.weight(1f))
-                SettingButtons(state, onEvent, languageTag)
+                SettingButtons(state, onEvent, languageTag, anchors)
             }
         }
+        openSection?.let { SettingsBubble(state, it, { anchors.bounds[it] }, onEvent, languageTag) }
     }
 }
 
@@ -155,12 +167,49 @@ private fun TransportButtons(state: PlayerUiState, onEvent: (PlayerEvent) -> Uni
 
 /** Audio before subtitles (SPEC-UX § 5); the format d'image shows its icon only. */
 @Composable
-private fun SettingButtons(state: PlayerUiState, onEvent: (PlayerEvent) -> Unit, languageTag: String) {
+private fun SettingButtons(
+    state: PlayerUiState,
+    onEvent: (PlayerEvent) -> Unit,
+    languageTag: String,
+    anchors: SettingAnchors,
+) {
+    fun open(section: SettingsSection) = onEvent(PlayerEvent.OpenSettings(section))
+    TrackButtons(state, ::open, anchors)
+    if (!state.live) {
+        NpIconButton(
+            NpIcons.Speed,
+            stringResource(R.string.player_speed),
+            { open(SettingsSection.SPEED) },
+            Modifier.settingAnchor(anchors, SettingsSection.SPEED),
+            value = stringResource(R.string.player_speed_value, speedText(state.speed, languageTag)),
+        )
+    }
+    state.qualities.firstOrNull { it.selected }?.let {
+        NpIconButton(
+            NpIcons.Quality,
+            stringResource(R.string.player_quality),
+            { open(SettingsSection.QUALITY) },
+            Modifier.settingAnchor(anchors, SettingsSection.QUALITY),
+            value = qualityText(it),
+        )
+    }
+    NpIconButton(
+        NpIcons.Aspect,
+        stringResource(R.string.player_aspect),
+        { open(SettingsSection.ASPECT) },
+        Modifier.settingAnchor(anchors, SettingsSection.ASPECT),
+    )
+    PlayerChoiceButton(onEvent)
+}
+
+@Composable
+private fun TrackButtons(state: PlayerUiState, open: (SettingsSection) -> Unit, anchors: SettingAnchors) {
     if (state.audio.size > 1) {
         NpIconButton(
             NpIcons.Audio,
             stringResource(R.string.player_audio),
-            { onEvent(PlayerEvent.OpenSettings(SettingsSection.AUDIO)) },
+            { open(SettingsSection.AUDIO) },
+            Modifier.settingAnchor(anchors, SettingsSection.AUDIO),
             value = audioValue(state.audio.firstOrNull { it.selected }),
         )
     }
@@ -169,30 +218,11 @@ private fun SettingButtons(state: PlayerUiState, onEvent: (PlayerEvent) -> Unit,
         NpIconButton(
             NpIcons.Subtitles,
             stringResource(R.string.player_subtitles),
-            { onEvent(PlayerEvent.OpenSettings(SettingsSection.SUBTITLES)) },
+            { open(SettingsSection.SUBTITLES) },
+            Modifier.settingAnchor(anchors, SettingsSection.SUBTITLES),
             value = selected?.let { audioValue(it.copy(channelCount = null)) },
         )
     }
-    if (!state.live) {
-        NpIconButton(
-            NpIcons.Speed,
-            stringResource(R.string.player_speed),
-            { onEvent(PlayerEvent.OpenSettings(SettingsSection.SPEED)) },
-            value = stringResource(R.string.player_speed_value, speedText(state.speed, languageTag)),
-        )
-    }
-    state.qualities.firstOrNull { it.selected }?.let {
-        NpIconButton(
-            NpIcons.Quality,
-            stringResource(R.string.player_quality),
-            { onEvent(PlayerEvent.OpenSettings(SettingsSection.QUALITY)) },
-            value = qualityText(it),
-        )
-    }
-    NpIconButton(NpIcons.Aspect, stringResource(R.string.player_aspect), {
-        onEvent(PlayerEvent.OpenSettings(SettingsSection.ASPECT))
-    })
-    PlayerChoiceButton(onEvent)
 }
 
 /** Says which player plays (« Défaut »), like the buttons before it say the language or the speed. */
@@ -205,3 +235,26 @@ private fun PlayerChoiceButton(onEvent: (PlayerEvent) -> Unit) {
         value = stringResource(R.string.player_default),
     )
 }
+
+/**
+ * Where each settings button is, for the bubble to point at it, and its focus, to come back to it.
+ * The bounds are read when the bubble is placed only: a button that moves re-places it, nothing recomposes.
+ */
+private class SettingAnchors {
+    val bounds = mutableStateMapOf<SettingsSection, Rect>()
+    private val focus = SettingsSection.entries.associateWith { FocusRequester() }
+    private var lastOpen: SettingsSection? = null
+
+    fun focusOf(section: SettingsSection): FocusRequester = focus.getValue(section)
+
+    /** Called with the open section; when the bubble has just closed, its button gets the focus. */
+    fun closed(open: SettingsSection?) {
+        val previous = lastOpen
+        lastOpen = open
+        if (open == null && previous != null) runCatching { focus.getValue(previous).requestFocus() }
+    }
+}
+
+/** Marks the button of [section]: where it is, and its focus. */
+private fun Modifier.settingAnchor(anchors: SettingAnchors, section: SettingsSection): Modifier =
+    focusRequester(anchors.focusOf(section)).onGloballyPositioned { anchors.bounds[section] = it.boundsInRoot() }

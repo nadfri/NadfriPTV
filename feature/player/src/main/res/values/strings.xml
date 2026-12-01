@@ -20,8 +20,6 @@
     <string name="player_next_up_now">Lire maintenant</string>
     <string name="player_cancel">Annuler</string>
 
-    <string name="player_settings_title">Réglages de lecture</string>
-    <string name="player_settings_hint">Retour pour fermer</string>
     <string name="player_audio">Piste audio</string>
     <string name="player_subtitles">Sous-titres</string>
     <string name="player_speed">Vitesse</string>
@@ -30,7 +28,6 @@
     <string name="player_open_with">Lire avec…</string>
     <!-- The built-in player, on the « Lecteur » button: the app's own name would puzzle people. -->
     <string name="player_default">Défaut</string>
-    <string name="player_open_with_hint">Continuer dans VLC, MX Player…</string>
     <string name="player_speed_kept_series">gardée pour cette série</string>
     <string name="player_speed_kept_movie">gardée pour ce film</string>
     <string name="player_speed_value">%1$s×</string>
@@ -50,7 +47,6 @@
     <string name="player_aspect_zoom">Zoom</string>
     <string name="player_aspect_16_9">16:9</string>
     <string name="player_aspect_4_3">4:3</string>
-    <string name="player_none">Aucune</string>
 
     <string name="player_resume_title">Reprendre là où la lecture s\'est arrêtée ?</string>
     <string name="player_resume_stopped">Arrêté à %1$s sur %2$s</string>

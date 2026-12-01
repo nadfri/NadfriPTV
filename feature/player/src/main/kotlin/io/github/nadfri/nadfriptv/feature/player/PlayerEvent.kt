@@ -23,7 +23,8 @@ sealed interface PlayerEvent {
     /** Previous / next episode, or channel on live TV. */
     data class Skip(val step: Int) : PlayerEvent
 
-    data class OpenSettings(val section: SettingsSection? = null) : PlayerEvent
+    /** A settings button of the controls: its choices open in a bubble above it. */
+    data class OpenSettings(val section: SettingsSection) : PlayerEvent
 
     data class SelectAudio(val id: String) : PlayerEvent
 

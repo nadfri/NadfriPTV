@@ -26,14 +26,13 @@ import io.github.nadfri.nadfriptv.core.model.SubtitleSize
 import io.github.nadfri.nadfriptv.feature.player.ui.NextUpCard
 import io.github.nadfri.nadfriptv.feature.player.ui.PlayerChooser
 import io.github.nadfri.nadfriptv.feature.player.ui.PlayerControls
-import io.github.nadfri.nadfriptv.feature.player.ui.PlayerSettingsPanel
 import io.github.nadfri.nadfriptv.feature.player.ui.ProblemMessage
 import io.github.nadfri.nadfriptv.feature.player.ui.ResumeWindow
 import io.github.nadfri.nadfriptv.feature.player.ui.VideoFrame
 
 /**
  * Lecteur without state: the picture (09a), and over it at most one window — the controls (09),
- * the settings (10), the resume window (11) or the choice of player (12).
+ * with the settings bubble (10), the resume window (11) or the choice of player (12).
  */
 @Composable
 fun PlayerScreen(
@@ -70,13 +69,14 @@ private fun Overlays(state: PlayerUiState, onEvent: (PlayerEvent) -> Unit, langu
         state.loading || state.buffering && state.overlay == PlayerOverlay.None -> Loading()
     }
     if (problem != null) return
-    when (val overlay = state.overlay) {
-        PlayerOverlay.None -> state.nextUp?.let { NextUpCard(it, onEvent) }
-        PlayerOverlay.Controls -> {
-            PlayerControls(state, onEvent, languageTag)
-            state.nextUp?.let { NextUpCard(it, onEvent) }
-        }
-        is PlayerOverlay.Settings -> PlayerSettingsPanel(state, overlay.section, onEvent, languageTag)
+    val overlay = state.overlay
+    // One place for the controls, kept under the settings bubble: their focus survives it.
+    if (overlay == PlayerOverlay.Controls || overlay is PlayerOverlay.Settings) {
+        PlayerControls(state, onEvent, languageTag, openSection = (overlay as? PlayerOverlay.Settings)?.section)
+    }
+    when (overlay) {
+        PlayerOverlay.None, PlayerOverlay.Controls -> state.nextUp?.let { NextUpCard(it, onEvent) }
+        is PlayerOverlay.Settings -> Unit
         is PlayerOverlay.Resume -> ResumeWindow(state.title, overlay, onEvent)
         is PlayerOverlay.Chooser -> PlayerChooser(overlay, state.title, onEvent)
         PlayerOverlay.Away -> AwayMessage()
@@ -107,7 +107,14 @@ private fun Subtitles(state: PlayerUiState) {
             SubtitleSize.MEDIUM -> 20.sp
             SubtitleSize.LARGE -> 26.sp
         }
-    val bottom = if (state.overlay == PlayerOverlay.Controls) 150.dp else NpDimens.SafeVertical * 2
+    val bottom =
+        if (state.overlay == PlayerOverlay.Controls ||
+            state.overlay is PlayerOverlay.Settings
+        ) {
+            150.dp
+        } else {
+            NpDimens.SafeVertical * 2
+        }
     Box(Modifier.fillMaxSize().padding(bottom = bottom, start = 96.dp, end = 96.dp), Alignment.BottomCenter) {
         Text(
             state.subtitleText,

@@ -74,7 +74,8 @@ sealed interface PlayerOverlay {
 
     data object Controls : PlayerOverlay
 
-    data class Settings(val section: SettingsSection? = null) : PlayerOverlay
+    /** Screen 10: the choices of one setting, in a bubble above its button; the controls stay. */
+    data class Settings(val section: SettingsSection) : PlayerOverlay
 
     /** Screen 11. [estimated]: back from a player that gives no position, to adjust before saving. */
     @Immutable
