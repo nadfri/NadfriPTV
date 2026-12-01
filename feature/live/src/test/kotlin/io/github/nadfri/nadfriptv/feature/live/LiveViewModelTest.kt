@@ -5,6 +5,7 @@ import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.common.AppDispatchers
 import io.github.nadfri.nadfriptv.core.data.repository.BrowseSession
+import io.github.nadfri.nadfriptv.core.data.repository.Favorites
 import io.github.nadfri.nadfriptv.core.model.CategorySettings
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.EpgProgram
@@ -63,6 +64,20 @@ class LiveViewModelTest {
 
                 model.onToggleFavorite(2)
                 assertThat(awaitItem().channels.first().favorite).isFalse()
+            }
+        }
+
+    @Test
+    fun `kept channels open TV en direct on Favoris`() =
+        runTest {
+            favorites.favorites.value = Favorites(channels = listOf(browse.channels.value[3]))
+            viewModel().uiState.test {
+                val state = awaitUntil { !it.loading && it.channels.isNotEmpty() }
+
+                assertThat(state.categories.first().isFavorites).isTrue()
+                assertThat(state.selected?.isFavorites).isTrue()
+                assertThat(state.channels.map { it.name }).containsExactly("Info 24")
+                cancelAndIgnoreRemainingEvents()
             }
         }
 

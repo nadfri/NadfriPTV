@@ -87,7 +87,7 @@ private fun CategoryColumn(
         ) {
             items(state.categories, key = { it.key }, contentType = { "category" }) { category ->
                 NpCategoryRow(
-                    category.name,
+                    category.label(),
                     selected = category.key == state.selectedCategory,
                     onClick = { onSelect(category.key) },
                 )
@@ -105,7 +105,7 @@ private fun ChannelColumn(
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL)) {
         val title =
-            state.selectedName?.let {
+            state.selected?.label()?.let {
                 pluralStringResource(R.plurals.live_channel_count, state.channels.size, it, state.channels.size)
             }
         Text(title.orEmpty(), style = MaterialTheme.typography.headlineMedium, color = NpTheme.colors.textSecondary)
@@ -150,3 +150,6 @@ private val CategoryWidth = 160.dp
 private val ChannelWidth = 320.dp
 private val LogoWidth = 40.dp
 private val LogoHeight = 28.dp
+
+@Composable
+private fun LiveCategory.label(): String = if (isFavorites) stringResource(R.string.live_favorites) else name

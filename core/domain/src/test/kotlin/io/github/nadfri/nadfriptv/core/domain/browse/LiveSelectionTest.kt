@@ -11,6 +11,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -34,11 +37,14 @@ class LiveSelectionTest {
     private fun channel(id: Long, name: String, category: String) =
         Channel(id, 1, name, null, null, category, null, StreamLocator.Direct("http://example.test/$id"))
 
-    private fun selection(settings: CategorySettings = CategorySettings(), key: String? = null) =
-        LiveSelection.of(categories, flowOf(settings), MutableStateFlow(key), Quality.FHD) { ids ->
-            requested += ids
-            flowOf(channels).map { all -> all.filter { it.categoryRemoteId in ids } }
-        }
+    private fun selection(
+        settings: CategorySettings = CategorySettings(),
+        key: String? = null,
+        favorites: List<Channel> = emptyList(),
+    ) = LiveSelection.of(categories, flowOf(settings), MutableStateFlow(key), Quality.FHD, flowOf(favorites)) { ids ->
+        requested += ids
+        flowOf(channels).map { all -> all.filter { it.categoryRemoteId in ids } }
+    }
 
     @Test
     fun `the first category is selected and its variants are read together`() =
@@ -89,5 +95,41 @@ class LiveSelectionTest {
             assertThat(state.selected).isNull()
             assertThat(state.loading).isFalse()
             assertThat(state.channels).isEmpty()
+        }
+
+    @Test
+    fun `kept channels make a Favoris category, first and selected by default`() =
+        runTest {
+            val state = selection(favorites = listOf(channels[2], channels[0])).first()
+
+            assertThat(state.categories.first()).isEqualTo(MergedCategory.Favorites)
+            assertThat(state.selected).isEqualTo(MergedCategory.Favorites)
+            assertThat(state.channels.map { it.channel.id }).containsExactly(3L, 1L).inOrder()
+            assertThat(requested).isEmpty()
+        }
+
+    @Test
+    fun `without kept channels there is no Favoris category`() =
+        runTest {
+            val state = selection(key = MergedCategory.Favorites.key).first()
+
+            assertThat(state.categories.map { it.name }).containsExactly("Sport", "Info").inOrder()
+            assertThat(state.selected?.name).isEqualTo("Sport")
+        }
+
+    @Test
+    fun `keeping a first channel does not leave the category on screen`() =
+        runTest {
+            val kept = MutableStateFlow(emptyList<Channel>())
+            val states =
+                LiveSelection
+                    .of(categories, flowOf(CategorySettings()), MutableStateFlow(null), Quality.FHD, kept) { ids ->
+                        flowOf(channels.filter { it.categoryRemoteId in ids })
+                    }.take(2)
+                    .onEach { if (kept.value.isEmpty()) kept.value = listOf(channels[2]) }
+                    .toList()
+
+            assertThat(states.last().categories.first()).isEqualTo(MergedCategory.Favorites)
+            assertThat(states.map { it.selected?.name }).containsExactly("Sport", "Sport")
         }
 }
