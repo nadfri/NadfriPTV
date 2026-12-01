@@ -9,8 +9,11 @@
     <string name="sheet_rating_description">Note %1$s sur 10</string>
     <string name="sheet_add_to_list">Ajouter aux favoris</string>
     <string name="sheet_remove_from_list">Retirer des favoris</string>
-    <string name="sheet_player">Lecteur : %1$s ▾</string>
-    <string name="sheet_player_default">Défaut</string>
+    <!-- The built-in player, by its real name. -->
+    <string name="player_builtin" translatable="false">ExoPlayer</string>
+    <string name="player_builtin_hint">Lecteur intégré : vitesse, qualité, pistes audio, sous-titres</string>
+    <string name="player_picker_title">Lire avec</string>
+    <string name="player_picker_none">Aucun autre lecteur vidéo n\'est installé.</string>
     <string name="sheet_back">Retour</string>
     <string name="sheet_trailer">Bande-annonce</string>
     <string name="sheet_no_trailer_app">Aucune application ne peut lire la bande-annonce</string>

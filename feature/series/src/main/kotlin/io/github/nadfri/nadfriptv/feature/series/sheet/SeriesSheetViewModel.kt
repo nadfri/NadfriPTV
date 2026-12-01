@@ -6,6 +6,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.nadfri.nadfriptv.core.common.AppDispatchers
 import io.github.nadfri.nadfriptv.core.data.repository.FavoritesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.NewEpisodesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.PlayerRepository
@@ -14,6 +15,9 @@ import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodes
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.Series
 import io.github.nadfri.nadfriptv.core.model.SeriesDetails
+import io.github.nadfri.nadfriptv.core.player.external.InstalledPlayers
+import io.github.nadfri.nadfriptv.core.ui.player.PlayerChoice
+import io.github.nadfri.nadfriptv.core.ui.player.PlayerPicker
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -45,7 +49,18 @@ class SeriesSheetViewModel
         private val favorites: FavoritesRepository,
         player: PlayerRepository,
         newEpisodes: NewEpisodesRepository,
+        players: InstalledPlayers,
+        dispatchers: AppDispatchers,
     ) : ViewModel() {
+        private val picker =
+            PlayerPicker(
+                viewModelScope,
+                dispatchers.io,
+                player.preferences,
+                { players.list().map { PlayerChoice(it.packageName, it.label) } },
+                player::setDefaultPlayer,
+            )
+
         private val chosenSeason = MutableStateFlow<Int?>(null)
 
         private val series: Flow<Series?> =
@@ -87,12 +102,18 @@ class SeriesSheetViewModel
                 known,
                 favorites.isFavorite(ContentType.SERIES, seriesId),
                 chosenSeason,
-                player.preferences.map { it.defaultPlayerLabel },
+                picker.state,
                 fresh,
-            ) { input, favorite, season, playerName, new ->
+            ) { input, favorite, season, picking, new ->
                 seriesSheetOf(input.copy(favorite = favorite, chosenSeason = season, newEpisodes = new))
-                    .copy(playerName = playerName)
+                    .copy(player = picking)
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SeriesSheetUiState())
+
+        fun onOpenPlayers() = picker.open()
+
+        fun onChoosePlayer(choice: PlayerChoice?) = picker.choose(choice)
+
+        fun onDismissPlayers() = picker.close()
 
         fun onSelectSeason(season: Int) {
             chosenSeason.value = season

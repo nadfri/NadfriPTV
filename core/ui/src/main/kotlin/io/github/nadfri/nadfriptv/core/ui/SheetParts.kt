@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpBackButton
-import io.github.nadfri.nadfriptv.core.designsystem.component.NpButton
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIconButton
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
@@ -28,20 +27,6 @@ fun FavoriteButton(
         onClick = onToggle,
         modifier = modifier,
     )
-}
-
-/**
- * « Lecteur : Défaut ▾ » (or the chosen player's name): opens the list of players, and the one
- * picked there is kept for the next times. [playerName] null is the built-in player.
- */
-@Composable
-fun PlayWithButton(
-    playerName: String?,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val name = playerName ?: stringResource(R.string.sheet_player_default)
-    NpButton(stringResource(R.string.sheet_player, name), onClick, modifier, icon = NpIcons.Play)
 }
 
 /**

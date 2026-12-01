@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.nadfri.nadfriptv.core.model.PlayStart
+import io.github.nadfri.nadfriptv.core.ui.player.PlayerPickerActions
 
 /** Sheet of one series; [onPlay] starts an episode from where [PlayStart] says. */
 @Composable
@@ -22,7 +23,12 @@ fun SeriesSheetRoute(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val actions =
         remember(viewModel, onPlay) {
-            SeriesSheetActions(onPlay, viewModel::onSelectSeason, viewModel::onToggleFavorite)
+            SeriesSheetActions(
+                onPlay,
+                viewModel::onSelectSeason,
+                viewModel::onToggleFavorite,
+                PlayerPickerActions(viewModel::onOpenPlayers, viewModel::onChoosePlayer, viewModel::onDismissPlayers),
+            )
         }
     SeriesSheetScreen(state, actions, modifier)
 }

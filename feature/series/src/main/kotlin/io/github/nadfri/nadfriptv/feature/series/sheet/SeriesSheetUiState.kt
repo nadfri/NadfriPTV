@@ -10,6 +10,7 @@ import io.github.nadfri.nadfriptv.core.model.Episode
 import io.github.nadfri.nadfriptv.core.model.PlaybackPosition
 import io.github.nadfri.nadfriptv.core.model.Series
 import io.github.nadfri.nadfriptv.core.model.SeriesDetails
+import io.github.nadfri.nadfriptv.core.ui.player.PlayerPickerState
 
 /** A season in the left column: « Saison 2 », its number of episodes and a dot when some are new. */
 @Immutable
@@ -62,8 +63,8 @@ data class SeriesSheetUiState(
     val episodesLoading: Boolean = false,
     val play: SeriesPlay? = null,
     val favorite: Boolean = false,
-    /** The player « Reprendre » opens; null is the built-in one. */
-    val playerName: String? = null,
+    /** The player the sheet plays with, and the list of players while it is open. */
+    val player: PlayerPickerState = PlayerPickerState(),
     /** What came out since the user last looked (SPEC-UX § 4), next to the actions. */
     val newEpisodes: NewEpisodesBadge? = null,
 )

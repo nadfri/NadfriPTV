@@ -2,17 +2,20 @@ package io.github.nadfri.nadfriptv.feature.series.sheet
 
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.common.AppDispatchers
 import io.github.nadfri.nadfriptv.core.domain.episodes.EpisodeKey
 import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodes
 import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.SeriesDetails
+import io.github.nadfri.nadfriptv.core.player.external.ExternalPlayerApp
 import io.github.nadfri.nadfriptv.core.testing.MainDispatcherRule
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeFavoritesRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeNewEpisodesRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakePlayerRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeTitleRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.TestTitles
+import io.github.nadfri.nadfriptv.core.ui.player.PlayerChoice
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -43,7 +46,10 @@ class SeriesSheetViewModelTest {
 
     private val newEpisodes = FakeNewEpisodesRepository()
 
-    private fun viewModel(id: Long = 1) = SeriesSheetViewModel(id, titles, favorites, player, newEpisodes)
+    private val dispatchers = AppDispatchers(main.dispatcher, main.dispatcher)
+
+    private fun viewModel(id: Long = 1) =
+        SeriesSheetViewModel(id, titles, favorites, player, newEpisodes, { listOf(VLC_APP) }, dispatchers)
 
     @Test
     fun `the sheet says what came out, dots its season and opens on it`() =
@@ -202,14 +208,28 @@ class SeriesSheetViewModelTest {
         }
 
     @Test
-    fun `the Lecteur button names the player chosen for every title, none for the built-in one`() =
+    fun `choosing a player only remembers it, the button then names it`() =
         runTest {
-            viewModel().uiState.test {
-                assertThat(expectMostRecentItem().playerName).isNull()
-                player.setDefaultPlayer("org.videolan.vlc", "VLC")
-                assertThat(expectMostRecentItem().playerName).isEqualTo("VLC")
-                player.setDefaultPlayer(null)
-                assertThat(expectMostRecentItem().playerName).isNull()
+            val model = viewModel()
+            model.uiState.test {
+                assertThat(expectMostRecentItem().player.name).isNull()
+                model.onOpenPlayers()
+                assertThat(expectMostRecentItem().player.choices).containsExactly(VLC)
+
+                model.onChoosePlayer(VLC)
+                val chosen = expectMostRecentItem().player
+                assertThat(chosen.choices).isNull()
+                assertThat(chosen.name).isEqualTo("VLC")
+                assertThat(chosen.packageName).isEqualTo("org.videolan.vlc")
+
+                model.onOpenPlayers()
+                model.onChoosePlayer(null)
+                assertThat(expectMostRecentItem().player.name).isNull()
             }
         }
+
+    private companion object {
+        val VLC_APP = ExternalPlayerApp("org.videolan.vlc", "VLC")
+        val VLC = PlayerChoice("org.videolan.vlc", "VLC")
+    }
 }

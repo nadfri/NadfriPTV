@@ -17,6 +17,9 @@ import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
 import io.github.nadfri.nadfriptv.core.model.PlayStart
+import io.github.nadfri.nadfriptv.core.ui.player.PlayerChoice
+import io.github.nadfri.nadfriptv.core.ui.player.PlayerPickerActions
+import io.github.nadfri.nadfriptv.core.ui.player.PlayerPickerState
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -86,17 +89,36 @@ class SeriesSheetScreenTest {
     }
 
     @Test
-    fun `Lire avec asks for the player of the episode the main button plays`() {
+    fun `the player button opens the list of players and plays nothing`() {
         val played = mutableListOf<Pair<Long, PlayStart>>()
-        show(
-            state.copy(play = SeriesPlay(11, 1, 1, resumable = false, started = false)),
-            SeriesSheetActions(onPlay = { id, start -> played += id to start }),
-        )
+        var opened = 0
+        val actions =
+            SeriesSheetActions(
+                onPlay = { id, start -> played += id to start },
+                player = PlayerPickerActions(onOpen = { opened++ }),
+            )
+        val start = state.copy(play = SeriesPlay(11, 1, 1, resumable = false, started = false))
+        show(start, actions)
         press(Key.DirectionRight)
         press(Key.DirectionRight)
-        compose.onNodeWithText("Lecteur : Défaut ▾").assertIsFocused()
+        compose.onNodeWithText("ExoPlayer").assertIsFocused()
         press(Key.DirectionCenter)
-        assertThat(played).containsExactly(11L to PlayStart.CHOOSE)
+        assertThat(opened).isEqualTo(1)
+        assertThat(played).isEmpty()
+    }
+
+    @Test
+    fun `the list of players offers ExoPlayer first and the remembered one is checked`() {
+        var chosen: PlayerChoice? = PlayerChoice("none", "none")
+        val vlc = PlayerChoice("org.videolan.vlc", "VLC")
+        val picking = PlayerPickerState("VLC", "org.videolan.vlc", choices = listOf(vlc))
+        show(state.copy(player = picking), SeriesSheetActions(player = PlayerPickerActions(onChoose = { chosen = it })))
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Lire avec").assertExists()
+        // The dialog is a window of its own: the key goes there, to the first row (ExoPlayer) that has the focus.
+        compose.onNodeWithText("Lire avec").performKeyInput { pressKey(Key.DirectionCenter) }
+        assertThat(chosen).isNull()
     }
 
     @Test

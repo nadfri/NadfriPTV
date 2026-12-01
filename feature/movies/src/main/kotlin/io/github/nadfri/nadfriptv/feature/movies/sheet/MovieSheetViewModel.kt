@@ -6,12 +6,16 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.nadfri.nadfriptv.core.common.AppDispatchers
 import io.github.nadfri.nadfriptv.core.data.repository.FavoritesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.PlayerRepository
 import io.github.nadfri.nadfriptv.core.data.repository.TitleRepository
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.Movie
 import io.github.nadfri.nadfriptv.core.model.MovieDetails
+import io.github.nadfri.nadfriptv.core.player.external.InstalledPlayers
+import io.github.nadfri.nadfriptv.core.ui.player.PlayerChoice
+import io.github.nadfri.nadfriptv.core.ui.player.PlayerPicker
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -42,7 +46,18 @@ class MovieSheetViewModel
         private val titles: TitleRepository,
         private val favorites: FavoritesRepository,
         player: PlayerRepository,
+        players: InstalledPlayers,
+        dispatchers: AppDispatchers,
     ) : ViewModel() {
+        private val picker =
+            PlayerPicker(
+                viewModelScope,
+                dispatchers.io,
+                player.preferences,
+                { players.list().map { PlayerChoice(it.packageName, it.label) } },
+                player::setDefaultPlayer,
+            )
+
         private val movie: Flow<Movie?> =
             titles.movie(movieId).shareIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), 1)
 
@@ -77,9 +92,19 @@ class MovieSheetViewModel
                 favorites.isFavorite(ContentType.MOVIE, movieId),
                 similar,
                 ::movieSheetOf,
-            ).combine(player.preferences.map { it.defaultPlayerLabel }) { sheet, playerName ->
-                sheet.copy(playerName = playerName)
+            ).combine(
+                picker.state,
+            ) { sheet, picking ->
+                sheet.copy(
+                    player = picking,
+                )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), MovieSheetUiState())
+
+        fun onOpenPlayers() = picker.open()
+
+        fun onChoosePlayer(choice: PlayerChoice?) = picker.choose(choice)
+
+        fun onDismissPlayers() = picker.close()
 
         fun onToggleFavorite() {
             viewModelScope.launch {
