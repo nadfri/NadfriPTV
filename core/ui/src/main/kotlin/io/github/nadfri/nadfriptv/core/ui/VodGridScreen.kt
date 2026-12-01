@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
@@ -105,7 +106,7 @@ private fun CategoryColumn(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL)) {
         Text(title, style = MaterialTheme.typography.headlineLarge, color = NpTheme.colors.textPrimary)
         LazyColumn(
-            Modifier.npFocusRoom(),
+            Modifier.npFocusRoom().focusRestorer(),
             contentPadding = npFocusRoomPadding(bottom = NpDimens.SafeVertical),
             verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
         ) {
@@ -155,10 +156,10 @@ private fun PosterGrid(
     val ratings = rememberNpRatingFormat()
     LazyVerticalGrid(
         columns = GridCells.Fixed(COLUMNS),
-        // 4 × 120 dp posters and their gaps fit the 578 dp left by the open rail and the categories.
+        // 4 columns of posters beside the categories; with the rail closed to its icons they get a little wider.
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM),
         verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL),
-        modifier = Modifier.npFocusRoom(),
+        modifier = Modifier.npFocusRoom().focusRestorer(),
         // Room for the focused poster to grow without being cut at the edges.
         contentPadding = npFocusRoomPadding(bottom = NpDimens.SafeVertical),
     ) {

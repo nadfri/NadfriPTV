@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -64,7 +65,7 @@ internal fun GuideGrid(
                 )
             }
             LazyColumn(
-                modifier = Modifier.nowLine(state.nowLine, timeline, lineColor),
+                modifier = Modifier.nowLine(state.nowLine, timeline, lineColor).focusRestorer(),
                 verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
             ) {
                 itemsIndexed(state.rows, key = { _, row -> row.key }, contentType = { _, _ -> "row" }) { index, row ->

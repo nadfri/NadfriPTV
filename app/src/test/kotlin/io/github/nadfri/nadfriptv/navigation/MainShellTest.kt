@@ -40,4 +40,19 @@ class MainShellTest {
 
         assertThat(opened).isEqualTo(MainTab.LIVE)
     }
+
+    @Test
+    fun aScreenOutsideTheTabsHasNoRail() {
+        compose.setContent {
+            NpTheme {
+                MainShell(
+                    selected = null,
+                    onSelect = {},
+                ) { ComingSoonScreen(Upcoming.SETTINGS) }
+            }
+        }
+
+        compose.onNodeWithText("Bientôt disponible").assertExists()
+        compose.onNodeWithContentDescription("Accueil").assertDoesNotExist()
+    }
 }
