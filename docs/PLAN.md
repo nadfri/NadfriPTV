@@ -22,9 +22,17 @@ puis reprendre la première case non cochée.
      -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true
    ```
    Les parcours de mesure (`benchmark/…/Journeys.kt`) ajoutent eux-mêmes la playlist factice si l'app est vierge :
-   lancer d'abord le serveur Xtream factice sur le Mac (port 8085, identifiants de test `demo`), joignable depuis
-   l'émulateur en `10.0.2.2` : `tools/fake-xtream/make_media.sh` (une fois, crée les vidéos de test avec ffmpeg) puis
-   `python3 tools/fake-xtream/xtream.py 10000 25000 15000`. Sans `leaveApksInstalledAfterRun`, Gradle désinstalle l'app (et ses données) après les tests.
+   lancer d'abord le serveur Xtream factice sur le Mac (port 8085, identifiants de test `demo`) :
+   `tools/fake-xtream/make_media.sh` (une fois, crée les vidéos de test avec ffmpeg) puis
+   `python3 tools/fake-xtream/xtream.py 10000 25000 15000`, et le rendre joignable en `127.0.0.1` sur l'appareil :
+   `adb -s <émulateur> reverse tcp:8085 tcp:8085` (l'app vise Android 17, qui bloque `10.0.2.2`, réseau local,
+   sans permission). Sans `leaveApksInstalledAfterRun`, Gradle désinstalle l'app (et ses données) après les tests.
+
+   Baseline Profile (Android 13+ ou appareil rooté ; l'émulateur TV de référence, en API 31, ne convient pas) :
+   émulateur téléphone `Medium_Phone_API_37.0` mis en paysage
+   (`adb shell settings put system accelerometer_rotation 0` puis `… user_rotation 1`), `adb reverse` ci-dessus, puis
+   `ANDROID_SERIAL=emulator-5556 ./gradlew :app:generateBaselineProfile`. Le profil arrive dans
+   `app/src/main/generated/baselineProfiles/` ; le committer.
 5. **En fin de session, toujours** : cocher les cases faites, mettre à jour « Où en est le projet »
    (étape, branche, dernier état, prochaine action précise) et ajouter les décisions au journal en bas.
    Un agent qui arrive doit pouvoir reprendre sans relire la conversation précédente.
@@ -41,10 +49,10 @@ puis reprendre la première case non cochée.
 |---|---|
 | **Dépôt** | https://github.com/nadfri/NadfriPTV (public) |
 | **Étape en cours** | Retouches après essai sur une vraie box (Wanbo X7 Pro Max), avant l'étape 9 |
-| **Branche** | `retouches-suite` → PR vers `main` en auto-merge (voir `gh pr list`) |
-| **Dernière mise à jour** | 2026-11-30 |
+| **Branche** | `perf/baseline-profile` → PR vers `main` en auto-merge (voir `gh pr list`) |
+| **Dernière mise à jour** | 2026-12-01 |
 | **État** | Étapes 1 à 8 fusionnées, puis les retouches de décembre (#19 : sortie confirmée, épisodes avec image et résumé, Favoris avec cœurs, rail ouvert, barre de progression, « Lire avec… », fond flou) et la PR de performance #20 (fond peint une seule fois). |
-| **Reste** | Décision sur le fond flou (il coûte encore ~12 i/s sur la Wanbo) ; VLC qui se ferme seul ; erreurs 403/503 ; saccades de ~150 ms sur l'Accueil (Wanbo seulement). |
+| **Reste** | Accès au réseau local sous Android 17 (permission `ACCESS_LOCAL_NETWORK` + message d'erreur) ; en entrant dans Films ou Séries, le focus tombe parfois sur les catégories au lieu de la grille ; VLC qui se ferme seul ; erreurs 403/503. |
 | **Prochaine action** | Étape 9, recherche (`step-09-search`). |
 | **Points d'attention** | Un téléphone physique est souvent branché en USB : toujours cibler l'émulateur (`adb -s emulator-5554`, `ANDROID_SERIAL=emulator-5554` pour Gradle). Les mesures sur émulateur ou sur Mac sont optimistes : il faudra les refaire sur une vraie box. L'app ne réagit qu'au clavier / D-pad (pas à la souris ni au toucher) : normal sur TV, à traiter à l'étape 12. |
 
@@ -228,9 +236,8 @@ GC pendant la synchro). Piste si la vraie box confirme : threads de synchro en p
   nombre de chaînes par catégorie dans la colonne de gauche.
 
 **Critères de fin** : tests de navigation au D-pad ✅ ; Macrobenchmark de défilement sur la liste des chaînes
-(0 image > 32 ms en P95) ✅ ; Baseline Profile régénéré ❌ **bloqué** : la collecte exige API 33+ ou `adb root`,
-et l'émulateur de référence est en API 31. Le générateur (`BaselineProfileGenerator`) et le branchement Gradle
-sont prêts ; à lancer dès qu'un émulateur API 33+ ou une box rootée est disponible (demander au propriétaire).
+(0 image > 32 ms en P95) ✅ ; Baseline Profile régénéré ✅ (2026-12-01, émulateur téléphone API 37 en paysage : la collecte exige API 33+
+ou `adb root`, l'émulateur TV de référence est en API 31).
 
 **Mesures** (2026-11-30, émulateur Android TV API 31 sur Mac, serveur factice : 10 000 chaînes en 4 qualités,
 25 000 films, 15 000 séries, guide de 3 jours ; build `benchmark` optimisé R8 ; à refaire sur une vraie box) :
@@ -392,3 +399,8 @@ Retouches notées en testant avec une vraie playlist (à traiter ensemble, sur u
 | 2026-11-30 | Erreurs de lecture : un refus HTTP du serveur (503, 403…) est distingué d'un serveur muet et affiché avec son code ; Retour quitte en un appui quand une erreur est affichée, et la boîte a un bouton « Retour ». |
 | 2026-11-30 | Mesures sur la Wanbo X7 Pro Max (MediaTek MT5896, GPU Mali, Android 14, 1080p, build `benchmark`) : le fil principal reste sous 1 ms par image, c'est le GPU qui sature, car chaque image d'un déplacement du focus redessine tout l'écran. Chaque couche plein écran coûte cher : fond de fenêtre retiré après le lancement, voile du fond flou dessiné dans sa vignette de 24 × 36 px. Sans fond flou, 60 i/s stables ; avec, ~48 i/s (38 pendant son fondu). |
 | 2026-11-30 | Titres sous les affiches : sans langue, année ni qualité (`ProviderTitle.card`), la fiche les montre en faits et badges. VF et VO entre crochets restent dans les noms de catégorie : ce sont des versions, pas des langues. |
+| 2026-12-01 | Wanbo : l'interface est limitée par le GPU. Fond flou : le nouveau fond apparaît par-dessus l'ancien avec `ModulateAlpha` (sans calque intermédiaire), 17 → 8,7 ms de GPU par image. Fiche : les deux dégradés plein écran sont peints une fois dans l'image (`SheetFades`, à sa résolution d'origine), 33 → 6 ms (16 → 60 i/s), l'image apparaît en fondu de 0,2 s (#29). |
+| 2026-12-01 | Base v5 : la fiche du fournisseur (`movie_details`, `series_details`) est gardée à chaque ouverture et montrée tout de suite la fois suivante, avant la nouvelle réponse et hors ligne (#29). |
+| 2026-12-01 | Direct et Guide : la liste (chaînes et programmes) est construite hors du fil principal (`flowOn(default)`) ; un déplacement du focus ne fait que choisir l'aperçu et garde la même liste (#30). |
+| 2026-12-01 | Android 17 (`targetSdk 37`) bloque l'accès au réseau local sans la permission `ACCESS_LOCAL_NETWORK` : une playlist sur `10.0.2.2` ou `192.168.x.x` échoue **sans message**. Les parcours de mesure passent par `adb reverse` et `127.0.0.1`. À corriger dans l'app (permission + message d'erreur). |
+| 2026-12-01 | Baseline Profile généré et committé (`app/src/main/generated/baselineProfiles/`) : Accueil, Films, Séries et leurs fiches, Direct, Guide. Wanbo, build `benchmark` en `speed-profile` contre non compilé : déplacements sur l'Accueil 27 → 15 ms par image (p50), défilement de la grille Films 25 → 12 ms, fiche 20 → 10,5 ms, ouverture de Films 28 → 16 ms ; équivalent à une compilation complète (`speed`), avec un démarrage plus court (≈ 400 contre 580 ms). Migration 4 → 5 vérifiée sur la Wanbo, données gardées. |

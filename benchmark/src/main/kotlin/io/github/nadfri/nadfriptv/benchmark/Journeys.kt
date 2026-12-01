@@ -26,10 +26,11 @@ fun MacrobenchmarkScope.openTab(stepsDown: Int) {
 }
 
 /**
- * Fake Xtream server of docs/PLAN.md, on the Mac (10.0.2.2 from the emulator). Test values only:
- * never a real provider here.
+ * Fake Xtream server of docs/PLAN.md, on the Mac, reached through `adb reverse tcp:8085 tcp:8085`:
+ * from Android 17 an app may not reach the local network (10.0.2.2) without a permission, the
+ * device's own loopback stays open. Test values only: never a real provider here.
  */
-private const val FAKE_SERVER = "http://10.0.2.2:8085"
+private const val FAKE_SERVER = "http://127.0.0.1:8085"
 private const val FAKE_USER = "demo"
 private const val SYNC_WAIT_MS = 120_000L
 
@@ -73,8 +74,9 @@ fun MacrobenchmarkScope.openLive() {
     check(device.wait(Until.hasObject(By.textContains(" chaînes")), WAIT_MS)) { "Channel list never appeared" }
 }
 
-/** TV en direct → Guide TV, waiting for the grid. */
+/** TV en direct → Guide TV, waiting for the grid: from the channels, ◀ reaches the categories, then the rail. */
 fun MacrobenchmarkScope.openGuideFromLive() {
+    device.pressDPadLeft()
     openTab(stepsDown = 1)
     waitForText("Aujourd")
 }
@@ -84,4 +86,28 @@ fun MacrobenchmarkScope.openMovies() {
     waitForText("Nouveautés")
     openTab(stepsDown = 3)
     check(device.wait(Until.hasObject(By.textContains(" films")), WAIT_MS)) { "Movie grid never appeared" }
+}
+
+/**
+ * From a grid screen, ▶ then ▼ [stepsDown] times then OK: waits for the sheet (« Lecteur : » on movies
+ * and series). The focus may land on the categories when the grid is not loaded yet: ▶ reaches the
+ * grid either way.
+ */
+fun MacrobenchmarkScope.openSheet(stepsDown: Int) {
+    device.waitForIdle()
+    device.pressDPadRight()
+    device.waitForIdle()
+    repeat(stepsDown) {
+        device.pressDPadDown()
+        device.waitForIdle()
+    }
+    device.pressDPadCenter()
+    waitForText("Lecteur :")
+}
+
+/** Back from a sheet lands on the open rail, on the current tab: ▲ or ▼ to another one, then OK. */
+fun MacrobenchmarkScope.pickInRail(steps: Int) {
+    repeat(kotlin.math.abs(steps)) { if (steps < 0) device.pressDPadUp() else device.pressDPadDown() }
+    device.pressDPadCenter()
+    device.waitForIdle()
 }
