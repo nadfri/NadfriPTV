@@ -6,13 +6,17 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -32,12 +36,36 @@ import kotlinx.coroutines.flow.first
 
 /** Which poster the backdrop shows: the cards tell it with [npBackdropSource] when they take the focus. */
 @Stable
-class NpBackdropState {
+class NpBackdropState internal constructor(
+    /** Drawn by [NpBackdropHost], behind every screen, rather than by the screen itself. */
+    internal val hosted: Boolean,
+) {
+    constructor() : this(hosted = false)
+
     var url by mutableStateOf<String?>(null)
+
+    /** Screens showing this hosted backdrop right now: none, and the host draws nothing. */
+    internal var users by mutableIntStateOf(0)
 }
 
+/** The backdrop of the screens under an [NpBackdropHost], else one of the screen's own. */
 @Composable
-fun rememberNpBackdropState(): NpBackdropState = remember { NpBackdropState() }
+fun rememberNpBackdropState(): NpBackdropState = LocalNpBackdrop.current ?: remember { NpBackdropState() }
+
+private val LocalNpBackdrop = staticCompositionLocalOf<NpBackdropState?> { null }
+
+/**
+ * One backdrop for the screens of the rail, drawn behind [content]. A tab change keeps the poster
+ * shown until the new screen's focus picks its own, which then fades in over it: changing tab no
+ * longer goes through a dark screen while the new poster loads. A screen without a backdrop
+ * (Direct, Guide) shows none.
+ */
+@Composable
+fun NpBackdropHost(content: @Composable () -> Unit) {
+    val shared = remember { NpBackdropState(hosted = true) }
+    if (shared.users > 0) NpFocusBackdropLayers(shared)
+    CompositionLocalProvider(LocalNpBackdrop provides shared, content)
+}
 
 /** Makes the backdrop show [url] while this element has the focus. */
 fun Modifier.npBackdropSource(
@@ -55,6 +83,22 @@ fun Modifier.npBackdropSource(
  */
 @Composable
 fun NpFocusBackdrop(
+    state: NpBackdropState,
+    modifier: Modifier = Modifier,
+) {
+    if (state.hosted) {
+        // Drawn by the host, which outlives this screen.
+        DisposableEffect(state) {
+            state.users++
+            onDispose { state.users-- }
+        }
+    } else {
+        NpFocusBackdropLayers(state, modifier)
+    }
+}
+
+@Composable
+private fun NpFocusBackdropLayers(
     state: NpBackdropState,
     modifier: Modifier = Modifier,
 ) {

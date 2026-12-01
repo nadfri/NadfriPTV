@@ -89,6 +89,31 @@ class NpNavRailTest {
     }
 
     @Test
+    fun okClosesTheRailAtOnceThoughItKeepsTheFocusUntilTheNewScreenTakesIt() {
+        val open = mutableListOf<Boolean>()
+        compose.setContent {
+            NpTheme {
+                var selected by remember { mutableStateOf("live") }
+                Row {
+                    NpNavRail(items, selected, { selected = it.id }, "NadfriPTV", onOpenChange = { open += it })
+                    NpButton(text = "Contenu", onClick = {})
+                }
+            }
+        }
+        compose.onNodeWithText("Contenu").requestFocus()
+
+        compose.pressRemote(Key.DirectionLeft)
+        compose.pressRemote(Key.DirectionDown)
+        compose.pressRemote(Key.DirectionCenter)
+
+        assertThat(open).containsExactly(true, false).inOrder()
+        compose.onNodeWithContentDescription("Films").assertIsFocused()
+
+        compose.pressRemote(Key.DirectionUp)
+        assertThat(open.last()).isTrue()
+    }
+
+    @Test
     fun enteringAgainLandsOnTheCurrentDestinationEvenAfterMovingWithoutOk() {
         setRailAndContent()
         compose.onNodeWithText("Contenu").requestFocus()

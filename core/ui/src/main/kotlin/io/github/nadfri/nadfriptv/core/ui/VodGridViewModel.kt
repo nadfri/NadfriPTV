@@ -2,6 +2,8 @@ package io.github.nadfri.nadfriptv.core.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.LoadState
+import androidx.paging.LoadStates
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import io.github.nadfri.nadfriptv.core.data.repository.BrowseRepository
@@ -114,7 +116,10 @@ abstract class VodGridViewModel(
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L
 
-        /** An empty list that is complete, so the grid shows « nothing here » rather than loading. */
-        val NoPosters = PagingData.from(emptyList<PosterItem>())
+        private val Complete = LoadState.NotLoading(endOfPaginationReached = true)
+        val CompleteLoadStates = LoadStates(Complete, Complete, Complete)
+
+        /** An empty list that says it is complete, so the grid shows « nothing here » rather than loading. */
+        val NoPosters = PagingData.from(emptyList<PosterItem>(), sourceLoadStates = CompleteLoadStates)
     }
 }

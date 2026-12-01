@@ -26,6 +26,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
@@ -38,6 +39,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.NpFocusBackdrop
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpRemoteImage
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpTabs
 import io.github.nadfri.nadfriptv.core.designsystem.component.npBackdropSource
+import io.github.nadfri.nadfriptv.core.designsystem.component.rememberNpBackdropState
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoom
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoomPadding
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpRatingFormat
@@ -71,7 +73,8 @@ fun VodGridScreen(
     actions: VodGridActions,
     modifier: Modifier = Modifier,
 ) {
-    val focus = remember { GridFocus() }
+    val backdrop = rememberNpBackdropState()
+    val focus = remember(backdrop) { GridFocus(backdrop) }
     Box(modifier.fillMaxSize()) {
         NpFocusBackdrop(focus.backdrop)
         Row(
@@ -83,7 +86,9 @@ fun VodGridScreen(
             CategoryColumn(state, texts.title, actions.onSelectCategory, Modifier.width(CategoryWidth).fillMaxHeight())
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL)) {
                 Header(state, texts.heading, actions.onSelectSort, focus.sort)
-                if (!state.loading && posters.itemCount == 0) {
+                // Only once the titles are read: while they load, « nothing here » would flash for a frame.
+                val read = posters.loadState.refresh is LoadState.NotLoading
+                if (!state.loading && read && posters.itemCount == 0) {
                     Text(texts.empty, style = MaterialTheme.typography.bodyLarge, color = NpTheme.colors.textTertiary)
                 }
                 PosterGrid(posters, state.favoriteIds, actions.onOpen, focus)
@@ -192,10 +197,9 @@ private fun PosterGrid(
 }
 
 /** Where the screen lands, where ▲ goes from the first row of posters, and the poster behind it all. */
-private class GridFocus {
+private class GridFocus(val backdrop: NpBackdropState) {
     val firstPoster = FocusRequester()
     val sort = FocusRequester()
-    val backdrop = NpBackdropState()
     private var landed = false
 
     /**
