@@ -220,6 +220,33 @@ class PlayerViewModelOverlaysTest {
         }
 
     @Test
+    fun `« Lire avec… » from an error shows the chooser, and Back from it shows the error again`() =
+        runTest {
+            fixture.installed = listOf(VLC)
+            val viewModel = open(PlayRequest.Movie(1, PlayStart.BEGINNING))
+            engine.state.value = engine.state.value.copy(status = PlayerStatus.ERROR, error = PlayerError.UNSUPPORTED)
+            runCurrent()
+
+            viewModel.onEvent(PlayerEvent.OpenChooser)
+            runCurrent()
+            assertThat(viewModel.uiState.value.overlay).isInstanceOf(PlayerOverlay.Chooser::class.java)
+            assertThat(viewModel.uiState.value.problem).isNull()
+
+            viewModel.onEvent(PlayerEvent.Back)
+            runCurrent()
+            assertThat(viewModel.uiState.value.exit).isFalse()
+            assertThat(viewModel.uiState.value.problem).isEqualTo(PlayerProblem.UNSUPPORTED)
+
+            viewModel.onEvent(PlayerEvent.OpenChooser)
+            viewModel.onEvent(PlayerEvent.ChoosePlayer(VLC, always = false))
+            runCurrent()
+            assertThat(
+                viewModel.uiState.value.externalLaunch
+                    ?.app,
+            ).isEqualTo(VLC)
+        }
+
+    @Test
     fun `Back closes the settings bubble on the controls, then hides them, then leaves`() =
         runTest {
             val viewModel = open(PlayRequest.Movie(1, PlayStart.BEGINNING))

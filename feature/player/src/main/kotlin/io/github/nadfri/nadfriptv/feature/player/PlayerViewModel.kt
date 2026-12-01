@@ -173,9 +173,12 @@ class PlayerViewModel
         }
 
         private fun back() {
-            // With an error on screen, Back leaves at once, whatever is hidden under it.
-            if (model.value.problem != null || engine.state.value.status == PlayerStatus.ERROR) return leave()
-            when (val overlay = model.value.overlay) {
+            val overlay = model.value.overlay
+            // With an error on screen, Back leaves at once, whatever is hidden under it; the chooser opened
+            // from that error is over it, and goes back to it.
+            val error = model.value.problem != null || engine.state.value.status == PlayerStatus.ERROR
+            if (error && overlay !is PlayerOverlay.Chooser) return leave()
+            when (overlay) {
                 PlayerOverlay.None, PlayerOverlay.Away, is PlayerOverlay.Resume -> leave()
                 is PlayerOverlay.Settings -> timers.backToControls()
                 // Opened from a sheet, nothing plays behind the chooser: Back goes back to the sheet.
