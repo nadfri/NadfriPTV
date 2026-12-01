@@ -9,7 +9,9 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.requestFocus
+import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import org.junit.Rule
 import org.junit.Test
@@ -71,5 +73,35 @@ class NpCardTest {
 
         compose.onNodeWithText("7,4", useUnmergedTree = true).assertIsDisplayed()
         compose.onAllNodesWithText(",", substring = true, useUnmergedTree = true).assertCountEquals(1)
+    }
+
+    @Test
+    fun `the rating and the qualities under it are chips of one width`() {
+        compose.setContent {
+            NpTheme {
+                NpCard(
+                    title = "Film",
+                    rating = "--",
+                    qualities = listOf(NpMark("4K", highlighted = true), NpMark("FHD")),
+                    onClick = {},
+                )
+            }
+        }
+
+        val widths =
+            listOf("--", "4K", "FHD").map { chip ->
+                compose
+                    .onNodeWithText(chip, useUnmergedTree = true)
+                    .fetchSemanticsNode()
+                    .size.width
+            }
+        val poster =
+            compose
+                .onRoot()
+                .fetchSemanticsNode()
+                .size.width
+        assertThat(widths.toSet()).hasSize(1)
+        // As wide as « FHD », not as the poster.
+        assertThat(widths.first()).isLessThan(poster / 3)
     }
 }

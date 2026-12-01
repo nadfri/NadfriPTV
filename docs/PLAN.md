@@ -49,7 +49,7 @@ puis reprendre la première case non cochée.
 |---|---|
 | **Dépôt** | https://github.com/nadfri/NadfriPTV (public) |
 | **Étape en cours** | Retouches après essai sur une vraie box (Wanbo X7 Pro Max), avant l'étape 9 |
-| **Branche** | `chooser-always-off` → PR vers `main` en auto-merge (voir `gh pr list`) |
+| **Branche** | `poster-chips` → PR vers `main` en auto-merge (voir `gh pr list`) |
 | **Dernière mise à jour** | 2026-12-01 |
 | **État** | Étapes 1 à 8 fusionnées, puis les retouches de décembre (#19 : sortie confirmée, épisodes avec image et résumé, Favoris avec cœurs, rail ouvert, barre de progression, « Lire avec… », fond flou) et la PR de performance #20 (fond peint une seule fois). |
 | **Reste** | Changement de catégorie : gel ≈ 0,6 s sur la Wanbo (composition des cartes) ; regrouper les versions d'un même titre (toutes ses qualités sur une affiche) ; progression des films sur la grille ; badge « nouveaux épisodes » à brancher ; VLC qui se ferme seul ; erreurs 403/503. |
@@ -417,3 +417,4 @@ Retouches notées en testant avec une vraie playlist (à traiter ensemble, sur u
 | 2026-12-01 | Voile du changement de catégorie à 0 ms, sans fondu (pour qu'il couvre le gel de la Wanbo) : essayé sur la box et refusé, il apparaît d'un coup et c'est laid. On garde 150 ms avec le fondu ; la vraie piste reste de réduire le gel. |
 | 2026-12-01 | Retour d'un lecteur externe (VLC) : la fiche affichait la position d'avant et Retour sautait Films (ou quittait l'app depuis une fiche ouverte de l'Accueil). Cause : une fiche réaffichée après une scène pleine (le lecteur) ne récupère plus son cycle de vie dans Navigation 3 (resté à INITIALIZED), donc elle ne lit plus son état et son Retour est inactif. Le lecteur s'ouvre maintenant lui aussi par-dessus l'écran qui l'appelle (`SheetOver`), qui reste construit dessous. Position estimée d'un film : enregistrée avec la durée connue de sa fiche (elle valait 0, d'où « il reste 0 min » et rien dans « Continuer ») ; sans durée, la fiche dit « Arrêté à 0:47 ». Vérifié sur la Wanbo. |
 | 2026-12-01 | « Lire avec… » : « Toujours utiliser ce lecteur » démarre désactivé, même ouvert depuis le bouton « Lecteur » d'une fiche. Choisir un lecteur pour un titre ne change plus le lecteur par défaut sans le vouloir. |
+| 2026-12-01 | Pastilles des affiches : la note et les qualités dessous ont toutes la même largeur (« -- » aligné sur « FHD ») ; seul 4K reste doré, FHD, HD et SD s'écrivent comme la note. |
