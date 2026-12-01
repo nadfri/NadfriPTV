@@ -1,11 +1,13 @@
 package io.github.nadfri.nadfriptv.feature.home
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,6 +30,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
  * Home (SPEC-UX screen 03), without state: the update line, the last thing watched, then rows of
  * at most [ROW_SIZE] cards. Everything scrolls vertically; no row ever scrolls sideways.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(
     state: HomeUiState,
@@ -44,6 +47,7 @@ fun HomeScreen(
             modifier = Modifier.fillMaxSize().focusRestorer(),
             contentPadding = PaddingValues(horizontal = NpDimens.SpaceXl, vertical = NpDimens.SafeVertical),
             verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl),
+            cacheWindow = HomeCacheWindow,
         ) {
             item(key = "update", contentType = "update") { UpdateLine(state, onUpdateNow) }
             state.resume.firstOrNull()?.let { last ->
@@ -115,3 +119,10 @@ internal class HomeCardActions(
 /** Puts [requester] on the first card only, so the screen knows where to land. */
 internal fun Modifier.firstFocus(requester: FocusRequester?, index: Int): Modifier =
     if (requester != null && index == 0) focusRequester(requester) else this
+
+/**
+ * Home is a handful of rows of cards, each composed and measured in one frame when it scrolls in
+ * (≈ 140 ms on the Wanbo). Two screens ahead, the next rows are ready in the idle time between presses.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+private val HomeCacheWindow = LazyLayoutCacheWindow(aheadFraction = 2f, behindFraction = 0.5f)
