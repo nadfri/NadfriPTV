@@ -21,16 +21,15 @@ class PosterVeilTest {
     }
 
     @Test
-    fun `the veil comes after a short wait, the dots later, and both go at once`() =
+    fun `the veil comes at once, the dots later, and both go at once`() =
         runTest {
             val veil = veil()
 
             stale.value = true
-            advanceTimeBy(VEIL_DELAY_MS - 1)
-            assertThat(veil()).isEqualTo(PosterVeil.None)
-            advanceTimeBy(2)
             assertThat(veil()).isEqualTo(PosterVeil.Veiled)
-            advanceTimeBy(DOTS_DELAY_MS - VEIL_DELAY_MS)
+            advanceTimeBy(DOTS_DELAY_MS - 1)
+            assertThat(veil()).isEqualTo(PosterVeil.Veiled)
+            advanceTimeBy(2)
             assertThat(veil()).isEqualTo(PosterVeil.Waiting)
 
             stale.value = false
@@ -38,15 +37,9 @@ class PosterVeilTest {
         }
 
     @Test
-    fun `a short load never shows the veil`() =
-        runTest {
-            val veil = veil()
-
-            stale.value = true
-            advanceTimeBy(VEIL_DELAY_MS - 50)
-            stale.value = false
-            advanceTimeBy(DOTS_DELAY_MS)
-
-            assertThat(veil()).isEqualTo(PosterVeil.None)
-        }
+    fun `stale posters are veiled before the flow answers, fresh ones never`() {
+        assertThat(veilOf(stale = true, flowed = PosterVeil.None)).isEqualTo(PosterVeil.Veiled)
+        assertThat(veilOf(stale = true, flowed = PosterVeil.Waiting)).isEqualTo(PosterVeil.Waiting)
+        assertThat(veilOf(stale = false, flowed = PosterVeil.Waiting)).isEqualTo(PosterVeil.None)
+    }
 }

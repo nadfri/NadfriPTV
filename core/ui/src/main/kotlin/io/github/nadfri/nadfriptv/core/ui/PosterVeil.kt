@@ -1,7 +1,5 @@
 package io.github.nadfri.nadfriptv.core.ui
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -30,9 +27,6 @@ import kotlinx.coroutines.flow.transformLatest
 /** How the posters of the previous category are shown while those of the new one load. */
 internal enum class PosterVeil { None, Veiled, Waiting }
 
-/** A category already read changes without a flicker: the veil comes only after this. */
-internal const val VEIL_DELAY_MS = 150L
-
 /** Past this, three dots say it is still loading. */
 internal const val DOTS_DELAY_MS = 600L
 
@@ -41,21 +35,22 @@ internal const val POSTER_DOTS_TAG = "np-poster-dots"
 
 /** Same darkening as behind the open rail. */
 private const val VEIL_ALPHA = 0.6f
-private const val VEIL_FADE_MS = 120
 
 /**
- * [PosterVeil.Veiled] once the old posters have stayed [VEIL_DELAY_MS] under the new heading,
- * [PosterVeil.Waiting] after [DOTS_DELAY_MS], [PosterVeil.None] as soon as they are gone.
+ * [PosterVeil.Veiled] as soon as the old posters stay under the new heading, [PosterVeil.Waiting] after
+ * [DOTS_DELAY_MS], [PosterVeil.None] as soon as they are gone. At once, not after a wait: on a TV box the
+ * new titles come quickly, then building their cards freezes the screen about 0.6 s, so a veil that
+ * waited never showed before the freeze.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal fun Flow<Boolean>.toPosterVeil(): Flow<PosterVeil> =
     transformLatest { stale ->
-        emit(PosterVeil.None)
         if (stale) {
-            delay(VEIL_DELAY_MS)
             emit(PosterVeil.Veiled)
-            delay(DOTS_DELAY_MS - VEIL_DELAY_MS)
+            delay(DOTS_DELAY_MS)
             emit(PosterVeil.Waiting)
+        } else {
+            emit(PosterVeil.None)
         }
     }
 
@@ -63,22 +58,32 @@ internal fun Flow<Boolean>.toPosterVeil(): Flow<PosterVeil> =
 internal fun rememberPosterVeil(stale: Boolean): PosterVeil {
     val current = rememberUpdatedState(stale)
     val veil by remember { snapshotFlow { current.value }.toPosterVeil() }.collectAsState(PosterVeil.None)
-    // Gone on the frame the new posters arrive, without waiting for the flow.
-    return if (stale) veil else PosterVeil.None
+    return veilOf(stale, veil)
 }
 
-/** Darkens the old posters (one rectangle, no layer) and, while it lasts, shows three still dots. */
+/**
+ * On the very frame the posters go stale, and gone on the frame the new ones arrive, without waiting
+ * for [flowed] (the flow answers a frame later).
+ */
+internal fun veilOf(stale: Boolean, flowed: PosterVeil): PosterVeil =
+    when {
+        !stale -> PosterVeil.None
+        flowed == PosterVeil.Waiting -> PosterVeil.Waiting
+        else -> PosterVeil.Veiled
+    }
+
+/**
+ * Darkens the old posters (one rectangle, no layer) and, while it lasts, shows three still dots. No fade:
+ * the freeze that follows would hold it at its first, invisible step.
+ */
 @Composable
 internal fun PosterVeilOverlay(veil: PosterVeil, modifier: Modifier = Modifier) {
     if (veil == PosterVeil.None) return
-    val reduced = NpTheme.motion.reduced
-    val alpha = remember { Animatable(if (reduced) 1f else 0f) }
-    LaunchedEffect(Unit) { alpha.animateTo(1f, tween(VEIL_FADE_MS)) }
     val scrim = NpTheme.colors.background
     Box(
         modifier
             .testTag(POSTER_VEIL_TAG)
-            .drawBehind { drawRect(scrim.copy(alpha = VEIL_ALPHA * alpha.value)) },
+            .drawBehind { drawRect(scrim.copy(alpha = VEIL_ALPHA)) },
         contentAlignment = Alignment.Center,
     ) {
         if (veil == PosterVeil.Waiting) {
