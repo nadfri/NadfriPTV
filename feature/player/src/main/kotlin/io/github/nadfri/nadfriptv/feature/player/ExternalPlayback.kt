@@ -33,7 +33,18 @@ internal class ExternalPlayback(
         scope.launch {
             val defaultPackage = repository.preferences.first().defaultPlayerPackage
             val startMs = beforePlayingAt ?: if (model.value.playable?.live == true) 0 else session.engine.positionMs
-            model.update { it.copy(overlay = PlayerOverlay.Chooser(players.list(), defaultPackage, startMs)) }
+            model.update {
+                it.copy(
+                    overlay =
+                        PlayerOverlay.Chooser(
+                            players.list(),
+                            defaultPackage,
+                            startMs,
+                            remember =
+                                beforePlayingAt != null,
+                        ),
+                )
+            }
         }
     }
 
@@ -47,7 +58,7 @@ internal class ExternalPlayback(
     /** From the chooser: [app] null comes back to the built-in player. */
     fun choose(app: ExternalPlayerApp?, always: Boolean) {
         scope.launch {
-            if (always) repository.setDefaultPlayer(app?.packageName)
+            if (always) repository.setDefaultPlayer(app?.packageName, app?.label)
             val waiting = waitingAt
             waitingAt = null
             when {

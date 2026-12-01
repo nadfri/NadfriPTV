@@ -7,6 +7,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.nadfri.nadfriptv.core.data.repository.FavoritesRepository
+import io.github.nadfri.nadfriptv.core.data.repository.PlayerRepository
 import io.github.nadfri.nadfriptv.core.data.repository.TitleRepository
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.Series
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -34,6 +36,7 @@ class SeriesSheetViewModel
         @Assisted private val seriesId: Long,
         private val titles: TitleRepository,
         private val favorites: FavoritesRepository,
+        player: PlayerRepository,
     ) : ViewModel() {
         private val chosenSeason = MutableStateFlow<Int?>(null)
 
@@ -65,8 +68,9 @@ class SeriesSheetViewModel
                 known,
                 favorites.isFavorite(ContentType.SERIES, seriesId),
                 chosenSeason,
-            ) { input, favorite, season ->
-                seriesSheetOf(input.copy(favorite = favorite, chosenSeason = season))
+                player.preferences.map { it.defaultPlayerLabel },
+            ) { input, favorite, season, playerName ->
+                seriesSheetOf(input.copy(favorite = favorite, chosenSeason = season)).copy(playerName = playerName)
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SeriesSheetUiState())
 
         fun onSelectSeason(season: Int) {

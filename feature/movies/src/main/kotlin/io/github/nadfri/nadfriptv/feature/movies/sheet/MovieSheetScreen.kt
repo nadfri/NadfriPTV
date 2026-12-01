@@ -172,7 +172,7 @@ private fun Actions(
             NpButton(stringResource(CoreUiR.string.sheet_trailer), onClick = { actions.onTrailer(id) })
         }
         FavoriteButton(state.favorite, actions.onToggleFavorite)
-        PlayWithButton(actions.onPlayWith)
+        PlayWithButton(state.playerName, actions.onPlayWith)
     }
 }
 

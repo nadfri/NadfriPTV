@@ -65,7 +65,11 @@ class FakePlayerRepository(private val titles: FakeTitleRepository = FakeTitleRe
         display.value = display.value.copy(subtitleSize = size)
     }
 
-    override suspend fun setDefaultPlayer(packageName: String?) {
-        preferences.value = preferences.value.copy(defaultPlayerPackage = packageName)
+    override suspend fun setDefaultPlayer(packageName: String?, label: String?) {
+        preferences.value =
+            preferences.value.copy(
+                defaultPlayerPackage = packageName,
+                defaultPlayerLabel = label.takeIf { packageName != null },
+            )
     }
 }

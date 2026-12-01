@@ -84,7 +84,7 @@ class SeriesSheetScreenTest {
         )
         press(Key.DirectionRight)
         press(Key.DirectionRight)
-        compose.onNodeWithText("Lire avec…").assertIsFocused()
+        compose.onNodeWithText("Lecteur : Défaut ▾").assertIsFocused()
         press(Key.DirectionCenter)
         assertThat(played).containsExactly(11L to PlayStart.CHOOSE)
     }

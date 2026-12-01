@@ -60,6 +60,8 @@ data class SeriesSheetUiState(
     val episodesLoading: Boolean = false,
     val play: SeriesPlay? = null,
     val favorite: Boolean = false,
+    /** The player « Reprendre » opens; null is the built-in one. */
+    val playerName: String? = null,
 )
 
 /** Everything the sheet is made of, as the repositories give it. */

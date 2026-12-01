@@ -23,7 +23,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.NpSwitch
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.player.external.ExternalPlayerApp
-import io.github.nadfri.nadfriptv.core.player.external.ExternalPlayerKind
+import io.github.nadfri.nadfriptv.core.player.external.ExternalPlayers
 import io.github.nadfri.nadfriptv.core.ui.clockText
 import io.github.nadfri.nadfriptv.feature.player.PlayerEvent
 import io.github.nadfri.nadfriptv.feature.player.PlayerOverlay
@@ -40,7 +40,7 @@ internal fun PlayerChooser(
     onEvent: (PlayerEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var always by rememberSaveable { mutableStateOf(false) }
+    var always by rememberSaveable { mutableStateOf(chooser.remember) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
     DialogBox(modifier) {
@@ -73,7 +73,7 @@ private fun PlayerRows(
         leading = { AppBadge(stringResource(R.string.player_chooser_builtin_badge), builtIn = true) },
     )
     chooser.players.forEach { app ->
-        val exact = app.kind != ExternalPlayerKind.OTHER
+        val exact = ExternalPlayers.returnsPosition(app)
         val hint = if (exact) R.string.player_chooser_exact else R.string.player_chooser_estimated
         NpRadioRow(
             label = app.label,

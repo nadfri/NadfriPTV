@@ -159,6 +159,8 @@ class PlayerViewModelOverlaysTest {
             viewModel.onEvent(PlayerEvent.ChoosePlayer(VLC, always = true))
             runCurrent()
             assertThat(fixture.repository.preferences.value.defaultPlayerPackage).isEqualTo(VLC.packageName)
+            // Kept for the sheets' « Lecteur : VLC » button.
+            assertThat(fixture.repository.preferences.value.defaultPlayerLabel).isEqualTo(VLC.label)
         }
 
     @Test

@@ -38,6 +38,8 @@ data class MovieSheetUiState(
     val trailerId: String? = null,
     val resume: MovieResume? = null,
     val favorite: Boolean = false,
+    /** The player « Reprendre » opens; null is the built-in one. */
+    val playerName: String? = null,
     val similar: List<PosterItem> = emptyList(),
 )
 

@@ -49,6 +49,9 @@ object ExternalPlayers {
      */
     fun handsBackResult(app: ExternalPlayerApp): Boolean = app.kind != ExternalPlayerKind.VLC
 
+    /** True when coming back gives the exact position (MX Player); others' is estimated. */
+    fun returnsPosition(app: ExternalPlayerApp): Boolean = handsBackResult(app) && app.kind != ExternalPlayerKind.OTHER
+
     fun kindOf(packageName: String): ExternalPlayerKind =
         when (packageName) {
             VLC -> ExternalPlayerKind.VLC

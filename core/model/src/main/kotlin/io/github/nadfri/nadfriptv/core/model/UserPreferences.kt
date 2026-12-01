@@ -10,6 +10,8 @@ data class UserPreferences(
     val preferredQuality: Quality = Quality.FHD,
     /** Package of the external player to use by default; null plays in the built-in player. */
     val defaultPlayerPackage: String? = null,
+    /** Its name as the device shows it (« VLC »), for the « Lecteur » buttons. */
+    val defaultPlayerLabel: String? = null,
     /** Name of the chosen theme; null is the default theme. */
     val themeName: String? = null,
     /** Custom accent colour as ARGB; null keeps the theme accent. */

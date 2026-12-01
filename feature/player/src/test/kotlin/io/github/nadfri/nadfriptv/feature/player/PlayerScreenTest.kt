@@ -2,9 +2,11 @@ package io.github.nadfri.nadfriptv.feature.player
 
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -12,6 +14,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+import io.github.nadfri.nadfriptv.core.player.external.ExternalPlayerApp
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -172,12 +175,14 @@ class PlayerScreenTest {
 
     @Test
     fun `the chooser says once where it starts, and how each player hands the position back`() {
-        val players = listOf(PlayerTestFixture.VLC, PlayerTestFixture.OTHER)
+        val mx = ExternalPlayerApp("com.mxtech.videoplayer.ad", "MX Player")
+        val players = listOf(PlayerTestFixture.VLC, mx, PlayerTestFixture.OTHER)
         show(episode.copy(overlay = PlayerOverlay.Chooser(players, defaultPackage = null, startMs = 600_000)))
         compose.onNodeWithText("Les Veilleurs du Nord · reprise à 10:00").assertIsDisplayed()
-        compose.onNodeWithText("Lecteur NadfriPTV").assertIsFocused()
-        compose.onNodeWithText("Reprise exacte au retour").assertIsDisplayed()
-        compose.onNodeWithText("Reprise estimée au retour, à ajuster").assertIsDisplayed()
+        compose.onNodeWithText("Défaut").assertIsFocused()
+        // VLC is opened on its own (no result on Android TV): its position is estimated too.
+        compose.onAllNodesWithText("Reprise exacte au retour").assertCountEquals(1)
+        compose.onAllNodesWithText("Reprise estimée au retour, à ajuster").assertCountEquals(2)
 
         press(Key.DirectionDown)
         press(Key.DirectionCenter)
