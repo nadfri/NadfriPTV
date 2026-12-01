@@ -6,6 +6,7 @@ import io.github.nadfri.nadfriptv.core.model.Category
 import io.github.nadfri.nadfriptv.core.model.CategorySettings
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.Movie
+import io.github.nadfri.nadfriptv.core.model.PlaybackPosition
 import io.github.nadfri.nadfriptv.core.model.Series
 import io.github.nadfri.nadfriptv.core.model.VodSort
 import kotlinx.coroutines.flow.Flow
@@ -20,6 +21,7 @@ class FakeVodRepository(private val browse: FakeBrowseRepository? = null) : VodR
     val movies = MutableStateFlow<List<Movie>>(emptyList())
     val series = MutableStateFlow<List<Series>>(emptyList())
     val seasonCounts = MutableStateFlow<Map<Long, Int>>(emptyMap())
+    val positions = MutableStateFlow<List<PlaybackPosition>>(emptyList())
     val pageRequests = mutableListOf<Triple<ContentType, List<String>, VodSort>>()
 
     override fun categories(playlistId: Long, type: ContentType) =
@@ -45,6 +47,9 @@ class FakeVodRepository(private val browse: FakeBrowseRepository? = null) : VodR
         }
 
     override fun seasonCounts(playlistId: Long): Flow<Map<Long, Int>> = seasonCounts
+
+    override fun positions(type: ContentType): Flow<List<PlaybackPosition>> =
+        positions.map { list -> list.filter { it.contentType == type } }
 
     /** Stored in the fake session, like the real repository stores it in the preferences. */
     override suspend fun saveSort(type: ContentType, sort: VodSort) {

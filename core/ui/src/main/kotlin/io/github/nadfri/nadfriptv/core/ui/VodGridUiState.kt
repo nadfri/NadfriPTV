@@ -41,6 +41,8 @@ data class VodGridUiState(
     val favoriteIds: Set<Long> = emptySet(),
     /** Seasons of the series whose sheet was opened, by id: the others show none. */
     val seasonCounts: Map<Long, Int> = emptyMap(),
+    /** How far each started film was watched (0–1), by film id, for the bar under its poster. */
+    val progress: Map<Long, Float> = emptyMap(),
 )
 
 /** [now] tells a film added this week; without it, none is new (« Dans la même veine »). */

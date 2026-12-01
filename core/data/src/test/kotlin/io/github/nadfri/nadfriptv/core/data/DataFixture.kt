@@ -143,7 +143,14 @@ class DataFixture(scope: CoroutineScope, folder: File, dispatchers: AppDispatche
             GuideRepository(database.epgDao()),
         )
     val vod: VodRepository =
-        RoomVodRepository(catalog, categorySettings, preferences, database.movieDao(), database.seriesDao())
+        RoomVodRepository(
+            catalog,
+            categorySettings,
+            preferences,
+            database.movieDao(),
+            database.seriesDao(),
+            database.playbackPositionDao(),
+        )
     val titles: TitleRepository =
         RoomTitleRepository(
             database.movieDao(),

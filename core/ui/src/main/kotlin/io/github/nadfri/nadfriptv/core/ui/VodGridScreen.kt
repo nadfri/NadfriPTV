@@ -188,14 +188,7 @@ private fun PosterGrid(
             contentType = posters.itemContentType { "poster" },
         ) { index ->
             val poster = posters[index] ?: return@items
-            if (index == 0) {
-                // The first poster takes the focus itself, once it is laid out: asked from the screen as
-                // soon as the titles arrive, it was not always there yet and the focus stayed elsewhere.
-                LaunchedEffect(Unit) {
-                    withFrameNanos {}
-                    focus.landOnFirstPoster()
-                }
-            }
+            if (index == 0) LandsOnFirstPoster(focus)
             NpCard(
                 title = poster.title,
                 onClick = { onOpen(poster.id) },
@@ -206,9 +199,22 @@ private fun PosterGrid(
                 qualities = poster.qualities.map { NpMark(it, highlighted = it == HIGHLIGHTED_QUALITY) },
                 tags = texts.tags(poster, marks.seasonCounts[poster.id]),
                 favorite = poster.id in marks.favoriteIds,
+                progress = marks.progress[poster.id],
                 poster = { NpRemoteImage(poster.posterUrl, NpDimens.PosterWidth, NpDimens.PosterHeight) },
             )
         }
+    }
+}
+
+/**
+ * The first poster takes the focus itself, once it is laid out: asked from the screen as soon as the
+ * titles arrive, it was not always there yet and the focus stayed elsewhere.
+ */
+@Composable
+private fun LandsOnFirstPoster(focus: GridFocus) {
+    LaunchedEffect(Unit) {
+        withFrameNanos {}
+        focus.landOnFirstPoster()
     }
 }
 
