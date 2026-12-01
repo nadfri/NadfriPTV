@@ -14,4 +14,12 @@
     <string name="sheet_back">Retour</string>
     <string name="sheet_trailer">Bande-annonce</string>
     <string name="sheet_no_trailer_app">Aucune application ne peut lire la bande-annonce</string>
+    <string name="vod_new">Nouveau</string>
+    <string name="vod_no_rating">--</string>
+    <!-- The language of these texts, as providers tag it in titles: hidden on posters. -->
+    <string name="vod_own_language">FR</string>
+    <plurals name="vod_seasons">
+        <item quantity="one">%1$d saison</item>
+        <item quantity="other">%1$d saisons</item>
+    </plurals>
 </resources>

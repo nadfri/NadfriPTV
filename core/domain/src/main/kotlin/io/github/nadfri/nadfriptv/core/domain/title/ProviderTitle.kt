@@ -9,6 +9,10 @@ data class TitleParts(
     val year: Int?,
     /** Short labels shown as badges after the facts: language, then quality. */
     val badges: List<String>,
+    /** Language announced by the name, in capitals (« EN »), or null. */
+    val language: String? = null,
+    /** Quality announced by the name, or null. */
+    val quality: Quality? = null,
 )
 
 /**
@@ -39,8 +43,9 @@ object ProviderTitle {
             year = year ?: it.groupValues[1].toInt().takeIf { y -> y in MIN_YEAR..MAX_YEAR }
             rest = rest.removeRange(it.range)
         }
-        val badges = listOfNotNull((language ?: parsed.language)?.uppercase(), parsed.quality?.let(::label))
-        return TitleParts(rest.trim().ifEmpty { name.trim() }, year, badges)
+        val tag = (language ?: parsed.language)?.uppercase()
+        val badges = listOfNotNull(tag, parsed.quality?.let(::label))
+        return TitleParts(rest.trim().ifEmpty { name.trim() }, year, badges, tag, parsed.quality)
     }
 
     /**
@@ -55,7 +60,8 @@ object ProviderTitle {
         return NameParser.parse(withoutMarker).displayName.ifBlank { parse(name).title }
     }
 
-    private fun label(quality: Quality) =
+    /** « 4K », « FHD », « HD », « SD »: how a quality is written on a badge. */
+    fun label(quality: Quality) =
         when (quality) {
             Quality.UHD -> "4K"
             else -> quality.name

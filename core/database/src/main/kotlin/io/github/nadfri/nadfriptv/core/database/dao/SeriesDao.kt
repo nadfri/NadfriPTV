@@ -101,4 +101,18 @@ interface SeriesDao : CatalogTableDao<SeriesEntity>, SearchIndexDao {
 
     @Upsert
     suspend fun saveDetails(details: SeriesDetailsEntity)
+
+    /**
+     * Seasons of the series whose episodes are kept, that is whose sheet was opened: the provider's list
+     * of series says nothing about them. Specials (season 0) are not counted.
+     */
+    @Query(
+        """SELECT episodes.seriesId AS seriesId, COUNT(DISTINCT episodes.season) AS seasons
+        FROM episodes JOIN series ON series.id = episodes.seriesId
+        WHERE series.playlistId = :playlistId AND episodes.season > 0 GROUP BY episodes.seriesId""",
+    )
+    fun observeSeasonCounts(playlistId: Long): Flow<List<SeasonCount>>
 }
+
+/** How many seasons the kept episodes of one series cover. */
+data class SeasonCount(val seriesId: Long, val seasons: Int)

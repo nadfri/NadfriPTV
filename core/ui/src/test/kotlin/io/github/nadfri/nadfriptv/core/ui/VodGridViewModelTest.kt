@@ -190,4 +190,30 @@ class VodGridViewModelTest {
                 assertThat(awaitLoaded().favoriteIds).containsExactly(3L)
             }
         }
+
+    private class SeriesGrid(
+        browse: FakeBrowseRepository,
+        private val vod: FakeVodRepository,
+        favorites: FakeFavoritesRepository,
+        dispatchers: AppDispatchers,
+    ) : VodGridViewModel(ContentType.SERIES, browse, vod, favorites, dispatchers) {
+        override fun pages(query: Query): Flow<PagingData<PosterItem>> =
+            vod.series(query.playlistId, query.categoryRemoteIds, query.sort).map { page -> page.map { it.toPoster() } }
+    }
+
+    @Test
+    fun `series posters know the seasons of the opened series, films have none`() =
+        runTest {
+            browse.signIn()
+            vod.categories.value += TestTitles.category(ContentType.SERIES, "30", "Drame", 0)
+            vod.seasonCounts.value = mapOf(7L to 3)
+            val dispatchers = AppDispatchers(main.dispatcher, main.dispatcher)
+
+            SeriesGrid(browse, vod, favorites, dispatchers).uiState.test {
+                assertThat(awaitUntil { it.seasonCounts.isNotEmpty() }.seasonCounts).containsExactly(7L, 3)
+            }
+            viewModel().uiState.test {
+                assertThat(awaitLoaded().seasonCounts).isEmpty()
+            }
+        }
 }

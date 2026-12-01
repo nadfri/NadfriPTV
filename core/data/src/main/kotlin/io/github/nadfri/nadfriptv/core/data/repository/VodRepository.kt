@@ -37,6 +37,9 @@ interface VodRepository {
 
     /** Remembers the sort of the Films ([ContentType.MOVIE]) or Séries grid. */
     suspend fun saveSort(type: ContentType, sort: VodSort)
+
+    /** Seasons of each series whose sheet was opened, by series id; the others are unknown. */
+    fun seasonCounts(playlistId: Long): Flow<Map<Long, Int>>
 }
 
 internal class RoomVodRepository
@@ -90,6 +93,9 @@ internal class RoomVodRepository
                 }
             }
         }
+
+        override fun seasonCounts(playlistId: Long): Flow<Map<Long, Int>> =
+            series.observeSeasonCounts(playlistId).map { counts -> counts.associate { it.seriesId to it.seasons } }
 
         private fun <T : Any> pages(source: () -> PagingSource<Int, T>): Flow<PagingData<T>> =
             Pager(

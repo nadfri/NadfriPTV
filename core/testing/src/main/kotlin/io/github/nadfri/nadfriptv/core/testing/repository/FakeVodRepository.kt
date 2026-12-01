@@ -19,6 +19,7 @@ class FakeVodRepository(private val browse: FakeBrowseRepository? = null) : VodR
     val settings = MutableStateFlow(CategorySettings())
     val movies = MutableStateFlow<List<Movie>>(emptyList())
     val series = MutableStateFlow<List<Series>>(emptyList())
+    val seasonCounts = MutableStateFlow<Map<Long, Int>>(emptyMap())
     val pageRequests = mutableListOf<Triple<ContentType, List<String>, VodSort>>()
 
     override fun categories(playlistId: Long, type: ContentType) =
@@ -42,6 +43,8 @@ class FakeVodRepository(private val browse: FakeBrowseRepository? = null) : VodR
             ContentType.SERIES -> series.map { list -> list.count { it.categoryRemoteId in categoryRemoteIds } }
             ContentType.LIVE -> flowOf(0)
         }
+
+    override fun seasonCounts(playlistId: Long): Flow<Map<Long, Int>> = seasonCounts
 
     /** Stored in the fake session, like the real repository stores it in the preferences. */
     override suspend fun saveSort(type: ContentType, sort: VodSort) {

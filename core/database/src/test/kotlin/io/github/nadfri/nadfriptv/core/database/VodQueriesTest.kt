@@ -5,9 +5,12 @@ import androidx.paging.PagingSource
 import androidx.paging.testing.TestPager
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.database.dao.SeasonCount
+import io.github.nadfri.nadfriptv.core.database.entity.EpisodeEntity
 import io.github.nadfri.nadfriptv.core.database.entity.FavoriteEntity
 import io.github.nadfri.nadfriptv.core.database.entity.MovieEntity
 import io.github.nadfri.nadfriptv.core.database.entity.PlaylistEntity
+import io.github.nadfri.nadfriptv.core.database.entity.SeriesEntity
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.PlaylistKind
 import kotlinx.coroutines.flow.first
@@ -65,6 +68,58 @@ class VodQueriesTest {
         val page = TestPager(PagingConfig(pageSize = 10), source).refresh() as PagingSource.LoadResult.Page
         return page.data.map { it.name }
     }
+
+    private fun series(remoteId: String, playlist: Long = playlistId) =
+        SeriesEntity(
+            playlistId = playlist,
+            remoteId = remoteId,
+            name = "Série $remoteId",
+            categoryRemoteId = "s",
+            posterUrl = null,
+            rating = null,
+            year = null,
+            lastModifiedAt = null,
+            contentHash = 0,
+        )
+
+    private fun episode(seriesId: Long, season: Int, number: Int) =
+        EpisodeEntity(
+            seriesId = seriesId,
+            remoteId = "$seriesId-$season-$number",
+            season = season,
+            number = number,
+            title = "",
+            durationSeconds = null,
+            plot = null,
+            streamUrl = null,
+            containerExtension = null,
+            contentHash = 0,
+        )
+
+    @Test
+    fun `seasons are counted for the series whose episodes are kept, specials aside`() =
+        runTest {
+            val other =
+                database.playlistDao().insert(
+                    PlaylistEntity(name = "Ailleurs", kind = PlaylistKind.M3U_URL, createdAt = 2),
+                )
+            val (opened, neverOpened, elsewhere) =
+                database.seriesDao().insertAll(listOf(series("1"), series("2"), series("3", playlist = other)))
+            database.episodeDao().insertAll(
+                listOf(
+                    episode(opened, 0, 1),
+                    episode(opened, 1, 1),
+                    episode(opened, 1, 2),
+                    episode(opened, 2, 1),
+                    episode(elsewhere, 1, 1),
+                ),
+            )
+
+            val counts = database.seriesDao().observeSeasonCounts(playlistId).first()
+
+            assertThat(counts).containsExactly(SeasonCount(opened, 2))
+            assertThat(counts.map { it.seriesId }).doesNotContain(neverOpened)
+        }
 
     @Test
     fun `newest first, merged categories together, undated last`() =

@@ -90,6 +90,27 @@ class VodGridScreenTest {
     }
 
     @Test
+    fun `a poster wears its quality, a language other than French, its seasons and « Nouveau »`() {
+        val own = "FR"
+        val loaded = PosterItem(1, "Station Kepler", null, 8.1f, 2022, listOf("4K"), language = "IT", isNew = true)
+        val ownLanguage = PosterItem(2, "Le Phare", null, null, 2018, language = own)
+        show(listOf(loaded, ownLanguage), uiState = state.copy(seasonCounts = mapOf(1L to 3)))
+
+        listOf("4K", "IT", "3 saisons", "Nouveau").forEach { compose.onNodeWithText(it).assertExists() }
+        compose.onNodeWithText(own).assertDoesNotExist()
+    }
+
+    @Test
+    fun `without a rating, a quality keeps its place under « -- »`() {
+        val unrated = PosterItem(1, "Le Phare", null, null, 2018, listOf("HD"))
+        val bare = PosterItem(2, "Nuit rouge", null, null, 2021)
+        show(listOf(unrated, bare))
+
+        compose.onAllNodesWithText("--").assertCountEquals(1)
+        compose.onNodeWithText("HD").assertExists()
+    }
+
+    @Test
     fun `only the kept titles wear a heart`() {
         show(posters(3), uiState = state.copy(favoriteIds = setOf(2L, 3L)))
 

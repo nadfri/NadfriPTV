@@ -22,7 +22,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -44,6 +43,8 @@ import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
  * @param badge optional pill on the poster, e.g. « 3 nouveaux épisodes ».
  * @param progress resume progress in 0..1, shown as a bar at the bottom of the poster.
  * @param rating provider rating already formatted (« 7,4 »), shown top right (SPEC-UX § 9).
+ * @param qualities « 4K », « HD »…: the versions available, stacked under the rating.
+ * @param tags short facts at the bottom left of the poster: a language, « 3 saisons ».
  * @param favorite a pink heart top left: the user keeps this title in Favoris.
  * @param format [NpCardFormat.Wide] (16:9) for « Continuer à regarder », posters elsewhere.
  * @param poster the image slot (Coil arrives in plan step 7); empty = neutral surface.
@@ -57,6 +58,8 @@ fun NpCard(
     badge: String? = null,
     progress: Float? = null,
     rating: String? = null,
+    qualities: List<String> = emptyList(),
+    tags: List<String> = emptyList(),
     favorite: Boolean = false,
     format: NpCardFormat = NpCardFormat.Poster,
     poster: @Composable BoxScope.() -> Unit = {},
@@ -72,7 +75,7 @@ fun NpCard(
                 .npClickable(interaction, Role.Button, onClick),
         verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceS),
     ) {
-        PosterBox(focused, format, PosterDecor(badge, rating, progress, favorite), poster)
+        PosterBox(focused, format, PosterDecor(badge, rating, qualities, tags, progress, favorite), poster)
         CardTexts(title = title, subtitle = subtitle)
     }
 }
@@ -96,19 +99,24 @@ private fun PosterBox(
     ) {
         poster()
         Row(
-            Modifier.align(Alignment.TopStart).padding(NpDimens.SpaceS - 2.dp),
+            Modifier.align(Alignment.TopStart).padding(MarkInset),
             horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (decor.favorite) NpFavoriteMark()
             decor.badge?.let { NpPill(text = it) }
         }
-        decor.rating?.let { RatingBadge(it, Modifier.align(Alignment.TopEnd).padding(NpDimens.SpaceS - 2.dp)) }
+        RatingAndQualities(decor.rating, decor.qualities, Modifier.align(Alignment.TopEnd).padding(MarkInset))
+        if (decor.tags.isNotEmpty()) {
+            // Above the progress bar, when there is one.
+            PosterTags(decor.tags, Modifier.align(Alignment.BottomStart).padding(MarkInset, NpDimens.SpaceS))
+        }
         decor.progress?.let { ProgressBar(it, Modifier.align(Alignment.BottomStart)) }
     }
 }
 
 private val BottomCenter = TransformOrigin(0.5f, 1f)
+private val MarkInset = NpDimens.SpaceS - 2.dp
 
 /** Shape of a card: a 2:3 poster (films, series) or a 16:9 still (« Continuer à regarder »). */
 enum class NpCardFormat(val width: Dp, val height: Dp) {
@@ -116,7 +124,14 @@ enum class NpCardFormat(val width: Dp, val height: Dp) {
     Wide(NpDimens.WideCardWidth, NpDimens.WideCardHeight),
 }
 
-private class PosterDecor(val badge: String?, val rating: String?, val progress: Float?, val favorite: Boolean)
+private class PosterDecor(
+    val badge: String?,
+    val rating: String?,
+    val qualities: List<String>,
+    val tags: List<String>,
+    val progress: Float?,
+    val favorite: Boolean,
+)
 
 /** Test tag of [NpFavoriteMark]. */
 const val NP_FAVORITE_TAG = "npFavorite"
@@ -134,24 +149,6 @@ fun NpFavoriteMark(modifier: Modifier = Modifier) {
     ) {
         Icon(NpIcons.HeartFilled, contentDescription = null, tint = colors.favorite, modifier = Modifier.size(12.dp))
     }
-}
-
-/** Rating on a dark chip, no icon (validated on the mockup). */
-@Composable
-private fun RatingBadge(
-    rating: String,
-    modifier: Modifier = Modifier,
-) {
-    Text(
-        text = rating,
-        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
-        color = NpTheme.colors.textPrimary,
-        maxLines = 1,
-        modifier =
-            modifier
-                .background(NpTheme.colors.background.copy(alpha = 0.8f), NpDimens.SmallShape)
-                .padding(horizontal = 5.dp, vertical = 2.dp),
-    )
 }
 
 @Composable

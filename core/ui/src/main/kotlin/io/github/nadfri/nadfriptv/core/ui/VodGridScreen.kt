@@ -99,7 +99,7 @@ fun VodGridScreen(
                 val stale = posters.loadState.refresh is LoadState.Loading && posters.itemCount > 0
                 val veil = rememberPosterVeil(stale)
                 Box {
-                    PosterGrid(posters, state.favoriteIds, actions.onOpen, focus, state.selectedCategory to state.sort)
+                    PosterGrid(posters, state.marks(), actions.onOpen, focus, state.selectedCategory to state.sort)
                     PosterVeilOverlay(veil, Modifier.matchParentSize())
                 }
             }
@@ -160,12 +160,13 @@ private fun Header(
 @Composable
 private fun PosterGrid(
     posters: LazyPagingItems<PosterItem>,
-    favoriteIds: Set<Long>,
+    marks: GridMarks,
     onOpen: (Long) -> Unit,
     focus: GridFocus,
     selection: Any,
 ) {
     val ratings = rememberNpRatingFormat()
+    val texts = rememberPosterTexts()
     val grid = rememberLazyGridState()
     StartsAtTheTop(grid, selection)
     LazyVerticalGrid(
@@ -195,20 +196,25 @@ private fun PosterGrid(
             NpCard(
                 title = poster.title,
                 onClick = { onOpen(poster.id) },
-                modifier =
-                    Modifier
-                        .then(if (index == 0) Modifier.focusRequester(focus.firstPoster) else Modifier)
-                        .npBackdropSource(focus.backdrop, poster.posterUrl)
-                        // ▲ from the first row goes to the sort, which sits on the right above the grid.
-                        .focusProperties { if (index < COLUMNS) up = focus.sort },
+                modifier = Modifier.gridPoster(index, poster.posterUrl, focus),
                 subtitle = poster.year?.toString(),
-                rating = poster.rating?.let(ratings::format),
-                favorite = poster.id in favoriteIds,
+                badge = texts.newBadge.takeIf { poster.isNew },
+                rating = poster.rating?.let(ratings::format) ?: texts.noRating.takeIf { poster.qualities.isNotEmpty() },
+                qualities = poster.qualities,
+                tags = texts.tags(poster, marks.seasonCounts[poster.id]),
+                favorite = poster.id in marks.favoriteIds,
                 poster = { NpRemoteImage(poster.posterUrl, NpDimens.PosterWidth, NpDimens.PosterHeight) },
             )
         }
     }
 }
+
+/** Focus of a poster in the grid, and its image behind the screen while focused. */
+private fun Modifier.gridPoster(index: Int, posterUrl: String?, focus: GridFocus): Modifier =
+    then(if (index == 0) Modifier.focusRequester(focus.firstPoster) else Modifier)
+        .npBackdropSource(focus.backdrop, posterUrl)
+        // ▲ from the first row goes to the sort, which sits on the right above the grid.
+        .focusProperties { if (index < COLUMNS) up = focus.sort }
 
 /**
  * Another category or sort starts at the top of the grid. Not when the screen is built again with the
