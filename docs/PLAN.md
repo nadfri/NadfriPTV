@@ -49,10 +49,10 @@ puis reprendre la première case non cochée.
 |---|---|
 | **Dépôt** | https://github.com/nadfri/NadfriPTV (public) |
 | **Étape en cours** | Retouches après essai sur une vraie box (Wanbo X7 Pro Max), avant l'étape 9 |
-| **Branche** | `perf/baseline-profile` → PR vers `main` en auto-merge (voir `gh pr list`) |
+| **Branche** | `fix/local-network-permission` → PR vers `main` en auto-merge (voir `gh pr list`) |
 | **Dernière mise à jour** | 2026-12-01 |
 | **État** | Étapes 1 à 8 fusionnées, puis les retouches de décembre (#19 : sortie confirmée, épisodes avec image et résumé, Favoris avec cœurs, rail ouvert, barre de progression, « Lire avec… », fond flou) et la PR de performance #20 (fond peint une seule fois). |
-| **Reste** | Accès au réseau local sous Android 17 (permission `ACCESS_LOCAL_NETWORK` + message d'erreur) ; en entrant dans Films ou Séries, le focus tombe parfois sur les catégories au lieu de la grille ; VLC qui se ferme seul ; erreurs 403/503. |
+| **Reste** | En entrant dans Films ou Séries, le focus tombe parfois sur les catégories au lieu de la grille ; VLC qui se ferme seul ; erreurs 403/503. |
 | **Prochaine action** | Étape 9, recherche (`step-09-search`). |
 | **Points d'attention** | Un téléphone physique est souvent branché en USB : toujours cibler l'émulateur (`adb -s emulator-5554`, `ANDROID_SERIAL=emulator-5554` pour Gradle). Les mesures sur émulateur ou sur Mac sont optimistes : il faudra les refaire sur une vraie box. L'app ne réagit qu'au clavier / D-pad (pas à la souris ni au toucher) : normal sur TV, à traiter à l'étape 12. |
 
@@ -404,3 +404,4 @@ Retouches notées en testant avec une vraie playlist (à traiter ensemble, sur u
 | 2026-12-01 | Direct et Guide : la liste (chaînes et programmes) est construite hors du fil principal (`flowOn(default)`) ; un déplacement du focus ne fait que choisir l'aperçu et garde la même liste (#30). |
 | 2026-12-01 | Android 17 (`targetSdk 37`) bloque l'accès au réseau local sans la permission `ACCESS_LOCAL_NETWORK` : une playlist sur `10.0.2.2` ou `192.168.x.x` échoue **sans message**. Les parcours de mesure passent par `adb reverse` et `127.0.0.1`. À corriger dans l'app (permission + message d'erreur). |
 | 2026-12-01 | Baseline Profile généré et committé (`app/src/main/generated/baselineProfiles/`) : Accueil, Films, Séries et leurs fiches, Direct, Guide. Wanbo, build `benchmark` en `speed-profile` contre non compilé : déplacements sur l'Accueil 27 → 15 ms par image (p50), défilement de la grille Films 25 → 12 ms, fiche 20 → 10,5 ms, ouverture de Films 28 → 16 ms ; équivalent à une compilation complète (`speed`), avec un démarrage plus court (≈ 400 contre 580 ms). Migration 4 → 5 vérifiée sur la Wanbo, données gardées. |
+| 2026-12-01 | Réseau local (Android 17) : permission `ACCESS_LOCAL_NETWORK` déclarée. Un intercepteur OkHttp refuse tout de suite un serveur du réseau local (IPv4 privées, lien local, IPv6 ULA ; la boucle locale reste ouverte) tant qu'elle n'est pas accordée, au lieu d'une attente muette. La Connexion demande alors la permission et se reconnecte seule ; refusée, un message dit où l'autoriser. Vérifié sur l'émulateur API 37 avec `10.0.2.2`. Les parcours de mesure gardent `adb reverse`, sans fenêtre de permission. |

@@ -100,6 +100,45 @@ class ConnectionViewModelTest {
         }
 
     @Test
+    fun `a server on the local network asks for the permission, then connects once it is granted`() =
+        runTest {
+            fillXtream()
+            connector.answer.complete(ConnectResult.Failed(SyncError.LOCAL_NETWORK_DENIED))
+            viewModel.uiState.test {
+                skipItems(1)
+                viewModel.onConnect(defaultName = "Ma playlist")
+                assertThat(awaitItem().connecting).isTrue()
+                assertThat(awaitItem().askLocalNetwork).isTrue()
+
+                connector.answer = CompletableDeferred(ConnectResult.Connected(playlistId = 4))
+                viewModel.onLocalNetworkAnswer(granted = true, defaultName = "Ma playlist")
+                assertThat(awaitItem().askLocalNetwork).isFalse()
+                assertThat(awaitItem().connecting).isTrue()
+                assertThat(awaitItem().connectedPlaylistId).isEqualTo(4)
+            }
+            assertThat(connector.calls).hasSize(2)
+        }
+
+    @Test
+    fun `a refused local network permission keeps the error that tells where to allow it`() =
+        runTest {
+            fillXtream()
+            connector.answer.complete(ConnectResult.Failed(SyncError.LOCAL_NETWORK_DENIED))
+            viewModel.uiState.test {
+                skipItems(1)
+                viewModel.onConnect(defaultName = "Ma playlist")
+                skipItems(1)
+                assertThat(awaitItem().askLocalNetwork).isTrue()
+
+                viewModel.onLocalNetworkAnswer(granted = false, defaultName = "Ma playlist")
+                val refused = awaitItem()
+                assertThat(refused.askLocalNetwork).isFalse()
+                assertThat(refused.error).isEqualTo(SyncError.LOCAL_NETWORK_DENIED)
+            }
+            assertThat(connector.calls).hasSize(1)
+        }
+
+    @Test
     fun `a pasted Xtream link fills the user name and password`() {
         viewModel.onServerChange("http://tv.example.test:8080/get.php?username=jean&password=pw&type=m3u_plus")
 

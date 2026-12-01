@@ -25,6 +25,8 @@ data class ConnectionUiState(
     val missing: Set<FormField> = emptySet(),
     val connecting: Boolean = false,
     val error: SyncError? = null,
+    /** The server is on the local network: the screen asks Android for the permission, then answers. */
+    val askLocalNetwork: Boolean = false,
     /** Set once connected: the screen moves on to the sync of this playlist. */
     val connectedPlaylistId: Long? = null,
 )
@@ -74,9 +76,28 @@ class ConnectionViewModel
                 when (val result = connector.connect(name, connection)) {
                     is ConnectResult.Connected ->
                         state.update { it.copy(connecting = false, connectedPlaylistId = result.playlistId) }
-                    is ConnectResult.Failed -> state.update { it.copy(connecting = false, error = result.error) }
+                    is ConnectResult.Failed ->
+                        state.update {
+                            it.copy(
+                                connecting = false,
+                                error = result.error,
+                                askLocalNetwork = result.error == SyncError.LOCAL_NETWORK_DENIED,
+                            )
+                        }
                 }
             }
+        }
+
+        /**
+         * Answer to the local network permission: granted, the connection starts again on its own;
+         * refused, the error stays and tells where to allow it.
+         */
+        fun onLocalNetworkAnswer(
+            granted: Boolean,
+            defaultName: String,
+        ) {
+            state.update { it.copy(askLocalNetwork = false) }
+            if (granted) onConnect(defaultName)
         }
 
         /** The screen has moved on; going back to it shows a fresh form state. */

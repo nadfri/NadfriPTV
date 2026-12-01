@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 17+: a playlist on the home network (NAS, local panel). Asked for when such a server is added. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
     <!-- TV first, but the same APK will install on phones later. -->
     <uses-feature

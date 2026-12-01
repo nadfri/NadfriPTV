@@ -12,6 +12,9 @@ enum class SyncError {
     NOT_A_PLAYLIST,
     FILE_UNREADABLE,
     MISSING_CONNECTION,
+
+    /** The server is on the local network and the user has not allowed it (Android 17 and later). */
+    LOCAL_NETWORK_DENIED,
     ;
 
     /** Worth retrying later on its own: the network or the server may come back. */
@@ -29,6 +32,7 @@ enum class SyncError {
                 is CatalogException.AccountExpired -> ACCOUNT_EXPIRED
                 is CatalogException.ServerUnreachable -> SERVER_UNREACHABLE
                 is CatalogException.InvalidAddress -> INVALID_ADDRESS
+                is CatalogException.LocalNetworkBlocked -> LOCAL_NETWORK_DENIED
                 is CatalogException.InvalidResponse -> NOT_A_PLAYLIST
                 is CatalogException.HttpError -> ofHttpStatus(error.code)
                 is UnreadableFileException -> FILE_UNREADABLE
