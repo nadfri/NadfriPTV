@@ -28,7 +28,7 @@ internal object ExoPlayerFactory {
                 .setConnectTimeoutMs(TIMEOUT_MS)
                 .setReadTimeoutMs(TIMEOUT_MS)
         return ExoPlayer
-            .Builder(context, DefaultRenderersFactory(context).setEnableDecoderFallback(true))
+            .Builder(context, renderers(context))
             .setLoadControl(LoadControlConfig.create())
             .setMediaSourceFactory(DefaultMediaSourceFactory(http))
             .setAudioAttributes(AudioAttributes.DEFAULT, true)
@@ -36,6 +36,15 @@ internal object ExoPlayerFactory {
             .build()
             .also { it.addListener(listener) }
     }
+
+    /**
+     * Speed (1.25×…) applied by the platform's audio output rather than Media3's Sonic time-stretch:
+     * on the reference MediaTek box this halves the irregular video frames at 1.25×.
+     */
+    private fun renderers(context: Context): DefaultRenderersFactory =
+        DefaultRenderersFactory(context)
+            .setEnableDecoderFallback(true)
+            .setEnableAudioOutputPlaybackParameters(true)
 }
 
 /** Track choices on a Media3 player, by the ids of [TrackIds]. */
