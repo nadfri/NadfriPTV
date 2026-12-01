@@ -5,6 +5,7 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -47,6 +48,18 @@ private fun Screens(
     openTab: (MainTab) -> Unit,
     askExit: () -> Unit,
 ) {
+    val entries =
+        remember(backStack) {
+            entryProvider {
+                onboardingEntries(backStack, openTab)
+                mainEntries(backStack::add)
+                vodEntries(backStack::add)
+                playerEntries(close = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) })
+            }
+        }
+    // The screen on top; the ones a sheet covers stay built underneath (SheetOver).
+    val sheetOver =
+        remember(backStack) { SheetOver.decorator<NavKey> { backStack.lastOrNull()?.let(entries)?.contentKey } }
     NavDisplay(
         backStack = backStack,
         onBack = {
@@ -56,17 +69,13 @@ private fun Screens(
             listOf(
                 rememberSaveableStateHolderNavEntryDecorator(),
                 rememberViewModelStoreNavEntryDecorator(),
+                sheetOver,
             ),
+        sceneStrategies = listOf(SheetOver.strategy()),
         transitionSpec = ScreenChange.forward(),
         popTransitionSpec = ScreenChange.forward(),
         predictivePopTransitionSpec = ScreenChange.back(),
-        entryProvider =
-            entryProvider {
-                onboardingEntries(backStack, openTab)
-                mainEntries(backStack::add)
-                vodEntries(backStack::add)
-                playerEntries(close = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) })
-            },
+        entryProvider = entries,
     )
 }
 

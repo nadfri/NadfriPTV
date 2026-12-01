@@ -70,7 +70,8 @@ fun NpNavigationScaffold(
                 .focusGroup(),
         ) {
             CompositionLocalProvider(LocalNpRailFocus provides railFocus.takeIf { selectedId != null }) {
-                NpBackdropHost(content)
+                // Not behind a sheet: the screen it covers is still built, but nothing of it shows.
+                NpBackdropHost(visible = selectedId != null, content)
             }
         }
         if (selectedId != null) {
