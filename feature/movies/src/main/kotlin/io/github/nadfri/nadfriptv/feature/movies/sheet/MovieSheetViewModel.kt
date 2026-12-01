@@ -29,8 +29,9 @@ import kotlinx.coroutines.launch
 import java.io.IOException
 
 /**
- * Fiche film (SPEC-UX screen 07): the movie from the database at once, then the provider's sheet
- * (summary, cast, backdrop) when it answers. Without network the sheet stays short but usable.
+ * Fiche film (SPEC-UX screen 07): the movie from the database at once, with the provider's sheet
+ * (summary, cast, backdrop) kept from the last opening, then the provider's fresh one when it answers.
+ * Without network the sheet keeps what it knows, short but usable.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel(assistedFactory = MovieSheetViewModel.Factory::class)
@@ -45,15 +46,20 @@ class MovieSheetViewModel
         private val movie: Flow<Movie?> =
             titles.movie(movieId).shareIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), 1)
 
-        /** Asked once per movie: null while it loads, and when the provider has none or cannot be reached. */
+        /**
+         * The sheet kept from the last opening first, so its backdrop shows at once, then the provider's,
+         * asked once per movie. Null when there is neither, and the kept one stays when the provider
+         * cannot be reached.
+         */
         private val details: Flow<MovieDetails?> =
             movie.distinctUntilChangedBy { it?.id }.flatMapLatest { movie ->
                 if (movie == null) {
                     flowOf(null)
                 } else {
                     flow {
-                        emit(null)
-                        emit(loadDetails(movie))
+                        val saved = titles.savedMovieDetails(movie.id)
+                        emit(saved)
+                        emit(loadDetails(movie) ?: saved)
                     }
                 }
             }

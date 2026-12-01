@@ -9,6 +9,7 @@ import io.github.nadfri.nadfriptv.core.testing.repository.FakeFavoritesRepositor
 import io.github.nadfri.nadfriptv.core.testing.repository.FakePlayerRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeTitleRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.TestTitles
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -81,6 +82,33 @@ class MovieSheetViewModelTest {
                 assertThat(state.loading).isFalse()
                 assertThat(state.title).isEqualTo("Ligne de fuite")
                 assertThat(state.plot).isNull()
+            }
+        }
+
+    @Test
+    fun `a movie opened before shows its backdrop at once, then the provider's fresh sheet`() =
+        runTest {
+            titles.savedMovieDetails[1] = details
+            titles.movieDetails = details.copy(backdropUrl = "http://example.test/new.jpg")
+            val answer = CompletableDeferred<Unit>()
+            titles.answer = answer
+            viewModel().uiState.test {
+                assertThat(expectMostRecentItem().backdropUrl).isEqualTo("http://example.test/b.jpg")
+                answer.complete(Unit)
+                assertThat(expectMostRecentItem().backdropUrl).isEqualTo("http://example.test/new.jpg")
+            }
+            assertThat(titles.savedMovieDetails[1]?.backdropUrl).isEqualTo("http://example.test/new.jpg")
+        }
+
+    @Test
+    fun `without network a movie opened before keeps its sheet`() =
+        runTest {
+            titles.savedMovieDetails[1] = details
+            titles.failure = IOException("offline")
+            viewModel().uiState.test {
+                val state = expectMostRecentItem()
+                assertThat(state.plot).isEqualTo("Une fuite à travers la ville.")
+                assertThat(state.backdropUrl).isEqualTo("http://example.test/b.jpg")
             }
         }
 

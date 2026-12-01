@@ -8,11 +8,16 @@ import io.github.nadfri.nadfriptv.core.model.MovieDetails
 import io.github.nadfri.nadfriptv.core.model.PlaybackPosition
 import io.github.nadfri.nadfriptv.core.model.Series
 import io.github.nadfri.nadfriptv.core.model.SeriesDetails
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 
-/** Titles, sheets and positions kept in memory. [failure] makes the provider calls throw it. */
+/**
+ * Titles, sheets and positions kept in memory. [failure] makes the provider calls throw it; until
+ * [answer] completes, they wait as a slow provider would. Sheets the provider gives are kept, as the
+ * real repository does.
+ */
 class FakeTitleRepository : TitleRepository {
     val movies = MutableStateFlow<List<Movie>>(emptyList())
     val series = MutableStateFlow<List<Series>>(emptyList())
@@ -21,14 +26,20 @@ class FakeTitleRepository : TitleRepository {
     var movieDetails: MovieDetails? = null
     var seriesDetails: SeriesDetails? = null
     var failure: Exception? = null
+    var answer: CompletableDeferred<Unit>? = null
+    val savedMovieDetails = mutableMapOf<Long, MovieDetails>()
+    val savedSeriesDetails = mutableMapOf<Long, SeriesDetails>()
     val refreshed = mutableListOf<Long>()
 
     override fun movie(id: Long) = movies.map { list -> list.firstOrNull { it.id == id } }
 
     override suspend fun movieDetails(movie: Movie): MovieDetails? {
+        answer?.await()
         failure?.let { throw it }
-        return movieDetails
+        return movieDetails?.also { savedMovieDetails[movie.id] = it }
     }
+
+    override suspend fun savedMovieDetails(movieId: Long) = savedMovieDetails[movieId]
 
     override fun similarMovies(movie: Movie, limit: Int): Flow<List<Movie>> =
         movies.map { list ->
@@ -41,9 +52,12 @@ class FakeTitleRepository : TitleRepository {
 
     override suspend fun refreshSeries(seriesId: Long): SeriesDetails? {
         refreshed += seriesId
+        answer?.await()
         failure?.let { throw it }
-        return seriesDetails
+        return seriesDetails?.also { savedSeriesDetails[seriesId] = it }
     }
+
+    override suspend fun savedSeriesDetails(seriesId: Long) = savedSeriesDetails[seriesId]
 
     override fun position(type: ContentType, contentId: Long) =
         positions.map { list -> list.firstOrNull { it.contentType == type && it.contentId == contentId } }

@@ -5,6 +5,8 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
+import androidx.room.Upsert
+import io.github.nadfri.nadfriptv.core.database.entity.MovieDetailsEntity
 import io.github.nadfri.nadfriptv.core.database.entity.MovieEntity
 import io.github.nadfri.nadfriptv.core.database.entity.SyncKey
 import kotlinx.coroutines.flow.Flow
@@ -92,4 +94,11 @@ interface MovieDao : CatalogTableDao<MovieEntity>, SearchIndexDao {
         WHERE movies_fts MATCH :query AND movies.playlistId = :playlistId ORDER BY movies.name LIMIT :limit""",
     )
     suspend fun search(playlistId: Long, query: String, limit: Int): List<MovieEntity>
+
+    /** The sheet kept from the last opening, null when it was never opened. */
+    @Query("SELECT * FROM movie_details WHERE movieId = :movieId")
+    suspend fun details(movieId: Long): MovieDetailsEntity?
+
+    @Upsert
+    suspend fun saveDetails(details: MovieDetailsEntity)
 }

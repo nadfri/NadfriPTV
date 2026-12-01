@@ -44,13 +44,15 @@ class SeriesSheetViewModel
             titles.series(seriesId).shareIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), 1)
 
         /**
-         * The provider's answer, asked once per sheet: refreshing first, then its sheet (null when it has
-         * none or is unreachable).
+         * The provider's answer, asked once per sheet: refreshing first, with the sheet kept from the last
+         * opening so its backdrop shows at once, then the provider's (the kept one when it has none or is
+         * unreachable).
          */
         private val refresh: Flow<Refresh> =
             flow {
-                emit(Refresh(refreshing = true, details = null))
-                emit(Refresh(refreshing = false, details = loadDetails()))
+                val saved = titles.savedSeriesDetails(seriesId)
+                emit(Refresh(refreshing = true, details = saved))
+                emit(Refresh(refreshing = false, details = loadDetails() ?: saved))
             }.shareIn(viewModelScope, SharingStarted.Lazily, 1)
 
         private val known =

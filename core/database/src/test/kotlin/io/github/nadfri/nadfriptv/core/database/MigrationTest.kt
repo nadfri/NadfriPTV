@@ -83,6 +83,25 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun `version 4 to 5 keeps the catalogue and adds the kept sheets`() {
+        helper.createDatabase(NAME, 4).use { db ->
+            db.execSQL("INSERT INTO playlists (id, name, kind, createdAt) VALUES (1, 'Maison', 'XTREAM', 1)")
+            db.execSQL(
+                "INSERT INTO movies (id, playlistId, remoteId, name, contentHash, sortName) " +
+                    "VALUES (1, 1, 'm1', 'Ligne de fuite', 0, 'ligne de fuite')",
+            )
+        }
+
+        helper.runMigrationsAndValidate(NAME, 5, true).use { db ->
+            db.query("SELECT name FROM movies").use { cursor ->
+                cursor.moveToFirst()
+                assertThat(cursor.getString(0)).isEqualTo("Ligne de fuite")
+            }
+            db.execSQL("INSERT INTO movie_details (movieId, plot) VALUES (1, 'Une fuite.')")
+        }
+    }
+
     private companion object {
         const val NAME = "migration-test.db"
     }

@@ -9,6 +9,7 @@ import io.github.nadfri.nadfriptv.core.testing.repository.FakeFavoritesRepositor
 import io.github.nadfri.nadfriptv.core.testing.repository.FakePlayerRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeTitleRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.TestTitles
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -137,6 +138,35 @@ class SeriesSheetViewModelTest {
                 val state = expectMostRecentItem()
                 assertThat(state.episodesLoading).isFalse()
                 assertThat(state.episodes).hasSize(2)
+            }
+        }
+
+    @Test
+    fun `a series opened before shows its backdrop while the provider is asked again`() =
+        runTest {
+            titles.savedSeriesDetails[1] =
+                SeriesDetails("Un phare, l'hiver.", null, null, null, "http://example.test/b.jpg")
+            titles.seriesDetails = SeriesDetails("Un phare, l'hiver.", null, null, null, "http://example.test/new.jpg")
+            val answer = CompletableDeferred<Unit>()
+            titles.answer = answer
+            viewModel().uiState.test {
+                val waiting = expectMostRecentItem()
+                assertThat(waiting.backdropUrl).isEqualTo("http://example.test/b.jpg")
+                answer.complete(Unit)
+                assertThat(expectMostRecentItem().backdropUrl).isEqualTo("http://example.test/new.jpg")
+            }
+        }
+
+    @Test
+    fun `offline, a series opened before keeps its sheet`() =
+        runTest {
+            titles.savedSeriesDetails[1] =
+                SeriesDetails("Un phare, l'hiver.", null, null, null, "http://example.test/b.jpg")
+            titles.failure = IOException("offline")
+            viewModel().uiState.test {
+                val state = expectMostRecentItem()
+                assertThat(state.plot).isEqualTo("Un phare, l'hiver.")
+                assertThat(state.backdropUrl).isEqualTo("http://example.test/b.jpg")
             }
         }
 
