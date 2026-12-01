@@ -6,11 +6,13 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.unit.dp
 import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import org.junit.Rule
@@ -49,14 +51,25 @@ class NpCardTest {
     }
 
     @Test
-    fun showsTheNewEpisodesBadgeAndSubtitle() {
+    fun `new episodes sit at the bottom of the poster, over its tags and far from the rating`() {
         compose.setContent {
             NpTheme {
-                NpCard(title = "Série", subtitle = "Saison 2", badge = "3 nouveaux épisodes", onClick = {})
+                NpCard(
+                    title = "Série",
+                    subtitle = "Saison 2",
+                    newEpisodes = "3 nouveaux épisodes",
+                    rating = "7,4",
+                    tags = listOf("3 saisons"),
+                    onClick = {},
+                )
             }
         }
 
-        compose.onNodeWithText("3 nouveaux épisodes", useUnmergedTree = true).assertIsDisplayed()
+        val pill = compose.onNodeWithText("3 nouveaux épisodes", useUnmergedTree = true).getBoundsInRoot()
+        val rating = compose.onNodeWithText("7,4", useUnmergedTree = true).getBoundsInRoot()
+        val tags = compose.onNodeWithText("3 saisons", useUnmergedTree = true).getBoundsInRoot()
+        assertThat(pill.top).isGreaterThan(rating.bottom + 100.dp)
+        assertThat(pill.bottom).isAtMost(tags.top)
         compose.onNodeWithText("Saison 2", useUnmergedTree = true).assertIsDisplayed()
     }
 

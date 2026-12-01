@@ -2,15 +2,15 @@ package io.github.nadfri.nadfriptv.feature.favorites
 
 import androidx.compose.runtime.Immutable
 import io.github.nadfri.nadfriptv.core.data.repository.Favorites
-import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodes
+import io.github.nadfri.nadfriptv.core.data.repository.SeriesNews
 import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
 import io.github.nadfri.nadfriptv.core.domain.history.MyListHistory
 import io.github.nadfri.nadfriptv.core.domain.playback.ResumeRules
 import io.github.nadfri.nadfriptv.core.domain.title.ProviderTitle
 import io.github.nadfri.nadfriptv.core.model.HistoryEntry
 
-/** The filter tabs of Favoris, in their order on screen. */
-enum class MyListFilter { ALL, CHANNELS, MOVIES, SERIES }
+/** The filter tabs of Favoris, in their order on screen; [NEW_EPISODES] only while there is something new. */
+enum class MyListFilter { ALL, NEW_EPISODES, CHANNELS, MOVIES, SERIES }
 
 /** Where a line of Favoris leads. */
 @Immutable
@@ -31,6 +31,8 @@ data class FavoriteItem(
     val rating: Float?,
     /** What came out since, for a kept series (SPEC-UX § 4). */
     val newEpisodes: NewEpisodesBadge? = null,
+    /** The first new episode (season, number), shown under the title in « Nouveaux épisodes ». */
+    val next: Pair<Int, Int>? = null,
 )
 
 /** A movie or a series the user played: where they stand in it. */
@@ -51,6 +53,8 @@ data class HistoryItem(
 data class MyListUiState(
     val loading: Boolean = true,
     val filter: MyListFilter = MyListFilter.ALL,
+    /** Followed series with something new: the « Nouveaux épisodes · 3 » tab shows when there is one. */
+    val newEpisodesCount: Int = 0,
     val favorites: List<FavoriteItem> = emptyList(),
     val history: List<HistoryItem> = emptyList(),
 )
@@ -60,47 +64,78 @@ internal const val HISTORY_SIZE = 30
 internal fun myListOf(
     favorites: Favorites,
     history: List<HistoryEntry>,
-    filter: MyListFilter,
-    newEpisodes: Map<Long, NewEpisodes> = emptyMap(),
+    chosen: MyListFilter,
+    news: List<SeriesNews> = emptyList(),
 ): MyListUiState {
+    // The tab leaves once its last series was launched: back to everything.
+    val filter = if (chosen == MyListFilter.NEW_EPISODES && news.isEmpty()) MyListFilter.ALL else chosen
+    if (filter == MyListFilter.NEW_EPISODES) {
+        return MyListUiState(
+            loading = false,
+            filter = filter,
+            newEpisodesCount = news.size,
+            favorites =
+                news.map {
+                    it.toItem()
+                },
+        )
+    }
     val wanted = { type: MyListFilter -> filter == MyListFilter.ALL || filter == type }
-    val kept =
-        buildList {
-            if (wanted(MyListFilter.SERIES)) {
-                favorites.series.forEach {
-                    val badge = newEpisodes[it.id]?.badge
-                    add(
-                        FavoriteItem(
-                            MyListTarget.Series(it.id),
-                            ProviderTitle.card(it.name),
-                            it.posterUrl,
-                            it.rating,
-                            badge,
-                        ),
-                    )
-                }
-            }
-            if (wanted(MyListFilter.MOVIES)) {
-                favorites.movies.forEach {
-                    add(
-                        FavoriteItem(MyListTarget.Movie(it.id), ProviderTitle.card(it.name), it.posterUrl, it.rating),
-                    )
-                }
-            }
-            if (wanted(MyListFilter.CHANNELS)) {
-                favorites.channels.forEach { add(FavoriteItem(MyListTarget.Channel(it.id), it.name, it.logoUrl, null)) }
+    val newEpisodes = news.associate { it.series.id to it.newEpisodes.badge }
+    return MyListUiState(
+        loading = false,
+        filter = filter,
+        newEpisodesCount = news.size,
+        favorites = kept(favorites, wanted, newEpisodes),
+        history = played(history, wanted),
+    )
+}
+
+private fun kept(
+    favorites: Favorites,
+    wanted: (MyListFilter) -> Boolean,
+    newEpisodes: Map<Long, NewEpisodesBadge>,
+): List<FavoriteItem> =
+    buildList {
+        if (wanted(MyListFilter.SERIES)) {
+            favorites.series.forEach {
+                val target = MyListTarget.Series(it.id)
+                add(FavoriteItem(target, ProviderTitle.card(it.name), it.posterUrl, it.rating, newEpisodes[it.id]))
             }
         }
-    val played =
-        MyListHistory
-            .of(history, HISTORY_SIZE)
-            .filter { entry ->
-                when (entry) {
-                    is HistoryEntry.MovieEntry -> wanted(MyListFilter.MOVIES)
-                    is HistoryEntry.EpisodeEntry -> wanted(MyListFilter.SERIES)
-                }
-            }.map { it.toItem() }
-    return MyListUiState(loading = false, filter = filter, favorites = kept, history = played)
+        if (wanted(MyListFilter.MOVIES)) {
+            favorites.movies.forEach {
+                add(FavoriteItem(MyListTarget.Movie(it.id), ProviderTitle.card(it.name), it.posterUrl, it.rating))
+            }
+        }
+        if (wanted(MyListFilter.CHANNELS)) {
+            favorites.channels.forEach { add(FavoriteItem(MyListTarget.Channel(it.id), it.name, it.logoUrl, null)) }
+        }
+    }
+
+private fun played(
+    history: List<HistoryEntry>,
+    wanted: (MyListFilter) -> Boolean,
+): List<HistoryItem> =
+    MyListHistory
+        .of(history, HISTORY_SIZE)
+        .filter { entry ->
+            when (entry) {
+                is HistoryEntry.MovieEntry -> wanted(MyListFilter.MOVIES)
+                is HistoryEntry.EpisodeEntry -> wanted(MyListFilter.SERIES)
+            }
+        }.map { it.toItem() }
+
+private fun SeriesNews.toItem(): FavoriteItem {
+    val first = newEpisodes.episodes.min()
+    return FavoriteItem(
+        MyListTarget.Series(series.id),
+        ProviderTitle.card(series.name),
+        series.posterUrl,
+        series.rating,
+        newEpisodes.badge,
+        first.season to first.number,
+    )
 }
 
 private fun HistoryEntry.toItem(): HistoryItem {

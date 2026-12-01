@@ -49,6 +49,7 @@ class MyListViewModelTest {
     fun `a kept series wears what came out since, a movie under the same id does not`() =
         runTest {
             val fresh = NewEpisodes(setOf(EpisodeKey(3, 1)), seasonsKnownBefore = setOf(1, 2), detectedAt = 0)
+            newEpisodes.series.value = listOf(series, TestTitles.series(1, "Homonyme"))
             newEpisodes.bySeries.value = mapOf(2L to fresh, 1L to fresh)
 
             viewModel().uiState.test {
@@ -70,6 +71,31 @@ class MyListViewModelTest {
                 assertThat(episode.episode).isEqualTo(2 to 4)
                 assertThat(episode.watched).isTrue()
                 assertThat(film.resumeAtMs).isEqualTo(600_000L)
+            }
+        }
+
+    @Test
+    fun `« Nouveaux épisodes » lists every followed series with news, and leaves once they are watched`() =
+        runTest {
+            val started = TestTitles.series(5, "Haute mer")
+            newEpisodes.series.value = listOf(series, started)
+            newEpisodes.bySeries.value =
+                mapOf(
+                    2L to NewEpisodes(setOf(EpisodeKey(3, 2), EpisodeKey(3, 1)), setOf(1, 2), detectedAt = 1),
+                    5L to NewEpisodes(setOf(EpisodeKey(1, 9)), setOf(1), detectedAt = 2),
+                )
+            val model = viewModel()
+            model.uiState.test {
+                assertThat(expectMostRecentItem().newEpisodesCount).isEqualTo(2)
+                model.onSelectFilter(MyListFilter.NEW_EPISODES)
+                val state = expectMostRecentItem()
+                assertThat(state.favorites.map { it.target to it.next })
+                    .containsExactly(MyListTarget.Series(5) to (1 to 9), MyListTarget.Series(2) to (3 to 1))
+                    .inOrder()
+                assertThat(state.history).isEmpty()
+
+                newEpisodes.bySeries.value = emptyMap()
+                assertThat(expectMostRecentItem().filter).isEqualTo(MyListFilter.ALL)
             }
         }
 

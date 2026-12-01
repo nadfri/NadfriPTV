@@ -17,6 +17,9 @@
 
     <string name="home_continue_watching">Continuer à regarder</string>
     <string name="home_continue_watching_hint">du plus récent au plus ancien</string>
+    <string name="home_new_episodes">Nouveaux épisodes</string>
+    <string name="home_new_episodes_hint">séries que vous suivez</string>
+    <string name="home_new_episode_next">S%1$d É%2$d à voir</string>
     <string name="home_newest">Nouveautés</string>
     <string name="home_top_rated">Les mieux notés</string>
     <string name="home_series">Série</string>

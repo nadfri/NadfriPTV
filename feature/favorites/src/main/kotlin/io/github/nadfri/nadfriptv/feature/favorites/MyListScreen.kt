@@ -53,16 +53,16 @@ fun MyListScreen(
         verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL),
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM),
     ) {
-        fullLine("header") { Header(state.filter, actions.onSelectFilter, filterFocus) }
+        fullLine("header") { Header(state, actions.onSelectFilter, filterFocus) }
         favorites(state, actions.onOpen)
-        history(state, actions.onOpen)
+        if (state.filter != MyListFilter.NEW_EPISODES) history(state, actions.onOpen)
     }
     LaunchedEffect(state.loading) { if (!state.loading) filterFocus.requestFocus() }
 }
 
 @Composable
 private fun Header(
-    filter: MyListFilter,
+    state: MyListUiState,
     onSelect: (MyListFilter) -> Unit,
     focus: FocusRequester,
 ) {
@@ -75,22 +75,33 @@ private fun Header(
             style = MaterialTheme.typography.headlineLarge,
             color = NpTheme.colors.textPrimary,
         )
-        val labels =
-            listOf(
-                stringResource(R.string.my_list_filter_all),
-                stringResource(R.string.my_list_filter_channels),
-                stringResource(R.string.my_list_filter_movies),
-                stringResource(R.string.my_list_filter_series),
-            )
-        NpTabs(labels, filter.ordinal, { onSelect(MyListFilter.entries[it]) }, selectedFocus = focus)
+        val filters = MyListFilter.entries.filter { it != MyListFilter.NEW_EPISODES || state.newEpisodesCount > 0 }
+        val numbers = rememberNpNumberFormat()
+        val labels = filters.map { filterLabel(it, numbers.format(state.newEpisodesCount)) }
+        NpTabs(labels, filters.indexOf(state.filter), { onSelect(filters[it]) }, selectedFocus = focus)
     }
 }
+
+@Composable
+private fun filterLabel(
+    filter: MyListFilter,
+    count: String,
+): String =
+    when (filter) {
+        MyListFilter.ALL -> stringResource(R.string.my_list_filter_all)
+        MyListFilter.NEW_EPISODES -> stringResource(R.string.my_list_filter_new_episodes, count)
+        MyListFilter.CHANNELS -> stringResource(R.string.my_list_filter_channels)
+        MyListFilter.MOVIES -> stringResource(R.string.my_list_filter_movies)
+        MyListFilter.SERIES -> stringResource(R.string.my_list_filter_series)
+    }
 
 private fun LazyGridScope.favorites(
     state: MyListUiState,
     onOpen: (MyListTarget) -> Unit,
 ) {
-    fullLine("favorites-title") { SectionTitle(stringResource(R.string.my_list_favorites), state.favorites.size) }
+    val news = state.filter == MyListFilter.NEW_EPISODES
+    val title = if (news) R.string.my_list_new_episodes else R.string.my_list_favorites
+    fullLine("favorites-title") { SectionTitle(stringResource(title), state.favorites.size) }
     if (state.favorites.isEmpty() && !state.loading) {
         fullLine("favorites-empty") { Hint(stringResource(R.string.my_list_favorites_empty)) }
     }
@@ -99,8 +110,10 @@ private fun LazyGridScope.favorites(
         NpCard(
             title = item.title,
             onClick = { onOpen(item.target) },
-            subtitle = stringResource(kindOf(item.target)),
-            badge = newEpisodesText(item.newEpisodes),
+            subtitle =
+                item.next?.let { (season, number) -> stringResource(R.string.my_list_episode, season, number) }
+                    ?: stringResource(kindOf(item.target)),
+            newEpisodes = newEpisodesText(item.newEpisodes),
             rating = item.rating?.takeIf { it > 0f }?.let(ratings::format),
             poster = { NpRemoteImage(item.imageUrl, NpDimens.PosterWidth, NpDimens.PosterHeight) },
         )

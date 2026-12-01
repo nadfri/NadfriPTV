@@ -37,7 +37,7 @@ class MyListViewModel
                         favorites.favorites(id),
                         favorites.history(id),
                         filter,
-                        newEpisodes.newEpisodes(id),
+                        newEpisodes.seriesWithNewEpisodes(id),
                         ::myListOf,
                     )
                 }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), MyListUiState())

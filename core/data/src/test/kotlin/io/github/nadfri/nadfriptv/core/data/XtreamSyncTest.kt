@@ -201,6 +201,13 @@ class XtreamSyncTest {
                     .getValue(seriesId)
             assertThat(news.episodes).containsExactly(EpisodeKey(2, 2), EpisodeKey(3, 1))
             assertThat(news.badge).isEqualTo(NewEpisodesBadge.NewSeasonAndEpisodes(season = 3, otherEpisodes = 1))
+            val listed =
+                data.newEpisodes
+                    .seriesWithNewEpisodes(playlistId)
+                    .first()
+                    .single()
+            assertThat(listed.series.id).isEqualTo(seriesId)
+            assertThat(listed.newEpisodes).isEqualTo(news)
             data.newEpisodes.launched(seriesId, EpisodeKey(2, 2))
             data.newEpisodes.launched(seriesId, EpisodeKey(3, 1))
             assertThat(data.newEpisodes.newEpisodes(playlistId).first()).isEmpty()
@@ -237,6 +244,7 @@ class XtreamSyncTest {
             data.now += NewEpisodes.EXPIRY_MS
 
             assertThat(data.newEpisodes.newEpisodes(playlistId).first()).isEmpty()
+            assertThat(data.newEpisodes.seriesWithNewEpisodes(playlistId).first()).isEmpty()
         }
 
     @Test

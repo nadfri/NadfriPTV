@@ -2,6 +2,7 @@ package io.github.nadfri.nadfriptv.feature.home
 
 import androidx.compose.runtime.Immutable
 import io.github.nadfri.nadfriptv.core.data.repository.HomeContent
+import io.github.nadfri.nadfriptv.core.data.repository.SeriesNews
 import io.github.nadfri.nadfriptv.core.domain.browse.HomeRows
 import io.github.nadfri.nadfriptv.core.domain.browse.Title
 import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodes
@@ -39,6 +40,19 @@ data class ResumeCard(
 @Immutable
 data class EpisodeLabel(val season: Int, val number: Int, val title: String)
 
+/** A followed series with new episodes (SPEC-UX § 4): OK opens its sheet. */
+@Immutable
+data class NewEpisodesCard(
+    val seriesId: Long,
+    val title: String,
+    val posterUrl: String?,
+    val rating: Float?,
+    val badge: NewEpisodesBadge,
+    /** The first new episode, the one to watch: « S3 É1 à voir ». */
+    val nextSeason: Int,
+    val nextNumber: Int,
+)
+
 @Immutable
 data class PosterCard(val target: HomeTarget, val title: String, val posterUrl: String?, val rating: Float?)
 
@@ -52,10 +66,13 @@ data class HomeUiState(
     val updating: Boolean = false,
     val updateFailed: Boolean = false,
     val resume: List<ResumeCard> = emptyList(),
+    /** Followed series with something new, except those already in « Continuer à regarder ». */
+    val newEpisodes: List<NewEpisodesCard> = emptyList(),
     val newest: List<PosterCard> = emptyList(),
     val topRated: List<PosterCard> = emptyList(),
 ) {
-    val isEmpty: Boolean get() = !loading && resume.isEmpty() && newest.isEmpty() && topRated.isEmpty()
+    val isEmpty: Boolean
+        get() = !loading && resume.isEmpty() && newEpisodes.isEmpty() && newest.isEmpty() && topRated.isEmpty()
 }
 
 /** Cards per row: five posters fill the width left by the open rail, so no row ever scrolls sideways. */
@@ -72,6 +89,29 @@ internal fun HomeContent.toCards(
         HomeRows.newest(newMovies, newSeries, ROW_SIZE).map { it.toPosterCard() },
         HomeRows.topRated(topMovies, topSeries, ROW_SIZE).map { it.toPosterCard() },
     )
+
+/** The « Nouveaux épisodes » row: series not already resumed above it, the latest found first. */
+internal fun newEpisodesCards(
+    news: List<SeriesNews>,
+    resume: List<ResumeCard>,
+): List<NewEpisodesCard> {
+    val resumed = resume.mapNotNull { (it.target as? HomeTarget.Episode)?.seriesId }.toSet()
+    return news
+        .filter { it.series.id !in resumed }
+        .take(ROW_SIZE)
+        .map { (series, fresh) ->
+            val next = fresh.episodes.min()
+            NewEpisodesCard(
+                series.id,
+                ProviderTitle.card(series.name),
+                series.posterUrl,
+                series.rating?.takeIf { it > 0f },
+                fresh.badge,
+                next.season,
+                next.number,
+            )
+        }
+}
 
 private fun HistoryEntry.toResumeCard(newEpisodes: Map<Long, NewEpisodes>): ResumeCard? {
     val progress = ResumeRules.progress(position) ?: return null
