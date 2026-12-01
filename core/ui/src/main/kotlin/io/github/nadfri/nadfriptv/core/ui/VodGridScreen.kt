@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -89,11 +90,6 @@ fun VodGridScreen(
             }
         }
     }
-    val hasPosters = posters.itemCount > 0
-    LaunchedEffect(hasPosters) {
-        // Land on the first poster when the screen opens: choosing a title is what people come for.
-        if (hasPosters) focus.firstPoster.requestFocus()
-    }
 }
 
 @Composable
@@ -156,7 +152,7 @@ private fun PosterGrid(
     val ratings = rememberNpRatingFormat()
     LazyVerticalGrid(
         columns = GridCells.Fixed(COLUMNS),
-        // 4 columns of posters beside the categories; with the rail closed to its icons they get a little wider.
+        // 5 columns of posters beside the categories, now that the rail is closed to its icons.
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM),
         verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL),
         modifier = Modifier.npFocusRoom().focusRestorer(),
@@ -169,6 +165,14 @@ private fun PosterGrid(
             contentType = posters.itemContentType { "poster" },
         ) { index ->
             val poster = posters[index] ?: return@items
+            if (index == 0) {
+                // The first poster takes the focus itself, once it is laid out: asked from the screen as
+                // soon as the titles arrive, it was not always there yet and the focus stayed elsewhere.
+                LaunchedEffect(Unit) {
+                    withFrameNanos {}
+                    focus.landOnFirstPoster()
+                }
+            }
             NpCard(
                 title = poster.title,
                 onClick = { onOpen(poster.id) },
@@ -192,6 +196,15 @@ private class GridFocus {
     val firstPoster = FocusRequester()
     val sort = FocusRequester()
     val backdrop = NpBackdropState()
+    private var landed = false
+
+    /**
+     * Lands on the first poster when the screen opens: choosing a title is what people come for. Once
+     * only: a new category or scrolling back to the top leaves the focus where the user put it.
+     */
+    fun landOnFirstPoster() {
+        if (!landed) landed = firstPoster.requestFocus()
+    }
 }
 
 private fun VodSort.label() =
@@ -201,5 +214,5 @@ private fun VodSort.label() =
         VodSort.ALPHABETICAL -> R.string.vod_sort_alphabetical
     }
 
-private const val COLUMNS = 4
+private const val COLUMNS = 5
 private val CategoryWidth = 160.dp
