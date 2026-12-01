@@ -9,6 +9,7 @@ import io.github.nadfri.nadfriptv.core.player.SubtitleTrack
 import io.github.nadfri.nadfriptv.core.player.external.ExternalPlayerApp
 import io.github.nadfri.nadfriptv.core.testing.player.FakePlayerEngine
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeBrowseRepository
+import io.github.nadfri.nadfriptv.core.testing.repository.FakeNewEpisodesRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakePlayerRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeTitleRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.TestTitles
@@ -47,12 +48,13 @@ internal class PlayerTestFixture {
     val engine = FakePlayerEngine()
     var installed = emptyList<ExternalPlayerApp>()
     val relay = FakeStreamRelay()
+    val newEpisodes = FakeNewEpisodesRepository()
 
     fun viewModel(request: PlayRequest) =
         PlayerViewModel(
             request = request,
             appLanguage = "fr",
-            loader = PlayableLoader(titles, browse, repository),
+            loader = PlayableLoader(titles, browse, repository, newEpisodes),
             session = PlaybackSession(engine, repository, clock),
             repository = repository,
             players = { installed },

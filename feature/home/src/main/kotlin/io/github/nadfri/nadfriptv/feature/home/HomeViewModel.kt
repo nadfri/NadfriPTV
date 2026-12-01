@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.nadfri.nadfriptv.core.common.Clock
 import io.github.nadfri.nadfriptv.core.data.repository.BrowseRepository
+import io.github.nadfri.nadfriptv.core.data.repository.NewEpisodesRepository
 import io.github.nadfri.nadfriptv.core.data.work.CatalogSyncController
 import io.github.nadfri.nadfriptv.core.data.work.SyncStatus
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -26,6 +27,7 @@ class HomeViewModel
     constructor(
         private val browse: BrowseRepository,
         private val sync: CatalogSyncController,
+        private val newEpisodes: NewEpisodesRepository,
         private val clock: Clock,
     ) : ViewModel() {
         val uiState: StateFlow<HomeUiState> =
@@ -33,8 +35,12 @@ class HomeViewModel
                 .flatMapLatest { session ->
                     if (session == null) return@flatMapLatest flowOf(HomeUiState(loading = false))
                     val playlist = session.playlist
-                    combine(browse.home(playlist.id, ROW_SIZE), sync.status(playlist.id)) { content, status ->
-                        val (resume, newest, topRated) = content.toCards()
+                    combine(
+                        browse.home(playlist.id, ROW_SIZE),
+                        sync.status(playlist.id),
+                        newEpisodes.newEpisodes(playlist.id),
+                    ) { content, status, fresh ->
+                        val (resume, newest, topRated) = content.toCards(fresh)
                         HomeUiState(
                             loading = false,
                             lastSyncAt = playlist.lastSyncAt,

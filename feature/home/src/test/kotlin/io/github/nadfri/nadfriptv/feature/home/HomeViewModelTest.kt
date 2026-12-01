@@ -7,6 +7,9 @@ import io.github.nadfri.nadfriptv.core.data.repository.HomeContent
 import io.github.nadfri.nadfriptv.core.data.sync.SyncError
 import io.github.nadfri.nadfriptv.core.data.sync.SyncProgress
 import io.github.nadfri.nadfriptv.core.data.work.SyncStatus
+import io.github.nadfri.nadfriptv.core.domain.episodes.EpisodeKey
+import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodes
+import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.Episode
 import io.github.nadfri.nadfriptv.core.model.HistoryEntry
@@ -18,6 +21,7 @@ import io.github.nadfri.nadfriptv.core.model.Series
 import io.github.nadfri.nadfriptv.core.model.StreamLocator
 import io.github.nadfri.nadfriptv.core.model.UserPreferences
 import io.github.nadfri.nadfriptv.core.testing.MainDispatcherRule
+import io.github.nadfri.nadfriptv.core.testing.repository.FakeNewEpisodesRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -32,8 +36,9 @@ class HomeViewModelTest {
     private val salon = Playlist(id = 3, name = "Salon", kind = PlaylistKind.XTREAM, lastSyncAt = 1_000)
     private val browse = FakeBrowse()
     private val sync = FakeSync()
+    private val newEpisodes = FakeNewEpisodesRepository()
 
-    private fun viewModel() = HomeViewModel(browse, sync) { NOW }
+    private fun viewModel() = HomeViewModel(browse, sync, newEpisodes) { NOW }
 
     private fun movie(id: Long, rating: Float? = null) =
         Movie(id, 3, "Film $id", null, "http://example.test/$id.jpg", rating, null, id, StreamLocator.Direct("x"))
@@ -110,6 +115,26 @@ class HomeViewModelTest {
                 val failed = awaitItem()
                 assertThat(failed.updating).isFalse()
                 assertThat(failed.updateFailed).isTrue()
+            }
+        }
+
+    @Test
+    fun `an episode card says what came out since in its series`() =
+        runTest {
+            browse.session.value = BrowseSession(salon, UserPreferences(activePlaylistId = 3))
+            val series = Series(7, 3, "Atlas", null, null, 7.9f, null, 5)
+            val episode = Episode(70, 7, season = 2, number = 4, "Brume", 3_000, null, StreamLocator.Direct("x"))
+            val position = PlaybackPosition(ContentType.SERIES, 70, 1_920_000, 3_000_000, updatedAt = NOW - 1)
+            browse.home.value = HomeContent(history = listOf(HistoryEntry.EpisodeEntry(series, episode, position)))
+            newEpisodes.bySeries.value = mapOf(7L to NewEpisodes(setOf(EpisodeKey(2, 5)), setOf(1, 2), NOW))
+
+            viewModel().uiState.test {
+                skipItems(1)
+                assertThat(awaitItem().resume.single().newEpisodes)
+                    .isEqualTo(NewEpisodesBadge.OneEpisode(EpisodeKey(2, 5)))
+
+                newEpisodes.launched(7, EpisodeKey(2, 5))
+                assertThat(awaitItem().resume.single().newEpisodes).isNull()
             }
         }
 

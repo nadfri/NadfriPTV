@@ -30,6 +30,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpRatingFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.ui.durationText
+import io.github.nadfri.nadfriptv.core.ui.newEpisodesText
 
 @Composable
 internal fun UpdateLine(
@@ -136,6 +137,7 @@ internal fun ResumeRow(
                 modifier = Modifier.npBackdropSource(actions.backdrop, card.posterUrl),
                 subtitle = stringResource(R.string.home_card_time_left, what, durationText(card.remainingMs)),
                 progress = card.progress,
+                badge = newEpisodesText(card.newEpisodes),
                 rating = card.rating?.takeIf { it > 0f }?.let(ratings::format),
                 poster = { NpRemoteImage(card.posterUrl, NpDimens.PosterWidth, NpDimens.PosterHeight) },
             )

@@ -49,10 +49,10 @@ puis reprendre la première case non cochée.
 |---|---|
 | **Dépôt** | https://github.com/nadfri/NadfriPTV (public) |
 | **Étape en cours** | Retouches après essai sur une vraie box (Wanbo X7 Pro Max), avant l'étape 9 |
-| **Branche** | `grid-progress` → PR vers `main` en auto-merge (voir `gh pr list`) |
+| **Branche** | `new-episodes` → PR vers `main` en auto-merge (voir `gh pr list`) |
 | **Dernière mise à jour** | 2026-12-01 |
 | **État** | Étapes 1 à 8 fusionnées, puis les retouches de décembre (#19 : sortie confirmée, épisodes avec image et résumé, Favoris avec cœurs, rail ouvert, barre de progression, « Lire avec… », fond flou) et la PR de performance #20 (fond peint une seule fois). |
-| **Reste** | Changement de catégorie : gel ≈ 0,6 s sur la Wanbo (composition des cartes) ; regrouper les versions d'un même titre (toutes ses qualités sur une affiche) ; badge « nouveaux épisodes » à brancher ; VLC qui se ferme seul ; erreurs 403/503. |
+| **Reste** | Changement de catégorie : gel ≈ 0,6 s sur la Wanbo (composition des cartes) ; regrouper les versions d'un même titre (toutes ses qualités sur une affiche) ; progression des films sur la grille ; rangée d'Accueil « Séries avec nouveaux épisodes » et filtre « Nouveautés » de Ma liste (à proposer) ; VLC qui se ferme seul ; erreurs 403/503. |
 | **Prochaine action** | Étape 9, recherche (`step-09-search`). |
 | **Points d'attention** | Un téléphone physique est souvent branché en USB : toujours cibler l'émulateur (`adb -s emulator-5554`, `ANDROID_SERIAL=emulator-5554` pour Gradle). Les mesures sur émulateur ou sur Mac sont optimistes : il faudra les refaire sur une vraie box. L'app ne réagit qu'au clavier / D-pad (pas à la souris ni au toucher) : normal sur TV, à traiter à l'étape 12. |
 
@@ -419,3 +419,4 @@ Retouches notées en testant avec une vraie playlist (à traiter ensemble, sur u
 | 2026-12-01 | « Lire avec… » : « Toujours utiliser ce lecteur » démarre désactivé, même ouvert depuis le bouton « Lecteur » d'une fiche. Choisir un lecteur pour un titre ne change plus le lecteur par défaut sans le vouloir. |
 | 2026-12-01 | Pastilles des affiches : la note et les qualités dessous ont toutes la même largeur (« -- » aligné sur « FHD ») ; seul 4K reste doré, FHD, HD et SD s'écrivent comme la note. |
 | 2026-12-01 | Grille Films : un film entamé montre sa progression sous l'affiche (même barre et même règle que l'Accueil : rien sous 30 s ni au-delà de 95 %). Les positions sont lues une fois pour toute la grille. |
+| 2026-12-01 | Badge « nouveaux épisodes » des séries suivies (favoris ou commencées, 40 au plus) : après chaque mise à jour du catalogue, leurs épisodes sont redemandés et comparés à ceux connus (table `new_episodes`, migration 5 → 6). Pastille sur les cartes « Continuer » de l'Accueil, les séries de Ma liste et la fiche série (à côté des actions, point sur l'onglet de la saison). Elle disparaît pour un épisode quand il est lancé, et après 14 jours ; rien si « Signaler les nouveaux épisodes » est coupé. Pas encore : playlists M3U (pas d'épisodes par série), rangée d'Accueil dédiée et filtre « Nouveautés » (propositions de design à faire). |

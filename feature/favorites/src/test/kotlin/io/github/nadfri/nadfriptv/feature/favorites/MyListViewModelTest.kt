@@ -3,11 +3,15 @@ package io.github.nadfri.nadfriptv.feature.favorites
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.data.repository.Favorites
+import io.github.nadfri.nadfriptv.core.domain.episodes.EpisodeKey
+import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodes
+import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.HistoryEntry
 import io.github.nadfri.nadfriptv.core.testing.MainDispatcherRule
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeBrowseRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeFavoritesRepository
+import io.github.nadfri.nadfriptv.core.testing.repository.FakeNewEpisodesRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.TestTitles
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -37,7 +41,22 @@ class MyListViewModelTest {
                 )
         }
 
-    private fun viewModel() = MyListViewModel(browse, favorites)
+    private val newEpisodes = FakeNewEpisodesRepository()
+
+    private fun viewModel() = MyListViewModel(browse, favorites, newEpisodes)
+
+    @Test
+    fun `a kept series wears what came out since, a movie under the same id does not`() =
+        runTest {
+            val fresh = NewEpisodes(setOf(EpisodeKey(3, 1)), seasonsKnownBefore = setOf(1, 2), detectedAt = 0)
+            newEpisodes.bySeries.value = mapOf(2L to fresh, 1L to fresh)
+
+            viewModel().uiState.test {
+                val badges = expectMostRecentItem().favorites.associate { it.target to it.newEpisodes }
+                assertThat(badges)
+                    .containsExactly(MyListTarget.Series(2), NewEpisodesBadge.NewSeason(3), MyListTarget.Movie(1), null)
+            }
+        }
 
     @Test
     fun `the list shows kept series and movies, then what was played, latest first`() =

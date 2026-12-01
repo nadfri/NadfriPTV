@@ -1,6 +1,8 @@
 package io.github.nadfri.nadfriptv.feature.series.sheet
 
 import androidx.compose.runtime.Immutable
+import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodes
+import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
 import io.github.nadfri.nadfriptv.core.domain.episodes.SeriesProgress
 import io.github.nadfri.nadfriptv.core.domain.playback.ResumeRules
 import io.github.nadfri.nadfriptv.core.domain.title.ProviderTitle
@@ -9,9 +11,9 @@ import io.github.nadfri.nadfriptv.core.model.PlaybackPosition
 import io.github.nadfri.nadfriptv.core.model.Series
 import io.github.nadfri.nadfriptv.core.model.SeriesDetails
 
-/** A season in the left column: « Saison 2 » and its number of episodes. */
+/** A season in the left column: « Saison 2 », its number of episodes and a dot when some are new. */
 @Immutable
-data class SeasonItem(val number: Int, val episodeCount: Int)
+data class SeasonItem(val number: Int, val episodeCount: Int, val hasNew: Boolean = false)
 
 /** One episode of the selected season, with where the user stands in it. */
 @Immutable
@@ -62,6 +64,8 @@ data class SeriesSheetUiState(
     val favorite: Boolean = false,
     /** The player « Reprendre » opens; null is the built-in one. */
     val playerName: String? = null,
+    /** What came out since the user last looked (SPEC-UX § 4), next to the actions. */
+    val newEpisodes: NewEpisodesBadge? = null,
 )
 
 /** Everything the sheet is made of, as the repositories give it. */
@@ -73,17 +77,13 @@ internal data class SeriesSheetInput(
     val positions: List<PlaybackPosition>,
     val favorite: Boolean,
     val chosenSeason: Int?,
+    val newEpisodes: NewEpisodes? = null,
 )
 
 internal fun seriesSheetOf(input: SeriesSheetInput): SeriesSheetUiState {
     val series = input.series ?: return SeriesSheetUiState(loading = false, missing = true)
     val resume = SeriesProgress.resume(input.episodes, input.positions)
-    val seasons =
-        input.episodes
-            .groupingBy { it.season }
-            .eachCount()
-            .toSortedMap()
-            .map { (number, count) -> SeasonItem(number, count) }
+    val seasons = seasonsOf(input.episodes, input.newEpisodes)
     val selected =
         input.chosenSeason?.takeIf { chosen -> seasons.any { it.number == chosen } }
             ?: resume?.episode?.season
@@ -110,7 +110,21 @@ internal fun seriesSheetOf(input: SeriesSheetInput): SeriesSheetUiState {
                 SeriesPlay(it.episode.id, it.episode.season, it.episode.number, it.resumeAtMs != null, it.started)
             },
         favorite = input.favorite,
+        newEpisodes = input.newEpisodes?.badge,
     )
+}
+
+/** The seasons in order, dotted when they hold a new episode. */
+private fun seasonsOf(
+    episodes: List<Episode>,
+    newEpisodes: NewEpisodes?,
+): List<SeasonItem> {
+    val newSeasons = newEpisodes?.episodes.orEmpty().mapTo(mutableSetOf()) { it.season }
+    return episodes
+        .groupingBy { it.season }
+        .eachCount()
+        .toSortedMap()
+        .map { (number, count) -> SeasonItem(number, count, number in newSeasons) }
 }
 
 private fun episodesOf(

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="vod_sort_newest">Plus récents</string>
     <string name="vod_sort_top_rated">Mieux notés</string>
     <string name="vod_sort_alphabetical">A → Z</string>
@@ -21,5 +21,17 @@
     <plurals name="vod_seasons">
         <item quantity="one">%1$d saison</item>
         <item quantity="other">%1$d saisons</item>
+    </plurals>
+    <!-- Badge of a followed series (SPEC-UX § 4). -->
+    <!-- A number of episode or season, not a quantity. -->
+    <string name="new_episodes_one" tools:ignore="PluralsCandidate">É%1$d disponible</string>
+    <plurals name="new_episodes_many">
+        <item quantity="one">%1$d nouvel épisode</item>
+        <item quantity="other">%1$d nouveaux épisodes</item>
+    </plurals>
+    <string name="new_episodes_season" tools:ignore="PluralsCandidate">Saison %1$d disponible</string>
+    <plurals name="new_episodes_season_and">
+        <item quantity="one">Saison %1$d + %2$d épisode</item>
+        <item quantity="other">Saison %1$d + %2$d épisodes</item>
     </plurals>
 </resources>

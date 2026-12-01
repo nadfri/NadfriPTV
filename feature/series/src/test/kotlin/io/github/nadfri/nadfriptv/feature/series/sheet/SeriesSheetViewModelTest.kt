@@ -2,10 +2,14 @@ package io.github.nadfri.nadfriptv.feature.series.sheet
 
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.domain.episodes.EpisodeKey
+import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodes
+import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.SeriesDetails
 import io.github.nadfri.nadfriptv.core.testing.MainDispatcherRule
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeFavoritesRepository
+import io.github.nadfri.nadfriptv.core.testing.repository.FakeNewEpisodesRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakePlayerRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeTitleRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.TestTitles
@@ -37,7 +41,23 @@ class SeriesSheetViewModelTest {
     private val favorites = FakeFavoritesRepository()
     private val player = FakePlayerRepository()
 
-    private fun viewModel(id: Long = 1) = SeriesSheetViewModel(id, titles, favorites, player)
+    private val newEpisodes = FakeNewEpisodesRepository()
+
+    private fun viewModel(id: Long = 1) = SeriesSheetViewModel(id, titles, favorites, player, newEpisodes)
+
+    @Test
+    fun `the sheet says what came out and dots the seasons that hold it`() =
+        runTest {
+            newEpisodes.bySeries.value =
+                mapOf(1L to NewEpisodes(setOf(EpisodeKey(2, 3)), seasonsKnownBefore = setOf(1, 2), detectedAt = 0))
+            viewModel().uiState.test {
+                val state = expectMostRecentItem()
+                assertThat(state.newEpisodes).isEqualTo(NewEpisodesBadge.OneEpisode(EpisodeKey(2, 3)))
+                assertThat(
+                    state.seasons.map { it.number to it.hasNew },
+                ).containsExactly(1 to false, 2 to true).inOrder()
+            }
+        }
 
     @Test
     fun `opening the sheet asks the provider for the episodes and shows its summary`() =

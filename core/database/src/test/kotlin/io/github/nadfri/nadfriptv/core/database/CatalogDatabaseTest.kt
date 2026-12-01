@@ -2,8 +2,11 @@ package io.github.nadfri.nadfriptv.core.database
 
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.database.dao.EpisodeNumber
 import io.github.nadfri.nadfriptv.core.database.entity.ChannelEntity
 import io.github.nadfri.nadfriptv.core.database.entity.EpisodeEntity
+import io.github.nadfri.nadfriptv.core.database.entity.FavoriteEntity
+import io.github.nadfri.nadfriptv.core.database.entity.NewEpisodesEntity
 import io.github.nadfri.nadfriptv.core.database.entity.PlaybackPositionEntity
 import io.github.nadfri.nadfriptv.core.database.entity.PlaylistEntity
 import io.github.nadfri.nadfriptv.core.database.entity.SeriesDetailsEntity
@@ -122,6 +125,64 @@ class CatalogDatabaseTest {
             assertThat(database.channelDao().count(playlistId)).isEqualTo(0)
             assertThat(database.episodeDao().observeForSeries(seriesId).first()).isEmpty()
             assertThat(database.channelDao().search(playlistId, "info*", 10)).isEmpty()
+        }
+
+    private suspend fun series(playlistId: Long, remoteId: String) =
+        database
+            .seriesDao()
+            .insertAll(
+                listOf(SeriesEntity(0, playlistId, remoteId, "Série $remoteId", null, null, null, null, null, 0)),
+            ).single()
+
+    private suspend fun episode(seriesId: Long, season: Int, number: Int) =
+        database
+            .episodeDao()
+            .insertAll(
+                listOf(
+                    EpisodeEntity(
+                        0,
+                        seriesId,
+                        "$seriesId-$season-$number",
+                        season,
+                        number,
+                        "É",
+                        null,
+                        null,
+                        null,
+                        null,
+                        0,
+                    ),
+                ),
+            ).single()
+
+    @Test
+    fun `the followed series are those kept in Favoris or with an episode started`() =
+        runTest {
+            val playlistId = playlist()
+            val kept = series(playlistId, "kept")
+            val started = series(playlistId, "started")
+            series(playlistId, "other")
+            database.favoriteDao().add(FavoriteEntity(ContentType.SERIES, kept, playlistId, addedAt = 1))
+            val episodeId = episode(started, 1, 1)
+            database.playbackPositionDao().save(
+                PlaybackPositionEntity(ContentType.SERIES, episodeId, 60_000, 600_000, updatedAt = 1),
+            )
+
+            assertThat(database.seriesDao().followedIds(playlistId, 10)).containsExactly(kept, started)
+            assertThat(database.episodeDao().numbersOfSeries(started)).containsExactly(EpisodeNumber(1, 1))
+        }
+
+    @Test
+    fun `new episodes are read per playlist and removed with their series`() =
+        runTest {
+            val playlistId = playlist()
+            val seriesId = series(playlistId, "s")
+            val dao = database.newEpisodesDao()
+            dao.save(NewEpisodesEntity(seriesId, "1:5", "1", detectedAt = 1))
+
+            assertThat(dao.observeForPlaylist(playlistId).first().map { it.seriesId }).containsExactly(seriesId)
+            database.playlistDao().delete(playlistId)
+            assertThat(dao.get(seriesId)).isNull()
         }
 
     @Test

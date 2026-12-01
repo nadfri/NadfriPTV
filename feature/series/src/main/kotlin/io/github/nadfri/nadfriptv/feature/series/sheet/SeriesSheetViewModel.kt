@@ -7,18 +7,24 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.nadfri.nadfriptv.core.data.repository.FavoritesRepository
+import io.github.nadfri.nadfriptv.core.data.repository.NewEpisodesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.PlayerRepository
 import io.github.nadfri.nadfriptv.core.data.repository.TitleRepository
+import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodes
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.Series
 import io.github.nadfri.nadfriptv.core.model.SeriesDetails
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
@@ -29,6 +35,7 @@ import java.io.IOException
  * Fiche série (SPEC-UX screen 08): the series from the database at once; its sheet and episodes are
  * asked from the provider when it opens, and land in the database. Offline, the known episodes stay.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel(assistedFactory = SeriesSheetViewModel.Factory::class)
 class SeriesSheetViewModel
     @AssistedInject
@@ -37,6 +44,7 @@ class SeriesSheetViewModel
         private val titles: TitleRepository,
         private val favorites: FavoritesRepository,
         player: PlayerRepository,
+        newEpisodes: NewEpisodesRepository,
     ) : ViewModel() {
         private val chosenSeason = MutableStateFlow<Int?>(null)
 
@@ -65,14 +73,25 @@ class SeriesSheetViewModel
                 SeriesSheetInput(series, refresh.details, refresh.refreshing, episodes, positions, false, null)
             }
 
+        /** What came out in this series, read in its playlist. */
+        private val fresh: Flow<NewEpisodes?> =
+            series
+                .map { it?.playlistId }
+                .distinctUntilChanged()
+                .flatMapLatest { playlistId ->
+                    if (playlistId == null) flowOf(null) else newEpisodes.newEpisodes(playlistId).map { it[seriesId] }
+                }
+
         val uiState: StateFlow<SeriesSheetUiState> =
             combine(
                 known,
                 favorites.isFavorite(ContentType.SERIES, seriesId),
                 chosenSeason,
                 player.preferences.map { it.defaultPlayerLabel },
-            ) { input, favorite, season, playerName ->
-                seriesSheetOf(input.copy(favorite = favorite, chosenSeason = season)).copy(playerName = playerName)
+                fresh,
+            ) { input, favorite, season, playerName, new ->
+                seriesSheetOf(input.copy(favorite = favorite, chosenSeason = season, newEpisodes = new))
+                    .copy(playerName = playerName)
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SeriesSheetUiState())
 
         fun onSelectSeason(season: Int) {

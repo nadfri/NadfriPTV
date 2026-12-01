@@ -4,11 +4,14 @@ import io.github.nadfri.nadfriptv.core.common.Clock
 import io.github.nadfri.nadfriptv.core.database.dao.PlaylistDao
 import io.github.nadfri.nadfriptv.core.database.dao.SeriesDao
 import io.github.nadfri.nadfriptv.core.datastore.CredentialStore
+import io.github.nadfri.nadfriptv.core.datastore.UserPreferencesDataSource
 import io.github.nadfri.nadfriptv.core.model.PlaylistConnection
 import io.github.nadfri.nadfriptv.core.network.CatalogException
 import io.github.nadfri.nadfriptv.core.network.m3u.M3uClient
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.io.IOException
 import java.io.InputStream
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -34,6 +37,8 @@ class CatalogSyncer
         private val m3uClient: M3uClient,
         private val fileOpener: PlaylistFileOpener,
         private val clock: Clock,
+        private val newEpisodes: NewEpisodesTracker,
+        private val preferences: UserPreferencesDataSource,
     ) {
         private val lock = Mutex()
 
@@ -64,12 +69,37 @@ class CatalogSyncer
             }
 
         /**
-         * Loads the episodes of an Xtream series when the user opens it. M3U series need nothing: their
-         * episodes come with the playlist.
+         * Loads the episodes of an Xtream series when the user opens it, and keeps those that are new for
+         * its badge. M3U series need nothing: their episodes come with the playlist.
          */
         suspend fun syncEpisodes(seriesId: Long): EpisodesSync {
-            val series = seriesDao.get(seriesId) ?: return EpisodesSync()
-            val connection = credentials.get(series.playlistId) as? PlaylistConnection.Xtream
-            return connection?.let { xtream.syncEpisodes(seriesId, series.remoteId, it) } ?: EpisodesSync()
+            val series = seriesDao.get(seriesId)
+            val connection = series?.let { credentials.get(it.playlistId) } as? PlaylistConnection.Xtream
+            if (series == null || connection == null) return EpisodesSync()
+            val known = newEpisodes.known(seriesId)
+            val sync = xtream.syncEpisodes(seriesId, series.remoteId, connection)
+            newEpisodes.update(seriesId, known)
+            return sync
+        }
+
+        /**
+         * After an update, loads again the episodes of the series the user follows (Favoris, or an episode
+         * started), one after the other, for the « nouveaux épisodes » badges. A series that cannot be
+         * read is skipped; nothing is asked when the user turned the badges off.
+         */
+        suspend fun checkFollowedSeries(playlistId: Long) {
+            if (!preferences.preferences.first().notifyNewEpisodes) return
+            seriesDao.followedIds(playlistId, MAX_FOLLOWED_SERIES).forEach { seriesId ->
+                try {
+                    syncEpisodes(seriesId)
+                } catch (_: IOException) {
+                    // Another series may answer: the badge of this one waits for the next update.
+                }
+            }
+        }
+
+        private companion object {
+            /** The provider is asked once per series: a few dozen at most after each update. */
+            const val MAX_FOLLOWED_SERIES = 40
         }
     }

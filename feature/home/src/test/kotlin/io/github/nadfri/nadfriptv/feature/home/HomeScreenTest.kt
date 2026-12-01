@@ -16,6 +16,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpNavItem
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpNavigationScaffold
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -81,6 +82,14 @@ class HomeScreenTest {
         press(Key.DirectionDown)
         press(Key.DirectionCenter)
         assertThat(opened).isEqualTo(HomeTarget.Movie(2))
+    }
+
+    @Test
+    fun `a card of the « Continuer » row wears what came out in its series`() {
+        val older = hero.copy(newEpisodes = NewEpisodesBadge.Episodes(3), watchedAt = NOW - 3_600_000L)
+        show(HomeUiState(loading = false, now = NOW, resume = listOf(hero, older)))
+
+        compose.onNodeWithText("3 nouveaux épisodes", useUnmergedTree = true).assertExists()
     }
 
     @Test

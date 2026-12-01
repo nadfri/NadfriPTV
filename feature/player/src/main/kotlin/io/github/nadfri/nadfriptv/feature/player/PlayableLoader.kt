@@ -1,6 +1,7 @@
 package io.github.nadfri.nadfriptv.feature.player
 
 import io.github.nadfri.nadfriptv.core.data.repository.BrowseRepository
+import io.github.nadfri.nadfriptv.core.data.repository.NewEpisodesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.PlayerRepository
 import io.github.nadfri.nadfriptv.core.data.repository.TitleRepository
 import io.github.nadfri.nadfriptv.core.domain.browse.LiveBrowsing
@@ -26,6 +27,7 @@ internal class PlayableLoader
         private val titles: TitleRepository,
         private val browse: BrowseRepository,
         private val player: PlayerRepository,
+        private val newEpisodes: NewEpisodesRepository,
     ) {
         suspend fun load(request: PlayRequest): Playable? =
             when (request) {
@@ -62,6 +64,8 @@ internal class PlayableLoader
             val key = episode.key()
             val previous = previousEpisode(episodes, key) { it.key() }
             val next = nextEpisode(episodes, key) { it.key() }
+            // Launched, it is no longer new (SPEC-UX § 4).
+            newEpisodes.launched(series.id, key)
             return Playable(
                 request = request,
                 playlistId = series.playlistId,

@@ -41,6 +41,7 @@ class CatalogSyncWorker
                 }
                 // New channels may have new guide ids: the guide follows each catalogue update.
                 guide.refreshGuide(playlistId)
+                syncer.checkFollowedSeries(playlistId)
                 Result.success(SyncWorkData.progress(last))
             } catch (e: IOException) {
                 failure(SyncError.of(e), last)

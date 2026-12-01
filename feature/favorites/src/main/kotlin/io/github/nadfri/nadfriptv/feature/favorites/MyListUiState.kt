@@ -2,6 +2,8 @@ package io.github.nadfri.nadfriptv.feature.favorites
 
 import androidx.compose.runtime.Immutable
 import io.github.nadfri.nadfriptv.core.data.repository.Favorites
+import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodes
+import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
 import io.github.nadfri.nadfriptv.core.domain.history.MyListHistory
 import io.github.nadfri.nadfriptv.core.domain.playback.ResumeRules
 import io.github.nadfri.nadfriptv.core.domain.title.ProviderTitle
@@ -27,6 +29,8 @@ data class FavoriteItem(
     val title: String,
     val imageUrl: String?,
     val rating: Float?,
+    /** What came out since, for a kept series (SPEC-UX § 4). */
+    val newEpisodes: NewEpisodesBadge? = null,
 )
 
 /** A movie or a series the user played: where they stand in it. */
@@ -57,14 +61,22 @@ internal fun myListOf(
     favorites: Favorites,
     history: List<HistoryEntry>,
     filter: MyListFilter,
+    newEpisodes: Map<Long, NewEpisodes> = emptyMap(),
 ): MyListUiState {
     val wanted = { type: MyListFilter -> filter == MyListFilter.ALL || filter == type }
     val kept =
         buildList {
             if (wanted(MyListFilter.SERIES)) {
                 favorites.series.forEach {
+                    val badge = newEpisodes[it.id]?.badge
                     add(
-                        FavoriteItem(MyListTarget.Series(it.id), ProviderTitle.card(it.name), it.posterUrl, it.rating),
+                        FavoriteItem(
+                            MyListTarget.Series(it.id),
+                            ProviderTitle.card(it.name),
+                            it.posterUrl,
+                            it.rating,
+                            badge,
+                        ),
                     )
                 }
             }

@@ -102,6 +102,28 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun `version 5 to 6 keeps the series and adds their new episodes`() {
+        helper.createDatabase(NAME, 5).use { db ->
+            db.execSQL("INSERT INTO playlists (id, name, kind, createdAt) VALUES (1, 'Maison', 'XTREAM', 1)")
+            db.execSQL(
+                "INSERT INTO series (id, playlistId, remoteId, name, contentHash, sortName) " +
+                    "VALUES (1, 1, 's1', 'Atlas', 0, 'atlas')",
+            )
+        }
+
+        helper.runMigrationsAndValidate(NAME, 6, true).use { db ->
+            db.query("SELECT name FROM series").use { cursor ->
+                cursor.moveToFirst()
+                assertThat(cursor.getString(0)).isEqualTo("Atlas")
+            }
+            db.execSQL(
+                "INSERT INTO new_episodes (seriesId, episodes, seasonsKnownBefore, detectedAt) " +
+                    "VALUES (1, '1:5', '1', 1)",
+            )
+        }
+    }
+
     private companion object {
         const val NAME = "migration-test.db"
     }

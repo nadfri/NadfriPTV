@@ -112,6 +112,22 @@ interface SeriesDao : CatalogTableDao<SeriesEntity>, SearchIndexDao {
         WHERE series.playlistId = :playlistId AND episodes.season > 0 GROUP BY episodes.seriesId""",
     )
     fun observeSeasonCounts(playlistId: Long): Flow<List<SeasonCount>>
+
+    /**
+     * Series the user follows in one playlist: kept in Favoris, or with an episode started. Their
+     * episodes are checked after each update, for the « nouveaux épisodes » badges.
+     */
+    @Query(
+        """SELECT id FROM series WHERE playlistId = :playlistId AND (
+            id IN (SELECT contentId FROM favorites WHERE contentType = 'SERIES' AND playlistId = :playlistId)
+            OR id IN (
+                SELECT episodes.seriesId FROM playback_positions
+                JOIN episodes ON episodes.id = playback_positions.contentId
+                WHERE playback_positions.contentType = 'SERIES'
+            )
+        ) LIMIT :limit""",
+    )
+    suspend fun followedIds(playlistId: Long, limit: Int): List<Long>
 }
 
 /** How many seasons the kept episodes of one series cover. */

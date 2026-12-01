@@ -27,6 +27,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpNumberFormat
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpRatingFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+import io.github.nadfri.nadfriptv.core.ui.newEpisodesText
 
 @Immutable
 data class MyListActions(
@@ -99,6 +100,7 @@ private fun LazyGridScope.favorites(
             title = item.title,
             onClick = { onOpen(item.target) },
             subtitle = stringResource(kindOf(item.target)),
+            badge = newEpisodesText(item.newEpisodes),
             rating = item.rating?.takeIf { it > 0f }?.let(ratings::format),
             poster = { NpRemoteImage(item.imageUrl, NpDimens.PosterWidth, NpDimens.PosterHeight) },
         )

@@ -1,6 +1,8 @@
 package io.github.nadfri.nadfriptv.feature.player
 
 import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.domain.episodes.EpisodeKey
+import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodes
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.PlayStart
 import io.github.nadfri.nadfriptv.core.model.TrackChoice
@@ -136,6 +138,20 @@ class PlayerViewModelTest {
                 viewModel.uiState.value.subtitles
                     .map { it.id },
             ).containsExactly("1:1", "1:0", null).inOrder()
+        }
+
+    @Test
+    fun `a new episode launched is no longer new, the others stay so`() =
+        runTest {
+            fixture.newEpisodes.bySeries.value =
+                mapOf(7L to NewEpisodes(setOf(EpisodeKey(1, 2), EpisodeKey(2, 1)), setOf(1), detectedAt = 0))
+
+            open(PlayRequest.Episode(7, 72, PlayStart.BEGINNING))
+
+            assertThat(
+                fixture.newEpisodes.bySeries.value[7]
+                    ?.episodes,
+            ).containsExactly(EpisodeKey(2, 1))
         }
 
     @Test

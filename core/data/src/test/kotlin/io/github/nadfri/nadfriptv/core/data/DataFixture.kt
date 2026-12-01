@@ -9,11 +9,13 @@ import io.github.nadfri.nadfriptv.core.data.repository.CatalogRepository
 import io.github.nadfri.nadfriptv.core.data.repository.CheckedPlaylistConnector
 import io.github.nadfri.nadfriptv.core.data.repository.FavoritesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.GuideRepository
+import io.github.nadfri.nadfriptv.core.data.repository.NewEpisodesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.PlaybackRepository
 import io.github.nadfri.nadfriptv.core.data.repository.PlaylistConnector
 import io.github.nadfri.nadfriptv.core.data.repository.PlaylistRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomBrowseRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomFavoritesRepository
+import io.github.nadfri.nadfriptv.core.data.repository.RoomNewEpisodesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomPlaylistRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomTitleRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomVodRepository
@@ -24,6 +26,7 @@ import io.github.nadfri.nadfriptv.core.data.sync.CatalogSyncer
 import io.github.nadfri.nadfriptv.core.data.sync.CatalogTables
 import io.github.nadfri.nadfriptv.core.data.sync.GuideSyncer
 import io.github.nadfri.nadfriptv.core.data.sync.M3uCatalogSync
+import io.github.nadfri.nadfriptv.core.data.sync.NewEpisodesTracker
 import io.github.nadfri.nadfriptv.core.data.sync.PlaylistFileOpener
 import io.github.nadfri.nadfriptv.core.data.sync.XtreamCatalogSync
 import io.github.nadfri.nadfriptv.core.data.work.CatalogSyncController
@@ -88,6 +91,11 @@ class DataFixture(scope: CoroutineScope, folder: File, dispatchers: AppDispatche
             RoomTransactionRunner(database),
         )
 
+    val preferences =
+        UserPreferencesDataSource(
+            PreferenceDataStoreFactory.create(scope = scope) { File(folder, "prefs.preferences_pb") },
+        )
+    val newEpisodes: NewEpisodesRepository = RoomNewEpisodesRepository(database.newEpisodesDao(), preferences, clock)
     val syncer =
         CatalogSyncer(
             credentials,
@@ -98,6 +106,8 @@ class DataFixture(scope: CoroutineScope, folder: File, dispatchers: AppDispatche
             M3uClient({ http }, dispatchers),
             fileOpener,
             clock,
+            NewEpisodesTracker(database.episodeDao(), database.newEpisodesDao(), clock),
+            preferences,
         )
     val guide =
         GuideSyncer(
@@ -125,10 +135,6 @@ class DataFixture(scope: CoroutineScope, folder: File, dispatchers: AppDispatche
             database.episodeDao(),
         )
     val playback = PlaybackRepository(credentials, database.playbackPositionDao(), xtreamClient)
-    val preferences =
-        UserPreferencesDataSource(
-            PreferenceDataStoreFactory.create(scope = scope) { File(folder, "prefs.preferences_pb") },
-        )
     private val categorySettings =
         CategorySettingsDataSource(
             PreferenceDataStoreFactory.create(scope = scope) { File(folder, "categories.preferences_pb") },
