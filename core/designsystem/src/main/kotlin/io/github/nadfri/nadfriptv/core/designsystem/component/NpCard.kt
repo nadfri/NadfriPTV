@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -101,31 +102,30 @@ private fun PosterBox(
                 .background(colors.surface2),
     ) {
         poster()
-        Row(
-            Modifier.align(Alignment.TopStart).padding(MarkInset),
-            horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (decor.favorite) NpFavoriteMark()
-            decor.badge?.let { NpPill(text = it) }
-        }
-        RatingAndQualities(decor.rating, decor.qualities, Modifier.align(Alignment.TopEnd).padding(MarkInset))
-        // Above the progress bar, when there is one: the new episodes over the tags.
-        if (decor.tags.isNotEmpty() || decor.newEpisodes != null) {
-            Column(
-                Modifier.align(Alignment.BottomStart).padding(MarkInset, NpDimens.SpaceS),
-                verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
+        if (decor.favorite || decor.badge != null) {
+            Row(
+                Modifier.align(Alignment.TopStart).padding(MarkInset),
+                horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                decor.newEpisodes?.let { NpPill(text = it) }
-                if (decor.tags.isNotEmpty()) PosterTags(decor.tags)
+                if (decor.favorite) NpFavoriteMark()
+                decor.badge?.let { NpPill(text = it) }
             }
+        }
+        PosterMarks(decor.rating, decor.qualities, decor.tags, Modifier.matchParentSize())
+        // Above the progress bar, when there is one, and above the tags.
+        decor.newEpisodes?.let {
+            val over = with(LocalDensity.current) { tagsRoom(decor.tags).toDp() }
+            NpPill(
+                text = it,
+                modifier = Modifier.align(Alignment.BottomStart).padding(start = MarkInset, bottom = over),
+            )
         }
         decor.progress?.let { ProgressBar(it, Modifier.align(Alignment.BottomStart)) }
     }
 }
 
 private val BottomCenter = TransformOrigin(0.5f, 1f)
-private val MarkInset = NpDimens.SpaceS - 2.dp
 
 /** Shape of a card: a 2:3 poster (films, series) or a 16:9 still (« Continuer à regarder »). */
 enum class NpCardFormat(val width: Dp, val height: Dp) {

@@ -8,9 +8,12 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.darkColorScheme
+import io.github.nadfri.nadfriptv.core.designsystem.component.LocalNpMarkMeasurer
+import io.github.nadfri.nadfriptv.core.designsystem.component.MARK_CACHE_SIZE
 import io.github.nadfri.nadfriptv.core.designsystem.focus.rememberNpScrollOnlyIfHidden
 
 /** Motion preferences. [reduced] = « animations réduites » in settings: no scale, no animated transitions. */
@@ -49,6 +52,7 @@ fun NpTheme(
         LocalNpMotion provides motion,
         // Lists scroll only when the focus would leave the screen: no grid jumping a row at each press.
         LocalBringIntoViewSpec provides rememberNpScrollOnlyIfHidden(),
+        LocalNpMarkMeasurer provides rememberTextMeasurer(MARK_CACHE_SIZE),
     ) {
         MaterialTheme(colorScheme = scheme, typography = NpTypography) {
             CompositionLocalProvider(LocalContentColor provides colors.textPrimary, content = content)
