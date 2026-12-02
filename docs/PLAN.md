@@ -308,6 +308,8 @@ contrats tirés du wiki VideoLAN « Android Player Intents » et de la page API 
 
 - [ ] 15 Langue et mise à jour, 16 Lecteurs, 17 Catégories (renommer, masquer, réordonner, qualité préférée),
       18 Thèmes, 19 Test de connexion (débit, latence)
+- [ ] Fond des écrans (Accueil, Films, Séries) : fond noir / affiche floutée / dégradé aux couleurs de l'affiche
+      (par défaut : dégradé)
 - [ ] Contrôle parental (code à 4 chiffres) — à confirmer
 - [ ] Plusieurs playlists — à confirmer
 

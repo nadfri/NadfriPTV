@@ -77,9 +77,10 @@ fun Modifier.npBackdropSource(
 ): Modifier = onFocusChanged { if (it.hasFocus) state.url = url }
 
 /**
- * The poster of the focused title behind a screen, blurred and darkened, so the black does not look
- * empty. No real blur (Android 12+ only, and costly on small boxes): the poster is decoded at
- * [BLUR_WIDTH] × [BLUR_HEIGHT] pixels and stretched, which smooths it for almost no memory. The veil is
+ * The colours of the focused title's poster behind a screen, as soft darkened gradients, so the black
+ * does not look empty. No real blur (Android 12+ only, and costly on small boxes): the poster is
+ * decoded at [BLUR_WIDTH] × [BLUR_HEIGHT] pixels, averaged into a few colour blocks ([BackdropMesh])
+ * and stretched, which blends them for almost no memory. The veil is
  * drawn into that tiny bitmap ([BackdropVeil]), so the screen pays for one opaque image, not two
  * full-screen layers. It only changes once the focus rests [SETTLE_MS] on a title, so a fast scroll
  * loads nothing.
@@ -186,8 +187,10 @@ private fun BlurredPoster(
                 .Builder(context)
                 .data(url)
                 .size(BLUR_WIDTH, BLUR_HEIGHT)
-                .transformations(BackdropVeil(background, VEIL_START, VEIL_END))
-                .crossfade(false)
+                .transformations(
+                    BackdropMesh(MESH_SATURATION, MESH_MAX_BRIGHTNESS),
+                    BackdropVeil(background, VEIL_START, VEIL_END),
+                ).crossfade(false)
                 .build()
         }
     val painter =
@@ -205,5 +208,7 @@ private const val SETTLE_MS = 300L
 private const val FADE_MS = 300
 private const val BLUR_WIDTH = 24
 private const val BLUR_HEIGHT = 36
-private const val VEIL_START = 0.9f
-private const val VEIL_END = 0.7f
+private const val MESH_SATURATION = 1.5f
+private const val MESH_MAX_BRIGHTNESS = 0.55f
+private const val VEIL_START = 0.82f
+private const val VEIL_END = 0.55f
