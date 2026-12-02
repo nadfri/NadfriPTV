@@ -10,7 +10,6 @@ import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
 import com.google.common.truth.Truth.assertThat
@@ -66,10 +65,11 @@ class NpCardTest {
         }
 
         val pill = compose.onNodeWithText("3 nouveaux épisodes", useUnmergedTree = true).getBoundsInRoot()
-        val rating = compose.onNodeWithText("7,4", useUnmergedTree = true).getBoundsInRoot()
-        val tags = compose.onNodeWithText("3 saisons", useUnmergedTree = true).getBoundsInRoot()
-        assertThat(pill.top).isGreaterThan(rating.bottom + 100.dp)
-        assertThat(pill.bottom).isAtMost(tags.top)
+        // The marks are drawn over the whole poster: their node gives its bounds.
+        val poster = compose.onNodeWithText("3 saisons", useUnmergedTree = true).getBoundsInRoot()
+        assertThat(pill.top).isGreaterThan(poster.top + 100.dp)
+        // Over the tags (a chip about 19 dp high, 8 dp from the bottom), not on them.
+        assertThat(pill.bottom).isAtMost(poster.bottom - 8.dp - 18.dp)
         compose.onNodeWithText("Saison 2", useUnmergedTree = true).assertIsDisplayed()
     }
 
@@ -89,32 +89,19 @@ class NpCardTest {
     }
 
     @Test
-    fun `the rating and the qualities under it are chips of one width`() {
+    fun `the rating, the qualities and the tags are on the poster for accessibility and tests`() {
         compose.setContent {
             NpTheme {
                 NpCard(
                     title = "Film",
                     rating = "--",
                     qualities = listOf(NpMark("4K", highlighted = true), NpMark("FHD")),
+                    tags = listOf("EN"),
                     onClick = {},
                 )
             }
         }
 
-        val widths =
-            listOf("--", "4K", "FHD").map { chip ->
-                compose
-                    .onNodeWithText(chip, useUnmergedTree = true)
-                    .fetchSemanticsNode()
-                    .size.width
-            }
-        val poster =
-            compose
-                .onRoot()
-                .fetchSemanticsNode()
-                .size.width
-        assertThat(widths.toSet()).hasSize(1)
-        // As wide as « FHD », not as the poster.
-        assertThat(widths.first()).isLessThan(poster / 3)
+        listOf("--", "4K", "FHD", "EN").forEach { compose.onNodeWithText(it, useUnmergedTree = true).assertExists() }
     }
 }
