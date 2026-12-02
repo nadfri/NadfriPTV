@@ -206,7 +206,8 @@ class BrowseQueriesTest {
             val home = data.browse.home(id, rowSize = 1).first()
 
             assertThat(home.newMovies.map { it.name }).containsExactly("Nouveau")
-            assertThat(home.topMovies.map { it.name }).containsExactly("Nouveau")
+            // The best rated are read beyond one row: Home draws its row of the day among them.
+            assertThat(home.topMovies.map { it.name }).containsExactly("Nouveau", "Ancien").inOrder()
             assertThat(home.newSeries.map { it.name }).containsExactly("Série")
             assertThat(home.topSeries.map { it.name }).containsExactly("Série")
             assertThat(home.history).isEmpty()

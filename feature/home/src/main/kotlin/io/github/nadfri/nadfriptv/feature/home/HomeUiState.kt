@@ -10,6 +10,7 @@ import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
 import io.github.nadfri.nadfriptv.core.domain.playback.ResumeRules
 import io.github.nadfri.nadfriptv.core.domain.title.ProviderTitle
 import io.github.nadfri.nadfriptv.core.model.HistoryEntry
+import java.util.TimeZone
 
 /** What a card of the Home screen opens. */
 @Immutable
@@ -81,14 +82,22 @@ internal const val ROW_SIZE = 5
 /** The hero, then one full row. */
 internal const val RESUME_SIZE = ROW_SIZE + 1
 
+/** [day] is the user's day, local time: « Les mieux notés » changes at midnight. */
 internal fun HomeContent.toCards(
     newEpisodes: Map<Long, NewEpisodes> = emptyMap(),
+    day: Long = 0,
 ): Triple<List<ResumeCard>, List<PosterCard>, List<PosterCard>> =
     Triple(
         HomeRows.resume(history, RESUME_SIZE).mapNotNull { it.toResumeCard(newEpisodes) },
         HomeRows.newest(newMovies, newSeries, ROW_SIZE).map { it.toPosterCard() },
-        HomeRows.topRated(topMovies, topSeries, ROW_SIZE).map { it.toPosterCard() },
+        HomeRows.topRatedOfTheDay(topMovies, topSeries, ROW_SIZE, day).map { it.toPosterCard() },
     )
+
+/** The local day of [now], counted from 1970, for the draw of the day. */
+internal fun localDay(now: Long, zone: TimeZone = TimeZone.getDefault()): Long =
+    Math.floorDiv(now + zone.getOffset(now), DAY_MS)
+
+private const val DAY_MS = 86_400_000L
 
 /** The « Nouveaux épisodes » row: series not already resumed above it, the latest found first. */
 internal fun newEpisodesCards(

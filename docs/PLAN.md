@@ -49,7 +49,7 @@ puis reprendre la première case non cochée.
 |---|---|
 | **Dépôt** | https://github.com/nadfri/NadfriPTV (public) |
 | **Étape en cours** | Retouches après essai sur une vraie box (Wanbo X7 Pro Max), avant l'étape 9 |
-| **Branche** | `fix/chooser-over-error` → PR vers `main` en auto-merge (voir `gh pr list`) |
+| **Branche** | `home-top-rated-daily` → PR vers `main` en auto-merge (voir `gh pr list`) |
 | **Dernière mise à jour** | 2026-12-01 |
 | **État** | Étapes 1 à 8 fusionnées, puis les retouches de décembre (#19 : sortie confirmée, épisodes avec image et résumé, Favoris avec cœurs, rail ouvert, barre de progression, « Lire avec… », fond flou) et la PR de performance #20 (fond peint une seule fois). |
 | **Reste** | Changement de catégorie : gel ≈ 0,6 s sur la Wanbo (composition des cartes) ; regrouper les versions d'un même titre (toutes ses qualités sur une affiche) ; « Favoris » en tête de TV en direct ; à-coups des rangées de l'Accueil ; carte « Voir tout » et « Les mieux notés » qui alternent (propositions en attente) ; erreurs 403/503. |
@@ -424,3 +424,4 @@ Retouches notées en testant avec une vraie playlist (à traiter ensemble, sur u
 | 2026-12-01 | « Continuer à regarder » : une série n'a plus qu'une carte, celle de l'épisode regardé en dernier (GET JIRO apparaissait deux fois, S1 É2 et S1 É3) ; si cet épisode est fini, les épisodes plus anciens laissés en cours ne reviennent pas. Sous-titre des cartes raccourci : « S1 É2 · 14 min » (« … restantes » était tronqué). |
 | 2026-12-01 | Accueil, à-coups en descendant les rangées (Wanbo, trace Perfetto) : chaque rangée de cartes était composée et mesurée dans l'image où elle entre à l'écran (≈ 165 et ≈ 130 ms). La liste prépare maintenant deux écrans d'avance (`LazyLayoutCacheWindow`) pendant les temps morts entre deux appuis : ≈ 60 et ≈ 50 ms (2 essais sur 3 ; ≈ 100 ms au pire). Démarrage inchangé (≈ 400 ms). Mesuré avec les pastilles dessinées (PR #52). |
 | 2026-12-01 | Lecteur : « Lire avec… » depuis le message d'erreur (« Cet appareil ne sait pas lire ce format ») ne faisait rien, la fenêtre restait cachée sous le message. Elle le remplace désormais, et Retour y ramène. Vu sur la Wanbo : les séries 4K HDR10 (HEVC Main 10, niveau 5.0) dépassent son décodeur ; VLC passe alors en décodage logiciel, trop lent (image figée). Pas corrigeable côté app : il faut une autre version (HD/FHD) du titre. |
+| 2026-12-02 | Accueil, « Les mieux notés » (proposition A) : un tirage du jour de 5 titres parmi les 60 films et séries les mieux notés à 7,5 ou plus, trié par note. La rangée reste la même toute la journée et change à minuit (heure locale). Avec trop peu de titres à 7,5, les mieux notés comme avant. Les mêmes titres à 10/10 n'occupent plus la rangée en permanence. |

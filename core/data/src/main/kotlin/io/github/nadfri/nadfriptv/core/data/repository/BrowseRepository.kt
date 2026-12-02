@@ -2,6 +2,7 @@ package io.github.nadfri.nadfriptv.core.data.repository
 
 import io.github.nadfri.nadfriptv.core.datastore.CategorySettingsDataSource
 import io.github.nadfri.nadfriptv.core.datastore.UserPreferencesDataSource
+import io.github.nadfri.nadfriptv.core.domain.browse.HomeRows
 import io.github.nadfri.nadfriptv.core.model.Category
 import io.github.nadfri.nadfriptv.core.model.CategorySettings
 import io.github.nadfri.nadfriptv.core.model.Channel
@@ -26,6 +27,7 @@ data class HomeContent(
     val history: List<HistoryEntry> = emptyList(),
     val newMovies: List<Movie> = emptyList(),
     val newSeries: List<Series> = emptyList(),
+    /** The best rated, up to [HomeRows.TOP_POOL]: Home draws its row of the day among them. */
     val topMovies: List<Movie> = emptyList(),
     val topSeries: List<Series> = emptyList(),
 )
@@ -69,8 +71,9 @@ internal class RoomBrowseRepository
                 history.recent(playlistId),
                 catalog.recentlyAddedMovies(playlistId, rowSize),
                 catalog.recentlyUpdatedSeries(playlistId, rowSize),
-                catalog.topRatedMovies(playlistId, rowSize),
-                catalog.topRatedSeries(playlistId, rowSize),
+                // The pool « Les mieux notés » draws from each day, not just one row.
+                catalog.topRatedMovies(playlistId, HomeRows.TOP_POOL),
+                catalog.topRatedSeries(playlistId, HomeRows.TOP_POOL),
                 ::HomeContent,
             )
 
