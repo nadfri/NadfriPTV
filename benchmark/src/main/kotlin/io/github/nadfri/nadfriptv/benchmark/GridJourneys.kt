@@ -53,3 +53,18 @@ fun MacrobenchmarkScope.pickInRail(steps: Int) {
     device.pressDPadCenter()
     device.waitForIdle()
 }
+
+/** On Home: [rows] times ▼ to the next row, then ▶ [steps] times along it, as a viewer looks for something to watch. */
+fun MacrobenchmarkScope.browseHomeRows(
+    rows: Int,
+    steps: Int,
+) {
+    repeat(rows) {
+        device.pressDPadDown()
+        device.waitForIdle()
+        repeat(steps) {
+            device.pressDPadRight()
+            device.waitForIdle()
+        }
+    }
+}
