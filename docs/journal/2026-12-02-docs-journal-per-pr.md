@@ -1,1 +1,0 @@
-Décision : chaque PR écrit sa propre note dans `docs/journal/` au lieu de modifier « Où en est le projet » et le journal de `docs/PLAN.md` ; une PR `chore(plan)` les regroupe quand aucune autre PR n'est ouverte. Fin des conflits en cascade sur le plan à chaque fusion.
