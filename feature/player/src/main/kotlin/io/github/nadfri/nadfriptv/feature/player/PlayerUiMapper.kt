@@ -29,10 +29,17 @@ internal data class EngineSnapshot(
 internal fun playerUiState(model: PlayerModel, engine: EngineSnapshot, appLanguage: String): PlayerUiState {
     val playable = model.playable
     val state = engine.state
+    // « Lire avec… » from the error message: the chooser takes its place, and Back brings it back.
+    val choosing = model.overlay is PlayerOverlay.Chooser
     return PlayerUiState(
         loading = model.loading,
-        problem = model.problem ?: state.error?.takeIf { state.status == PlayerStatus.ERROR }?.toProblem(),
-        problemCode = state.httpCode.takeIf { model.problem == null && state.status == PlayerStatus.ERROR },
+        problem =
+            (model.problem ?: state.error?.takeIf { state.status == PlayerStatus.ERROR }?.toProblem())
+                .takeUnless { choosing },
+        problemCode =
+            state.httpCode.takeIf {
+                !choosing && model.problem == null && state.status == PlayerStatus.ERROR
+            },
         title = playable?.title.orEmpty(),
         episode = playable?.episode,
         live = playable?.live == true,
