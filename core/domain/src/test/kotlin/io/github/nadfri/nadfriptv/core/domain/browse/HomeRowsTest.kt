@@ -97,4 +97,42 @@ class HomeRowsTest {
         assertThat(titles.map { it.id }).containsExactly(5L, 4L, 2L).inOrder()
         assertThat(titles.first().posterUrl).isNull()
     }
+
+    private val manyGood = (1..40).map { movie(it.toLong(), "Film $it", rating = 7.5f + it % 25 / 10f) }
+
+    @Test
+    fun `the top rated of the day is the same all day, another the next, always sorted by rating`() {
+        val monday = HomeRows.topRatedOfTheDay(manyGood, emptyList(), size = 5, day = 20_000)
+        val again = HomeRows.topRatedOfTheDay(manyGood, emptyList(), size = 5, day = 20_000)
+        val tuesday = HomeRows.topRatedOfTheDay(manyGood, emptyList(), size = 5, day = 20_001)
+
+        assertThat(monday).hasSize(5)
+        assertThat(again).isEqualTo(monday)
+        assertThat(tuesday).isNotEqualTo(monday)
+        assertThat(monday.map { it.rating }).isInOrder(compareByDescending<Float?> { it })
+    }
+
+    @Test
+    fun `the draw keeps to the 60 best rated, 7,5 and more`() {
+        val good = (1..70).map { movie(it.toLong(), "Bon $it", rating = 10f - it / 100f) }
+        val fair = (71..80).map { movie(it.toLong(), "Moyen $it", rating = 7f) }
+
+        val drawn = (0L..30L).flatMap { HomeRows.topRatedOfTheDay(good + fair, emptyList(), 5, it) }.map { it.id }
+
+        assertThat(drawn.toSet()).isNotEmpty()
+        assertThat(drawn.all { it <= 60 }).isTrue()
+    }
+
+    @Test
+    fun `with too few very good titles the best ones show, as before`() {
+        val titles =
+            HomeRows.topRatedOfTheDay(
+                movies = listOf(movie(1, "Bravo", 8f), movie(2, "Moyen", 6f), movie(3, "Faible", 5f)),
+                series = listOf(series(4, "Alpha", 7.6f)),
+                size = 3,
+                day = 7,
+            )
+
+        assertThat(titles.map { it.name }).containsExactly("Bravo", "Alpha", "Moyen").inOrder()
+    }
 }

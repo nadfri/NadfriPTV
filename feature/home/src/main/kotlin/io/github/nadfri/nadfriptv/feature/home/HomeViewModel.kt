@@ -40,12 +40,13 @@ class HomeViewModel
                         sync.status(playlist.id),
                         newEpisodes.seriesWithNewEpisodes(playlist.id),
                     ) { content, status, news ->
+                        val now = clock.now()
                         val (resume, newest, topRated) =
-                            content.toCards(news.associate { it.series.id to it.newEpisodes })
+                            content.toCards(news.associate { it.series.id to it.newEpisodes }, localDay(now))
                         HomeUiState(
                             loading = false,
                             lastSyncAt = playlist.lastSyncAt,
-                            now = clock.now(),
+                            now = now,
                             updating = status == SyncStatus.Queued || status is SyncStatus.Running,
                             updateFailed = status is SyncStatus.Failed,
                             resume = resume,
