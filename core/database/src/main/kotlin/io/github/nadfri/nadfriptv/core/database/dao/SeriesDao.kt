@@ -51,10 +51,7 @@ interface SeriesDao : CatalogTableDao<SeriesEntity>, SearchIndexDao {
 
     // Category grids, one query per sort (SPEC-UX § 9); missing dates or ratings come last.
 
-    @Query(
-        """SELECT * FROM series WHERE playlistId = :playlistId AND categoryRemoteId IN (:categoryRemoteIds)
-        ORDER BY lastModifiedAt DESC, id DESC""",
-    )
+    @Query(PAGE_NEWEST)
     fun pageNewest(playlistId: Long, categoryRemoteIds: List<String>): PagingSource<Int, SeriesEntity>
 
     @Query(
@@ -139,6 +136,14 @@ interface SeriesDao : CatalogTableDao<SeriesEntity>, SearchIndexDao {
         ) LIMIT :limit""",
     )
     suspend fun followedIds(playlistId: Long, limit: Int): List<Long>
+
+    companion object {
+        /** Newest first in one merged category: see `MovieDao.PAGE_NEWEST` for why the index is named. */
+        const val PAGE_NEWEST =
+            """SELECT * FROM series INDEXED BY index_series_playlistId_categoryRemoteId_lastModifiedAt
+            WHERE playlistId = :playlistId AND categoryRemoteId IN (:categoryRemoteIds)
+            ORDER BY lastModifiedAt DESC, id DESC"""
+    }
 }
 
 /** How many seasons the kept episodes of one series cover. */

@@ -217,6 +217,7 @@ class PlayerViewModelTest {
         runTest {
             val viewModel = open(PlayRequest.Movie(1, PlayStart.BEGINNING))
             fixture.playing(durationMs = 7_200_000, positionMs = 60_000)
+            viewModel.onEvent(PlayerEvent.KeyPressed)
             runCurrent()
 
             repeat(3) {
@@ -245,6 +246,7 @@ class PlayerViewModelTest {
         runTest {
             val viewModel = open(PlayRequest.Movie(1, PlayStart.BEGINNING))
             fixture.playing(durationMs = 7_200_000, positionMs = 9_000)
+            viewModel.onEvent(PlayerEvent.KeyPressed)
             runCurrent()
             viewModel.onEvent(PlayerEvent.TogglePlay)
             runCurrent()
@@ -257,6 +259,24 @@ class PlayerViewModelTest {
             advanceTimeBy(3_000)
             runCurrent()
             assertThat(viewModel.uiState.value.positionMs).isEqualTo(99_000)
+        }
+
+    @Test
+    fun `with the bar hidden, the playing position leaves the screen state alone`() =
+        runTest {
+            val viewModel = open(PlayRequest.Movie(1, PlayStart.BEGINNING))
+            fixture.playing(durationMs = 7_200_000, positionMs = 60_000)
+            runCurrent()
+            val bare = viewModel.uiState.value
+
+            engine.positionMs = 70_000
+            advanceTimeBy(3_000)
+            runCurrent()
+            assertThat(viewModel.uiState.value).isSameInstanceAs(bare)
+
+            viewModel.onEvent(PlayerEvent.KeyPressed)
+            runCurrent()
+            assertThat(viewModel.uiState.value.positionMs).isEqualTo(70_000)
         }
 
     @Test

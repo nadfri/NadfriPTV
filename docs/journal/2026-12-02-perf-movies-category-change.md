@@ -1,0 +1,13 @@
+Décision : mesurer au lieu de deviner. La version de mesure (`benchmark`, `benchmarkRelease`) nomme chaque composable dans la trace Perfetto (`runtime-tracing`, `tracing-perfetto`, absents des autres versions), et `CategoryChangeBenchmark` change 6 fois de catégorie dans Films en donnant le temps de chaque partie d'une carte. Sur l'émulateur de test, ce qui pesait le plus était de jeter puis reconstruire les 15 cartes : la grille des affiches n'a plus de clé par titre, les cartes à l'écran reçoivent les titres de la nouvelle catégorie (comme Wholphin). Émulateur, 6 changements : image la plus longue 11,6 → 8,4 ms, fil principal ≈ 57 → 40 ms.
+
+Décision : tri « Plus récents » d'une catégorie fusionnée (plusieurs catégories du fournisseur) : SQLite parcourait toute la table par date au lieu de l'index de la catégorie (11 ms → 0,1 ms sur le Mac avec la vraie base). `INDEXED BY` dans `MovieDao.PAGE_NEWEST` et `SeriesDao.PAGE_NEWEST`, plan vérifié par un test.
+
+Décision : lecteur, contrôles cachés : la position lue deux fois par seconde ne change plus l'état de l'écran (elle reste à 0 tant que la barre n'est pas affichée ; un saut en cours est toujours montré). Émulateur, 32 s de lecture : 66 recompositions → 2, fil principal 140 → 60 ms. L'enregistrement de la position et la carte « Épisode suivant » gardent la vraie position.
+
+Décision : parcours de mesure : l'adresse du faux serveur sans « http:// » (le champ le contient déjà), et la synchro forcée quand l'émulateur reste « En attente du réseau ».
+
+Reste + : **à faire avec la Wanbo branchée**, dans cet ordre :
+(a) refaire `CategoryChangeBenchmark` sur la Wanbo (340 ms là-bas contre ≈ 12 ms sur l'émulateur : regarder si un service d'accessibilité est actif, `settings get secure enabled_accessibility_services`) ;
+(b) 4K illisible : lire ce que déclarent les décodeurs HEVC de la box (profils, niveau, taille, images par seconde : `dumpsys media.player`, `MediaCodecList`) et les comparer au flux 4K HDR10 qui échoue. Le MT5896 devrait décoder la HEVC Main 10 en 4K : vérifier si c'est la box, le flux (conteneur TS, images par seconde, métadonnées HDR) ou un réglage d'ExoPlayer (sortie HDR vers un projecteur 1080p) ;
+(c) selon (b) : vérifier avant de lire si l'appareil sait décoder le format et, sinon, proposer la version FHD ou HD du même titre au lieu d'une erreur, badge 4K grisé sur les affiches (va avec le regroupement des qualités sur une affiche ; propositions de design au propriétaire d'abord) ;
+(d) synchro du catalogue et du guide au lancement pendant une lecture (réseau et processeur partagés avec le flux) : la repousser tant qu'une vidéo joue.

@@ -47,7 +47,7 @@ internal fun playerUiState(model: PlayerModel, engine: EngineSnapshot, appLangua
         live = playable?.live == true,
         playing = state.playing,
         buffering = state.status == PlayerStatus.BUFFERING,
-        positionMs = model.seekingTo ?: engine.positionMs,
+        positionMs = shownPosition(model, engine.positionMs),
         durationMs = state.durationMs,
         hasPrevious = playable?.previous != null,
         hasNext = playable?.next != null,
@@ -64,6 +64,16 @@ internal fun playerUiState(model: PlayerModel, engine: EngineSnapshot, appLangua
         externalLaunch = model.externalLaunch,
         exit = model.exit,
     )
+}
+
+/**
+ * The position on the bar, read twice a second while playing. With the bar hidden (the bare picture)
+ * it stays at 0: the screen state then does not change, and the screen is not composed again twice a
+ * second for nothing during the whole film. A seek under way is always shown.
+ */
+private fun shownPosition(model: PlayerModel, positionMs: Long): Long {
+    val barShown = model.overlay is PlayerOverlay.Controls || model.overlay is PlayerOverlay.Settings
+    return model.seekingTo ?: if (barShown) positionMs else 0
 }
 
 /** Only over the bare picture or the controls, never over a window the user opened. */

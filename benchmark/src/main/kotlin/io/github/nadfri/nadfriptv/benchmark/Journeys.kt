@@ -28,9 +28,10 @@ fun MacrobenchmarkScope.openTab(stepsDown: Int) {
 /**
  * Fake Xtream server of docs/PLAN.md, on the Mac, reached through `adb reverse tcp:8085 tcp:8085`:
  * from Android 17 an app may not reach the local network (10.0.2.2) without a permission, the
- * device's own loopback stays open. Test values only: never a real provider here.
+ * device's own loopback stays open. Test values only: never a real provider here. Without its scheme:
+ * the field already starts with « http:// ».
  */
-private const val FAKE_SERVER = "http://127.0.0.1:8085"
+private const val FAKE_SERVER = "127.0.0.1:8085"
 private const val FAKE_USER = "demo"
 private const val SYNC_WAIT_MS = 120_000L
 
@@ -45,10 +46,25 @@ fun MacrobenchmarkScope.startOnHome() {
     startActivityAndWait()
     if (device.wait(Until.hasObject(By.textStartsWith("Nouveautés")), WAIT_MS)) return
     if (device.hasObject(By.text("Connectez votre playlist"))) connectFakePlaylist()
+    forceSyncIfNoNetwork()
     // « Commencer à regarder » has the focus: OK presses it once the whole library is there.
     check(device.wait(Until.hasObject(By.textContains("est prête")), SYNC_WAIT_MS)) { "Sync never finished" }
     device.pressDPadCenter()
     waitForText("Nouveautés")
+}
+
+/**
+ * Some emulators never bring their virtual network up, and WorkManager keeps the sync « En attente du
+ * réseau ». The loopback to the fake server works all the same: its jobs are run by force.
+ */
+private fun MacrobenchmarkScope.forceSyncIfNoNetwork() {
+    if (!device.wait(Until.hasObject(By.textContains("En attente du réseau")), WAIT_MS)) return
+    val jobs = device.executeShellCommand("dumpsys jobscheduler")
+    Regex("""JOB #u\d+a\d+/(\d+): \S+ $APP_PACKAGE/""")
+        .findAll(jobs)
+        .map { it.groupValues[1] }
+        .distinct()
+        .forEach { device.executeShellCommand("cmd jobscheduler run -f $APP_PACKAGE $it") }
 }
 
 /** Like a remote: the server field has the focus, ▼ and ▶ move between fields, then ▼ to « Se connecter ». */

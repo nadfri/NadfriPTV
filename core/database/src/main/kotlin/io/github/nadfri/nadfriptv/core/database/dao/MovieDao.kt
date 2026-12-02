@@ -51,10 +51,7 @@ interface MovieDao : CatalogTableDao<MovieEntity>, SearchIndexDao {
 
     // Category grids, one query per sort (SPEC-UX § 9); missing dates or ratings come last.
 
-    @Query(
-        """SELECT * FROM movies WHERE playlistId = :playlistId AND categoryRemoteId IN (:categoryRemoteIds)
-        ORDER BY addedAt DESC, id DESC""",
-    )
+    @Query(PAGE_NEWEST)
     fun pageNewest(playlistId: Long, categoryRemoteIds: List<String>): PagingSource<Int, MovieEntity>
 
     @Query(
@@ -112,4 +109,16 @@ interface MovieDao : CatalogTableDao<MovieEntity>, SearchIndexDao {
 
     @Upsert
     suspend fun saveDetails(details: MovieDetailsEntity)
+
+    companion object {
+        /**
+         * Newest first in one merged category (several provider categories). Without `INDEXED BY`, SQLite
+         * walks the whole table by date and filters on the category as soon as the list has two of them:
+         * a category of 100 titles read the 37 000 of the playlist, 100 times slower.
+         */
+        const val PAGE_NEWEST =
+            """SELECT * FROM movies INDEXED BY index_movies_playlistId_categoryRemoteId_addedAt
+            WHERE playlistId = :playlistId AND categoryRemoteId IN (:categoryRemoteIds)
+            ORDER BY addedAt DESC, id DESC"""
+    }
 }
