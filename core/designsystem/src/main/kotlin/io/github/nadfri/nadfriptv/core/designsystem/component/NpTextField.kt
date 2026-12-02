@@ -161,7 +161,13 @@ private fun InnerField(
     onKeyboardAction: KeyboardActionHandler,
     decorator: TextFieldDecorator,
 ) {
-    val modifier = Modifier.fillMaxWidth().then(remoteKeys(state, onOpenKeyboard))
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val modifier =
+        Modifier.fillMaxWidth().remoteKeys(state, focusManager) {
+            onOpenKeyboard()
+            keyboard?.show()
+        }
     val textStyle = MaterialTheme.typography.bodyLarge.copy(color = NpTheme.colors.textPrimary)
     val cursor = SolidColor(NpTheme.colors.accent)
     if (obfuscation != null) {
@@ -226,21 +232,14 @@ private fun PasswordRow(
 }
 
 /** ▲ ▼ ◀ ▶ and OK on a text field (see [remoteKey]). */
-@Composable
-private fun remoteKeys(
+private fun Modifier.remoteKeys(
     state: TextFieldState,
-    onOpenKeyboard: () -> Unit,
-): Modifier {
-    val focusManager = LocalFocusManager.current
-    val keyboard = LocalSoftwareKeyboardController.current
-    return Modifier.onPreviewKeyEvent { event ->
-        event.type == KeyEventType.KeyDown &&
-            remoteKey(event.key, state, focusManager) {
-                onOpenKeyboard()
-                keyboard?.show()
-            }
+    focusManager: FocusManager,
+    openKeyboard: () -> Unit,
+): Modifier =
+    onPreviewKeyEvent { event ->
+        event.type == KeyEventType.KeyDown && remoteKey(event.key, state, focusManager, openKeyboard)
     }
-}
 
 @Composable
 private fun fieldDecorator(
