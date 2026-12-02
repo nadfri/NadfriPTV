@@ -91,6 +91,13 @@ class PlayerScreenTest {
     }
 
     @Test
+    fun `the controls name the built-in player ExoPlayer, as the chooser does`() {
+        show(episode.copy(live = true, episode = null, overlay = PlayerOverlay.Controls))
+        compose.onNodeWithText("ExoPlayer", substring = true).assertIsDisplayed()
+        compose.onAllNodesWithText("Défaut", substring = true).assertCountEquals(0)
+    }
+
+    @Test
     fun `after next episode the focus comes back to pause and the remote keeps working`() {
         var state by mutableStateOf(episode.copy(overlay = PlayerOverlay.Controls))
         compose.setContent { NpTheme { PlayerScreen(state, { events += it }, player = null) } }

@@ -243,14 +243,14 @@ private fun TrackButtons(state: PlayerUiState, open: (SettingsSection) -> Unit, 
     }
 }
 
-/** Says which player plays (« Défaut »), like the buttons before it say the language or the speed. */
+/** Says which player plays (« ExoPlayer »), like the buttons before it say the language or the speed. */
 @Composable
 private fun PlayerChoiceButton(onEvent: (PlayerEvent) -> Unit) {
     NpIconButton(
         NpIcons.Play,
         stringResource(R.string.player_open_with),
         { onEvent(PlayerEvent.OpenChooser) },
-        value = stringResource(R.string.player_default),
+        value = stringResource(R.string.player_chooser_builtin),
     )
 }
 
