@@ -19,4 +19,6 @@
     <string name="np_theme_dune_mood">Sable doré sur brun profond</string>
     <string name="np_theme_graphite">Graphite</string>
     <string name="np_theme_graphite_mood">Monochrome, zéro distraction</string>
+    <string name="np_password_show">Afficher le mot de passe</string>
+    <string name="np_password_hide">Masquer le mot de passe</string>
 </resources>

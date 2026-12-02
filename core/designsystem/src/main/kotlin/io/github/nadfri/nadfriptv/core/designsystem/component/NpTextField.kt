@@ -7,6 +7,7 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -17,6 +18,7 @@ import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldDecorator
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
@@ -39,11 +41,13 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import io.github.nadfri.nadfriptv.core.designsystem.R
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 
@@ -72,6 +76,7 @@ fun NpTextField(
     // Off until OK is pressed: ▲ ▼ then move between fields without the keyboard popping up.
     var keyboardWanted by remember { mutableStateOf(false) }
     LaunchedEffect(focused) { if (!focused) keyboardWanted = false }
+    var revealed by remember { mutableStateOf(false) }
     val colors = NpTheme.colors
     Column(modifier, verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceS)) {
         Text(
@@ -79,26 +84,42 @@ fun NpTextField(
             style = MaterialTheme.typography.labelMedium,
             color = if (focused) colors.accent else colors.textSecondary,
         )
-        InnerField(
-            state = state,
-            interaction = interaction,
-            isPassword = isPassword,
-            onOpenKeyboard = { keyboardWanted = true },
-            keyboardOptions =
-                KeyboardOptions(
-                    keyboardType = if (isPassword) KeyboardType.Password else keyboardType,
-                    imeAction = imeAction,
-                    autoCorrectEnabled = false,
-                    showKeyboardOnFocus = keyboardWanted,
-                ),
-            onKeyboardAction = { performDefault -> if (imeAction == ImeAction.Done) onDone() else performDefault() },
-            decorator = fieldDecorator(state, placeholder, focused, hasError = error != null),
-        )
+        PasswordRow(isPassword, revealed, onToggle = { revealed = !revealed }) {
+            InnerField(
+                state = state,
+                interaction = interaction,
+                obfuscation = obfuscationOf(isPassword, revealed),
+                onOpenKeyboard = { keyboardWanted = true },
+                keyboardOptions = keyboardOptionsOf(isPassword, keyboardType, imeAction, keyboardWanted),
+                onKeyboardAction = { performDefault ->
+                    if (imeAction ==
+                        ImeAction.Done
+                    ) {
+                        onDone()
+                    } else {
+                        performDefault()
+                    }
+                },
+                decorator = fieldDecorator(state, placeholder, focused, hasError = error != null),
+            )
+        }
         if (error != null) {
             Text(error, style = MaterialTheme.typography.bodySmall, color = colors.live)
         }
     }
 }
+
+private fun keyboardOptionsOf(
+    isPassword: Boolean,
+    keyboardType: KeyboardType,
+    imeAction: ImeAction,
+    showOnFocus: Boolean,
+) = KeyboardOptions(
+    keyboardType = if (isPassword) KeyboardType.Password else keyboardType,
+    imeAction = imeAction,
+    autoCorrectEnabled = false,
+    showKeyboardOnFocus = showOnFocus,
+)
 
 /**
  * The field's own state, kept in step with [value]. Texts this field reported itself come back
@@ -134,7 +155,7 @@ private fun rememberSyncedState(
 private fun InnerField(
     state: TextFieldState,
     interaction: MutableInteractionSource,
-    isPassword: Boolean,
+    obfuscation: TextObfuscationMode?,
     onOpenKeyboard: () -> Unit,
     keyboardOptions: KeyboardOptions,
     onKeyboardAction: KeyboardActionHandler,
@@ -143,18 +164,13 @@ private fun InnerField(
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val modifier =
-        Modifier
-            .fillMaxWidth()
-            .onPreviewKeyEvent { event ->
-                event.type == KeyEventType.KeyDown &&
-                    remoteKey(event.key, state, focusManager) {
-                        onOpenKeyboard()
-                        keyboard?.show()
-                    }
-            }
+        Modifier.fillMaxWidth().remoteKeys(state, focusManager) {
+            onOpenKeyboard()
+            keyboard?.show()
+        }
     val textStyle = MaterialTheme.typography.bodyLarge.copy(color = NpTheme.colors.textPrimary)
     val cursor = SolidColor(NpTheme.colors.accent)
-    if (isPassword) {
+    if (obfuscation != null) {
         BasicSecureTextField(
             state = state,
             modifier = modifier,
@@ -164,6 +180,7 @@ private fun InnerField(
             interactionSource = interaction,
             cursorBrush = cursor,
             decorator = decorator,
+            textObfuscationMode = obfuscation,
         )
     } else {
         BasicTextField(
@@ -179,6 +196,50 @@ private fun InnerField(
         )
     }
 }
+
+/** Null for a plain field; how a password field hides its text otherwise. */
+private fun obfuscationOf(
+    isPassword: Boolean,
+    revealed: Boolean,
+): TextObfuscationMode? =
+    when {
+        !isPassword -> null
+        revealed -> TextObfuscationMode.Visible
+        else -> TextObfuscationMode.RevealLastTyped
+    }
+
+/** A password field gets an eye button on its right (▶ at the end of the text reaches it). */
+@Composable
+private fun PasswordRow(
+    isPassword: Boolean,
+    revealed: Boolean,
+    onToggle: () -> Unit,
+    field: @Composable () -> Unit,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceS), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { field() }
+        if (isPassword) {
+            NpIconButton(
+                icon = if (revealed) NpIcons.EyeOff else NpIcons.Eye,
+                contentDescription =
+                    stringResource(
+                        if (revealed) R.string.np_password_hide else R.string.np_password_show,
+                    ),
+                onClick = onToggle,
+            )
+        }
+    }
+}
+
+/** ▲ ▼ ◀ ▶ and OK on a text field (see [remoteKey]). */
+private fun Modifier.remoteKeys(
+    state: TextFieldState,
+    focusManager: FocusManager,
+    openKeyboard: () -> Unit,
+): Modifier =
+    onPreviewKeyEvent { event ->
+        event.type == KeyEventType.KeyDown && remoteKey(event.key, state, focusManager, openKeyboard)
+    }
 
 @Composable
 private fun fieldDecorator(
