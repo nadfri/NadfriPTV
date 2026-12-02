@@ -53,12 +53,14 @@ class PlayerViewModel
         private val external =
             ExternalPlayback(viewModelScope, model, session, repository, players, handoff, { url }, ::playHere)
 
-        /** The position, read twice a second while playing; only while the screen is shown. */
+        /**
+         * The position, read twice a second while playing; only while the screen is shown. Paused, it is read
+         * again when a seek is over, or the bar would go back to where the pause began.
+         */
         private val positions: Flow<Long> =
-            engine.state
-                .map { it.playing }
+            combine(engine.state.map { it.playing }, model.map { it.seekingTo }, ::Pair)
                 .distinctUntilChanged()
-                .flatMapLatest { playing ->
+                .flatMapLatest { (playing, _) ->
                     flow {
                         do {
                             emit(engine.positionMs)

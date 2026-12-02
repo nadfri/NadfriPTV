@@ -241,6 +241,25 @@ class PlayerViewModelTest {
         }
 
     @Test
+    fun `paused, the bar stays where the presses of 30 s went once the stream is there`() =
+        runTest {
+            val viewModel = open(PlayRequest.Movie(1, PlayStart.BEGINNING))
+            fixture.playing(durationMs = 7_200_000, positionMs = 9_000)
+            runCurrent()
+            viewModel.onEvent(PlayerEvent.TogglePlay)
+            runCurrent()
+
+            repeat(3) { viewModel.onEvent(PlayerEvent.SeekBy(30_000)) }
+            runCurrent()
+            assertThat(viewModel.uiState.value.positionMs).isEqualTo(99_000)
+
+            // Seen on the TV emulator: the bar went back to 0:09 while the picture was at 1:39.
+            advanceTimeBy(3_000)
+            runCurrent()
+            assertThat(viewModel.uiState.value.positionMs).isEqualTo(99_000)
+        }
+
+    @Test
     fun `the position is saved while playing and when pausing`() =
         runTest {
             val viewModel = open(PlayRequest.Movie(1, PlayStart.BEGINNING))
