@@ -1,0 +1,178 @@
+<title>Accueil · « Voir plus » et « Les mieux notés » · propositions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one column of options; each option shows the same five titles as posters, drawn in the app's own dark palette, then what it costs. */
+:root {
+  --bg: #0A0C10;
+  --s1: #12151C;
+  --s2: #1A1E27;
+  --s3: #232836;
+  --fg: #F2F4F8;
+  --fg2: #A9B0BE;
+  --fg3: #7C8494;
+  --accent: #FFB547;
+  --on-accent: #1A1205;
+  --fav: #FF5C8A;
+  --line: rgba(242,244,248,0.10);
+  --chip: rgba(10,12,16,0.8);
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--text); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 48px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 56px; }
+h1 { font-family: var(--display); font-size: clamp(30px, 5vw, 44px); line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-size: 22px; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg3); margin: 0; font-weight: 600; }
+p { margin: 0; max-width: 68ch; color: var(--fg2); }
+strong { color: var(--fg); }
+.intro, section.opt, .data, .reco { display: flex; flex-direction: column; gap: 16px; }
+.head { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.letter { font-family: var(--display); color: var(--accent); font-size: 18px; }
+.tag { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--s2); color: var(--fg2); }
+.tag.reco { background: var(--accent); color: var(--on-accent); }
+.pros { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 24px; font-size: 14px; }
+.pros ul { margin: 0; padding-left: 18px; color: var(--fg2); display: flex; flex-direction: column; gap: 2px; }
+.cost { font-size: 13px; color: var(--fg3); max-width: 80ch; }
+.cost b { color: var(--fg2); font-weight: 600; }
+
+/* The stage: a slice of the Films grid at TV scale. */
+.stage { background: radial-gradient(120% 120% at 80% 0%, #24202C 0%, #14141A 55%, #0E0F14 100%); border: 1px solid var(--line); border-radius: 12px; padding: 28px 24px 22px; overflow-x: auto; }
+.row { display: grid; grid-template-columns: repeat(5, 132px); gap: 22px; align-items: start; width: max-content; }
+.card { display: flex; flex-direction: column; gap: 8px; width: 132px; }
+.poster { position: relative; width: 132px; height: 198px; border-radius: 8px; overflow: hidden; background: var(--s2); }
+.card.focus .poster { transform: scale(1.08); transform-origin: 50% 100%; outline: 2.5px solid var(--accent); outline-offset: 3px; }
+.card.focus { margin-bottom: 0; }
+.art { position: absolute; inset: 0; }
+.a1 { background: radial-gradient(60% 40% at 50% 38%, #F6C27A 0 30%, transparent 31%), linear-gradient(180deg, #3B5B7A 0%, #6C8CA6 52%, #1E3347 53%, #0F1C29 100%); }
+.a2 { background: repeating-linear-gradient(120deg, rgba(255,255,255,0.05) 0 2px, transparent 2px 14px), linear-gradient(160deg, #7A5A2E 0%, #3E2C17 60%, #1C130A 100%); }
+.a3 { background: radial-gradient(70% 50% at 30% 70%, #C73B3B 0%, transparent 60%), linear-gradient(200deg, #2A0F18 0%, #120609 100%); }
+.a4 { background: radial-gradient(14% 9% at 70% 30%, #E6F0FF 0 60%, transparent 62%), radial-gradient(80% 60% at 50% 110%, #3E6FA3 0%, transparent 60%), linear-gradient(180deg, #060B18 0%, #0D1B33 100%); }
+.a5 { background: linear-gradient(100deg, transparent 0 46%, rgba(255,240,200,0.35) 47% 49%, transparent 50%), linear-gradient(180deg, #2F3E4C 0%, #56677A 58%, #1B2630 59%, #10171D 100%); }
+.art i { position: absolute; left: 10px; right: 10px; bottom: 14px; font-style: normal; font-family: var(--display); font-weight: 700; font-size: 15px; line-height: 1.05; color: rgba(242,244,248,0.85); text-transform: uppercase; letter-spacing: 0.02em; }
+
+/* Marks on the poster, as in NpCard today: heart and pill top left, rating top right, progress at the bottom. */
+.tl { position: absolute; top: 6px; left: 6px; display: flex; gap: 4px; align-items: center; }
+.tr { position: absolute; top: 6px; right: 6px; }
+.bl { position: absolute; bottom: 7px; left: 6px; display: flex; gap: 4px; }
+.heart { width: 20px; height: 20px; border-radius: 999px; background: var(--chip); display: grid; place-items: center; }
+.heart svg { width: 12px; height: 12px; fill: var(--fav); }
+.rating { background: var(--chip); color: var(--fg); font-weight: 800; font-size: 12px; line-height: 1; padding: 4px 5px; border-radius: 4px; font-variant-numeric: tabular-nums; }
+.pill { background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 10px; letter-spacing: 0.05em; line-height: 1; padding: 4px 6px; border-radius: 999px; text-transform: uppercase; }
+.chip { background: var(--chip); color: var(--fg); font-weight: 700; font-size: 10.5px; letter-spacing: 0.04em; line-height: 1; padding: 4px 5px; border-radius: 4px; }
+.chip.q { color: var(--accent); box-shadow: inset 0 0 0 1px rgba(255,181,71,0.55); }
+.seen { width: 20px; height: 20px; border-radius: 999px; background: var(--chip); display: grid; place-items: center; }
+.seen svg { width: 12px; height: 12px; stroke: var(--fg); fill: none; stroke-width: 2.4; }
+.progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(10,12,16,0.6); }
+.progress b { display: block; height: 3px; background: var(--accent); }
+.t { font-size: 13.5px; font-weight: 600; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+.m { font-size: 12px; color: var(--fg3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; margin-top: -6px; font-variant-numeric: tabular-nums; }
+.m em { font-style: normal; color: var(--fg2); font-weight: 700; }
+.legend { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; color: var(--fg3); }
+
+
+
+/* Screen pieces: a section title, a row of cards, the hero line, the filter tabs. */
+.sec { display: flex; align-items: baseline; gap: 10px; margin: 0 0 12px; }
+.sec b { font-family: var(--display); font-size: 17px; font-weight: 700; }
+.sec span { font-size: 12.5px; color: var(--fg3); }
+.block + .block { margin-top: 26px; }
+.dim { opacity: 0.45; }
+.pill.long { text-transform: none; letter-spacing: 0; font-size: 9.5px; white-space: nowrap; max-width: 96px; overflow: hidden; text-overflow: ellipsis; display: inline-block; }
+.pill .d { display: inline-block; width: 5px; height: 5px; border-radius: 3px; background: var(--on-accent); margin-right: 4px; vertical-align: 1px; }
+.notice { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px; background: var(--s2); font-size: 14px; font-weight: 600; }
+.notice.focus { outline: 2.5px solid var(--accent); outline-offset: 3px; }
+.notice .pill { font-size: 11px; }
+.tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+.tabs span { padding: 7px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: var(--fg2); }
+.tabs .on { background: var(--fg); color: var(--bg); }
+.tabs .focus { outline: 2.5px solid var(--accent); outline-offset: 3px; }
+.tabs .n { color: var(--accent); }
+.tabs .on .n { color: #A0660A; }
+.part-title { font-family: var(--display); font-size: 26px; letter-spacing: -0.02em; margin: 24px 0 0; }
+.recobox { background: var(--s1); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; }
+.recobox ul { margin: 0; padding-left: 18px; color: var(--fg2); display: flex; flex-direction: column; gap: 4px; max-width: 80ch; }
+
+.more { width: 132px; height: 198px; border-radius: 8px; background: var(--s1); border: 1.5px dashed rgba(242,244,248,0.18); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--fg2); font-weight: 700; font-size: 13.5px; }
+.more .arr { width: 40px; height: 40px; border-radius: 20px; background: var(--s3); display: grid; place-items: center; color: var(--fg); font-size: 20px; }
+.card.focus .more { outline: 2.5px solid var(--accent); outline-offset: 3px; transform: scale(1.08); transform-origin: 50% 100%; color: var(--fg); border-color: transparent; }
+.row6 { grid-template-columns: repeat(6, 132px); }
+.row7 { grid-template-columns: repeat(7, 132px); }
+.sec a { font-size: 12.5px; color: var(--accent); font-weight: 700; text-decoration: none; margin-left: 6px; }
+.days { display: grid; grid-template-columns: 70px 1fr; gap: 10px 14px; align-items: center; }
+.days b { font-size: 12.5px; color: var(--fg3); font-weight: 600; }
+
+</style>
+<div class="wrap">
+  <div class="intro">
+    <h3>Accueil · rangées Nouveautés et Les mieux notés</h3>
+    <h1>Utiliser la place libre, et des mieux notés qui changent</h1>
+    <p>Chaque rangée montre 5 affiches et laisse un vide à droite, environ la largeur d'une affiche et demie. Et « Les mieux notés » montre toujours les mêmes titres notés 10/10 : souvent des titres récents avec très peu de votes, la note du fournisseur ne dit pas combien.</p>
+  </div>
+
+  <h2 class="part-title">1 · La place libre au bout des rangées</h2>
+
+  <section class="opt">
+    <div class="head"><span class="letter">A</span><h2>Une carte « Voir tout » qui ouvre une page dédiée</h2><span class="tag reco">Recommandée</span></div>
+    <p>Une 6ᵉ carte, de la taille d'une affiche, au bout de « Nouveautés » et de « Les mieux notés ». OK ouvre une page « Nouveautés » (ou « Les mieux notés ») : une grille verticale de films et de séries, comme la grille des Films, avec deux onglets « Films » et « Séries ». Elle ne dépend pas d'une catégorie.</p>
+    <div class="stage"><div class="sec"><b>Nouveautés</b></div><div class="row row6"><div class="card"><div class="poster"><div class="art a2"><i>Ligne de fuite</i></div><div class="tr"><span class="rating">7,4</span></div></div><div class="t">Ligne de fuite</div><div class="m">Film</div></div><div class="card"><div class="poster"><div class="art a4"><i>Orbite basse</i></div><div class="tr"><span class="rating">6,5</span></div></div><div class="t">Orbite basse</div><div class="m">Série</div></div><div class="card"><div class="poster"><div class="art a1"><i>Point de bascule</i></div><div class="tr"><span class="rating">6,1</span></div></div><div class="t">Point de bascule</div><div class="m">Film</div></div><div class="card"><div class="poster"><div class="art a5"><i>Silence radio</i></div><div class="tr"><span class="rating">7,0</span></div></div><div class="t">Silence radio</div><div class="m">Film</div></div><div class="card"><div class="poster"><div class="art a3"><i>Le Registre</i></div><div class="tr"><span class="rating">8,0</span></div></div><div class="t">Le Registre</div><div class="m">Série</div></div><div class="card focus"><div class="more"><span class="arr">→</span>Voir tout</div><div class="t">&nbsp;</div><div class="m">&nbsp;</div></div></div></div>
+    <div class="pros">
+      <div><h3>Pour</h3><ul><li>La place est utilisée pour un vrai chemin vers la suite</li><li>Garde les films et les séries ensemble, comme la rangée</li><li>Une page qui réutilise la grille existante</li></ul></div>
+      <div><h3>Contre</h3><ul><li>Une page de plus à construire (grille paginée, deux onglets)</li></ul></div>
+    </div>
+  </section>
+
+  <section class="opt">
+    <div class="head"><span class="letter">B</span><h2>« Voir tout » ouvre la grille des Films, triée</h2></div>
+    <p>Même carte, mais OK ouvre la grille Films existante, triée par « Plus récents » ou « Mieux notés ». Rien à construire, mais la grille montre une catégorie à la fois et seulement les films.</p>
+    <div class="stage"><div class="sec"><b>Nouveautés</b></div><div class="row row6"><div class="card"><div class="poster"><div class="art a2"><i>Ligne de fuite</i></div><div class="tr"><span class="rating">7,4</span></div></div><div class="t">Ligne de fuite</div><div class="m">Film</div></div><div class="card"><div class="poster"><div class="art a4"><i>Orbite basse</i></div><div class="tr"><span class="rating">6,5</span></div></div><div class="t">Orbite basse</div><div class="m">Série</div></div><div class="card"><div class="poster"><div class="art a1"><i>Point de bascule</i></div><div class="tr"><span class="rating">6,1</span></div></div><div class="t">Point de bascule</div><div class="m">Film</div></div><div class="card"><div class="poster"><div class="art a5"><i>Silence radio</i></div><div class="tr"><span class="rating">7,0</span></div></div><div class="t">Silence radio</div><div class="m">Film</div></div><div class="card"><div class="poster"><div class="art a3"><i>Le Registre</i></div><div class="tr"><span class="rating">8,0</span></div></div><div class="t">Le Registre</div><div class="m">Série</div></div><div class="card focus"><div class="more"><span class="arr">→</span>Tous les films</div><div class="t">&nbsp;</div><div class="m">&nbsp;</div></div></div></div>
+    <div class="pros">
+      <div><h3>Pour</h3><ul><li>Presque rien à construire</li></ul></div>
+      <div><h3>Contre</h3><ul><li>On perd les séries et on retombe sur une catégorie précise</li></ul></div>
+    </div>
+  </section>
+
+  <section class="opt">
+    <div class="head"><span class="letter">C</span><h2>Plus d'affiches, sans carte</h2></div>
+    <p>La rangée passe à 7 affiches, la dernière en partie visible. Pas de page en plus.</p>
+    <div class="stage"><div class="sec"><b>Nouveautés</b></div><div class="row row7"><div class="card"><div class="poster"><div class="art a2"><i>Ligne de fuite</i></div><div class="tr"><span class="rating">7,4</span></div></div><div class="t">Ligne de fuite</div><div class="m">Film</div></div><div class="card"><div class="poster"><div class="art a4"><i>Orbite basse</i></div><div class="tr"><span class="rating">6,5</span></div></div><div class="t">Orbite basse</div><div class="m">Série</div></div><div class="card"><div class="poster"><div class="art a1"><i>Point de bascule</i></div><div class="tr"><span class="rating">6,1</span></div></div><div class="t">Point de bascule</div><div class="m">Film</div></div><div class="card"><div class="poster"><div class="art a5"><i>Silence radio</i></div><div class="tr"><span class="rating">7,0</span></div></div><div class="t">Silence radio</div><div class="m">Film</div></div><div class="card"><div class="poster"><div class="art a3"><i>Le Registre</i></div><div class="tr"><span class="rating">8,0</span></div></div><div class="t">Le Registre</div><div class="m">Série</div></div><div class="card"><div class="poster"><div class="art a1"><i>Marée basse</i></div><div class="tr"><span class="rating">7,2</span></div></div><div class="t">Marée basse</div><div class="m">Film</div></div><div class="card"><div class="poster"><div class="art a4"><i>Haute mer</i></div><div class="tr"><span class="rating">6,9</span></div></div><div class="t">Haute mer</div><div class="m">Série</div></div></div></div>
+    <div class="pros">
+      <div><h3>Pour</h3><ul><li>Rien de nouveau</li></ul></div>
+      <div><h3>Contre</h3><ul><li>Une affiche coupée ressemble à un défilement horizontal, interdit par la règle produit</li><li>2 cartes de plus à construire par rangée sur la Wanbo</li></ul></div>
+    </div>
+  </section>
+
+  <h2 class="part-title">2 · « Les mieux notés » qui alterne</h2>
+
+  <section class="opt">
+    <div class="head"><span class="letter">A</span><h2>Un tirage du jour parmi les très bien notés</h2><span class="tag reco">Recommandée</span></div>
+    <p>On prend les 60 titres les mieux notés (7,5 et plus), films et séries mélangés, et on en tire 5 au hasard, avec un tirage fixé pour la journée. La rangée reste la même toute la journée (pas de surprise en revenant à l'Accueil), puis change le lendemain. Elle est toujours triée par note, de la meilleure à la moins bonne.</p>
+    <div class="stage">
+      <div class="days"><b>Lundi</b><div class="row"><div class="card"><div class="poster"><div class="art a3"><i>Nuit rouge</i></div><div class="tr"><span class="rating">10,0</span></div></div><div class="t">Nuit rouge</div><div class="m">Film</div></div><div class="card"><div class="poster"><div class="art a5"><i>Le Phare</i></div><div class="tr"><span class="rating">9,6</span></div></div><div class="t">Le Phare</div><div class="m">Série</div></div><div class="card"><div class="poster"><div class="art a1"><i>Marée basse</i></div><div class="tr"><span class="rating">9,2</span></div></div><div class="t">Marée basse</div><div class="m">Film</div></div><div class="card"><div class="poster"><div class="art a2"><i>Les Cartographes</i></div><div class="tr"><span class="rating">8,9</span></div></div><div class="t">Les Cartographes</div><div class="m">Film</div></div><div class="card"><div class="poster"><div class="art a4"><i>Station Kepler</i></div><div class="tr"><span class="rating">8,7</span></div></div><div class="t">Station Kepler</div><div class="m">Série</div></div></div><b>Mardi</b><div class="row"><div class="card"><div class="poster"><div class="art a4"><i>Orbite basse</i></div><div class="tr"><span class="rating">9,8</span></div></div><div class="t">Orbite basse</div><div class="m">Série</div></div><div class="card"><div class="poster"><div class="art a2"><i>Point de bascule</i></div><div class="tr"><span class="rating">9,1</span></div></div><div class="t">Point de bascule</div><div class="m">Film</div></div><div class="card"><div class="poster"><div class="art a1"><i>Haute mer</i></div><div class="tr"><span class="rating">8,8</span></div></div><div class="t">Haute mer</div><div class="m">Série</div></div><div class="card"><div class="poster"><div class="art a5"><i>Silence radio</i></div><div class="tr"><span class="rating">8,6</span></div></div><div class="t">Silence radio</div><div class="m">Film</div></div><div class="card"><div class="poster"><div class="art a3"><i>Le Registre</i></div><div class="tr"><span class="rating">8,4</span></div></div><div class="t">Le Registre</div><div class="m">Série</div></div></div></div>
+    </div>
+    <div class="pros">
+      <div><h3>Pour</h3><ul><li>De la variété chaque jour, sans rien demander au fournisseur</li><li>Toujours de très bons titres</li><li>Coût nul : une requête en base, comme aujourd'hui</li></ul></div>
+      <div><h3>Contre</h3><ul><li>Un titre peut ne pas revenir avant plusieurs jours</li></ul></div>
+    </div>
+  </section>
+
+  <section class="opt">
+    <div class="head"><span class="letter">B</span><h2>Les mieux notés des ajouts récents</h2></div>
+    <p>Seulement les titres ajoutés depuis 90 jours, triés par note. La rangée change d'elle-même au fil des ajouts du fournisseur, mais lentement, et les grands classiques n'y sont jamais.</p>
+  </section>
+
+  <section class="opt">
+    <div class="head"><span class="letter">C</span><h2>Une page de 5 différente à chaque mise à jour</h2></div>
+    <p>On parcourt le top 50 par blocs de 5 : un bloc après chaque mise à jour du catalogue, puis on recommence. Ordre prévisible, mais la rangée ne change que si le catalogue est mis à jour.</p>
+  </section>
+
+  <div class="recobox">
+    <h2>Ma recommandation</h2>
+    <ul>
+      <li><strong>Place libre, A</strong> : une carte « Voir tout » au bout de « Nouveautés » et de « Les mieux notés », qui ouvre une page dédiée (grille, onglets Films et Séries).</li>
+      <li><strong>Mieux notés, A</strong> : un tirage du jour parmi les 60 meilleurs, trié par note. La page « Voir tout » des mieux notés, elle, montre tout le classement.</li>
+    </ul>
+  </div>
+</div>

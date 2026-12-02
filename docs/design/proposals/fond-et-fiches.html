@@ -1,0 +1,343 @@
+<title>Fond flou et fiches · propositions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: same column of decisions as the earlier proposals, the app's own dark palette; a frame-time chart first, then each decision with live mock-ups. */
+:root {
+  --bg: #0A0C10;
+  --s1: #12151C;
+  --s2: #1A1E27;
+  --s3: #232836;
+  --fg: #F2F4F8;
+  --fg2: #A9B0BE;
+  --fg3: #7C8494;
+  --accent: #FFB547;
+  --on-accent: #1A1205;
+  --bar: #5B6478;
+  --line: rgba(242,244,248,0.10);
+  --veil-solid: rgba(10,12,16,0.9);
+  --veil-soft: rgba(10,12,16,0.7);
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--text); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 48px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 56px; }
+h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 48px); line-height: 1; letter-spacing: -0.03em; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-size: 24px; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg3); margin: 0; font-weight: 600; }
+p { margin: 0; max-width: 68ch; color: var(--fg2); }
+strong { color: var(--fg); }
+.intro { display: flex; flex-direction: column; gap: 16px; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; }
+.toc a { color: var(--fg2); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+.toc a:hover, .toc a:focus-visible { color: var(--fg); border-color: var(--accent); outline: none; }
+section.item { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 24px; }
+.head { display: flex; gap: 14px; align-items: baseline; }
+.num { font-family: var(--display); color: var(--accent); font-size: 15px; font-variant-numeric: tabular-nums; }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
+.opt { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.opt .label { display: flex; gap: 8px; align-items: center; font-weight: 600; flex-wrap: wrap; }
+.tag { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--s2); color: var(--fg2); }
+.tag.reco { background: var(--accent); color: var(--on-accent); }
+.note { font-size: 13px; color: var(--fg3); }
+.figs { font-size: 13px; color: var(--fg2); font-variant-numeric: tabular-nums; }
+.figs b { color: var(--fg); }
+.answer { background: var(--s1); border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--line); }
+.steps { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--fg2); margin: 0; padding-left: 18px; }
+
+/* Frame-time chart: one scale, 0 to 66 ms, budget line at 16.7 ms. */
+.chart { background: var(--s1); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+.chart .group { display: flex; flex-direction: column; gap: 8px; }
+.bars { display: grid; grid-template-columns: minmax(130px, 220px) 1fr; gap: 6px 14px; align-items: center; }
+.bars .name { font-size: 13px; color: var(--fg2); min-width: 0; }
+.bars .name b { color: var(--fg); font-weight: 600; }
+.track { position: relative; height: 22px; }
+.bar { position: absolute; left: 0; top: 4px; height: 14px; border-radius: 0 4px 4px 0; background: var(--bar); outline: none; }
+.bar.reco { background: var(--accent); }
+.val { position: absolute; top: 1px; font-size: 13px; color: var(--fg); font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 8px; }
+.val.in { top: 4px; height: 14px; line-height: 14px; font-size: 12px; font-weight: 600; padding-left: 0; padding-right: 6px; }
+.bars .fps { color: var(--fg3); }
+.budget { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed rgba(242,244,248,0.45); }
+.tip { position: absolute; left: 0; bottom: calc(100% + 6px); background: var(--fg); color: var(--bg); font-size: 12px; font-weight: 600; border-radius: 6px; padding: 4px 8px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .12s; z-index: 2; }
+.track:hover .tip, .bar:focus-visible + .tip { opacity: 1; }
+.bar:focus-visible { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
+.axis { position: relative; height: 34px; font-size: 11px; color: var(--fg3); font-variant-numeric: tabular-nums; }
+.axis span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; text-align: center; line-height: 1.3; }
+.axis span:first-child { transform: none; }
+.axisrow { display: grid; grid-template-columns: minmax(130px, 220px) 1fr; gap: 14px; }
+
+/* TV mock-ups, at 16:9; sizes in % so they scale on a phone. */
+.screen { position: relative; aspect-ratio: 16 / 9; max-width: 100%; border-radius: 10px; overflow: hidden; background: var(--bg); border: 1px solid var(--line); }
+.bdl { position: absolute; inset: 0; opacity: 1; }
+.bdl::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--veil-solid), var(--veil-soft)); }
+.bdl.enter { opacity: 0; }
+.bdl.fading { transition: opacity 300ms linear; }
+.ui { position: absolute; inset: 0; display: flex; }
+.mrail { width: 6%; background: var(--s1); display: flex; flex-direction: column; align-items: center; gap: 6%; padding-top: 14%; }
+.mrail i { width: 38%; aspect-ratio: 1; border-radius: 3px; background: var(--s3); }
+.mrail i.on { background: rgba(255,181,71,0.5); }
+.mbody { flex: 1; padding: 5% 4% 0 5%; display: flex; flex-direction: column; gap: 6%; min-width: 0; }
+.mhero { display: flex; gap: 4%; height: 38%; }
+.mhero .mposter { height: 100%; aspect-ratio: 2 / 3; border-radius: 4px; }
+.mtext { flex: 1; display: flex; flex-direction: column; gap: 7%; justify-content: center; }
+.mtext b, .mtext span { display: block; height: 9%; border-radius: 2px; background: rgba(242,244,248,0.85); width: 38%; }
+.mtext span { height: 6%; background: rgba(169,176,190,0.6); width: 55%; }
+.mtext span.short { width: 30%; }
+.mbtns { display: flex; gap: 3%; height: 15%; }
+.mbtns em { width: 22%; border-radius: 999px; background: var(--s3); }
+.mbtns em.pri { background: var(--accent); }
+.mrow { display: flex; gap: 2.6%; height: 42%; }
+.mp { height: 100%; aspect-ratio: 2 / 3; border-radius: 4px; flex: none; transition: transform .12s; }
+.mp.focus { outline: 2px solid var(--accent); outline-offset: 2px; transform: scale(1.06); }
+.c0 { background: linear-gradient(160deg, #C2452D, #2B1414); }
+.c1 { background: linear-gradient(160deg, #2E6FA8, #0E1C2B); }
+.c2 { background: linear-gradient(160deg, #3E8E6A, #0F1F18); }
+.c3 { background: linear-gradient(160deg, #8A4FB8, #1B1226); }
+.c4 { background: linear-gradient(160deg, #D49A2A, #2A1D08); }
+.b0 { background: radial-gradient(circle at 72% 30%, #C2452D, transparent 55%), radial-gradient(circle at 35% 85%, #7A2A1C, transparent 50%), #22110F; }
+.b1 { background: radial-gradient(circle at 72% 30%, #2E6FA8, transparent 55%), radial-gradient(circle at 35% 85%, #1C3F63, transparent 50%), #0D1824; }
+.b2 { background: radial-gradient(circle at 72% 30%, #3E8E6A, transparent 55%), radial-gradient(circle at 35% 85%, #22503C, transparent 50%), #0C1813; }
+.b3 { background: radial-gradient(circle at 72% 30%, #8A4FB8, transparent 55%), radial-gradient(circle at 35% 85%, #4C2B66, transparent 50%), #150E1E; }
+.b4 { background: radial-gradient(circle at 72% 30%, #D49A2A, transparent 55%), radial-gradient(circle at 35% 85%, #7A5716, transparent 50%), #1F1607; }
+.player { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.player button { font: inherit; font-size: 13px; font-weight: 600; color: var(--fg); background: var(--s2); border: 1px solid var(--line); border-radius: 999px; height: 34px; padding: 0 14px; cursor: pointer; }
+.player button:hover { border-color: rgba(242,244,248,0.3); }
+.player button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.player .hint { font-size: 13px; color: var(--fg3); }
+
+/* Sheet mock-up: picture on the right, title and episodes on the left. */
+.sheet { position: relative; aspect-ratio: 16 / 9; max-width: 100%; border-radius: 10px; overflow: hidden; background: var(--bg); border: 1px solid var(--line); }
+.art { position: absolute; right: 0; top: 0; width: 64%; height: 100%;
+  background:
+    radial-gradient(ellipse 22% 30% at 58% 42%, #F2A33A, transparent 70%),
+    radial-gradient(ellipse 30% 40% at 52% 48%, #D2452A, transparent 72%),
+    radial-gradient(ellipse 18% 26% at 36% 62%, #7B4FC4, transparent 70%),
+    radial-gradient(ellipse 16% 22% at 70% 70%, #E8D9C0, transparent 70%),
+    radial-gradient(circle at 80% 12%, #2E5C7A, transparent 40%),
+    linear-gradient(180deg, #1D3A50, #10222E 70%, #1A2A1C); }
+.fh, .fv { position: absolute; right: 0; top: 0; width: 64%; height: 100%; }
+.fh { background: linear-gradient(90deg, var(--bg) 0%, rgba(10,12,16,0.55) 70%, rgba(10,12,16,0.55) 100%); }
+.fv { background: linear-gradient(180deg, transparent 45%, var(--bg) 100%); }
+.sheet.raw .fh, .sheet.raw .fv { display: none; }
+.sui { position: absolute; inset: 0; padding: 4% 5%; display: flex; flex-direction: column; gap: 2.2%; }
+.sui .chip { width: 9%; height: 4.5%; border-radius: 999px; background: var(--s2); }
+.sui .eyebrow { width: 40%; height: 2.4%; border-radius: 2px; background: rgba(169,176,190,0.7); margin-top: 2%; }
+.sui .ttl { font-family: var(--display); font-weight: 700; color: var(--fg); font-size: clamp(11px, 2.6vw, 26px); line-height: 1.1; letter-spacing: -0.02em; white-space: nowrap; }
+.sui .ln { height: 2.4%; border-radius: 2px; background: rgba(169,176,190,0.75); width: 44%; }
+.sui .ln.s { width: 30%; }
+.sui .btns { display: flex; gap: 2%; height: 7.5%; margin-top: 1.5%; }
+.sui .btns em { width: 16%; border-radius: 999px; background: rgba(35,40,54,0.9); }
+.sui .btns em.pri { background: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
+.sui .btns em.round { width: 5%; }
+.sui .eps { display: flex; gap: 3%; margin-top: 2.5%; flex: 1; min-height: 0; }
+.sui .season { width: 15%; height: 12%; border-radius: 6px; background: rgba(255,181,71,0.16); }
+.sui .list { flex: 1; display: flex; flex-direction: column; gap: 5%; }
+.sui .ep { height: 34%; border-radius: 6px; background: rgba(18,21,28,0.92); display: flex; gap: 3%; padding: 1%; }
+.sui .ep i { height: 100%; aspect-ratio: 16 / 9; border-radius: 4px; background: linear-gradient(135deg, #3B4B5E, #1B2230 60%, #4A3A2A); }
+.sui .ep i.b { background: linear-gradient(135deg, #5A3B2E, #23202A 55%, #2E4A3F); }
+.sui .ep span { flex: 1; display: flex; flex-direction: column; gap: 14%; justify-content: center; }
+.sui .ep span::before, .sui .ep span::after { content: ""; display: block; height: 14%; border-radius: 2px; background: rgba(242,244,248,0.8); width: 36%; }
+.sui .ep span::after { background: rgba(169,176,190,0.6); width: 82%; }
+footer { color: var(--fg3); font-size: 13px; border-top: 1px solid var(--line); padding-top: 20px; display: flex; flex-direction: column; gap: 6px; }
+@media (max-width: 520px) { .bars, .axisrow { grid-template-columns: 1fr; } .axisrow > div:first-child { display: none; } }
+@media (prefers-reduced-motion: reduce) { .mp, .tip { transition: none; } }
+</style>
+<div class="wrap">
+  <div class="intro">
+    <h1>Fond flou et fiches</h1>
+    <p>Sur la Wanbo, ce qui ralentit la navigation, ce n'est pas le processeur mais <strong>la carte graphique</strong> : à chaque image, elle repeint tous les calques plein écran. Le fond flou pendant son fondu, et les deux dégradés de la fiche, sont les calques les plus coûteux de l'appli. Deux décisions à prendre avant de coder ; la recommandée vient en premier.</p>
+    <div class="toc"><a href="#mesures">Mesures</a><a href="#fond">1 · Fond flou</a><a href="#fiche">2 · Fiche film et série</a><a href="#wanbo">Voir sur la Wanbo</a></div>
+  </div>
+
+  <section class="item" id="mesures">
+    <div class="head"><h2>Temps de dessin d'une image, mesuré sur la Wanbo</h2></div>
+    <p>Pour un affichage fluide à 60 images par seconde, chaque image doit tenir en <strong>16,7 ms</strong> (la ligne pointillée). Médiane sur 6 déplacements du focus × 3 passages. Survolez une barre pour le détail.</p>
+    <div class="chart" id="chart"></div>
+  </section>
+
+  <section class="item" id="fond">
+    <div class="head"><span class="num">1</span><h2>Le fond flou derrière l'Accueil, les Films et les Séries</h2></div>
+    <p>Aujourd'hui, quand le focus se pose 0,3 s sur un titre, son affiche floutée remplace l'ancienne en <strong>fondu enchaîné</strong>. Ce fondu passe par deux calques plein écran intermédiaires : 17 ms de carte graphique par image, et l'écran tombe vers 35 images par seconde pendant chaque changement. Les trois maquettes ci-dessous bougent ensemble, comme sur la télé.</p>
+    <div class="player">
+      <button type="button" id="prev" aria-label="Titre précédent">◀</button>
+      <button type="button" id="next" aria-label="Titre suivant">▶</button>
+      <button type="button" id="play">Pause</button>
+      <span class="hint" id="hint">Le focus avance tout seul ; ◀ ▶ pour le guider.</span>
+    </div>
+    <div class="options">
+      <div class="opt">
+        <div class="label">F1 · Fondu léger <span class="tag reco">Recommandé</span></div>
+        <div class="screen" data-mode="fade"></div>
+        <p class="figs">Image <b>14,8 ms</b> · carte graphique 8,7 ms · 60 i/s</p>
+        <p class="note">Même rendu qu'aujourd'hui. Le nouveau fond apparaît directement par-dessus l'ancien, sans calque intermédiaire ; l'ancien reste dessous jusqu'à la fin du fondu, donc plus de léger creux sombre au milieu. La marge sous 16,7 ms est faible ; le profil de démarrage (plus bas) la rallonge côté processeur.</p>
+      </div>
+      <div class="opt">
+        <div class="label">F2 · Changement net</div>
+        <div class="screen" data-mode="cut"></div>
+        <p class="figs">Image <b>11,6 ms</b> · carte graphique 5,3 ms · 60 i/s</p>
+        <p class="note">Le fond change d'un coup, toujours après 0,3 s de pause sur un titre. C'est la plus grande marge, et deux fois moins d'images à dessiner, mais le changement se voit davantage sur un grand écran.</p>
+      </div>
+      <div class="opt">
+        <div class="label">F3 · Fond uni</div>
+        <div class="screen" data-mode="none"></div>
+        <p class="figs">Image <b>10,5 ms</b> · carte graphique 4,2 ms · 60 i/s</p>
+        <p class="note">Plus d'affiche derrière, le fond reste noir bleuté. C'est le plus léger, mais les écrans perdent leur ambiance ; le gain sur F2 est d'à peine 1 ms.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="item" id="fiche">
+    <div class="head"><span class="num">2</span><h2>Les dégradés de la fiche film et série</h2></div>
+    <p>La fiche pose deux dégradés plein écran sur l'image (vers la gauche pour le titre, vers le bas pour les épisodes). La Wanbo les recalcule à chaque image : <strong>33 ms</strong> de carte graphique, la fiche défile vers 16 images par seconde. C'est l'écran le plus lent de l'appli.</p>
+    <div class="options">
+      <div class="opt">
+        <div class="label">S1 · Dégradés intégrés à l'image <span class="tag reco">Recommandé</span></div>
+        <div class="sheet">
+          <div class="art"></div><div class="fh"></div><div class="fv"></div>
+          <div class="sui">
+            <div class="chip"></div><div class="eyebrow"></div>
+            <div class="ttl">Les Veilleurs du Nord</div>
+            <div class="ln"></div><div class="ln s"></div>
+            <div class="btns"><em class="pri"></em><em></em><em class="round"></em><em></em></div>
+            <div class="eps"><div class="season"></div><div class="list"><div class="ep"><i></i><span></span></div><div class="ep"><i class="b"></i><span></span></div></div></div>
+          </div>
+        </div>
+        <p class="figs">Image <b>12,7 ms</b> (aujourd'hui 63 ms) · carte graphique 6,3 ms · 60 i/s</p>
+        <p class="note">Rendu identique, vérifié capture contre capture sur la Wanbo, sans bandes dans les dégradés. Les dégradés sont peints une seule fois dans l'image, au chargement de la fiche ; ensuite l'écran n'affiche plus qu'une image opaque.</p>
+      </div>
+      <div class="opt">
+        <div class="label">S2 · Sans dégradés</div>
+        <div class="sheet raw">
+          <div class="art"></div><div class="fh"></div><div class="fv"></div>
+          <div class="sui">
+            <div class="chip"></div><div class="eyebrow"></div>
+            <div class="ttl">Les Veilleurs du Nord</div>
+            <div class="ln"></div><div class="ln s"></div>
+            <div class="btns"><em class="pri"></em><em></em><em class="round"></em><em></em></div>
+            <div class="eps"><div class="season"></div><div class="list"><div class="ep"><i></i><span></span></div><div class="ep"><i class="b"></i><span></span></div></div></div>
+          </div>
+        </div>
+        <p class="figs">Image <b>11,7 ms</b> · carte graphique 5,3 ms · 60 i/s</p>
+        <p class="note">À peine plus rapide que S1, mais le titre et les épisodes passent sur l'image brute : moins lisible sur une affiche claire, et le bord de l'image se voit.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="item" id="wanbo">
+    <div class="answer">
+      <h3>Dans tous les cas</h3>
+      <ul class="steps">
+        <li>Aucun changement de mise en page, de couleurs ni de textes.</li>
+        <li>Avec « Animations réduites », le fond change d'un coup, comme aujourd'hui.</li>
+        <li>Une version de test est installée sur la Wanbo : je peux y lancer F1, F2, F3 et la fiche S1 pour comparer à la télécommande avant de choisir.</li>
+        <li>Viendront ensuite, sans effet visible : le profil de démarrage (l'appli tourne aujourd'hui sans être compilée, 2 à 4 fois plus lente côté processeur), puis Direct et Guide, qui recalculent toute la liste des chaînes à chaque déplacement du focus.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <span>Mesuré le 1ᵉʳ décembre 2026 sur la Wanbo X7 Pro Max (Android 14, 60 Hz), appli compilée, avec la même série de touches pour chaque variante.</span>
+    <span>Temps d'une image : du signal d'affichage jusqu'à la fin du travail de la carte graphique.</span>
+  </footer>
+</div>
+<script>
+(function () {
+  // Frame-time chart.
+  var MAX = 66, BUDGET = 16.7;
+  var groups = [
+    { title: "Accueil, Films, Séries : déplacer le focus", rows: [
+      { name: "Aujourd'hui", v: 24.0, gpu: 17.0, p90: 27.5, note: "≈ 35 i/s" },
+      { name: "F1 · Fondu léger", v: 14.8, gpu: 8.7, tip: "9 images sur 10 sous 15,7 ms (26,7 ms sur 1 passage sur 3)", reco: true },
+      { name: "F2 · Changement net", v: 11.6, gpu: 5.3, p90: 14.8 },
+      { name: "F3 · Fond uni", v: 10.5, gpu: 4.2 }
+    ]},
+    { title: "Fiche film ou série : déplacer le focus", rows: [
+      { name: "Aujourd'hui", v: 63.0, gpu: 33.4, note: "≈ 16 i/s" },
+      { name: "S1 · Dégradés intégrés", v: 12.7, gpu: 6.3, reco: true },
+      { name: "S2 · Sans dégradés", v: 11.7, gpu: 5.3 }
+    ]}
+  ];
+  var fmt = function (n) { return n.toFixed(1).replace(".", ","); };
+  var pct = function (n) { return (n / MAX * 100) + "%"; };
+  var chart = document.getElementById("chart");
+  groups.forEach(function (g) {
+    var box = document.createElement("div"); box.className = "group";
+    var h = document.createElement("h3"); h.textContent = g.title; box.appendChild(h);
+    var bars = document.createElement("div"); bars.className = "bars";
+    g.rows.forEach(function (r) {
+      var name = document.createElement("div"); name.className = "name";
+      name.innerHTML = r.reco ? "<b></b>" : "";
+      (r.reco ? name.firstChild : name).textContent = r.name;
+      var track = document.createElement("div"); track.className = "track";
+      var bar = document.createElement("div"); bar.className = "bar" + (r.reco ? " reco" : "");
+      bar.style.width = pct(r.v); bar.tabIndex = 0;
+      bar.setAttribute("aria-label", r.name + " : " + fmt(r.v) + " ms par image");
+      var tip = document.createElement("div"); tip.className = "tip";
+      tip.textContent = "Carte graphique " + fmt(r.gpu) + " ms" + (r.tip ? " · " + r.tip : r.p90 ? " · 9 images sur 10 sous " + fmt(r.p90) + " ms" : "");
+      var val = document.createElement("div"); val.className = "val";
+      // A long bar carries its value inside, so the label never runs past the chart.
+      if (r.v > MAX * 0.6) { val.classList.add("in"); val.style.right = (100 - r.v / MAX * 100) + "%"; }
+      else val.style.left = pct(r.v);
+      val.textContent = fmt(r.v) + " ms";
+      if (r.note) { var n = document.createElement("span"); n.className = "fps"; n.textContent = " · " + r.note; name.appendChild(n); }
+      var line = document.createElement("div"); line.className = "budget"; line.style.left = pct(BUDGET);
+      track.append(line, bar, tip, val);
+      bars.append(name, track);
+    });
+    box.appendChild(bars); chart.appendChild(box);
+  });
+  var axisRow = document.createElement("div"); axisRow.className = "axisrow";
+  var axis = document.createElement("div"); axis.className = "axis";
+  [[0, "0"], [BUDGET, "16,7 ms<br>60 i/s"], [33.3, "33,3 ms<br>30 i/s"], [50, "50 ms"]].forEach(function (t) {
+    var s = document.createElement("span"); s.style.left = pct(t[0]); s.innerHTML = t[1]; axis.appendChild(s);
+  });
+  axisRow.append(document.createElement("div"), axis); chart.appendChild(axisRow);
+
+  // Backdrop mock-ups: the same focus moves on all three screens.
+  var COUNT = 5, SETTLE = 300, STEP = 1700;
+  var screens = Array.prototype.map.call(document.querySelectorAll(".screen"), function (el) {
+    el.innerHTML = '<div class="ui"><div class="mrail"><i></i><i class="on"></i><i></i><i></i><i></i></div>' +
+      '<div class="mbody"><div class="mhero"><div class="mposter c0"></div><div class="mtext"><b></b><span></span><span class="short"></span><div class="mbtns"><em class="pri"></em><em></em></div></div></div>' +
+      '<div class="mrow">' + [0, 1, 2, 3, 4].map(function (i) { return '<div class="mp c' + i + '"></div>'; }).join("") + '</div></div></div>';
+    var s = { el: el, mode: el.dataset.mode, posters: el.querySelectorAll(".mp"), hero: el.querySelector(".mposter"), timer: 0 };
+    if (s.mode !== "none") { var l = document.createElement("div"); l.className = "bdl b0"; el.insertBefore(l, el.firstChild); }
+    return s;
+  });
+  function show(s, i) {
+    s.hero.className = "mposter c" + i;
+    if (s.mode === "none") return;
+    var layer = document.createElement("div"); layer.className = "bdl b" + i;
+    var old = s.el.querySelectorAll(".bdl");
+    if (s.mode === "cut") { old.forEach(function (o) { o.remove(); }); s.el.insertBefore(layer, s.el.querySelector(".ui")); return; }
+    layer.classList.add("enter", "fading");
+    s.el.insertBefore(layer, s.el.querySelector(".ui"));
+    void layer.offsetWidth;
+    layer.classList.remove("enter");
+    layer.addEventListener("transitionend", function () { old.forEach(function (o) { o.remove(); }); }, { once: true });
+  }
+  var idx = 0;
+  function focus(i) {
+    idx = (i + COUNT) % COUNT;
+    screens.forEach(function (s) {
+      s.posters.forEach(function (p, k) { p.classList.toggle("focus", k === idx); });
+      clearTimeout(s.timer);
+      s.timer = setTimeout(function () { show(s, idx); }, SETTLE);
+    });
+  }
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var playing = !reduce, auto = 0;
+  var playBtn = document.getElementById("play");
+  function setPlaying(on) {
+    playing = on; clearInterval(auto);
+    if (on) auto = setInterval(function () { focus(idx + 1); }, STEP);
+    playBtn.textContent = on ? "Pause" : "Lecture";
+  }
+  document.getElementById("prev").addEventListener("click", function () { setPlaying(false); focus(idx - 1); });
+  document.getElementById("next").addEventListener("click", function () { setPlaying(false); focus(idx + 1); });
+  playBtn.addEventListener("click", function () { setPlaying(!playing); });
+  screens.forEach(function (s) { s.posters[0].classList.add("focus"); });
+  setPlaying(playing);
+})();
+</script>
