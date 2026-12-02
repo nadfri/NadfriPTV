@@ -12,12 +12,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -56,9 +61,22 @@ internal fun PlayerControls(
 ) {
     val playFocus = remember { FocusRequester() }
     val anchors = remember { SettingAnchors() }
-    LaunchedEffect(Unit) { playFocus.requestFocus() }
+    // Set when the focus left the controls: a focused button can vanish, « Épisode suivant » while
+    // the next one loads, and nothing would take the remote any more until Back.
+    var lost by remember { mutableIntStateOf(0) }
+    val inside = remember { booleanArrayOf(false) }
+    LaunchedEffect(lost) {
+        // Moving between buttons passes through « no focus »: only a focus still gone a frame later is lost.
+        if (lost > 0) withFrameNanos {}
+        if (lost == 0 || !inside[0]) playFocus.requestFocus()
+    }
     LaunchedEffect(openSection) { anchors.closed(openSection) }
-    Box(modifier.fillMaxSize()) {
+    Box(
+        modifier.fillMaxSize().onFocusChanged {
+            if (inside[0] && !it.hasFocus) lost++
+            inside[0] = it.hasFocus
+        },
+    ) {
         Heading(state, Modifier.align(Alignment.TopStart))
         Column(
             Modifier

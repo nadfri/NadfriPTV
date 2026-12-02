@@ -91,6 +91,25 @@ class PlayerScreenTest {
     }
 
     @Test
+    fun `after next episode the focus comes back to pause and the remote keeps working`() {
+        var state by mutableStateOf(episode.copy(overlay = PlayerOverlay.Controls))
+        compose.setContent { NpTheme { PlayerScreen(state, { events += it }, player = null) } }
+        press(Key.DirectionRight)
+        press(Key.DirectionRight)
+        compose.onNodeWithContentDescription("Épisode suivant").assertIsFocused()
+
+        // The next episode loads: what was playing is gone, and its « Épisode suivant » with it.
+        state = state.copy(loading = true, hasNext = false, hasPrevious = false)
+        compose.waitForIdle()
+        state = state.copy(loading = false, hasNext = true, hasPrevious = true)
+
+        compose.onNodeWithContentDescription("Pause").assertIsFocused()
+        events.clear()
+        press(Key.DirectionCenter)
+        assertThat(events).contains(PlayerEvent.TogglePlay)
+    }
+
+    @Test
     fun `up from the buttons reaches the progress bar, a tap moves 10 s and lets go`() {
         show(episode.copy(overlay = PlayerOverlay.Controls))
         press(Key.DirectionUp)
