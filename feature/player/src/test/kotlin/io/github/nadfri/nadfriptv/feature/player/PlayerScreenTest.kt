@@ -212,7 +212,7 @@ class PlayerScreenTest {
         val players = listOf(PlayerTestFixture.VLC, mx, PlayerTestFixture.OTHER)
         show(episode.copy(overlay = PlayerOverlay.Chooser(players, defaultPackage = null, startMs = 600_000)))
         compose.onNodeWithText("Les Veilleurs du Nord · reprise à 10:00").assertIsDisplayed()
-        compose.onNodeWithText("Défaut").assertIsFocused()
+        compose.onNodeWithText("ExoPlayer").assertIsFocused()
         // VLC is opened on its own (no result on Android TV): its position is estimated too.
         compose.onAllNodesWithText("Reprise exacte au retour").assertCountEquals(1)
         compose.onAllNodesWithText("Reprise estimée au retour, à ajuster").assertCountEquals(2)

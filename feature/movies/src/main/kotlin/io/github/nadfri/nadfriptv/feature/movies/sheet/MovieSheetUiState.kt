@@ -7,6 +7,7 @@ import io.github.nadfri.nadfriptv.core.model.Movie
 import io.github.nadfri.nadfriptv.core.model.MovieDetails
 import io.github.nadfri.nadfriptv.core.model.PlaybackPosition
 import io.github.nadfri.nadfriptv.core.ui.PosterItem
+import io.github.nadfri.nadfriptv.core.ui.player.PlayerPickerState
 import io.github.nadfri.nadfriptv.core.ui.toPoster
 
 /** Where the user stopped: « Arrêté à 47:12 · il reste 1 h 16 ». */
@@ -39,8 +40,8 @@ data class MovieSheetUiState(
     val trailerId: String? = null,
     val resume: MovieResume? = null,
     val favorite: Boolean = false,
-    /** The player « Reprendre » opens; null is the built-in one. */
-    val playerName: String? = null,
+    /** The player the sheet plays with, and the list of players while it is open. */
+    val player: PlayerPickerState = PlayerPickerState(),
     val similar: List<PosterItem> = emptyList(),
 )
 

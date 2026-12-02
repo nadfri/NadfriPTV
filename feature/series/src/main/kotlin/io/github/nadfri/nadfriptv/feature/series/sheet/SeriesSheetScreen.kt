@@ -35,7 +35,6 @@ import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpNumberFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.model.PlayStart
 import io.github.nadfri.nadfriptv.core.ui.FavoriteButton
-import io.github.nadfri.nadfriptv.core.ui.PlayWithButton
 import io.github.nadfri.nadfriptv.core.ui.SheetBackButton
 import io.github.nadfri.nadfriptv.core.ui.SheetCredits
 import io.github.nadfri.nadfriptv.core.ui.SheetFacts
@@ -43,6 +42,8 @@ import io.github.nadfri.nadfriptv.core.ui.SheetKind
 import io.github.nadfri.nadfriptv.core.ui.SheetPlot
 import io.github.nadfri.nadfriptv.core.ui.SheetTitle
 import io.github.nadfri.nadfriptv.core.ui.newEpisodesText
+import io.github.nadfri.nadfriptv.core.ui.player.PlayerPickerActions
+import io.github.nadfri.nadfriptv.core.ui.player.PlayerPickerButton
 import io.github.nadfri.nadfriptv.feature.series.R
 
 @Immutable
@@ -51,6 +52,8 @@ data class SeriesSheetActions(
     val onPlay: (episodeId: Long, start: PlayStart) -> Unit = { _, _ -> },
     val onSelectSeason: (Int) -> Unit = {},
     val onToggleFavorite: () -> Unit = {},
+    /** « ▶ ExoPlayer »: picks the player the sheet plays with, without playing. */
+    val player: PlayerPickerActions = PlayerPickerActions(),
 )
 
 /**
@@ -145,7 +148,7 @@ private fun Actions(
             actions.onToggleFavorite,
             if (play == null) Modifier.focusRequester(playFocus) else Modifier,
         )
-        if (play != null) PlayWithButton(state.playerName, { actions.onPlay(play.episodeId, PlayStart.CHOOSE) })
+        if (play != null) PlayerPickerButton(state.player, actions.player)
         newEpisodesText(state.newEpisodes)?.let { NpPill(it, Modifier.align(Alignment.CenterVertically)) }
     }
 }

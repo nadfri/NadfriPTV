@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     implementation(projects.core.ui)
+    implementation(projects.core.player)
     implementation(projects.core.data)
     implementation(projects.core.domain)
     implementation(projects.core.common)

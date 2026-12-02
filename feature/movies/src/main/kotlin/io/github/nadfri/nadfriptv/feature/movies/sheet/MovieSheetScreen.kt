@@ -34,7 +34,6 @@ import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpRatingFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.ui.FavoriteButton
-import io.github.nadfri.nadfriptv.core.ui.PlayWithButton
 import io.github.nadfri.nadfriptv.core.ui.SheetBackButton
 import io.github.nadfri.nadfriptv.core.ui.SheetCredits
 import io.github.nadfri.nadfriptv.core.ui.SheetFacts
@@ -43,6 +42,8 @@ import io.github.nadfri.nadfriptv.core.ui.SheetPlot
 import io.github.nadfri.nadfriptv.core.ui.SheetTitle
 import io.github.nadfri.nadfriptv.core.ui.clockText
 import io.github.nadfri.nadfriptv.core.ui.durationText
+import io.github.nadfri.nadfriptv.core.ui.player.PlayerPickerActions
+import io.github.nadfri.nadfriptv.core.ui.player.PlayerPickerButton
 import io.github.nadfri.nadfriptv.feature.movies.R
 import kotlinx.coroutines.launch
 import io.github.nadfri.nadfriptv.core.ui.R as CoreUiR
@@ -54,8 +55,8 @@ data class MovieSheetActions(
     val onToggleFavorite: () -> Unit = {},
     val onOpenMovie: (id: Long) -> Unit = {},
     val onTrailer: (youtubeId: String) -> Unit = {},
-    /** « Lire avec… »: the choice of player, then where the user stopped. */
-    val onPlayWith: () -> Unit = {},
+    /** « ▶ ExoPlayer »: picks the player the sheet plays with, without playing. */
+    val player: PlayerPickerActions = PlayerPickerActions(),
 )
 
 /**
@@ -173,7 +174,7 @@ private fun Actions(
             NpButton(stringResource(CoreUiR.string.sheet_trailer), onClick = { actions.onTrailer(id) })
         }
         FavoriteButton(state.favorite, actions.onToggleFavorite)
-        PlayWithButton(state.playerName, actions.onPlayWith)
+        PlayerPickerButton(state.player, actions.player)
     }
 }
 

@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+import io.github.nadfri.nadfriptv.core.ui.player.PlayerPickerActions
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -67,16 +68,20 @@ class MovieSheetScreenTest {
     @Test
     fun `the trailer and another player sit beside the list button`() {
         val asked = mutableListOf<String>()
-        val actions = MovieSheetActions(onTrailer = { asked += it }, onPlayWith = { asked += "play with" })
+        val actions =
+            MovieSheetActions(
+                onTrailer = { asked += it },
+                player = PlayerPickerActions(onOpen = { asked += "players" }),
+            )
         show(state.copy(trailerId = "abc123"), actions)
         press(Key.DirectionRight)
         compose.onNodeWithText("Bande-annonce").assertIsFocused()
         press(Key.DirectionCenter)
         press(Key.DirectionRight)
         press(Key.DirectionRight)
-        compose.onNodeWithText("Lecteur : Défaut ▾").assertIsFocused()
+        compose.onNodeWithText("ExoPlayer").assertIsFocused()
         press(Key.DirectionCenter)
-        assertThat(asked).containsExactly("abc123", "play with").inOrder()
+        assertThat(asked).containsExactly("abc123", "players").inOrder()
     }
 
     @Test
