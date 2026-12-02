@@ -138,6 +138,28 @@ class VodQueriesTest {
         }
 
     @Test
+    fun `every category at once, newest first or best rated without the unrated`() =
+        runTest {
+            database.movieDao().insertAll(
+                listOf(movie("9", "Ailleurs", category = "a", rating = 7f, addedAt = 5)).map {
+                    it.copy(
+                        playlistId =
+                            database.playlistDao().insert(
+                                PlaylistEntity(name = "Autre", kind = PlaylistKind.XTREAM, createdAt = 2),
+                            ),
+                    )
+                },
+            )
+
+            assertThat(names(database.movieDao().pageAllNewest(playlistId)))
+                .containsExactly("Autre catégorie", "Zénith", "Étoile", "avant")
+                .inOrder()
+            assertThat(names(database.movieDao().pageAllTopRated(playlistId)))
+                .containsExactly("Autre catégorie", "avant", "Zénith")
+                .inOrder()
+        }
+
+    @Test
     fun `a to z ignores accents and case`() =
         runTest {
             val names = names(database.movieDao().pageAlphabetical(playlistId, listOf("a", "b")))

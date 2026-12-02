@@ -102,7 +102,14 @@ fun VodGridScreen(
                 val stale = posters.loadState.refresh is LoadState.Loading && posters.itemCount > 0
                 val veil = rememberPosterVeil(stale)
                 Box {
-                    PosterGrid(posters, state.marks(), actions.onOpen, focus, state.selectedCategory to state.sort)
+                    PosterGrid(
+                        posters,
+                        state.marks(),
+                        actions.onOpen,
+                        focus,
+                        state.selectedCategory to state.sort,
+                        COLUMNS,
+                    )
                     PosterVeilOverlay(veil, Modifier.matchParentSize())
                 }
             }
@@ -161,19 +168,21 @@ private fun Header(
 }
 
 @Composable
-private fun PosterGrid(
+@Suppress("LongParameterList")
+internal fun PosterGrid(
     posters: LazyPagingItems<PosterItem>,
     marks: GridMarks,
     onOpen: (Long) -> Unit,
     focus: GridFocus,
     selection: Any,
+    columns: Int,
 ) {
     val ratings = rememberNpRatingFormat()
     val texts = rememberPosterTexts()
     val grid = rememberLazyGridState()
     StartsAtTheTop(grid, selection)
     LazyVerticalGrid(
-        columns = GridCells.Fixed(COLUMNS),
+        columns = GridCells.Fixed(columns),
         state = grid,
         // 5 columns of posters beside the categories, now that the rail is closed to its icons.
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM),
@@ -192,7 +201,7 @@ private fun PosterGrid(
             NpCard(
                 title = poster.title,
                 onClick = { onOpen(poster.id) },
-                modifier = Modifier.gridPoster(index, poster.posterUrl, focus),
+                modifier = Modifier.gridPoster(index, poster.posterUrl, focus, columns),
                 subtitle = poster.year?.toString(),
                 badge = texts.newBadge.takeIf { poster.isNew },
                 rating = poster.rating?.let(ratings::format) ?: texts.noRating.takeIf { poster.qualities.isNotEmpty() },
@@ -219,11 +228,11 @@ private fun LandsOnFirstPoster(focus: GridFocus) {
 }
 
 /** Focus of a poster in the grid, and its image behind the screen while focused. */
-private fun Modifier.gridPoster(index: Int, posterUrl: String?, focus: GridFocus): Modifier =
+private fun Modifier.gridPoster(index: Int, posterUrl: String?, focus: GridFocus, columns: Int): Modifier =
     then(if (index == 0) Modifier.focusRequester(focus.firstPoster) else Modifier)
         .npBackdropSource(focus.backdrop, posterUrl)
-        // ▲ from the first row goes to the sort, which sits on the right above the grid.
-        .focusProperties { if (index < COLUMNS) up = focus.sort }
+        // ▲ from the first row goes to the sort (or the tabs), which sits on the right above the grid.
+        .focusProperties { if (index < columns) up = focus.sort }
 
 /**
  * Another category or sort starts at the top of the grid. Not when the screen is built again with the
@@ -245,7 +254,7 @@ private fun StartsAtTheTop(
 }
 
 /** Where the screen lands, where ▲ goes from the first row of posters, and the poster behind it all. */
-private class GridFocus(val backdrop: NpBackdropState) {
+internal class GridFocus(val backdrop: NpBackdropState) {
     val firstPoster = FocusRequester()
     val sort = FocusRequester()
     private var landed = false

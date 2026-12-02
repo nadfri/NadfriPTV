@@ -22,6 +22,7 @@
     <string name="home_new_episode_next">S%1$d É%2$d à voir</string>
     <string name="home_newest">Nouveautés</string>
     <string name="home_top_rated">Les mieux notés</string>
+    <string name="home_see_all">Voir tout</string>
     <string name="home_series">Série</string>
     <string name="home_empty">Aucun film ni aucune série dans cette playlist pour l\'instant. Les chaînes sont dans TV en direct.</string>
 

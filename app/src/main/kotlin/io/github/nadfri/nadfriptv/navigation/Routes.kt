@@ -2,6 +2,7 @@ package io.github.nadfri.nadfriptv.navigation
 
 import androidx.navigation3.runtime.NavKey
 import io.github.nadfri.nadfriptv.core.model.PlayStart
+import io.github.nadfri.nadfriptv.core.model.TitleRanking
 import kotlinx.serialization.Serializable
 
 /** Typed routes of the app. Features never see each other: only :app knows them all. */
@@ -13,6 +14,10 @@ data class SyncRoute(val playlistId: Long) : NavKey
 
 @Serializable
 data object HomeRoute : NavKey
+
+/** « Voir tout » of a Home row: every title in the row's [ranking], shown with the rail on Home. */
+@Serializable
+data class SeeAllRoute(val ranking: TitleRanking) : NavKey
 
 @Serializable
 data object LiveRoute : NavKey

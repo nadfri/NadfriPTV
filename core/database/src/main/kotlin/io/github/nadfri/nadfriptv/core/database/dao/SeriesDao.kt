@@ -69,6 +69,17 @@ interface SeriesDao : CatalogTableDao<SeriesEntity>, SearchIndexDao {
     )
     fun pageAlphabetical(playlistId: Long, categoryRemoteIds: List<String>): PagingSource<Int, SeriesEntity>
 
+    // Every category at once (« Voir tout » on Home).
+
+    @Query("SELECT * FROM series WHERE playlistId = :playlistId ORDER BY lastModifiedAt DESC, id DESC")
+    fun pageAllNewest(playlistId: Long): PagingSource<Int, SeriesEntity>
+
+    @Query(
+        """SELECT * FROM series WHERE playlistId = :playlistId AND rating > 0
+        ORDER BY rating DESC, lastModifiedAt DESC, id DESC""",
+    )
+    fun pageAllTopRated(playlistId: Long): PagingSource<Int, SeriesEntity>
+
     @Query("SELECT COUNT(*) FROM series WHERE playlistId = :playlistId AND categoryRemoteId IN (:categoryRemoteIds)")
     fun observeCount(playlistId: Long, categoryRemoteIds: List<String>): Flow<Int>
 

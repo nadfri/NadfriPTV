@@ -69,6 +69,17 @@ interface MovieDao : CatalogTableDao<MovieEntity>, SearchIndexDao {
     )
     fun pageAlphabetical(playlistId: Long, categoryRemoteIds: List<String>): PagingSource<Int, MovieEntity>
 
+    // Every category at once (« Voir tout » on Home).
+
+    @Query("SELECT * FROM movies WHERE playlistId = :playlistId ORDER BY addedAt DESC, id DESC")
+    fun pageAllNewest(playlistId: Long): PagingSource<Int, MovieEntity>
+
+    @Query(
+        """SELECT * FROM movies WHERE playlistId = :playlistId AND rating > 0
+        ORDER BY rating DESC, addedAt DESC, id DESC""",
+    )
+    fun pageAllTopRated(playlistId: Long): PagingSource<Int, MovieEntity>
+
     @Query("SELECT COUNT(*) FROM movies WHERE playlistId = :playlistId AND categoryRemoteId IN (:categoryRemoteIds)")
     fun observeCount(playlistId: Long, categoryRemoteIds: List<String>): Flow<Int>
 

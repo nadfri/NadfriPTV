@@ -17,6 +17,9 @@
     <string name="sheet_back">Retour</string>
     <string name="sheet_trailer">Bande-annonce</string>
     <string name="sheet_no_trailer_app">Aucune application ne peut lire la bande-annonce</string>
+    <string name="see_all_movies">Films</string>
+    <string name="see_all_series">Séries</string>
+    <string name="see_all_empty">Aucun titre ici pour l\'instant.</string>
     <string name="vod_new">Nouveau</string>
     <string name="vod_no_rating">--</string>
     <!-- The language of these texts, as providers tag it in titles: hidden on posters. -->

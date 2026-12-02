@@ -39,6 +39,7 @@ enum class MainTab(
 
     companion object {
         /** The tab a route belongs to; null for screens shown without the rail. */
-        fun of(route: NavKey): MainTab? = entries.firstOrNull { it.route == route }
+        fun of(route: NavKey): MainTab? =
+            if (route is SeeAllRoute) HOME else entries.firstOrNull { it.route == route }
     }
 }
