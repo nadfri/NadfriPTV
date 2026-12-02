@@ -54,9 +54,9 @@ puis reprendre la première case non cochée.
 | **Branches** | Les PR ouvertes : `gh pr list` (cette ligne n'est plus tenue à la main). |
 | **Dernière mise à jour** | 2026-12-02 |
 | **État** | Étapes 1 à 8 fusionnées, puis les retouches sur la Wanbo jusqu'à #57 : Accueil (« Nouveaux épisodes », « Les mieux notés » du jour, « Voir tout », rangées préparées d'avance), pastilles dessinées sur un nœud, « Favoris » en TV en direct, lecteur (épisode suivant, ± 30 s cumulés). |
-| **Reste** | Changement de catégorie : gel ≈ 0,34 s sur la Wanbo (image Coil ≈ 85 ms, texte et nœuds des cartes) ; regrouper les versions d'un même titre (toutes ses qualités sur une affiche) ; « Favoris » dans le guide TV ; VLC qui se ferme seul ; erreurs 403/503. |
-| **Prochaine action** | Étape 9, recherche (`step-09-search`). |
-| **Points d'attention** | Un téléphone physique est souvent branché en USB : toujours cibler l'émulateur (`adb -s emulator-5554`, `ANDROID_SERIAL=emulator-5554` pour Gradle). Les mesures sur émulateur ou sur Mac sont optimistes : il faudra les refaire sur une vraie box. L'app ne réagit qu'au clavier / D-pad (pas à la souris ni au toucher) : normal sur TV, à traiter à l'étape 12. |
+| **Reste** | Par ordre de priorité proposé : (1) changement de catégorie de Films, gel ≈ 0,34 s sur la Wanbo (image Coil ≈ 85 ms, texte et nœuds des cartes) ; (2) à-coups de l'Accueil, ≈ 60 ms (100 ms au pire) ; (3) regrouper les versions d'un même titre (toutes ses qualités sur une affiche) : **propositions de design au propriétaire d'abord** ; (4) « Favoris » dans le guide TV ; (5) VLC qui se ferme seul ; (6) erreurs 403/503 : **demander l'accord du propriétaire avant de lire ses flux**. |
+| **Prochaine action** | Demander au propriétaire : lancer l'étape 9, recherche (`step-09-search`), ou finir d'abord un point de « Reste ». Aucune PR ouverte au 2026-12-02. |
+| **Points d'attention** | Un téléphone physique est souvent branché en USB : toujours cibler l'émulateur (`adb -s emulator-5554`, `ANDROID_SERIAL=emulator-5554` pour Gradle). Les mesures sur émulateur ou sur Mac sont optimistes : il faudra les refaire sur une vraie box. L'app ne réagit qu'au clavier / D-pad (pas à la souris ni au toucher) : normal sur TV, à traiter à l'étape 12. **Essais de lecture** : jamais sur `emulator-5554` (vraie playlist du propriétaire) ; utiliser l'AVD TV vierge `NadfriTV_Test` (`emulator-5556`) avec le faux serveur (`tools/fake-xtream`, `adb reverse tcp:8085 tcp:8085`, URL `127.0.0.1:8085`, identifiants de test `demo`). Son réseau virtuel ne monte pas : forcer la synchro avec `cmd jobscheduler run -f io.github.nadfri.nadfriptv <id>`. L'AVD téléphone ne sait pas décoder les vidéos de test. Dans le lecteur, la 1ʳᵉ touche après masquage des contrôles ne fait que les afficher. |
 
 ---
 
@@ -344,8 +344,8 @@ Retouches notées en testant avec une vraie playlist (à traiter ensemble, sur u
       Pas reproduit le 2026-12-01 (VLC 3.7.2) : deux connexions refusées au relancement, puis la lecture part.
 - [x] Titres des cartes (Accueil, grilles, « Dans la même veine », Favoris) : nettoyés comme sur les fiches.
 - [x] Pastilles d'initiales des lecteurs invisibles dans « Lire avec… » (même couleur que la fenêtre).
-- [ ] Saccades de ~150 ms sur le fil principal en se déplaçant dans une rangée de l'Accueil (Wanbo seulement,
-      absentes de l'émulateur) : à tracer avec Perfetto sur la box.
+- [ ] Saccades sur l'Accueil (Wanbo seulement) : tracées avec Perfetto, ≈ 165/130 ms → ≈ 60/50 ms en descendant
+      les rangées (#53, rangées préparées deux écrans d'avance) ; ≈ 100 ms au pire. Pas encore tout à fait fluide.
 
 ## Étape 12 — Téléphone et tablette (plus tard)
 
@@ -435,3 +435,4 @@ Les décisions récentes attendent dans `docs/journal/` (une note par PR) jusqu'
 | 2026-12-02 | chaque PR écrit sa propre note dans `docs/journal/` au lieu de modifier « Où en est le projet » et le journal de `docs/PLAN.md` ; une PR `chore(plan)` les regroupe quand aucune autre PR n'est ouverte. Fin des conflits en cascade sur le plan à chaque fusion. |
 | 2026-12-02 | « Voir tout » (proposition A validée) : 6ᵉ carte en pointillés au bout de « Nouveautés » et « Les mieux notés ». Elle ouvre une page du même nom, avec le rail sur Accueil : grille verticale de 6 colonnes de tous les films ou toutes les séries de la playlist, toutes catégories confondues, onglets « Films » / « Séries ». Les plus récents d'abord, ou la note décroissante (titres notés seulement). Mêmes pastilles que les grilles (cœur, saisons, progression). |
 | 2026-12-02 | Lecteur : après « Épisode suivant » depuis les contrôles, la télécommande ne répondait plus qu'à Retour. Pendant le chargement, le bouton qui avait le focus disparaissait (l'épisode en cours est oublié) et plus rien n'avait le focus. Les contrôles le rendent maintenant à Lecture/Pause dès qu'il les quitte pour de bon. ± 30 s : plusieurs appuis rapides s'additionnent (+30, +60, +90) depuis la position visée, affichée tout de suite, au lieu de repartir de celle où le flux est encore. |
+| 2026-12-02 | Lecteur essayé pour de vrai sur un émulateur TV vierge (`NadfriTV_Test`, playlist factice `demo`, vidéos de `tools/fake-xtream`). « Épisode suivant » puis télécommande : OK. ± 30 s en lecture : OK. En pause, après trois « +30 », la barre revenait à la position du début de la pause alors que l'image était bien 90 s plus loin : la position n'était relue qu'en lecture. Elle est maintenant relue à la fin de chaque saut. |
