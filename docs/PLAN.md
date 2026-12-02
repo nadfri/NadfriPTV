@@ -49,7 +49,7 @@ puis reprendre la première case non cochée.
 |---|---|
 | **Dépôt** | https://github.com/nadfri/NadfriPTV (public) |
 | **Étape en cours** | Retouches après essai sur une vraie box (Wanbo X7 Pro Max), avant l'étape 9 |
-| **Branche** | `live-favorites-category` → PR vers `main` en auto-merge (voir `gh pr list`) |
+| **Branche** | `sheet-player-picker` → PR vers `main` en auto-merge (voir `gh pr list`) |
 | **Dernière mise à jour** | 2026-12-01 |
 | **État** | Étapes 1 à 8 fusionnées, puis les retouches de décembre (#19 : sortie confirmée, épisodes avec image et résumé, Favoris avec cœurs, rail ouvert, barre de progression, « Lire avec… », fond flou) et la PR de performance #20 (fond peint une seule fois). |
 | **Reste** | Changement de catégorie : gel ≈ 0,6 s sur la Wanbo (composition des cartes) ; regrouper les versions d'un même titre (toutes ses qualités sur une affiche) ; « Favoris » en tête de TV en direct ; à-coups des rangées de l'Accueil ; carte « Voir tout » et « Les mieux notés » qui alternent (propositions en attente) ; erreurs 403/503. |
@@ -426,4 +426,3 @@ Retouches notées en testant avec une vraie playlist (à traiter ensemble, sur u
 | 2026-12-01 | Lecteur : « Lire avec… » depuis le message d'erreur (« Cet appareil ne sait pas lire ce format ») ne faisait rien, la fenêtre restait cachée sous le message. Elle le remplace désormais, et Retour y ramène. Vu sur la Wanbo : les séries 4K HDR10 (HEVC Main 10, niveau 5.0) dépassent son décodeur ; VLC passe alors en décodage logiciel, trop lent (image figée). Pas corrigeable côté app : il faut une autre version (HD/FHD) du titre. |
 | 2026-12-02 | Accueil, « Les mieux notés » (proposition A) : un tirage du jour de 5 titres parmi les 60 films et séries les mieux notés à 7,5 ou plus, trié par note. La rangée reste la même toute la journée et change à minuit (heure locale). Avec trop peu de titres à 7,5, les mieux notés comme avant. Les mêmes titres à 10/10 n'occupent plus la rangée en permanence. |
 | 2026-12-01 | Bouton du lecteur des fiches film et série : il ne lance plus rien (sur une série, il lançait l'épisode 1). Il ouvre la liste des lecteurs, le choix est seulement mémorisé (lecteur par défaut) et le bouton affiche « ▶ » suivi du nom du lecteur. Le lecteur intégré s'appelle ExoPlayer au lieu de « Défaut », ici et dans « Lire avec… » du lecteur. |
-| 2026-12-01 | TV en direct : catégorie « Favoris » en tête de la colonne dès qu'une chaîne est gardée, sélectionnée à l'ouverture. Garder une première chaîne ne fait pas quitter la catégorie affichée ; retirer la dernière ramène à la première catégorie. Le guide TV ne l'a pas encore. |
