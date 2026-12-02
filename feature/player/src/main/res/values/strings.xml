@@ -26,8 +26,6 @@
     <string name="player_quality">Qualité</string>
     <string name="player_aspect">Format d\'image</string>
     <string name="player_open_with">Lire avec…</string>
-    <!-- The built-in player, on the « Lecteur » button: the app's own name would puzzle people. -->
-    <string name="player_default">Défaut</string>
     <string name="player_speed_kept_series">gardée pour cette série</string>
     <string name="player_speed_kept_movie">gardée pour ce film</string>
     <string name="player_speed_value">%1$s×</string>

@@ -20,13 +20,16 @@ class BaselineProfileGenerator {
     fun generate() =
         rule.collect(packageName = APP_PACKAGE, includeInStartupProfile = true) {
             startOnHome()
-            // Films, a movie sheet, then Séries and a series sheet: back from a sheet opens the rail.
+            // Films and a few of its categories, a movie sheet, then the same in Séries: back from a sheet
+            // opens the rail. Without the category changes, building a new grid ran partly uncompiled.
             openMovies()
+            changeCategories(CATEGORY_CHANGES)
             openSheet(stepsDown = 2)
             repeat(SHEET_STEPS) { device.pressDPadDown() }
             device.pressBack()
             pickInRail(1)
             waitForText("Séries 0")
+            changeCategories(CATEGORY_CHANGES)
             openSheet(stepsDown = 2)
             repeat(SHEET_STEPS) { device.pressDPadDown() }
             device.pressBack()
@@ -43,6 +46,7 @@ class BaselineProfileGenerator {
     private companion object {
         const val SCROLL_STEPS = 15
         const val SHEET_STEPS = 3
+        const val CATEGORY_CHANGES = 4
 
         // TV en direct is three tabs above Séries in the rail.
         const val SERIES_TO_LIVE = -3
