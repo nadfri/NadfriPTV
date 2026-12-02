@@ -213,6 +213,34 @@ class PlayerViewModelTest {
         }
 
     @Test
+    fun `presses of 30 s add up and show at once, while the stream is still getting there`() =
+        runTest {
+            val viewModel = open(PlayRequest.Movie(1, PlayStart.BEGINNING))
+            fixture.playing(durationMs = 7_200_000, positionMs = 60_000)
+            runCurrent()
+
+            repeat(3) {
+                viewModel.onEvent(PlayerEvent.SeekBy(30_000))
+                // A slow stream: the player still reports where it was, and loads.
+                engine.positionMs = 60_000
+                engine.state.value = engine.state.value.copy(status = PlayerStatus.BUFFERING, playing = false)
+                runCurrent()
+            }
+
+            assertThat(engine.seeks).containsExactly(90_000L, 120_000L, 150_000L).inOrder()
+            assertThat(viewModel.uiState.value.positionMs).isEqualTo(150_000)
+            viewModel.onEvent(PlayerEvent.SeekBy(-30_000))
+            assertThat(engine.seeks.last()).isEqualTo(120_000)
+
+            // Once there and playing again, the player's own position is shown.
+            engine.positionMs = 120_500
+            engine.state.value = engine.state.value.copy(status = PlayerStatus.READY, playing = true)
+            advanceTimeBy(3_000)
+            runCurrent()
+            assertThat(viewModel.uiState.value.positionMs).isAtLeast(120_500)
+        }
+
+    @Test
     fun `the position is saved while playing and when pausing`() =
         runTest {
             val viewModel = open(PlayRequest.Movie(1, PlayStart.BEGINNING))

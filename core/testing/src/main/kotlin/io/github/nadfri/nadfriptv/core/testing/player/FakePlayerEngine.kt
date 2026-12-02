@@ -33,7 +33,11 @@ class FakePlayerEngine : PlayerEngine {
         state.value = state.value.copy(playing = false)
     }
 
+    /** Every position asked for, in order. */
+    val seeks = mutableListOf<Long>()
+
     override fun seekTo(positionMs: Long) {
+        seeks += positionMs
         this.positionMs = positionMs.coerceAtLeast(0)
     }
 
