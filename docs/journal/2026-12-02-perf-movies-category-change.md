@@ -6,4 +6,8 @@ Décision : lecteur, contrôles cachés : la position lue deux fois par seconde 
 
 Décision : parcours de mesure : l'adresse du faux serveur sans « http:// » (le champ le contient déjà), et la synchro forcée quand l'émulateur reste « En attente du réseau ».
 
-Reste + : refaire `CategoryChangeBenchmark` sur la Wanbo (340 ms là-bas contre ≈ 12 ms sur l'émulateur : regarder si un service d'accessibilité est actif, `settings get secure enabled_accessibility_services`) ; synchro du catalogue et du guide au lancement pendant une lecture (réseau et processeur partagés avec le flux) : la repousser tant qu'une vidéo joue.
+Reste + : **à faire avec la Wanbo branchée**, dans cet ordre :
+(a) refaire `CategoryChangeBenchmark` sur la Wanbo (340 ms là-bas contre ≈ 12 ms sur l'émulateur : regarder si un service d'accessibilité est actif, `settings get secure enabled_accessibility_services`) ;
+(b) 4K illisible : lire ce que déclarent les décodeurs HEVC de la box (profils, niveau, taille, images par seconde : `dumpsys media.player`, `MediaCodecList`) et les comparer au flux 4K HDR10 qui échoue. Le MT5896 devrait décoder la HEVC Main 10 en 4K : vérifier si c'est la box, le flux (conteneur TS, images par seconde, métadonnées HDR) ou un réglage d'ExoPlayer (sortie HDR vers un projecteur 1080p) ;
+(c) selon (b) : vérifier avant de lire si l'appareil sait décoder le format et, sinon, proposer la version FHD ou HD du même titre au lieu d'une erreur, badge 4K grisé sur les affiches (va avec le regroupement des qualités sur une affiche ; propositions de design au propriétaire d'abord) ;
+(d) synchro du catalogue et du guide au lancement pendant une lecture (réseau et processeur partagés avec le flux) : la repousser tant qu'une vidéo joue.
