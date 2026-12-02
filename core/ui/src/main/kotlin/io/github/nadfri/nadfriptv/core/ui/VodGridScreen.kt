@@ -33,7 +33,6 @@ import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
-import androidx.paging.compose.itemKey
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpBackdropState
@@ -191,11 +190,10 @@ internal fun PosterGrid(
         // Room for the focused poster to grow without being cut at the edges.
         contentPadding = npFocusRoomPadding(bottom = NpDimens.SafeVertical),
     ) {
-        items(
-            posters.itemCount,
-            key = posters.itemKey { it.id },
-            contentType = posters.itemContentType { "poster" },
-        ) { index ->
+        // No key: the cards stay by position. A new category or sort then gives its titles to the cards on
+        // screen instead of throwing them away and building 15 new ones (Wholphin does the same). With the
+        // ids as keys, building the nodes was the largest part of the change.
+        items(posters.itemCount, contentType = posters.itemContentType { "poster" }) { index ->
             val poster = posters[index] ?: return@items
             if (index == 0) LandsOnFirstPoster(focus)
             NpCard(

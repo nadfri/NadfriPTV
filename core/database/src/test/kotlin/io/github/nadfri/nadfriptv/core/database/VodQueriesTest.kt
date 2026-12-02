@@ -5,7 +5,9 @@ import androidx.paging.PagingSource
 import androidx.paging.testing.TestPager
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.database.dao.MovieDao
 import io.github.nadfri.nadfriptv.core.database.dao.SeasonCount
+import io.github.nadfri.nadfriptv.core.database.dao.SeriesDao
 import io.github.nadfri.nadfriptv.core.database.entity.EpisodeEntity
 import io.github.nadfri.nadfriptv.core.database.entity.FavoriteEntity
 import io.github.nadfri.nadfriptv.core.database.entity.MovieEntity
@@ -128,6 +130,22 @@ class VodQueriesTest {
 
             assertThat(names).containsExactly("Zénith", "Étoile", "avant").inOrder()
         }
+
+    @Test
+    fun `newest first in a merged category reads the category index, not the whole playlist`() {
+        assertThat(plan(MovieDao.PAGE_NEWEST)).contains("index_movies_playlistId_categoryRemoteId_addedAt")
+        assertThat(plan(SeriesDao.PAGE_NEWEST)).contains("index_series_playlistId_categoryRemoteId_lastModifiedAt")
+    }
+
+    /** SQLite's plan for [sql] on a category merged from two. */
+    private fun plan(sql: String): String {
+        val bound = sql.replace(":playlistId", "?").replace(":categoryRemoteIds", "?, ?")
+        database.openHelper.readableDatabase
+            .query("EXPLAIN QUERY PLAN $bound", arrayOf<Any>(playlistId, "a", "b"))
+            .use { cursor ->
+                return buildString { while (cursor.moveToNext()) appendLine(cursor.getString(cursor.columnCount - 1)) }
+            }
+    }
 
     @Test
     fun `best rated first, unrated last`() =

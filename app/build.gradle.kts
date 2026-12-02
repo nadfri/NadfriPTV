@@ -73,6 +73,16 @@ dependencies {
     debugImplementation(libs.leakcanary.android)
 }
 
+// Benchmark builds only (`benchmark`, and `benchmarkRelease` that the Baseline Profile plugin adds): names
+// every composable in a Perfetto trace, so a slow frame says where its time went.
+configurations
+    .matching { it.name == "benchmarkImplementation" || it.name == "benchmarkReleaseImplementation" }
+    .configureEach {
+        dependencies.addLater(project.dependencies.platform(libs.androidx.compose.bom))
+        dependencies.addLater(libs.androidx.compose.runtime.tracing)
+        dependencies.addLater(libs.androidx.tracing.perfetto)
+    }
+
 dependencies {
     testImplementation(libs.junit4)
     testImplementation(libs.truth)
