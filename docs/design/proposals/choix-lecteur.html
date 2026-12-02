@@ -1,0 +1,212 @@
+<title>Choix du lecteur · propositions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one column of numbered decisions, each with the app's own look in a TV frame and a recommendation. */
+:root {
+  --bg: #0A0C10;
+  --s1: #12151C;
+  --s2: #1A1E27;
+  --s3: #232836;
+  --fg: #F2F4F8;
+  --fg2: #A9B0BE;
+  --fg3: #7C8494;
+  --accent: #FFB547;
+  --on-accent: #1A1205;
+  --heart: #FF5C8A;
+  --ok: #5EF2B8;
+  --line: rgba(242,244,248,0.10);
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--text); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 48px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 56px; }
+h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 48px); line-height: 1; letter-spacing: -0.03em; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-size: 24px; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg3); margin: 0; font-weight: 600; }
+p { margin: 0; max-width: 68ch; color: var(--fg2); }
+strong { color: var(--fg); }
+.intro { display: flex; flex-direction: column; gap: 16px; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; }
+.toc a { color: var(--fg2); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+.toc a:hover, .toc a:focus-visible { color: var(--fg); border-color: var(--accent); outline: none; }
+section.item { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 24px; }
+.head { display: flex; gap: 14px; align-items: baseline; }
+.num { font-family: var(--display); color: var(--accent); font-size: 15px; font-variant-numeric: tabular-nums; }
+.ask { font-style: italic; color: var(--fg3); font-size: 14px; }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.opt { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.opt .label { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+.tag { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--s2); color: var(--fg2); }
+.tag.reco { background: var(--accent); color: var(--on-accent); }
+.tv { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 18px; position: relative; overflow: hidden; min-height: 160px; display: flex; flex-direction: column; gap: 10px; }
+.note { font-size: 13px; color: var(--fg3); }
+.answer { background: var(--s1); border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--line); }
+/* App pieces, at the app's proportions (1 dp ≈ 1 px here). */
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 18px; border-radius: 999px; background: var(--s2); color: var(--fg); font-weight: 600; font-size: 14px; white-space: nowrap; }
+.btn.primary { background: var(--accent); color: var(--on-accent); }
+.btn.focus { outline: 2px solid var(--accent); outline-offset: 3px; }
+.btn.round { width: 36px; padding: 0; justify-content: center; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.dialog { background: var(--s1); border-radius: 14px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; max-width: 360px; margin: auto; border: 1px solid var(--line); }
+.dialog .t { font-weight: 700; font-size: 17px; }
+.toast { margin: auto auto 0; background: var(--s2); border-radius: 999px; padding: 8px 16px; font-size: 13px; color: var(--fg); }
+.ep { display: grid; grid-template-columns: 128px 1fr; gap: 14px; align-items: center; background: var(--s1); border-radius: 12px; padding: 8px; }
+.ep.focus { outline: 2px solid var(--accent); outline-offset: 3px; }
+.still { width: 128px; height: 72px; border-radius: 8px; position: relative; overflow: hidden; background: linear-gradient(135deg, #3B4B5E, #1B2230 60%, #4A3A2A); }
+.still.b { background: linear-gradient(135deg, #5A3B2E, #23202A 55%, #2E4A3F); }
+.still.c { background: linear-gradient(135deg, #2D3B57, #161B26 60%, #3D2D4F); }
+.still.none { background: var(--s2); display: grid; place-items: center; font-family: var(--display); font-size: 28px; color: var(--fg3); }
+.epnum { position: absolute; left: 6px; top: 6px; min-width: 24px; height: 20px; padding: 0 7px; border-radius: 999px; background: rgba(10,12,16,0.85); font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+.epnum.accent { background: var(--accent); color: var(--on-accent); }
+.pbar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,0.18); }
+.pbar i { display: block; height: 3px; background: var(--accent); }
+.seen { position: absolute; right: 6px; top: 6px; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: rgba(10,12,16,0.85); color: var(--ok); }
+.ep .tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ep .ti { font-weight: 600; font-size: 14px; }
+.ep .me { font-size: 12px; color: var(--fg3); }
+.ep .pl { font-size: 12px; color: var(--fg2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.oldep { display: grid; grid-template-columns: 40px 1fr; align-items: center; background: var(--s1); border-radius: 12px; padding: 12px 14px; }
+.oldep b { color: var(--accent); }
+.facts { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--fg2); flex-wrap: wrap; }
+.facts .dot { color: var(--fg3); }
+.facts .hl { color: var(--fg); font-weight: 700; background: var(--s2); border-radius: 999px; padding: 1px 10px; }
+.season { display: flex; justify-content: space-between; align-items: center; height: 34px; padding: 0 12px; border-radius: 10px; font-weight: 600; font-size: 13px; width: 150px; }
+.season.sel { background: rgba(255,181,71,0.14); color: var(--accent); }
+.season .c { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--s2); color: var(--fg2); }
+.season.sel .c { background: var(--accent); color: var(--on-accent); }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: start; }
+.card { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.poster { aspect-ratio: 2 / 3; max-width: 100%; border-radius: 8px; position: relative; background: linear-gradient(160deg, #3A4660, #151A24); }
+.poster.p2 { background: linear-gradient(160deg, #5B3A30, #1A1416); }
+.poster.p3 { background: linear-gradient(160deg, #2F5246, #121A18); }
+.poster.p4 { background: linear-gradient(160deg, #4B3A63, #16121F); }
+.poster.focus { outline: 2px solid var(--accent); outline-offset: 3px; }
+.poster.zoom { transform: scale(1.05); transform-origin: center bottom; }
+.card .nm { font-size: 11px; color: var(--fg2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rate { position: absolute; right: 5px; top: 5px; font-size: 10px; font-weight: 800; background: rgba(10,12,16,0.8); border-radius: 6px; padding: 1px 5px; }
+.heart { position: absolute; left: 5px; top: 5px; width: 20px; height: 20px; border-radius: 999px; background: rgba(10,12,16,0.8); display: grid; place-items: center; }
+.heart svg { width: 12px; height: 12px; fill: var(--heart); }
+.ic { width: 16px; height: 16px; flex: none; }
+.rail { display: flex; flex-direction: column; gap: 4px; padding: 10px; background: var(--s1); border-radius: 12px; width: 150px; flex: none; }
+.rail.icons { width: 52px; align-items: center; }
+.rail .it { display: flex; gap: 10px; align-items: center; height: 30px; padding: 0 8px; border-radius: 8px; font-size: 13px; color: var(--fg2); }
+.rail .it.on { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+.rail .it.here { color: var(--accent); background: rgba(255,181,71,0.12); }
+.rail .it svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; flex: none; }
+.rail .it .heartfill { fill: var(--heart); stroke: var(--heart); }
+.shell { display: flex; gap: 12px; align-items: stretch; }
+.shell .content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.ph { background: var(--s1); border-radius: 8px; height: 22px; }
+.player { background: linear-gradient(180deg, #1C2433, #0A0C10); border-radius: 12px; padding: 18px; min-height: 180px; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; }
+.seek { position: relative; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.2); }
+.seek i { position: absolute; left: 0; top: 0; bottom: 0; width: 38%; background: var(--accent); border-radius: 3px; }
+.seek b { position: absolute; left: 38%; top: 50%; width: 16px; height: 16px; border-radius: 999px; background: var(--fg); transform: translate(-50%, -50%); box-shadow: 0 0 0 4px rgba(255,181,71,0.5); }
+.seek .bubble { position: absolute; left: 38%; bottom: 16px; transform: translateX(-50%); background: var(--fg); color: var(--bg); font-weight: 800; font-size: 12px; border-radius: 6px; padding: 2px 8px; font-variant-numeric: tabular-nums; }
+.times { display: flex; justify-content: space-between; font-size: 12px; color: var(--fg2); font-variant-numeric: tabular-nums; }
+.choice { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 10px; }
+.choice.focus { background: var(--s2); outline: 2px solid var(--accent); outline-offset: 2px; }
+.appic { width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center; font-weight: 800; font-size: 12px; flex: none; }
+.choice .n { font-weight: 600; font-size: 14px; }
+.choice .d { font-size: 12px; color: var(--fg3); }
+.check { margin-left: auto; color: var(--accent); font-weight: 800; }
+.bg { border-radius: 12px; min-height: 190px; position: relative; overflow: hidden; padding: 16px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; }
+.bg .blur { position: absolute; inset: -20px; background: radial-gradient(circle at 70% 30%, #9E4A2C, transparent 60%), radial-gradient(circle at 25% 70%, #2A4E7A, transparent 55%), #14100E; filter: blur(18px); opacity: 0.9; }
+.bg .veil { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,12,16,0.85), rgba(10,12,16,0.55)); }
+.bg > *:not(.blur):not(.veil) { position: relative; }
+.flat { background: var(--bg); border: 1px solid var(--line); }
+.cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.mini { font-size: 12px; color: var(--fg3); }
+footer { color: var(--fg3); font-size: 13px; border-top: 1px solid var(--line); padding-top: 20px; }
+@media (max-width: 520px) { .grid { grid-template-columns: repeat(3, 1fr); } .ep { grid-template-columns: 96px 1fr; } .still { width: 96px; height: 54px; } }
+@media (prefers-reduced-motion: no-preference) { .toc a { transition: border-color .15s, color .15s; } }
+</style>
+<style>
+.ctrl { display: flex; gap: 10px; align-items: flex-end; margin-top: auto; }
+.ib { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: var(--fg2); }
+.ib .c { width: 40px; height: 40px; border-radius: 20px; background: var(--s2); display: grid; place-items: center; }
+.ib.focus .c { outline: 2px solid var(--accent); outline-offset: 3px; }
+.ib .v { color: var(--fg); font-weight: 600; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 999px; background: var(--s2); color: var(--fg2); font-weight: 600; font-size: 14px; }
+.chip b { color: var(--fg); }
+.chip.focus { outline: 2px solid var(--accent); outline-offset: 3px; }
+.poster-bg { position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 35%, transparent), linear-gradient(135deg, #3B4B5E, #1B2230 60%, #4A3A2A); opacity: .9; }
+.tv > * { position: relative; }
+.ttl { font-family: var(--display); font-size: 22px; font-weight: 700; }
+</style>
+<body>
+<div class="wrap">
+  <div class="intro">
+    <h1>Choisir le lecteur</h1>
+    <p>Aujourd'hui, le choix du lecteur se cache derrière une icône d'écran sans texte, au bout des commandes du lecteur. Trois façons de le rendre évident. On peut en combiner deux.</p>
+  </div>
+
+  <section class="item">
+    <div class="head"><span class="num">A</span><h2>Dans les commandes du lecteur : le bouton affiche le lecteur utilisé</h2></div>
+    <div class="options">
+      <div class="opt">
+        <div class="label">Avant</div>
+        <div class="tv"><div class="ctrl">
+          <span class="btn">◐ Français</span><span class="btn">⏲ 1×</span><span class="btn">HD 1080p</span><span class="btn round">▭</span><span class="btn round focus">🖵</span>
+        </div></div>
+      </div>
+      <div class="opt">
+        <div class="label">Après <span class="tag reco">Recommandé</span></div>
+        <div class="tv"><div class="ctrl">
+          <span class="btn">◐ Français</span><span class="btn">⏲ 1×</span><span class="btn">HD 1080p</span><span class="btn round">▭</span><span class="btn focus">🖵 NadfriPTV</span>
+        </div></div>
+        <p class="note">Aucun libellé ajouté ailleurs : seul ce bouton change. Comme les boutons des sous-titres (« Français ») et de la vitesse (« 1× »), il affiche sa valeur à côté de l'icône : le nom du lecteur utilisé. On voit qu'il s'agit du lecteur et qu'on peut en changer.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="item">
+    <div class="head"><span class="num">B</span><h2>Sur les fiches film et série : un sélecteur à côté de « Lire »</h2></div>
+    <div class="options">
+      <div class="opt">
+        <div class="label">Sélecteur « Lecteur : … ▾ » <span class="tag reco">Recommandé</span></div>
+        <div class="tv" style="min-height:200px"><div class="poster-bg"></div>
+          <div class="ttl">Les Années de sel</div>
+          <div class="row" style="margin-top:auto">
+            <span class="btn primary">▶ Reprendre à 47:12</span>
+            <span class="chip focus">Lecteur : <b>VLC</b> ▾</span>
+            <span class="btn round">♡</span>
+          </div>
+        </div>
+        <p class="note">OK ouvre la liste des lecteurs ; le choix est retenu pour tous les films et séries, et « Reprendre » l'utilise. C'est le « select » que tu demandais pour tester VLC.</p>
+      </div>
+      <div class="opt">
+        <div class="label">Variante : « Lire avec… » en toutes lettres</div>
+        <div class="tv" style="min-height:200px"><div class="poster-bg"></div>
+          <div class="ttl">Les Années de sel</div>
+          <div class="row" style="margin-top:auto">
+            <span class="btn primary">▶ Reprendre à 47:12</span>
+            <span class="btn focus">Lire avec…</span>
+            <span class="btn round">♡</span>
+          </div>
+        </div>
+        <p class="note">Plus simple, mais on ne voit pas quel lecteur est utilisé, et le choix ne vaut que pour une lecture (sauf « Toujours utiliser »).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="item">
+    <div class="head"><span class="num">C</span><h2>Dans les Paramètres : « Lecteur par défaut »</h2></div>
+    <div class="options">
+      <div class="opt">
+        <div class="tv"><div class="dialog" style="margin:0;max-width:none">
+          <div class="t">Lecteurs</div>
+          <div class="row" style="justify-content:space-between"><span>Lecteur par défaut</span><span class="chip focus"><b>NadfriPTV</b> ▾</span></div>
+          <div class="row" style="justify-content:space-between"><span style="color:var(--fg3)">Lecteurs installés</span><span style="color:var(--fg2)">VLC · MX Player</span></div>
+        </div></div>
+        <p class="note">Prévu à l'étape 10 (écran 16 de la maquette). Utile, mais trop loin pour tester VLC maintenant.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="answer"><strong>Ma recommandation : A + B.</strong><p>A rend le bouton lisible pendant la lecture ; B donne le sélecteur sur les fiches, qui sert aussi de « lecteur par défaut » en attendant l'écran des Paramètres.</p></div>
+</div>
+</body>
+</html>

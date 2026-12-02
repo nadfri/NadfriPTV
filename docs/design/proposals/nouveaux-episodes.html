@@ -1,0 +1,190 @@
+<title>Nouveaux épisodes · Accueil et Ma liste · propositions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one column of options; each option shows the same five titles as posters, drawn in the app's own dark palette, then what it costs. */
+:root {
+  --bg: #0A0C10;
+  --s1: #12151C;
+  --s2: #1A1E27;
+  --s3: #232836;
+  --fg: #F2F4F8;
+  --fg2: #A9B0BE;
+  --fg3: #7C8494;
+  --accent: #FFB547;
+  --on-accent: #1A1205;
+  --fav: #FF5C8A;
+  --line: rgba(242,244,248,0.10);
+  --chip: rgba(10,12,16,0.8);
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--text); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 48px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 56px; }
+h1 { font-family: var(--display); font-size: clamp(30px, 5vw, 44px); line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-size: 22px; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg3); margin: 0; font-weight: 600; }
+p { margin: 0; max-width: 68ch; color: var(--fg2); }
+strong { color: var(--fg); }
+.intro, section.opt, .data, .reco { display: flex; flex-direction: column; gap: 16px; }
+.head { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.letter { font-family: var(--display); color: var(--accent); font-size: 18px; }
+.tag { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--s2); color: var(--fg2); }
+.tag.reco { background: var(--accent); color: var(--on-accent); }
+.pros { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 24px; font-size: 14px; }
+.pros ul { margin: 0; padding-left: 18px; color: var(--fg2); display: flex; flex-direction: column; gap: 2px; }
+.cost { font-size: 13px; color: var(--fg3); max-width: 80ch; }
+.cost b { color: var(--fg2); font-weight: 600; }
+
+/* The stage: a slice of the Films grid at TV scale. */
+.stage { background: radial-gradient(120% 120% at 80% 0%, #24202C 0%, #14141A 55%, #0E0F14 100%); border: 1px solid var(--line); border-radius: 12px; padding: 28px 24px 22px; overflow-x: auto; }
+.row { display: grid; grid-template-columns: repeat(5, 132px); gap: 22px; align-items: start; width: max-content; }
+.card { display: flex; flex-direction: column; gap: 8px; width: 132px; }
+.poster { position: relative; width: 132px; height: 198px; border-radius: 8px; overflow: hidden; background: var(--s2); }
+.card.focus .poster { transform: scale(1.08); transform-origin: 50% 100%; outline: 2.5px solid var(--accent); outline-offset: 3px; }
+.card.focus { margin-bottom: 0; }
+.art { position: absolute; inset: 0; }
+.a1 { background: radial-gradient(60% 40% at 50% 38%, #F6C27A 0 30%, transparent 31%), linear-gradient(180deg, #3B5B7A 0%, #6C8CA6 52%, #1E3347 53%, #0F1C29 100%); }
+.a2 { background: repeating-linear-gradient(120deg, rgba(255,255,255,0.05) 0 2px, transparent 2px 14px), linear-gradient(160deg, #7A5A2E 0%, #3E2C17 60%, #1C130A 100%); }
+.a3 { background: radial-gradient(70% 50% at 30% 70%, #C73B3B 0%, transparent 60%), linear-gradient(200deg, #2A0F18 0%, #120609 100%); }
+.a4 { background: radial-gradient(14% 9% at 70% 30%, #E6F0FF 0 60%, transparent 62%), radial-gradient(80% 60% at 50% 110%, #3E6FA3 0%, transparent 60%), linear-gradient(180deg, #060B18 0%, #0D1B33 100%); }
+.a5 { background: linear-gradient(100deg, transparent 0 46%, rgba(255,240,200,0.35) 47% 49%, transparent 50%), linear-gradient(180deg, #2F3E4C 0%, #56677A 58%, #1B2630 59%, #10171D 100%); }
+.art i { position: absolute; left: 10px; right: 10px; bottom: 14px; font-style: normal; font-family: var(--display); font-weight: 700; font-size: 15px; line-height: 1.05; color: rgba(242,244,248,0.85); text-transform: uppercase; letter-spacing: 0.02em; }
+
+/* Marks on the poster, as in NpCard today: heart and pill top left, rating top right, progress at the bottom. */
+.tl { position: absolute; top: 6px; left: 6px; display: flex; gap: 4px; align-items: center; }
+.tr { position: absolute; top: 6px; right: 6px; }
+.bl { position: absolute; bottom: 7px; left: 6px; display: flex; gap: 4px; }
+.heart { width: 20px; height: 20px; border-radius: 999px; background: var(--chip); display: grid; place-items: center; }
+.heart svg { width: 12px; height: 12px; fill: var(--fav); }
+.rating { background: var(--chip); color: var(--fg); font-weight: 800; font-size: 12px; line-height: 1; padding: 4px 5px; border-radius: 4px; font-variant-numeric: tabular-nums; }
+.pill { background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 10px; letter-spacing: 0.05em; line-height: 1; padding: 4px 6px; border-radius: 999px; text-transform: uppercase; }
+.chip { background: var(--chip); color: var(--fg); font-weight: 700; font-size: 10.5px; letter-spacing: 0.04em; line-height: 1; padding: 4px 5px; border-radius: 4px; }
+.chip.q { color: var(--accent); box-shadow: inset 0 0 0 1px rgba(255,181,71,0.55); }
+.seen { width: 20px; height: 20px; border-radius: 999px; background: var(--chip); display: grid; place-items: center; }
+.seen svg { width: 12px; height: 12px; stroke: var(--fg); fill: none; stroke-width: 2.4; }
+.progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(10,12,16,0.6); }
+.progress b { display: block; height: 3px; background: var(--accent); }
+.t { font-size: 13.5px; font-weight: 600; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+.m { font-size: 12px; color: var(--fg3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; margin-top: -6px; font-variant-numeric: tabular-nums; }
+.m em { font-style: normal; color: var(--fg2); font-weight: 700; }
+.legend { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; color: var(--fg3); }
+
+
+
+/* Screen pieces: a section title, a row of cards, the hero line, the filter tabs. */
+.sec { display: flex; align-items: baseline; gap: 10px; margin: 0 0 12px; }
+.sec b { font-family: var(--display); font-size: 17px; font-weight: 700; }
+.sec span { font-size: 12.5px; color: var(--fg3); }
+.block + .block { margin-top: 26px; }
+.dim { opacity: 0.45; }
+.pill.long { text-transform: none; letter-spacing: 0; font-size: 9.5px; white-space: nowrap; max-width: 96px; overflow: hidden; text-overflow: ellipsis; display: inline-block; }
+.pill .d { display: inline-block; width: 5px; height: 5px; border-radius: 3px; background: var(--on-accent); margin-right: 4px; vertical-align: 1px; }
+.notice { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px; background: var(--s2); font-size: 14px; font-weight: 600; }
+.notice.focus { outline: 2.5px solid var(--accent); outline-offset: 3px; }
+.notice .pill { font-size: 11px; }
+.tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+.tabs span { padding: 7px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: var(--fg2); }
+.tabs .on { background: var(--fg); color: var(--bg); }
+.tabs .focus { outline: 2.5px solid var(--accent); outline-offset: 3px; }
+.tabs .n { color: var(--accent); }
+.tabs .on .n { color: #A0660A; }
+.part-title { font-family: var(--display); font-size: 26px; letter-spacing: -0.02em; margin: 24px 0 0; }
+.recobox { background: var(--s1); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; }
+.recobox ul { margin: 0; padding-left: 18px; color: var(--fg2); display: flex; flex-direction: column; gap: 4px; max-width: 80ch; }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></symbol>
+</svg>
+
+<div class="wrap">
+  <div class="intro">
+    <h3>Séries suivies · nouveaux épisodes</h3>
+    <h1>Voir les nouveaux épisodes sans les chercher</h1>
+    <p>La pastille existe déjà sur les cartes « Continuer à regarder », les séries de Ma liste et la fiche série. Il manque deux choses. <strong>Une série terminée</strong> (dernier épisode vu jusqu'au bout) n'est plus dans « Continuer », donc rien ne dit sur l'Accueil qu'une saison 3 est sortie. Et Ma liste n'a pas encore le filtre prévu par la maquette.</p>
+    <p>Une série est suivie si elle est en favori ou si un de ses épisodes a été commencé. Les données sont déjà en base ; aucune option ne demande plus au fournisseur.</p>
+  </div>
+
+  <h2 class="part-title">1 · Accueil</h2>
+
+  <section class="opt">
+    <div class="head"><span class="letter">A</span><h2>Une rangée « Nouveaux épisodes » sous « Continuer »</h2><span class="tag reco">Recommandée</span></div>
+    <p>La rangée n'apparaît que s'il y a du neuf, juste sous « Continuer à regarder ». Elle contient jusqu'à cinq séries, du plus récent au plus ancien, chacune avec sa pastille et l'épisode à voir. OK ouvre la fiche directement sur la saison qui porte le point. C'est ce que prévoit la spec de l'Accueil (« Reprendre, nouveaux épisodes, ajouts récents »).</p>
+    <div class="stage">
+      <div class="block"><div class="sec"><b>Continuer à regarder</b><span>du plus récent au plus ancien</span></div><div class="row"><div class="card"><div class="poster"><div class="art a4"><i>Station Kepler</i></div><div class="tl"><span class="pill long"><span class="d"></span>3 nouveaux épisodes</span></div><div class="tr"><span class="rating">8,1</span></div><div class="progress"><b style="width:22%"></b></div></div><div class="t">Station Kepler</div><div class="m">S2 É3 · il reste 31 min</div></div><div class="card"><div class="poster"><div class="art a2"><i>Les Cartographes</i></div><div class="tr"><span class="rating">6,8</span></div><div class="progress"><b style="width:42%"></b></div></div><div class="t">Les Cartographes</div><div class="m">Film · il reste 1 h 05</div></div><div class="card"><div class="poster"><div class="art a5"><i>Le Phare</i></div><div class="tr"><span class="rating">7,2</span></div><div class="progress"><b style="width:80%"></b></div></div><div class="t">Le Phare</div><div class="m">S1 É6 · il reste 12 min</div></div><div class="card"><div class="poster"><div class="art a3"><i>Nuit rouge</i></div><div class="progress"><b style="width:30%"></b></div></div><div class="t">Nuit rouge</div><div class="m">Film · il reste 48 min</div></div><div class="card"><div class="poster"><div class="art a1"><i>Marée basse</i></div><div class="tr"><span class="rating">7,4</span></div><div class="progress"><b style="width:10%"></b></div></div><div class="t">Marée basse</div><div class="m">S3 É1 · il reste 40 min</div></div></div></div>
+      <div class="block"><div class="sec"><b>Nouveaux épisodes</b><span>séries que vous suivez</span></div><div class="row"><div class="card focus"><div class="poster"><div class="art a1"><i>Les Veilleurs</i></div><div class="tl"><span class="pill long"><span class="d"></span>Saison 3 disponible</span></div><div class="tr"><span class="rating">7,9</span></div></div><div class="t">Les Veilleurs</div><div class="m">S3 É1 à voir</div></div><div class="card"><div class="poster"><div class="art a3"><i>Brigade nord</i></div><div class="tl"><span class="pill long"><span class="d"></span>É9 disponible</span></div><div class="tr"><span class="rating">7,1</span></div></div><div class="t">Brigade nord</div><div class="m">S5 É9 à voir</div></div><div class="card"><div class="poster"><div class="art a5"><i>Haute mer</i></div><div class="tl"><span class="pill long"><span class="d"></span>2 nouveaux épisodes</span></div><div class="tr"><span class="rating">6,9</span></div></div><div class="t">Haute mer</div><div class="m">S2 É4 à voir</div></div></div></div>
+      <div class="block dim"><div class="sec"><b>Nouveautés</b></div><div class="row"><div class="card"><div class="poster"><div class="art a2"><i>Ligne de fuite</i></div><div class="tr"><span class="rating">7,4</span></div></div><div class="t">Ligne de fuite</div><div class="m">Film</div></div><div class="card"><div class="poster"><div class="art a4"><i>Orbite basse</i></div><div class="tr"><span class="rating">6,5</span></div></div><div class="t">Orbite basse</div><div class="m">Série</div></div><div class="card"><div class="poster"><div class="art a1"><i>Point de bascule</i></div><div class="tr"><span class="rating">6,1</span></div></div><div class="t">Point de bascule</div><div class="m">Film</div></div><div class="card"><div class="poster"><div class="art a5"><i>Silence radio</i></div><div class="tr"><span class="rating">7,0</span></div></div><div class="t">Silence radio</div><div class="m">Film</div></div><div class="card"><div class="poster"><div class="art a3"><i>Le Registre</i></div><div class="tr"><span class="rating">8,0</span></div></div><div class="t">Le Registre</div><div class="m">Série</div></div></div></div>
+    </div>
+    <div class="pros">
+      <div><h3>Pour</h3><ul><li>Visible au premier coup d'œil, sans ouvrir un autre écran</li><li>« Continuer » garde son sens : ce qu'on a commencé</li><li>Même carte que partout ailleurs, rien de nouveau à dessiner</li></ul></div>
+      <div><h3>Contre</h3><ul><li>Une rangée de plus quand il y a du neuf, donc 5 cartes de plus à construire</li><li>Une série en cours avec du neuf reste dans « Continuer » et n'est pas répétée ici</li></ul></div>
+    </div>
+    <p class="cost"><b>Coût :</b> une requête en base, déjà prête (<code>new_episodes</code> jointe aux séries). Sur la Wanbo, cinq cartes de plus, et seulement quand la rangée existe.</p>
+  </section>
+
+  <section class="opt">
+    <div class="head"><span class="letter">B</span><h2>Les séries terminées rejoignent « Continuer »</h2></div>
+    <p>Pas de nouvelle rangée : une série terminée qui reçoit du neuf revient dans « Continuer à regarder », avec « Terminée · S3 É1 à voir ». Les reprises et les nouveautés se partagent les 5 places, par date.</p>
+    <div class="stage"><div class="block"><div class="sec"><b>Continuer à regarder</b><span>du plus récent au plus ancien</span></div><div class="row"><div class="card"><div class="poster"><div class="art a4"><i>Station Kepler</i></div><div class="tl"><span class="pill long"><span class="d"></span>3 nouveaux épisodes</span></div><div class="tr"><span class="rating">8,1</span></div><div class="progress"><b style="width:22%"></b></div></div><div class="t">Station Kepler</div><div class="m">S2 É3 · il reste 31 min</div></div><div class="card focus"><div class="poster"><div class="art a1"><i>Les Veilleurs</i></div><div class="tl"><span class="pill long"><span class="d"></span>Saison 3 disponible</span></div><div class="tr"><span class="rating">7,9</span></div></div><div class="t">Les Veilleurs</div><div class="m">Terminée · S3 É1 à voir</div></div><div class="card"><div class="poster"><div class="art a2"><i>Les Cartographes</i></div><div class="tr"><span class="rating">6,8</span></div><div class="progress"><b style="width:42%"></b></div></div><div class="t">Les Cartographes</div><div class="m">Film · il reste 1 h 05</div></div><div class="card"><div class="poster"><div class="art a3"><i>Brigade nord</i></div><div class="tl"><span class="pill long"><span class="d"></span>É9 disponible</span></div><div class="tr"><span class="rating">7,1</span></div></div><div class="t">Brigade nord</div><div class="m">Terminée · S5 É9 à voir</div></div><div class="card"><div class="poster"><div class="art a5"><i>Le Phare</i></div><div class="tr"><span class="rating">7,2</span></div><div class="progress"><b style="width:80%"></b></div></div><div class="t">Le Phare</div><div class="m">S1 É6 · il reste 12 min</div></div></div></div></div>
+    <div class="pros">
+      <div><h3>Pour</h3><ul><li>Aucune rangée en plus</li><li>Un seul endroit pour « que regarder ensuite »</li></ul></div>
+      <div><h3>Contre</h3><ul><li>Une saison qui sort peut pousser un film en cours hors de la rangée</li><li>La carte n'a pas de barre de progression : moins clair</li></ul></div>
+    </div>
+  </section>
+
+  <section class="opt">
+    <div class="head"><span class="letter">C</span><h2>Une ligne sous la grande carte, vers Ma liste</h2></div>
+    <p>Une seule ligne focusable sous les boutons de la grande carte. OK ouvre Ma liste sur le filtre des nouveaux épisodes.</p>
+    <div class="stage"><span class="notice focus"><span class="pill">3</span>séries ont de nouveaux épisodes · Voir</span></div>
+    <div class="pros">
+      <div><h3>Pour</h3><ul><li>Le plus léger : aucune carte en plus</li></ul></div>
+      <div><h3>Contre</h3><ul><li>On ne voit pas quelles séries : un écran de plus pour le savoir</li><li>Un élément de plus entre la grande carte et les rangées pour le D-pad</li></ul></div>
+    </div>
+  </section>
+
+  <div class="recobox">
+    <h2>Un point à vérifier sur la Wanbo</h2>
+    <p>Sur une affiche, la pastille partage le haut avec la note. Un texte long comme « Saison 3 disponible » peut alors être coupé (« Saison 3 dis… »), comme sur les dessins ci-dessus. Si c'est aussi le cas sur la box, je propose de garder la pastille courte sur l'affiche (« Saison 3 », « +3 ép. », « É9 ») et de mettre le texte complet dans la ligne sous le titre.</p>
+  </div>
+
+  <h2 class="part-title">2 · Ma liste</h2>
+
+  <section class="opt">
+    <div class="head"><span class="letter">A</span><h2>Un onglet « Nouveaux épisodes · 3 », comme la maquette</h2><span class="tag reco">Recommandée</span></div>
+    <p>La maquette validée le place en deuxième position. Il montre toutes les séries suivies qui ont du neuf, y compris celles commencées sans être en favori, triées de la plus récente à la plus ancienne. Il n'apparaît que s'il y a au moins une série, pour éviter un onglet vide.</p>
+    <p><strong>Un changement de nom :</strong> la maquette l'appelle « Nouveautés · 3 », mais l'Accueil a déjà une rangée « Nouveautés » qui montre les films et séries ajoutés. Pour ne pas confondre les deux, je propose « Nouveaux épisodes · 3 ».</p>
+    <div class="stage">
+      <div class="tabs"><span>Tout</span><span class="on focus">Nouveaux épisodes <span class="n">· 3</span></span><span>Chaînes</span><span>Films</span><span>Séries</span></div>
+      <div class="row"><div class="card focus"><div class="poster"><div class="art a1"><i>Les Veilleurs</i></div><div class="tl"><span class="heart"><svg><use href="#heart"/></svg></span><span class="pill long"><span class="d"></span>Saison 3 disponible</span></div><div class="tr"><span class="rating">7,9</span></div></div><div class="t">Les Veilleurs</div><div class="m">Série · S3 É1</div></div><div class="card"><div class="poster"><div class="art a4"><i>Station Kepler</i></div><div class="tl"><span class="pill long"><span class="d"></span>3 nouveaux épisodes</span></div><div class="tr"><span class="rating">8,1</span></div></div><div class="t">Station Kepler</div><div class="m">Série · S2 É4</div></div><div class="card"><div class="poster"><div class="art a3"><i>Brigade nord</i></div><div class="tl"><span class="heart"><svg><use href="#heart"/></svg></span><span class="pill long"><span class="d"></span>É9 disponible</span></div><div class="tr"><span class="rating">7,1</span></div></div><div class="t">Brigade nord</div><div class="m">Série · S5 É9</div></div></div>
+    </div>
+    <div class="pros">
+      <div><h3>Pour</h3><ul><li>Conforme à la maquette et à la spec (« filtre Nouveautés »)</li><li>Le compteur dit tout de suite combien il y en a</li><li>C'est aussi la destination naturelle de l'option C de l'Accueil</li></ul></div>
+      <div><h3>Contre</h3><ul><li>Un onglet qui apparaît et disparaît : la rangée d'onglets bouge un peu</li></ul></div>
+    </div>
+  </section>
+
+  <section class="opt">
+    <div class="head"><span class="letter">B</span><h2>Pas d'onglet : les séries avec du neuf en tête des favoris</h2></div>
+    <p>Dans « Tout » et « Séries », les séries favorites qui ont du neuf passent en premier, avec leur pastille.</p>
+    <div class="stage">
+      <div class="tabs"><span class="on">Tout</span><span>Chaînes</span><span>Films</span><span>Séries</span></div>
+      <div class="row"><div class="card focus"><div class="poster"><div class="art a1"><i>Les Veilleurs</i></div><div class="tl"><span class="heart"><svg><use href="#heart"/></svg></span><span class="pill long"><span class="d"></span>Saison 3 disponible</span></div><div class="tr"><span class="rating">7,9</span></div></div><div class="t">Les Veilleurs</div><div class="m">Série</div></div><div class="card"><div class="poster"><div class="art a3"><i>Brigade nord</i></div><div class="tl"><span class="heart"><svg><use href="#heart"/></svg></span><span class="pill long"><span class="d"></span>É9 disponible</span></div><div class="tr"><span class="rating">7,1</span></div></div><div class="t">Brigade nord</div><div class="m">Série</div></div><div class="card"><div class="poster"><div class="art a5"><i>Le Phare</i></div><div class="tl"><span class="heart"><svg><use href="#heart"/></svg></span></div><div class="tr"><span class="rating">7,2</span></div></div><div class="t">Le Phare</div><div class="m">Série</div></div><div class="card"><div class="poster"><div class="art a2"><i>Ligne de fuite</i></div><div class="tl"><span class="heart"><svg><use href="#heart"/></svg></span></div><div class="tr"><span class="rating">7,4</span></div></div><div class="t">Ligne de fuite</div><div class="m">Film</div></div><div class="card"><div class="poster"><div class="art a4"><i>Orbite basse</i></div><div class="tl"><span class="heart"><svg><use href="#heart"/></svg></span></div><div class="tr"><span class="rating">6,5</span></div></div><div class="t">Orbite basse</div><div class="m">Série</div></div></div>
+    </div>
+    <div class="pros">
+      <div><h3>Pour</h3><ul><li>Rien de plus à l'écran</li></ul></div>
+      <div><h3>Contre</h3><ul><li>Une série commencée mais pas en favori n'y est pas</li><li>L'ordre des favoris change tout seul</li></ul></div>
+    </div>
+  </section>
+
+  <div class="recobox">
+    <h2>Ma recommandation</h2>
+    <ul>
+      <li><strong>Accueil A</strong> : une rangée « Nouveaux épisodes » sous « Continuer », seulement quand il y a du neuf.</li>
+      <li><strong>Ma liste A</strong> : l'onglet de la maquette, appelé « Nouveaux épisodes · 3 », affiché seulement s'il y a du neuf.</li>
+      <li>Dans les deux cas, OK sur une série ouvre sa fiche sur la saison qui porte le point.</li>
+    </ul>
+  </div>
+</div>

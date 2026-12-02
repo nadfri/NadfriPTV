@@ -1,0 +1,397 @@
+<title>Retouches NadfriPTV · décembre</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one column of numbered decisions, each with the app's own look in a TV frame and a recommendation. */
+:root {
+  --bg: #0A0C10;
+  --s1: #12151C;
+  --s2: #1A1E27;
+  --s3: #232836;
+  --fg: #F2F4F8;
+  --fg2: #A9B0BE;
+  --fg3: #7C8494;
+  --accent: #FFB547;
+  --on-accent: #1A1205;
+  --heart: #FF5C8A;
+  --ok: #5EF2B8;
+  --line: rgba(242,244,248,0.10);
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--text); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 48px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 56px; }
+h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 48px); line-height: 1; letter-spacing: -0.03em; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-size: 24px; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg3); margin: 0; font-weight: 600; }
+p { margin: 0; max-width: 68ch; color: var(--fg2); }
+strong { color: var(--fg); }
+.intro { display: flex; flex-direction: column; gap: 16px; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; }
+.toc a { color: var(--fg2); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+.toc a:hover, .toc a:focus-visible { color: var(--fg); border-color: var(--accent); outline: none; }
+section.item { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 24px; }
+.head { display: flex; gap: 14px; align-items: baseline; }
+.num { font-family: var(--display); color: var(--accent); font-size: 15px; font-variant-numeric: tabular-nums; }
+.ask { font-style: italic; color: var(--fg3); font-size: 14px; }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.opt { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.opt .label { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+.tag { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--s2); color: var(--fg2); }
+.tag.reco { background: var(--accent); color: var(--on-accent); }
+.tv { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 18px; position: relative; overflow: hidden; min-height: 160px; display: flex; flex-direction: column; gap: 10px; }
+.note { font-size: 13px; color: var(--fg3); }
+.answer { background: var(--s1); border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--line); }
+/* App pieces, at the app's proportions (1 dp ≈ 1 px here). */
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 18px; border-radius: 999px; background: var(--s2); color: var(--fg); font-weight: 600; font-size: 14px; white-space: nowrap; }
+.btn.primary { background: var(--accent); color: var(--on-accent); }
+.btn.focus { outline: 2px solid var(--accent); outline-offset: 3px; }
+.btn.round { width: 36px; padding: 0; justify-content: center; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.dialog { background: var(--s1); border-radius: 14px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; max-width: 360px; margin: auto; border: 1px solid var(--line); }
+.dialog .t { font-weight: 700; font-size: 17px; }
+.toast { margin: auto auto 0; background: var(--s2); border-radius: 999px; padding: 8px 16px; font-size: 13px; color: var(--fg); }
+.ep { display: grid; grid-template-columns: 128px 1fr; gap: 14px; align-items: center; background: var(--s1); border-radius: 12px; padding: 8px; }
+.ep.focus { outline: 2px solid var(--accent); outline-offset: 3px; }
+.still { width: 128px; height: 72px; border-radius: 8px; position: relative; overflow: hidden; background: linear-gradient(135deg, #3B4B5E, #1B2230 60%, #4A3A2A); }
+.still.b { background: linear-gradient(135deg, #5A3B2E, #23202A 55%, #2E4A3F); }
+.still.c { background: linear-gradient(135deg, #2D3B57, #161B26 60%, #3D2D4F); }
+.still.none { background: var(--s2); display: grid; place-items: center; font-family: var(--display); font-size: 28px; color: var(--fg3); }
+.epnum { position: absolute; left: 6px; top: 6px; min-width: 24px; height: 20px; padding: 0 7px; border-radius: 999px; background: rgba(10,12,16,0.85); font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+.epnum.accent { background: var(--accent); color: var(--on-accent); }
+.pbar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,0.18); }
+.pbar i { display: block; height: 3px; background: var(--accent); }
+.seen { position: absolute; right: 6px; top: 6px; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: rgba(10,12,16,0.85); color: var(--ok); }
+.ep .tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ep .ti { font-weight: 600; font-size: 14px; }
+.ep .me { font-size: 12px; color: var(--fg3); }
+.ep .pl { font-size: 12px; color: var(--fg2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.oldep { display: grid; grid-template-columns: 40px 1fr; align-items: center; background: var(--s1); border-radius: 12px; padding: 12px 14px; }
+.oldep b { color: var(--accent); }
+.facts { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--fg2); flex-wrap: wrap; }
+.facts .dot { color: var(--fg3); }
+.facts .hl { color: var(--fg); font-weight: 700; background: var(--s2); border-radius: 999px; padding: 1px 10px; }
+.season { display: flex; justify-content: space-between; align-items: center; height: 34px; padding: 0 12px; border-radius: 10px; font-weight: 600; font-size: 13px; width: 150px; }
+.season.sel { background: rgba(255,181,71,0.14); color: var(--accent); }
+.season .c { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--s2); color: var(--fg2); }
+.season.sel .c { background: var(--accent); color: var(--on-accent); }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: start; }
+.card { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.poster { aspect-ratio: 2 / 3; max-width: 100%; border-radius: 8px; position: relative; background: linear-gradient(160deg, #3A4660, #151A24); }
+.poster.p2 { background: linear-gradient(160deg, #5B3A30, #1A1416); }
+.poster.p3 { background: linear-gradient(160deg, #2F5246, #121A18); }
+.poster.p4 { background: linear-gradient(160deg, #4B3A63, #16121F); }
+.poster.focus { outline: 2px solid var(--accent); outline-offset: 3px; }
+.poster.zoom { transform: scale(1.05); transform-origin: center bottom; }
+.card .nm { font-size: 11px; color: var(--fg2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rate { position: absolute; right: 5px; top: 5px; font-size: 10px; font-weight: 800; background: rgba(10,12,16,0.8); border-radius: 6px; padding: 1px 5px; }
+.heart { position: absolute; left: 5px; top: 5px; width: 20px; height: 20px; border-radius: 999px; background: rgba(10,12,16,0.8); display: grid; place-items: center; }
+.heart svg { width: 12px; height: 12px; fill: var(--heart); }
+.ic { width: 16px; height: 16px; flex: none; }
+.rail { display: flex; flex-direction: column; gap: 4px; padding: 10px; background: var(--s1); border-radius: 12px; width: 150px; flex: none; }
+.rail.icons { width: 52px; align-items: center; }
+.rail .it { display: flex; gap: 10px; align-items: center; height: 30px; padding: 0 8px; border-radius: 8px; font-size: 13px; color: var(--fg2); }
+.rail .it.on { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+.rail .it.here { color: var(--accent); background: rgba(255,181,71,0.12); }
+.rail .it svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; flex: none; }
+.rail .it .heartfill { fill: var(--heart); stroke: var(--heart); }
+.shell { display: flex; gap: 12px; align-items: stretch; }
+.shell .content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.ph { background: var(--s1); border-radius: 8px; height: 22px; }
+.player { background: linear-gradient(180deg, #1C2433, #0A0C10); border-radius: 12px; padding: 18px; min-height: 180px; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; }
+.seek { position: relative; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.2); }
+.seek i { position: absolute; left: 0; top: 0; bottom: 0; width: 38%; background: var(--accent); border-radius: 3px; }
+.seek b { position: absolute; left: 38%; top: 50%; width: 16px; height: 16px; border-radius: 999px; background: var(--fg); transform: translate(-50%, -50%); box-shadow: 0 0 0 4px rgba(255,181,71,0.5); }
+.seek .bubble { position: absolute; left: 38%; bottom: 16px; transform: translateX(-50%); background: var(--fg); color: var(--bg); font-weight: 800; font-size: 12px; border-radius: 6px; padding: 2px 8px; font-variant-numeric: tabular-nums; }
+.times { display: flex; justify-content: space-between; font-size: 12px; color: var(--fg2); font-variant-numeric: tabular-nums; }
+.choice { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 10px; }
+.choice.focus { background: var(--s2); outline: 2px solid var(--accent); outline-offset: 2px; }
+.appic { width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center; font-weight: 800; font-size: 12px; flex: none; }
+.choice .n { font-weight: 600; font-size: 14px; }
+.choice .d { font-size: 12px; color: var(--fg3); }
+.check { margin-left: auto; color: var(--accent); font-weight: 800; }
+.bg { border-radius: 12px; min-height: 190px; position: relative; overflow: hidden; padding: 16px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; }
+.bg .blur { position: absolute; inset: -20px; background: radial-gradient(circle at 70% 30%, #9E4A2C, transparent 60%), radial-gradient(circle at 25% 70%, #2A4E7A, transparent 55%), #14100E; filter: blur(18px); opacity: 0.9; }
+.bg .veil { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,12,16,0.85), rgba(10,12,16,0.55)); }
+.bg > *:not(.blur):not(.veil) { position: relative; }
+.flat { background: var(--bg); border: 1px solid var(--line); }
+.cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.mini { font-size: 12px; color: var(--fg3); }
+footer { color: var(--fg3); font-size: 13px; border-top: 1px solid var(--line); padding-top: 20px; }
+@media (max-width: 520px) { .grid { grid-template-columns: repeat(3, 1fr); } .ep { grid-template-columns: 96px 1fr; } .still { width: 96px; height: 54px; } }
+@media (prefers-reduced-motion: no-preference) { .toc a { transition: border-color .15s, color .15s; } }
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <h3>NadfriPTV · Android TV</h3>
+    <h1>Retouches à valider</h1>
+    <p>Tes retours après les tests sur l'émulateur et le Wanbo X7, avec <strong>une ou deux options par sujet</strong> et ma recommandation. Rien de tout ça n'est codé : dis-moi l'option retenue pour chaque numéro (par exemple « 1A, 2 ok, 6B… ») et je l'implémente. Les rendus reprennent les couleurs et les proportions de l'app.</p>
+    <nav class="toc" aria-label="Sujets">
+      <a href="#quitter">1 · Quitter</a><a href="#episodes">2 · Épisodes</a><a href="#nombre">3 · Nombre d'épisodes</a><a href="#focus">4 · Grille qui saute</a><a href="#favoris">5 · Favoris</a><a href="#rail">6 · Barre de gauche</a><a href="#progression">7 · Barre de progression</a><a href="#lireavec">8 · Lire avec…</a><a href="#fond">9 · Fond flouté</a><a href="#reponses">Réponses et corrections</a>
+    </nav>
+  </header>
+
+  <section class="item" id="quitter">
+    <div class="head"><span class="num">1</span><h2>Confirmer avant de quitter</h2></div>
+    <p class="ask">« En faisant plein de fois Retour, j'ai quitté l'app sans faire exprès. »</p>
+    <div class="options">
+      <div class="opt">
+        <div class="label">A · Fenêtre de confirmation <span class="tag reco">recommandé</span></div>
+        <div class="tv">
+          <div class="dialog">
+            <div class="t">Quitter NadfriPTV ?</div>
+            <div class="row"><span class="btn primary focus">Rester</span><span class="btn">Quitter</span></div>
+          </div>
+        </div>
+        <p class="note">Le focus est sur « Rester » : un Retour de trop ou un OK machinal ne fait jamais quitter. Retour dans la fenêtre = rester.</p>
+      </div>
+      <div class="opt">
+        <div class="label">B · Double Retour</div>
+        <div class="tv">
+          <div class="toast">Appuyez encore sur Retour pour quitter</div>
+        </div>
+        <p class="note">Plus léger, mais deux Retour rapides et involontaires quittent quand même.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="item" id="episodes">
+    <div class="head"><span class="num">2</span><h2>Épisodes : pastille, image et résumé</h2></div>
+    <p class="ask">« Remplacer É1, É2 par une pastille plus agréable », « il manque les résumés », « il manque une preview sur chaque épisode ».</p>
+    <p>Le résumé est déjà stocké, il n'était juste pas affiché. L'image de l'épisode (<code>movie_image</code> chez le fournisseur) est maintenant récupérée (PR #18). Sans image, une case avec le numéro.</p>
+    <div class="options">
+      <div class="opt">
+        <div class="label">Aujourd'hui</div>
+        <div class="tv">
+          <div class="oldep"><b>É1</b><div><div style="font-weight:600">Out of the Deep Woods</div><div class="mini">54 min</div></div></div>
+        </div>
+      </div>
+      <div class="opt">
+        <div class="label">Proposition <span class="tag reco">recommandé</span></div>
+        <div class="tv">
+          <div class="ep focus">
+            <div class="still"><span class="epnum accent">1</span><span class="pbar"><i style="width:62%"></i></span></div>
+            <div class="tx"><span class="ti">Out of the Deep Woods</span><span class="me">54 min · il reste 21 min</span><span class="pl">Gus, un garçon mi-humain mi-cerf, quitte la forêt où son père l'a caché pendant dix ans.</span></div>
+          </div>
+          <div class="ep">
+            <div class="still b"><span class="epnum">2</span><span class="seen">Vu</span></div>
+            <div class="tx"><span class="ti">Sorry About All the Dead People</span><span class="me">49 min</span><span class="pl">Sur la route, Gus et Jepperd croisent un groupe qui chasse les hybrides.</span></div>
+          </div>
+          <div class="ep">
+            <div class="still none">3</div>
+            <div class="tx"><span class="ti">Weird Deer S**t</span><span class="me">42 min</span><span class="pl">Résumé sur deux lignes au plus, coupé proprement.</span></div>
+          </div>
+        </div>
+        <p class="note">Image 16:9 de 128 × 72, numéro en pastille sur l'image (couleur d'accent pour l'épisode à reprendre), barre de progression en bas de l'image, « Vu » en vert. Résumé sur 2 lignes. Les images sont décodées à leur taille d'affichage pour rester légères.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="item" id="nombre">
+    <div class="head"><span class="num">3</span><h2>Mettre en évidence le nombre d'épisodes</h2></div>
+    <div class="options">
+      <div class="opt">
+        <div class="label">Proposition <span class="tag reco">recommandé</span></div>
+        <div class="tv">
+          <div class="facts"><span>2021</span><span class="dot">·</span><span>3 saisons</span><span class="dot">·</span><span class="hl">24 épisodes</span><span class="dot">·</span><span>8,0/10</span></div>
+          <div class="season sel">Saison 1 <span class="c">8 ép.</span></div>
+          <div class="season">Saison 2 <span class="c">8 ép.</span></div>
+        </div>
+        <p class="note">Le total en pastille dans la ligne d'infos de la fiche, et le nombre par saison en pastille « 8 ép. » (pleine pour la saison choisie) au lieu du petit chiffre gris.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="item" id="focus">
+    <div class="head"><span class="num">4</span><h2>La grille qui saute à chaque déplacement</h2></div>
+    <p class="ask">« La sélection lors de la navigation fait sauter la grille à cause du zoom. »</p>
+    <p>J'ai mesuré sur l'émulateur : la vraie cause est le <strong>défilement</strong>. Sur TV, Compose ramène l'élément sélectionné à 30 % de la hauteur, donc toute la grille remonte d'une rangée à chaque ▼ au lieu que la sélection descende. Le zoom de 10 % (qui grossit aussi le titre sous l'affiche) en rajoute.</p>
+    <div class="options">
+      <div class="opt">
+        <div class="label">A · Défiler seulement au bord, zoom léger sur l'affiche <span class="tag reco">recommandé</span></div>
+        <div class="tv">
+          <div class="grid">
+            <div class="card"><div class="poster"><span class="rate">7,4</span></div><span class="nm">Ligne de fuite</span></div>
+            <div class="card"><div class="poster p2 focus zoom"><span class="rate">8,1</span></div><span class="nm">Silence radio</span></div>
+            <div class="card"><div class="poster p3"></div><span class="nm">Point de bascule</span></div>
+            <div class="card"><div class="poster p4"><span class="rate">6,9</span></div><span class="nm">Les Veilleurs</span></div>
+          </div>
+        </div>
+        <p class="note">La grille reste immobile tant que la sélection est visible et ne défile que d'une rangée quand on atteint le bord. Zoom de 5 % sur l'affiche seule, ancré en bas : le titre ne bouge plus.</p>
+      </div>
+      <div class="opt">
+        <div class="label">B · Plus de zoom du tout</div>
+        <div class="tv">
+          <div class="grid">
+            <div class="card"><div class="poster"><span class="rate">7,4</span></div><span class="nm">Ligne de fuite</span></div>
+            <div class="card"><div class="poster p2 focus"><span class="rate">8,1</span></div><span class="nm" style="color:var(--fg)">Silence radio</span></div>
+            <div class="card"><div class="poster p3"></div><span class="nm">Point de bascule</span></div>
+            <div class="card"><div class="poster p4"><span class="rate">6,9</span></div><span class="nm">Les Veilleurs</span></div>
+          </div>
+        </div>
+        <p class="note">Anneau d'accent et titre en blanc, rien ne bouge. Le plus calme et le moins coûteux, mais un peu moins « TV ».</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="item" id="favoris">
+    <div class="head"><span class="num">5</span><h2>Favoris : badge cœur et nouveau nom</h2></div>
+    <p class="ask">« Les séries, chaînes, films en favoris doivent avoir un badge cœur. » « Remplacer Ma liste par Favoris, avec un cœur rose/grisé. »</p>
+    <div class="options">
+      <div class="opt">
+        <div class="label">Cartes et chaînes <span class="tag reco">recommandé</span></div>
+        <div class="tv">
+          <div class="grid">
+            <div class="card"><div class="poster"><span class="heart"><svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"/></svg></span><span class="rate">7,4</span></div><span class="nm">Ligne de fuite</span></div>
+            <div class="card"><div class="poster p2"><span class="rate">8,1</span></div><span class="nm">Silence radio</span></div>
+            <div class="card"><div class="poster p3"><span class="heart"><svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"/></svg></span></div><span class="nm">Point de bascule</span></div>
+            <div class="card"><div class="poster p4"><span class="rate">6,9</span></div><span class="nm">Les Veilleurs</span></div>
+          </div>
+          <div class="row mini"><svg class="ic" viewBox="0 0 24 24" style="fill:var(--heart)"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"/></svg><span style="color:var(--fg)">France 2</span> · cœur après le nom dans la liste des chaînes</div>
+        </div>
+        <p class="note">Petit cœur rose en haut à gauche de l'affiche (la note reste à droite). Aujourd'hui les chaînes ne peuvent pas être mises en favori : je l'ajoute (appui long ou bouton dans le bandeau de la chaîne).</p>
+      </div>
+      <div class="opt">
+        <div class="label">« Ma liste » devient « Favoris » <span class="tag reco">recommandé</span></div>
+        <div class="tv">
+          <div class="row">
+            <span class="btn primary focus"><svg class="ic" viewBox="0 0 24 24" style="fill:var(--on-accent)"><path d="M7 4v16l13-8z"/></svg>Lecture</span>
+            <span class="btn round" title="Retirer des favoris"><svg class="ic" viewBox="0 0 24 24" style="fill:var(--heart)"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"/></svg></span>
+            <span class="btn round" title="Ajouter aux favoris"><svg class="ic" viewBox="0 0 24 24" style="fill:none;stroke:var(--fg3);stroke-width:2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"/></svg></span>
+          </div>
+          <p class="mini">Cœur rose plein = dans les favoris · cœur gris vide = pas encore.</p>
+          <div class="rail" style="width:170px">
+            <div class="it"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</div>
+            <div class="it here"><svg viewBox="0 0 24 24"><path class="heartfill" d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"/></svg>Favoris</div>
+          </div>
+        </div>
+        <p class="note">Le bouton de la fiche, l'onglet de la barre de gauche et la page s'appellent « Favoris ». La page garde ses deux parties : <strong>Favoris</strong> et <strong>Historique</strong>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="item" id="rail">
+    <div class="head"><span class="num">6</span><h2>Barre de gauche toujours ouverte</h2></div>
+    <p class="ask">« La barre qui apparaît et disparaît sans cesse en fonction du focus est horrible. »</p>
+    <div class="options">
+      <div class="opt">
+        <div class="label">Avant · icônes, s'ouvre au focus</div>
+        <div class="tv">
+          <div class="shell">
+            <div class="rail icons">
+              <div class="it"><svg viewBox="0 0 24 24"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3"/></svg></div>
+              <div class="it here"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></div>
+              <div class="it"><svg viewBox="0 0 24 24"><path d="M4 7h16v13H4zM9 3l3 4 3-4"/></svg></div>
+            </div>
+            <div class="content"><div class="ph"></div><div class="ph" style="height:60px"></div><div class="ph" style="height:60px"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="opt">
+        <div class="label">Après · toujours ouverte, 150 dp <span class="tag reco">recommandé</span></div>
+        <div class="tv">
+          <div class="shell">
+            <div class="rail">
+              <div class="it"><svg viewBox="0 0 24 24"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3"/></svg>Recherche</div>
+              <div class="it here"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</div>
+              <div class="it"><svg viewBox="0 0 24 24"><path d="M4 7h16v13H4zM9 3l3 4 3-4"/></svg>TV en direct</div>
+              <div class="it"><svg viewBox="0 0 24 24"><path class="heartfill" d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"/></svg>Favoris</div>
+            </div>
+            <div class="content"><div class="ph"></div><div class="ph" style="height:60px"></div><div class="ph" style="height:60px"></div></div>
+          </div>
+        </div>
+        <p class="note">Plus d'animation ni de voile sur le contenu. La page en cours est surlignée, la sélection en accent plein. Coût : environ 80 dp de largeur en moins pour le contenu. Les grilles Films et Séries passent de 5 à 4 affiches par rangée, un peu plus grandes ; Accueil et Guide TV gardent leur nombre de colonnes.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="item" id="progression">
+    <div class="head"><span class="num">7</span><h2>Barre de progression du lecteur</h2></div>
+    <p class="ask">« Dans le lecteur vidéo, je n'arrive pas à accéder à la barre de progression. »</p>
+    <p>Aujourd'hui elle n'est pas sélectionnable : on avance seulement par sauts de 10 s avec les boutons ⟲ ⟳.</p>
+    <div class="options">
+      <div class="opt">
+        <div class="label">Proposition <span class="tag reco">recommandé</span></div>
+        <div class="player">
+          <div style="font-weight:700">Ligne de fuite</div>
+          <div class="seek"><i></i><b></b><span class="bubble">47:12</span></div>
+          <div class="times"><span>47:12</span><span>−1:16:40</span></div>
+          <div class="row"><span class="btn round">⟲</span><span class="btn round">❚❚</span><span class="btn round">⟳</span><span class="mini">▲ depuis les boutons = barre</span></div>
+        </div>
+        <p class="note">▲ depuis les boutons sélectionne la barre. ◀ ▶ déplacent un curseur de 10 s, de 30 s puis d'une minute si on garde la touche. L'heure visée s'affiche au-dessus, et la vidéo saute <strong>quand on relâche</strong> (ou OK). Retour annule.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="item" id="lireavec">
+    <div class="head"><span class="num">8</span><h2>« Lire avec… » : bouton et fenêtre</h2></div>
+    <p class="ask">« Le bouton a juste l'icône d'un lien externe » et « la popup est à améliorer, avec tous les timings qui bougent en temps réel ».</p>
+    <p>Déjà corrigé dans la PR #18 : l'heure affichée ne bouge plus, et VLC s'ouvre sur son lecteur au lieu de se fermer aussitôt (à vérifier chez toi, VLC n'est pas installé sur l'émulateur).</p>
+    <div class="options">
+      <div class="opt">
+        <div class="label">Bouton avec texte <span class="tag reco">recommandé</span></div>
+        <div class="tv">
+          <div class="row">
+            <span class="btn primary">▶ Reprendre</span>
+            <span class="btn">Bande-annonce</span>
+            <span class="btn round"><svg class="ic" viewBox="0 0 24 24" style="fill:var(--heart)"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"/></svg></span>
+            <span class="btn focus"><svg class="ic" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Lire avec…</span>
+          </div>
+        </div>
+        <p class="note">Icône d'écran au lieu du lien externe, et le libellé écrit.</p>
+      </div>
+      <div class="opt">
+        <div class="label">Fenêtre de choix <span class="tag reco">recommandé</span></div>
+        <div class="tv">
+          <div class="dialog" style="max-width:none;margin:0">
+            <div class="t">Lire avec…</div>
+            <div class="mini">Ligne de fuite · reprise à <strong style="color:var(--fg)">47:12</strong></div>
+            <div class="choice focus"><span class="appic" style="background:var(--accent);color:var(--on-accent)">N</span><div><div class="n">Lecteur NadfriPTV</div><div class="d">Vitesse, pistes, sous-titres</div></div><span class="check">✓</span></div>
+            <div class="choice"><span class="appic" style="background:#F57C00;color:#fff">V</span><div><div class="n">VLC</div><div class="d">Reprise exacte au retour</div></div></div>
+            <div class="choice"><span class="appic" style="background:#2E6BE6;color:#fff">MX</span><div><div class="n">MX Player</div><div class="d">Reprise exacte au retour</div></div></div>
+            <div class="row mini"><span style="width:14px;height:14px;border:2px solid var(--fg3);border-radius:4px;display:inline-block"></span>Toujours utiliser ce lecteur</div>
+          </div>
+        </div>
+        <p class="note">L'heure de reprise est écrite une seule fois en haut, fixe. Une ligne par lecteur avec son icône d'app et une description courte (« reprise exacte » pour VLC et MX Player, « reprise estimée » pour les autres). Le long paragraphe d'explication disparaît. Les apps qui ne sont pas de vrais lecteurs vidéo (comme « None » sur l'émulateur) sont masquées.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="item" id="fond">
+    <div class="head"><span class="num">9</span><h2>Fond flouté de l'élément sélectionné</h2></div>
+    <p class="ask">« Le fond noir fait un peu vide, tester avec le fond de l'image en sélection en blur si ça ne coûte pas en perf. »</p>
+    <div class="cmp">
+      <div class="bg flat"><span style="font-family:var(--display);font-weight:700;font-size:20px">Films</span><span class="mini">Aujourd'hui : fond uni</span></div>
+      <div class="bg"><span class="blur"></span><span class="veil"></span><span style="font-family:var(--display);font-weight:700;font-size:20px">Films</span><span class="mini" style="color:var(--fg2)">Proposition : l'affiche sélectionnée, floutée, très assombrie</span></div>
+    </div>
+    <div class="answer">
+      <h3>Comment le faire sans coût</h3>
+      <p>Pas de vrai flou en temps réel : il n'existe qu'à partir d'Android 12 et reste coûteux sur les petites box. À la place, l'affiche est chargée en <strong>32 × 48 pixels</strong> puis agrandie en plein écran : l'agrandissement donne un flou naturel, et une image aussi petite ne coûte presque rien en mémoire et en décodage. Elle change en fondu (300 ms), seulement quand la sélection reste 300 ms sur une affiche, pour ne rien charger pendant un défilement rapide. Avec l'option « animations réduites », pas de fondu. J'appliquerais ce fond sur Accueil, Films et Séries, et je le mesurerais au Macrobenchmark (budget : 0 image au-dessus de 32 ms en P95).</p>
+    </div>
+  </section>
+
+  <section class="item" id="reponses">
+    <div class="head"><span class="num">·</span><h2>Réponses et corrections déjà faites</h2></div>
+    <div class="answer">
+      <h3>« Depuis le début » sur la fiche série</h3>
+      <p>Il n'apparaît que quand un épisode est en cours : « Reprendre S1 · É3 » reprend là où tu t'es arrêté, et « Depuis le début » relance <strong>ce même épisode</strong> à 0:00. Si le libellé prête à confusion, je peux écrire « Revoir É3 depuis le début ».</p>
+    </div>
+    <div class="answer">
+      <h3>Revenir exactement où on était après Home (corrigé, PR #18)</h3>
+      <p>Quand l'app avait été lancée autrement que par le lanceur TV (Android Studio, adb), le lanceur ouvrait ensuite une deuxième copie de l'app, toute neuve, sur l'Accueil. Elle rouvre maintenant toujours la même : vérifié sur l'émulateur (fiche série → Home → relance → même fiche). Même si Android tue l'app en arrière-plan, la pile d'écrans est restaurée.</p>
+    </div>
+    <div class="answer">
+      <h3>Défilement saccadé sur le Wanbo X7 Pro</h3>
+      <p>Deux causes probables. D'abord la version installée : la version debug est environ 8 fois plus lente que la version finale (pas de R8, pas de Baseline Profile). Ensuite le défilement d'une rangée entière à chaque appui (point 4). Je propose d'installer la version optimisée sur le Wanbo et de mesurer avant et après le point 4.</p>
+    </div>
+    <div class="answer">
+      <h3>Aussi corrigé dans la PR #18</h3>
+      <p>Le titre dans le lecteur n'affiche plus « EAR ★ … [FHD] ». Les images d'épisode sont enregistrées (affichage avec le point 2).</p>
+    </div>
+  </section>
+
+  <footer>Rendus indicatifs à l'échelle de l'app (1 dp ≈ 1 px). Couleurs du thème « Ambre » par défaut. Le rose des favoris est une couleur nouvelle, fixe quel que soit le thème.</footer>
+</div>

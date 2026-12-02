@@ -1,0 +1,314 @@
+<title>Cartes enrichies · propositions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one column of options; each option shows the same five titles as posters, drawn in the app's own dark palette, then what it costs. */
+:root {
+  --bg: #0A0C10;
+  --s1: #12151C;
+  --s2: #1A1E27;
+  --s3: #232836;
+  --fg: #F2F4F8;
+  --fg2: #A9B0BE;
+  --fg3: #7C8494;
+  --accent: #FFB547;
+  --on-accent: #1A1205;
+  --fav: #FF5C8A;
+  --line: rgba(242,244,248,0.10);
+  --chip: rgba(10,12,16,0.8);
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--text); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 48px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 56px; }
+h1 { font-family: var(--display); font-size: clamp(30px, 5vw, 44px); line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-size: 22px; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg3); margin: 0; font-weight: 600; }
+p { margin: 0; max-width: 68ch; color: var(--fg2); }
+strong { color: var(--fg); }
+.intro, section.opt, .data, .reco { display: flex; flex-direction: column; gap: 16px; }
+.head { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.letter { font-family: var(--display); color: var(--accent); font-size: 18px; }
+.tag { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--s2); color: var(--fg2); }
+.tag.reco { background: var(--accent); color: var(--on-accent); }
+.pros { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 24px; font-size: 14px; }
+.pros ul { margin: 0; padding-left: 18px; color: var(--fg2); display: flex; flex-direction: column; gap: 2px; }
+.cost { font-size: 13px; color: var(--fg3); max-width: 80ch; }
+.cost b { color: var(--fg2); font-weight: 600; }
+
+/* The stage: a slice of the Films grid at TV scale. */
+.stage { background: radial-gradient(120% 120% at 80% 0%, #24202C 0%, #14141A 55%, #0E0F14 100%); border: 1px solid var(--line); border-radius: 12px; padding: 28px 24px 22px; overflow-x: auto; }
+.row { display: grid; grid-template-columns: repeat(5, 132px); gap: 22px; align-items: start; width: max-content; }
+.card { display: flex; flex-direction: column; gap: 8px; width: 132px; }
+.poster { position: relative; width: 132px; height: 198px; border-radius: 8px; overflow: hidden; background: var(--s2); }
+.card.focus .poster { transform: scale(1.08); transform-origin: 50% 100%; outline: 2.5px solid var(--accent); outline-offset: 3px; }
+.card.focus { margin-bottom: 0; }
+.art { position: absolute; inset: 0; }
+.a1 { background: radial-gradient(60% 40% at 50% 38%, #F6C27A 0 30%, transparent 31%), linear-gradient(180deg, #3B5B7A 0%, #6C8CA6 52%, #1E3347 53%, #0F1C29 100%); }
+.a2 { background: repeating-linear-gradient(120deg, rgba(255,255,255,0.05) 0 2px, transparent 2px 14px), linear-gradient(160deg, #7A5A2E 0%, #3E2C17 60%, #1C130A 100%); }
+.a3 { background: radial-gradient(70% 50% at 30% 70%, #C73B3B 0%, transparent 60%), linear-gradient(200deg, #2A0F18 0%, #120609 100%); }
+.a4 { background: radial-gradient(14% 9% at 70% 30%, #E6F0FF 0 60%, transparent 62%), radial-gradient(80% 60% at 50% 110%, #3E6FA3 0%, transparent 60%), linear-gradient(180deg, #060B18 0%, #0D1B33 100%); }
+.a5 { background: linear-gradient(100deg, transparent 0 46%, rgba(255,240,200,0.35) 47% 49%, transparent 50%), linear-gradient(180deg, #2F3E4C 0%, #56677A 58%, #1B2630 59%, #10171D 100%); }
+.art i { position: absolute; left: 10px; right: 10px; bottom: 14px; font-style: normal; font-family: var(--display); font-weight: 700; font-size: 15px; line-height: 1.05; color: rgba(242,244,248,0.85); text-transform: uppercase; letter-spacing: 0.02em; }
+
+/* Marks on the poster, as in NpCard today: heart and pill top left, rating top right, progress at the bottom. */
+.tl { position: absolute; top: 6px; left: 6px; display: flex; gap: 4px; align-items: center; }
+.tr { position: absolute; top: 6px; right: 6px; }
+.bl { position: absolute; bottom: 7px; left: 6px; display: flex; gap: 4px; }
+.heart { width: 20px; height: 20px; border-radius: 999px; background: var(--chip); display: grid; place-items: center; }
+.heart svg { width: 12px; height: 12px; fill: var(--fav); }
+.rating { background: var(--chip); color: var(--fg); font-weight: 800; font-size: 12px; line-height: 1; padding: 4px 5px; border-radius: 4px; font-variant-numeric: tabular-nums; }
+.pill { background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 10px; letter-spacing: 0.05em; line-height: 1; padding: 4px 6px; border-radius: 999px; text-transform: uppercase; }
+.chip { background: var(--chip); color: var(--fg); font-weight: 700; font-size: 10.5px; letter-spacing: 0.04em; line-height: 1; padding: 4px 5px; border-radius: 4px; }
+.chip.q { color: var(--accent); box-shadow: inset 0 0 0 1px rgba(255,181,71,0.55); }
+.seen { width: 20px; height: 20px; border-radius: 999px; background: var(--chip); display: grid; place-items: center; }
+.seen svg { width: 12px; height: 12px; stroke: var(--fg); fill: none; stroke-width: 2.4; }
+.progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(10,12,16,0.6); }
+.progress b { display: block; height: 3px; background: var(--accent); }
+.t { font-size: 13.5px; font-weight: 600; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+.m { font-size: 12px; color: var(--fg3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; margin-top: -6px; font-variant-numeric: tabular-nums; }
+.m em { font-style: normal; color: var(--fg2); font-weight: 700; }
+.legend { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; color: var(--fg3); }
+
+/* Option C: a band under the heading describes the focused title. */
+.screenhead { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+.sh1 { font-family: var(--display); font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.sh1 span { color: var(--fg3); font-family: var(--text); font-size: 14px; font-weight: 500; }
+.band { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 10px 14px; border-radius: 8px; background: rgba(26,30,39,0.75); max-width: 720px; }
+.band .bt { font-weight: 700; color: var(--fg); font-size: 15px; }
+.band .bm { color: var(--fg2); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.band .bm em { font-style: normal; color: var(--accent); font-weight: 700; }
+
+/* Data table. */
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 13.5px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--fg3); font-weight: 600; background: var(--s1); }
+td { color: var(--fg2); }
+td:first-child { color: var(--fg); font-weight: 600; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+.ok, .part, .no { font-weight: 700; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; }
+.ok { color: #6FD39B; }
+.part { color: var(--accent); }
+.no { color: #FF8A7A; }
+.recobox { background: var(--s1); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; }
+.recobox ul { margin: 0; padding-left: 18px; color: var(--fg2); display: flex; flex-direction: column; gap: 4px; max-width: 80ch; }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+</svg>
+
+<div class="wrap">
+  <div class="intro">
+    <h3>Films et Séries · grille d'affiches</h3>
+    <h1>Des cartes qui en disent plus, sans ralentir la grille</h1>
+    <p>Aujourd'hui une carte montre l'affiche, la note, le cœur des favoris, le titre et l'année. Trois façons d'y ajouter la qualité, la nouveauté, la progression et, pour les séries, les nouveaux épisodes. Les cinq mêmes titres d'exemple servent dans chaque option.</p>
+    <p><strong>La contrainte :</strong> sur la Wanbo, changer de catégorie fige l'écran environ 0,6 s, le temps de construire une vingtaine de cartes. Chaque élément ajouté à une carte est construit vingt fois à ce moment-là. Le coût de chaque option est donc compté en éléments par carte.</p>
+  </div>
+
+  <!-- Option A -->
+  <section class="opt">
+    <div class="head"><span class="letter">A</span><h2>Ligne d'infos sous le titre</h2><span class="tag reco">Recommandée</span></div>
+    <p>La ligne de l'année devient une ligne d'infos : année, qualité, langue ou nombre de saisons. Sur l'affiche, une seule pastille dorée quand il y a du neuf, la barre de progression et une coche pour un film terminé.</p>
+    <div class="stage">
+      <div class="row">
+        <div class="card focus">
+          <div class="poster"><div class="art a1"><i>Marée basse</i></div>
+            <div class="tl"><span class="pill">Nouveau</span></div>
+            <div class="tr"><span class="rating">7,4</span></div>
+          </div>
+          <div class="t">Marée basse</div>
+          <div class="m">2023 · <em>4K</em></div>
+        </div>
+        <div class="card">
+          <div class="poster"><div class="art a2"><i>Les Cartographes</i></div>
+            <div class="tr"><span class="rating">6,8</span></div>
+            <div class="progress"><b style="width:42%"></b></div>
+          </div>
+          <div class="t">Les Cartographes</div>
+          <div class="m">2019 · <em>HD</em> · EN</div>
+        </div>
+        <div class="card">
+          <div class="poster"><div class="art a3"><i>Nuit rouge</i></div>
+            <div class="tl"><span class="heart"><svg><use href="#heart"/></svg></span><span class="seen"><svg><use href="#check"/></svg></span></div>
+          </div>
+          <div class="t">Nuit rouge</div>
+          <div class="m">2021</div>
+        </div>
+        <div class="card">
+          <div class="poster"><div class="art a4"><i>Station Kepler</i></div>
+            <div class="tl"><span class="heart"><svg><use href="#heart"/></svg></span><span class="pill">+2 ép.</span></div>
+            <div class="tr"><span class="rating">8,1</span></div>
+          </div>
+          <div class="t">Station Kepler</div>
+          <div class="m">2022 · <em>FHD</em></div>
+        </div>
+        <div class="card">
+          <div class="poster"><div class="art a5"><i>Le Phare</i></div>
+            <div class="tr"><span class="rating">7,0</span></div>
+          </div>
+          <div class="t">Le Phare</div>
+          <div class="m">2018 · 3 saisons</div>
+        </div>
+      </div>
+      <div class="legend"><span>Focus sur « Marée basse »</span><span>« FR » n'est pas écrit : c'est la langue de l'interface</span><span>« 3 saisons » seulement si la fiche a déjà été ouverte</span></div>
+    </div>
+    <div class="pros">
+      <ul><li>L'affiche reste dégagée : une seule pastille, seulement quand il y a du neuf.</li><li>Tout se lit d'un coup d'œil sous le titre, dans un ordre fixe.</li><li>Reprend la carte actuelle : rien à réapprendre.</li></ul>
+      <ul><li>La qualité est en petit, moins visible qu'une pastille sur l'affiche.</li><li>La ligne se coupe si elle est trop longue (« 2018 · 4K · EN · 3 saisons »).</li></ul>
+    </div>
+    <p class="cost"><b>Coût :</b> aucun élément en plus par carte. La ligne d'infos remplace la ligne de l'année (un seul texte, la qualité mise en gras dans le même texte). La pastille et la coche existent déjà dans la carte et ne s'affichent que sur les titres concernés. Le calcul de la ligne se fait hors du fil principal, avec la lecture des titres.</p>
+  </section>
+
+  <!-- Option B -->
+  <section class="opt">
+    <div class="head"><span class="letter">B</span><h2>Pastilles sur l'affiche</h2></div>
+    <p>Les informations techniques passent sur l'affiche, en bas à gauche : qualité cerclée d'or, langue, nombre de saisons. Sous l'affiche, le titre et l'année comme aujourd'hui.</p>
+    <div class="stage">
+      <div class="row">
+        <div class="card focus">
+          <div class="poster"><div class="art a1"><i>Marée basse</i></div>
+            <div class="tl"><span class="pill">Nouveau</span></div>
+            <div class="tr"><span class="rating">7,4</span></div>
+            <div class="bl"><span class="chip q">4K</span></div>
+          </div>
+          <div class="t">Marée basse</div>
+          <div class="m">2023</div>
+        </div>
+        <div class="card">
+          <div class="poster"><div class="art a2"><i>Les Cartographes</i></div>
+            <div class="tr"><span class="rating">6,8</span></div>
+            <div class="bl"><span class="chip q">HD</span><span class="chip">EN</span></div>
+            <div class="progress"><b style="width:42%"></b></div>
+          </div>
+          <div class="t">Les Cartographes</div>
+          <div class="m">2019</div>
+        </div>
+        <div class="card">
+          <div class="poster"><div class="art a3"><i>Nuit rouge</i></div>
+            <div class="tl"><span class="heart"><svg><use href="#heart"/></svg></span><span class="seen"><svg><use href="#check"/></svg></span></div>
+          </div>
+          <div class="t">Nuit rouge</div>
+          <div class="m">2021</div>
+        </div>
+        <div class="card">
+          <div class="poster"><div class="art a4"><i>Station Kepler</i></div>
+            <div class="tl"><span class="heart"><svg><use href="#heart"/></svg></span><span class="pill">+2 ép.</span></div>
+            <div class="tr"><span class="rating">8,1</span></div>
+            <div class="bl"><span class="chip q">FHD</span></div>
+          </div>
+          <div class="t">Station Kepler</div>
+          <div class="m">2022</div>
+        </div>
+        <div class="card">
+          <div class="poster"><div class="art a5"><i>Le Phare</i></div>
+            <div class="tr"><span class="rating">7,0</span></div>
+            <div class="bl"><span class="chip">3 saisons</span></div>
+          </div>
+          <div class="t">Le Phare</div>
+          <div class="m">2018</div>
+        </div>
+      </div>
+      <div class="legend"><span>Les pastilles masquent le titre imprimé sur certaines affiches</span></div>
+    </div>
+    <div class="pros">
+      <ul><li>La qualité saute aux yeux en parcourant la grille.</li><li>Le texte sous l'affiche reste court et ne se coupe jamais.</li></ul>
+      <ul><li>Les pastilles couvrent le bas de l'affiche, souvent là où est son titre.</li><li>Jusqu'à cinq marques sur une même affiche : plus chargé.</li></ul>
+    </div>
+    <p class="cost"><b>Coût :</b> jusqu'à trois éléments de plus par carte (une rangée et ses pastilles), soit une soixantaine de plus à construire à chaque changement de catégorie. C'est l'option qui allonge le plus le figement actuel.</p>
+  </section>
+
+  <!-- Option C -->
+  <section class="opt">
+    <div class="head"><span class="letter">C</span><h2>Infos du titre en focus, en tête de grille</h2><span class="tag">La plus légère</span></div>
+    <p>Les cartes s'allègent : affiche, note, cœur et titre, sans ligne sous le titre. Un bandeau sous l'en-tête décrit le titre en focus, avec tout ce qu'on sait de lui, y compris ce que la fiche a déjà chargé (genre, durée, saisons).</p>
+    <div class="stage">
+      <div class="screenhead">
+        <div class="sh1">FR FILMS <span>· 885 films</span></div>
+        <div class="band"><span class="bt">Marée basse</span><span class="bm">2023 · <em>4K</em> · ★ 7,4 · ajouté il y a 2 jours · Drame · 1 h 52</span></div>
+      </div>
+      <div class="row">
+        <div class="card focus">
+          <div class="poster"><div class="art a1"><i>Marée basse</i></div>
+            <div class="tl"><span class="pill">Nouveau</span></div>
+            <div class="tr"><span class="rating">7,4</span></div>
+          </div>
+          <div class="t">Marée basse</div>
+        </div>
+        <div class="card">
+          <div class="poster"><div class="art a2"><i>Les Cartographes</i></div>
+            <div class="tr"><span class="rating">6,8</span></div>
+            <div class="progress"><b style="width:42%"></b></div>
+          </div>
+          <div class="t">Les Cartographes</div>
+        </div>
+        <div class="card">
+          <div class="poster"><div class="art a3"><i>Nuit rouge</i></div>
+            <div class="tl"><span class="heart"><svg><use href="#heart"/></svg></span><span class="seen"><svg><use href="#check"/></svg></span></div>
+          </div>
+          <div class="t">Nuit rouge</div>
+        </div>
+        <div class="card">
+          <div class="poster"><div class="art a4"><i>Station Kepler</i></div>
+            <div class="tl"><span class="heart"><svg><use href="#heart"/></svg></span><span class="pill">+2 ép.</span></div>
+            <div class="tr"><span class="rating">8,1</span></div>
+          </div>
+          <div class="t">Station Kepler</div>
+        </div>
+        <div class="card">
+          <div class="poster"><div class="art a5"><i>Le Phare</i></div>
+            <div class="tr"><span class="rating">7,0</span></div>
+          </div>
+          <div class="t">Le Phare</div>
+        </div>
+      </div>
+      <div class="legend"><span>« Drame · 1 h 52 » seulement si la fiche du film a déjà été ouverte</span></div>
+    </div>
+    <div class="pros">
+      <ul><li>Le plus d'informations : le bandeau a la place d'écrire des phrases entières.</li><li>Cartes plus légères qu'aujourd'hui : le figement au changement de catégorie diminue.</li></ul>
+      <ul><li>Il faut se poser sur un titre pour voir sa qualité : on ne compare pas la grille d'un coup d'œil.</li><li>Le bandeau prend une ligne de hauteur : la grille descend un peu.</li></ul>
+    </div>
+    <p class="cost"><b>Coût :</b> un élément de moins par carte (une vingtaine de moins à chaque changement de catégorie), plus un seul bandeau pour tout l'écran, mis à jour quand le focus bouge. Le bandeau change de texte sans animation.</p>
+  </section>
+
+  <!-- Data -->
+  <section class="data">
+    <h3>Ce que l'application sait déjà de chaque titre</h3>
+    <h2>Disponible sans requête en plus, ou pas</h2>
+    <p>Le fournisseur envoie une liste de films et une liste de séries assez pauvres. Le reste n'arrive qu'en ouvrant une fiche, titre par titre. Voici ce qui peut aller sur une carte sans rien demander de plus au serveur.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Information</th><th>D'où elle vient</th><th>Pour quels titres</th><th>Sur la carte</th></tr></thead>
+        <tbody>
+          <tr><td>Note, année</td><td>Liste du fournisseur</td><td>Ceux qui en ont une</td><td><span class="ok">Déjà là</span></td></tr>
+          <tr><td>Qualité (4K, FHD, HD, SD)</td><td>Lue dans le nom du titre (« … [4K] »)</td><td>Ceux dont le nom l'annonce</td><td><span class="ok">Gratuit</span></td></tr>
+          <tr><td>Langue</td><td>Lue dans le nom (« EN ★ … »)</td><td>Ceux dont le nom l'annonce ; le français n'est pas écrit</td><td><span class="ok">Gratuit</span></td></tr>
+          <tr><td>Nouveau film</td><td>Date d'ajout envoyée par le fournisseur</td><td>Films ajoutés depuis moins de 7 jours</td><td><span class="ok">Gratuit</span></td></tr>
+          <tr><td>Progression, déjà vu</td><td>Historique de lecture sur l'appareil</td><td>Titres commencés ou terminés</td><td><span class="ok">Gratuit</span></td></tr>
+          <tr><td>Nouveaux épisodes</td><td>Déjà détectés pour les séries suivies</td><td>Séries suivies seulement</td><td><span class="ok">Gratuit</span></td></tr>
+          <tr><td>Nombre de saisons</td><td>Fiche de la série</td><td>Séries dont la fiche a déjà été ouverte</td><td><span class="part">Partiel</span></td></tr>
+          <tr><td>Genre, durée</td><td>Fiche du film ou de la série</td><td>Titres dont la fiche a déjà été ouverte</td><td><span class="part">Partiel</span></td></tr>
+          <tr><td>Saisons pour toutes les séries</td><td>Une requête par série au fournisseur</td><td>Des milliers de requêtes à chaque mise à jour</td><td><span class="no">Non</span></td></tr>
+          <tr><td>Autres versions (« 4K · HD »)</td><td>Regrouper le même film présent en plusieurs qualités, à l'import</td><td>Films en double dans le catalogue</td><td><span class="part">Plus tard</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="cost">« Autres versions » change plus que la carte : la grille montrerait une seule affiche par film au lieu d'une par qualité, et la fiche proposerait de choisir la version. C'est un sujet à part, qui demande une colonne de plus dans la base et un recalcul à l'import.</p>
+  </section>
+
+  <section class="reco">
+    <h3>Recommandation</h3>
+    <div class="recobox">
+      <h2>Option A, avec la qualité en gras dans la ligne d'infos</h2>
+      <ul>
+        <li>Elle ajoute toutes les informations gratuites sans ajouter d'élément aux cartes : le figement au changement de catégorie ne s'aggrave pas.</li>
+        <li>Le nombre de saisons et le genre n'apparaissent que pour les titres déjà ouverts. Une carte avec, une carte sans, c'est normal et ne gêne pas la lecture.</li>
+        <li>Si plus tard le figement reste gênant, la ligne d'infos peut basculer dans un bandeau (option C) sans rien changer aux données.</li>
+      </ul>
+    </div>
+  </section>
+</div>

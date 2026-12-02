@@ -1,0 +1,150 @@
+<title>Changement de catégorie · propositions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one column of options; each option is a three-frame strip (avant, pendant le chargement, prêt) drawn in the app's own dark palette. */
+:root {
+  --bg: #0A0C10;
+  --s1: #12151C;
+  --s2: #1A1E27;
+  --s3: #232836;
+  --fg: #F2F4F8;
+  --fg2: #A9B0BE;
+  --fg3: #7C8494;
+  --accent: #FFB547;
+  --on-accent: #1A1205;
+  --line: rgba(242,244,248,0.10);
+  --scrim: rgba(10,12,16,0.6);
+  --old1: #B8432F; --old2: #2F5FA8; --old3: #D9A23A; --old4: #3C8A5A; --old5: #8E3A7A;
+  --new1: #4C6B8A; --new2: #C7684A; --new3: #6F8F3E; --new4: #9C7BC4; --new5: #D0B25C;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--text); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 48px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 56px; }
+h1 { font-family: var(--display); font-size: clamp(30px, 5vw, 44px); line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-size: 22px; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg3); margin: 0; font-weight: 600; }
+p { margin: 0; max-width: 68ch; color: var(--fg2); }
+strong { color: var(--fg); }
+.intro { display: flex; flex-direction: column; gap: 16px; }
+.measure { background: var(--s1); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.timeline { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 13px; color: var(--fg2); font-variant-numeric: tabular-nums; }
+.timeline b { color: var(--fg); font-weight: 600; }
+section.opt { display: flex; flex-direction: column; gap: 16px; }
+.head { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.letter { font-family: var(--display); color: var(--accent); font-size: 18px; }
+.tag { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--s2); color: var(--fg2); }
+.tag.reco { background: var(--accent); color: var(--on-accent); }
+.strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 760px) { .strip { grid-template-columns: 1fr; } }
+figure { margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+figcaption { font-size: 12px; color: var(--fg3); }
+.pros { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 24px; font-size: 14px; }
+.pros ul { margin: 0; padding-left: 18px; color: var(--fg2); display: flex; flex-direction: column; gap: 2px; }
+.cost { font-size: 13px; color: var(--fg3); }
+
+/* Mini TV screen: rail, category list, header, two rows of five posters. */
+.tv { aspect-ratio: 16 / 9; max-width: 100%; background: radial-gradient(120% 90% at 70% 30%, #2A2230 0%, #15141B 55%, #0E0F14 100%); border-radius: 8px; border: 1px solid var(--line); display: grid; grid-template-columns: 5% 22% 1fr; overflow: hidden; position: relative; }
+.rail { background: var(--s1); }
+.cats { padding: 14% 6% 0 10%; display: flex; flex-direction: column; gap: 5%; }
+.cat { height: 7%; min-height: 6px; border-radius: 3px; background: rgba(242,244,248,0.16); width: 80%; }
+.cat.sel { background: rgba(242,244,248,0.55); }
+.cat.focus { outline: 1.5px solid var(--accent); outline-offset: 2px; }
+.cat.spin { background: linear-gradient(90deg, rgba(242,244,248,0.55) 0 70%, var(--accent) 70% 100%); }
+.main { padding: 5% 5% 0 3%; display: flex; flex-direction: column; gap: 5%; position: relative; }
+.title { height: 6%; min-height: 5px; border-radius: 3px; width: 55%; font-size: clamp(7px, 1.1vw, 11px); color: var(--fg); font-weight: 600; line-height: 1; white-space: nowrap; overflow: hidden; }
+.grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4%; position: relative; }
+.p { aspect-ratio: 2 / 3; border-radius: 3px; }
+.p.empty { background: rgba(242,244,248,0.07); }
+.veil { position: absolute; inset: -4% -10% -40% -4%; background: var(--scrim); }
+.dots { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); display: flex; gap: 4px; }
+.dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--fg2); }
+</style>
+
+<div class="wrap">
+  <div class="intro">
+    <h3>Films et Séries</h3>
+    <h1>Changer de catégorie sans montrer la précédente</h1>
+    <p>Aujourd'hui, OK sur une catégorie change le titre tout de suite. Les affiches de l'ancienne catégorie restent pourtant affichées dessous jusqu'à l'arrivée des nouvelles. Pendant ce temps, l'écran annonce une catégorie et en montre une autre.</p>
+    <div class="measure">
+      <h3>Mesuré sur la Wanbo (enregistrement à 10 images/s)</h3>
+      <div class="timeline">
+        <b>0 ms</b><span>OK sur « FR FILMS »</span>
+        <b>≈ 300 ms</b><span>le titre devient « FR FILMS · 885 films », les anciennes affiches restent</span>
+        <b>≈ 800 ms</b><span>les nouvelles affiches s'affichent</span>
+        <b>&gt; 1,3 s</b><span>pour une catégorie de 532 titres ouverte pour la première fois</span>
+      </div>
+    </div>
+    <p>Trois façons d'occuper ce moment. Dans les trois cas, je chercherai aussi pourquoi la première page met 0,5 s à arriver : un chargement plus court réduit le problème, quelle que soit l'option.</p>
+  </div>
+
+  <section class="opt" id="a">
+    <div class="head"><span class="letter">A</span><h2>Voiler les anciennes affiches</h2><span class="tag reco">Recommandé</span></div>
+    <div class="strip" data-option="a"></div>
+    <div class="pros">
+      <ul><li>Réagit tout de suite : on voit que l'appui a été pris.</li><li>Pas d'écran vide : le fond et la grille restent en place.</li><li>Même voile que le menu ouvert, rien de nouveau à apprendre.</li></ul>
+      <ul><li>Le voile n'apparaît qu'après 150 ms : une catégorie déjà en mémoire change sans clignoter.</li><li>Trois petits points au milieu si l'attente dépasse 600 ms.</li></ul>
+    </div>
+    <p class="cost">Coût sur la Wanbo : un seul rectangle dessiné par-dessus la grille, comme le voile du menu (pas de calque de transparence).</p>
+  </section>
+
+  <section class="opt" id="b">
+    <div class="head"><span class="letter">B</span><h2>Vider la grille tout de suite</h2></div>
+    <div class="strip" data-option="b"></div>
+    <div class="pros">
+      <ul><li>Simple et sans ambiguïté : rien de l'ancienne catégorie ne reste.</li><li>Même rendu qu'à l'ouverture de Films (cadres vides, puis affiches).</li></ul>
+      <ul><li>Un trou visible à chaque changement, même quand la catégorie est rapide.</li><li>Fait clignoter l'écran, ce qu'on vient de corriger pour les onglets.</li></ul>
+    </div>
+  </section>
+
+  <section class="opt" id="c">
+    <div class="head"><span class="letter">C</span><h2>Changer titre et affiches ensemble</h2></div>
+    <div class="strip" data-option="c"></div>
+    <div class="pros">
+      <ul><li>L'écran reste cohérent : le titre ne devance jamais les affiches.</li><li>Rien ne clignote.</li></ul>
+      <ul><li>Pendant l'attente, seule la catégorie choisie montre une petite jauge : sur une TV vue de loin, l'appui peut sembler ignoré.</li><li>Sur une longue attente (1,3 s), on risque d'appuyer une deuxième fois.</li></ul>
+    </div>
+  </section>
+</div>
+
+<script>
+const OLD = ["--old1","--old2","--old3","--old4","--old5","--old3","--old5","--old1","--old2","--old4"];
+const NEW = ["--new1","--new2","--new3","--new4","--new5","--new4","--new1","--new5","--new3","--new2"];
+function tv({ title, posters, cat, veil, dots, spin }) {
+  const cats = [0,1,2,3,4,5,6,7].map(i => {
+    const cls = ["cat"];
+    if (i === cat.sel) cls.push(spin ? "spin" : "sel");
+    if (i === cat.focus) cls.push("focus");
+    return `<div class="${cls.join(" ")}"></div>`;
+  }).join("");
+  const grid = Array.from({ length: 10 }, (_, i) =>
+    posters === "empty" ? `<div class="p empty"></div>` : `<div class="p" style="background: var(${posters[i]})"></div>`
+  ).join("");
+  return `<div class="tv"><div class="rail"></div><div class="cats">${cats}</div>
+    <div class="main"><div class="title">${title}</div><div class="grid">${grid}
+    ${veil ? `<div class="veil"></div>` : ""}${dots ? `<div class="dots"><i></i><i></i><i></i></div>` : ""}</div></div></div>`;
+}
+const before = { title: "VIP · Coupe du monde · 106 films", posters: OLD, cat: { sel: 0, focus: 2 } };
+const ready = { title: "FR FILMS · 885 films", posters: NEW, cat: { sel: 2, focus: 2 } };
+const waiting = {
+  a: { title: "FR FILMS · 885 films", posters: OLD, cat: { sel: 2, focus: 2 }, veil: true, dots: true },
+  b: { title: "FR FILMS · 885 films", posters: "empty", cat: { sel: 2, focus: 2 } },
+  c: { title: "VIP · Coupe du monde · 106 films", posters: OLD, cat: { sel: 2, focus: 2 }, spin: true },
+};
+const captions = {
+  a: "Pendant le chargement : titre déjà changé, anciennes affiches voilées",
+  b: "Pendant le chargement : titre déjà changé, cadres vides",
+  c: "Pendant le chargement : rien ne change, la catégorie choisie montre une jauge",
+};
+document.querySelectorAll(".strip").forEach(strip => {
+  const o = strip.dataset.option;
+  strip.innerHTML = [
+    [before, "Avant : focus sur « FR FILMS », OK"],
+    [waiting[o], captions[o]],
+    [ready, "Prêt : nouvelles affiches, focus resté dans la liste"],
+  ].map(([s, c]) => `<figure>${tv(s)}<figcaption>${c}</figcaption></figure>`).join("");
+});
+</script>

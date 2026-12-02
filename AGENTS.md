@@ -18,6 +18,7 @@ n'a **aucune publicité** et aucune limite payante.
 | Fichier | Contenu |
 |---|---|
 | `docs/PLAN.md` | Plan de réalisation par étapes, avec critères de fin. **Point de départ de chaque session.** |
+| `docs/journal/` | Une note par PR (décision, « Reste »), en attente de regroupement dans le plan. À lire avec lui. |
 | `docs/SPEC-UX.md` | Règles d'ergonomie et comportement de chaque écran, issus de la maquette validée. |
 | `docs/design/` | Sources HTML de la maquette (un fichier par écran), référence visuelle. |
 | Maquette en ligne | https://claude.ai/artifact/Cfmr5SAorVZKBkwWzZc8nN (privée, propriétaire seulement) |
@@ -136,6 +137,11 @@ Pratiques imposées :
 - Code, identifiants et commits en **anglais** ; textes de l'interface en **français** dans `strings.xml` (traduisibles).
 - Commits courts, au présent, un sujet par commit (`feat(live): merge quality variants into one category`).
 - Branches : `main` stable, une branche par étape du plan (`step-02-data-layer`…).
+- **Pas de conflit entre PR sur les documents partagés.** Une PR n'écrit jamais dans « Où en est le projet » ni
+  dans le « Journal des décisions » de `docs/PLAN.md` (ni une autre liste commune où chaque PR ajouterait sa ligne
+  au même endroit) : elle ajoute sa propre note `docs/journal/AAAA-MM-JJ-<branche>.md`. Les notes sont regroupées
+  dans le plan par une PR `chore(plan)` à part, ouverte quand aucune autre PR n'est en cours
+  (règles dans `docs/journal/README.md`). Cocher une case de son étape reste permis : chaque étape a ses lignes.
 - Aucun secret, identifiant de playlist ou URL de fournisseur réel dans le dépôt ni dans les tests.
 - Pas de dépendance ajoutée sans justification (taille de l'APK et performance sur vieilles TV).
 - **Versions toujours récentes** : toute dépendance, plugin Gradle ou action GitHub ajoutée prend la **dernière version

@@ -1,0 +1,245 @@
+<title>Barre de menu et réglages du lecteur · propositions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one column of numbered decisions, each with the app's own look in a TV frame and a recommendation. */
+:root {
+  --bg: #0A0C10;
+  --s1: #12151C;
+  --s2: #1A1E27;
+  --s3: #232836;
+  --fg: #F2F4F8;
+  --fg2: #A9B0BE;
+  --fg3: #7C8494;
+  --accent: #FFB547;
+  --on-accent: #1A1205;
+  --heart: #FF5C8A;
+  --ok: #5EF2B8;
+  --line: rgba(242,244,248,0.10);
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--text); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 48px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 56px; }
+h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 48px); line-height: 1; letter-spacing: -0.03em; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-size: 24px; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg3); margin: 0; font-weight: 600; }
+p { margin: 0; max-width: 68ch; color: var(--fg2); }
+strong { color: var(--fg); }
+.intro { display: flex; flex-direction: column; gap: 16px; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; }
+.toc a { color: var(--fg2); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+.toc a:hover, .toc a:focus-visible { color: var(--fg); border-color: var(--accent); outline: none; }
+section.item { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 24px; }
+.head { display: flex; gap: 14px; align-items: baseline; }
+.num { font-family: var(--display); color: var(--accent); font-size: 15px; font-variant-numeric: tabular-nums; }
+.ask { font-style: italic; color: var(--fg3); font-size: 14px; }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.opt { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.opt .label { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+.tag { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--s2); color: var(--fg2); }
+.tag.reco { background: var(--accent); color: var(--on-accent); }
+.tv { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 18px; position: relative; overflow: hidden; min-height: 160px; display: flex; flex-direction: column; gap: 10px; }
+.note { font-size: 13px; color: var(--fg3); }
+.answer { background: var(--s1); border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--line); }
+/* App pieces, at the app's proportions (1 dp ≈ 1 px here). */
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 18px; border-radius: 999px; background: var(--s2); color: var(--fg); font-weight: 600; font-size: 14px; white-space: nowrap; }
+.btn.primary { background: var(--accent); color: var(--on-accent); }
+.btn.focus { outline: 2px solid var(--accent); outline-offset: 3px; }
+.btn.round { width: 36px; padding: 0; justify-content: center; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.dialog { background: var(--s1); border-radius: 14px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; max-width: 360px; margin: auto; border: 1px solid var(--line); }
+.dialog .t { font-weight: 700; font-size: 17px; }
+.toast { margin: auto auto 0; background: var(--s2); border-radius: 999px; padding: 8px 16px; font-size: 13px; color: var(--fg); }
+.ep { display: grid; grid-template-columns: 128px 1fr; gap: 14px; align-items: center; background: var(--s1); border-radius: 12px; padding: 8px; }
+.ep.focus { outline: 2px solid var(--accent); outline-offset: 3px; }
+.still { width: 128px; height: 72px; border-radius: 8px; position: relative; overflow: hidden; background: linear-gradient(135deg, #3B4B5E, #1B2230 60%, #4A3A2A); }
+.still.b { background: linear-gradient(135deg, #5A3B2E, #23202A 55%, #2E4A3F); }
+.still.c { background: linear-gradient(135deg, #2D3B57, #161B26 60%, #3D2D4F); }
+.still.none { background: var(--s2); display: grid; place-items: center; font-family: var(--display); font-size: 28px; color: var(--fg3); }
+.epnum { position: absolute; left: 6px; top: 6px; min-width: 24px; height: 20px; padding: 0 7px; border-radius: 999px; background: rgba(10,12,16,0.85); font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+.epnum.accent { background: var(--accent); color: var(--on-accent); }
+.pbar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,0.18); }
+.pbar i { display: block; height: 3px; background: var(--accent); }
+.seen { position: absolute; right: 6px; top: 6px; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: rgba(10,12,16,0.85); color: var(--ok); }
+.ep .tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ep .ti { font-weight: 600; font-size: 14px; }
+.ep .me { font-size: 12px; color: var(--fg3); }
+.ep .pl { font-size: 12px; color: var(--fg2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.oldep { display: grid; grid-template-columns: 40px 1fr; align-items: center; background: var(--s1); border-radius: 12px; padding: 12px 14px; }
+.oldep b { color: var(--accent); }
+.facts { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--fg2); flex-wrap: wrap; }
+.facts .dot { color: var(--fg3); }
+.facts .hl { color: var(--fg); font-weight: 700; background: var(--s2); border-radius: 999px; padding: 1px 10px; }
+.season { display: flex; justify-content: space-between; align-items: center; height: 34px; padding: 0 12px; border-radius: 10px; font-weight: 600; font-size: 13px; width: 150px; }
+.season.sel { background: rgba(255,181,71,0.14); color: var(--accent); }
+.season .c { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--s2); color: var(--fg2); }
+.season.sel .c { background: var(--accent); color: var(--on-accent); }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: start; }
+.card { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.poster { aspect-ratio: 2 / 3; max-width: 100%; border-radius: 8px; position: relative; background: linear-gradient(160deg, #3A4660, #151A24); }
+.poster.p2 { background: linear-gradient(160deg, #5B3A30, #1A1416); }
+.poster.p3 { background: linear-gradient(160deg, #2F5246, #121A18); }
+.poster.p4 { background: linear-gradient(160deg, #4B3A63, #16121F); }
+.poster.focus { outline: 2px solid var(--accent); outline-offset: 3px; }
+.poster.zoom { transform: scale(1.05); transform-origin: center bottom; }
+.card .nm { font-size: 11px; color: var(--fg2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rate { position: absolute; right: 5px; top: 5px; font-size: 10px; font-weight: 800; background: rgba(10,12,16,0.8); border-radius: 6px; padding: 1px 5px; }
+.heart { position: absolute; left: 5px; top: 5px; width: 20px; height: 20px; border-radius: 999px; background: rgba(10,12,16,0.8); display: grid; place-items: center; }
+.heart svg { width: 12px; height: 12px; fill: var(--heart); }
+.ic { width: 16px; height: 16px; flex: none; }
+.rail { display: flex; flex-direction: column; gap: 4px; padding: 10px; background: var(--s1); border-radius: 12px; width: 150px; flex: none; }
+.rail.icons { width: 52px; align-items: center; }
+.rail .it { display: flex; gap: 10px; align-items: center; height: 30px; padding: 0 8px; border-radius: 8px; font-size: 13px; color: var(--fg2); }
+.rail .it.on { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+.rail .it.here { color: var(--accent); background: rgba(255,181,71,0.12); }
+.rail .it svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; flex: none; }
+.rail .it .heartfill { fill: var(--heart); stroke: var(--heart); }
+.shell { display: flex; gap: 12px; align-items: stretch; }
+.shell .content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.ph { background: var(--s1); border-radius: 8px; height: 22px; }
+.player { background: linear-gradient(180deg, #1C2433, #0A0C10); border-radius: 12px; padding: 18px; min-height: 180px; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; }
+.seek { position: relative; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.2); }
+.seek i { position: absolute; left: 0; top: 0; bottom: 0; width: 38%; background: var(--accent); border-radius: 3px; }
+.seek b { position: absolute; left: 38%; top: 50%; width: 16px; height: 16px; border-radius: 999px; background: var(--fg); transform: translate(-50%, -50%); box-shadow: 0 0 0 4px rgba(255,181,71,0.5); }
+.seek .bubble { position: absolute; left: 38%; bottom: 16px; transform: translateX(-50%); background: var(--fg); color: var(--bg); font-weight: 800; font-size: 12px; border-radius: 6px; padding: 2px 8px; font-variant-numeric: tabular-nums; }
+.times { display: flex; justify-content: space-between; font-size: 12px; color: var(--fg2); font-variant-numeric: tabular-nums; }
+.choice { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 10px; }
+.choice.focus { background: var(--s2); outline: 2px solid var(--accent); outline-offset: 2px; }
+.appic { width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center; font-weight: 800; font-size: 12px; flex: none; }
+.choice .n { font-weight: 600; font-size: 14px; }
+.choice .d { font-size: 12px; color: var(--fg3); }
+.check { margin-left: auto; color: var(--accent); font-weight: 800; }
+.bg { border-radius: 12px; min-height: 190px; position: relative; overflow: hidden; padding: 16px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; }
+.bg .blur { position: absolute; inset: -20px; background: radial-gradient(circle at 70% 30%, #9E4A2C, transparent 60%), radial-gradient(circle at 25% 70%, #2A4E7A, transparent 55%), #14100E; filter: blur(18px); opacity: 0.9; }
+.bg .veil { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,12,16,0.85), rgba(10,12,16,0.55)); }
+.bg > *:not(.blur):not(.veil) { position: relative; }
+.flat { background: var(--bg); border: 1px solid var(--line); }
+.cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.mini { font-size: 12px; color: var(--fg3); }
+footer { color: var(--fg3); font-size: 13px; border-top: 1px solid var(--line); padding-top: 20px; }
+@media (max-width: 520px) { .grid { grid-template-columns: repeat(3, 1fr); } .ep { grid-template-columns: 96px 1fr; } .still { width: 96px; height: 54px; } }
+@media (prefers-reduced-motion: no-preference) { .toc a { transition: border-color .15s, color .15s; } }
+
+.ctrl { display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; }
+.stage { position: relative; }
+.pop { position: absolute; bottom: 52px; background: var(--s1); border: 1px solid var(--line); border-radius: 12px; padding: 6px; display: flex; flex-direction: column; gap: 2px; min-width: 150px; box-shadow: 0 12px 32px rgba(0,0,0,0.5); }
+.pop::after { content: ""; position: absolute; bottom: -7px; left: var(--tip, 24px); width: 12px; height: 12px; background: var(--s1); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); transform: rotate(45deg); }
+.pop.flat::after { display: none; }
+.pop .o { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 30px; padding: 0 10px; border-radius: 8px; font-size: 13px; color: var(--fg2); }
+.pop .o.sel { color: var(--accent); font-weight: 700; }
+.pop .o.focus { background: var(--fg); color: var(--bg); font-weight: 700; }
+.seg { display: inline-flex; background: var(--s2); border-radius: 999px; padding: 3px; gap: 2px; }
+.seg span { height: 30px; padding: 0 12px; border-radius: 999px; display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--fg2); }
+.seg span.sel { color: var(--accent); }
+.seg span.focus { background: var(--fg); color: var(--bg); }
+.over { position: absolute; left: 0; top: 0; bottom: 0; box-shadow: 16px 0 32px rgba(0,0,0,0.6); }
+.dim { opacity: 0.45; }
+.bubble { position: absolute; background: var(--fg); color: var(--bg); font-size: 12px; font-weight: 700; border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
+.steps { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--fg2); margin: 0; padding-left: 18px; }
+</style>
+<div class="wrap">
+  <div class="intro">
+    <h1>Barre de menu et réglages du lecteur</h1>
+    <p>Deux retours à trancher avant de coder. Pour chacun, trois façons de faire ; la recommandée vient en premier.</p>
+    <div class="toc"><a href="#rail">1 · Barre de menu</a><a href="#pop">2 · Réglages du lecteur</a></div>
+  </div>
+
+  <section class="item" id="rail">
+    <div class="head"><span class="num">1</span><h2>La barre de menu se replie dès qu'on la quitte</h2></div>
+    <p class="ask">« elle devrait se refermer rapidement sans bug cette fois ci »</p>
+    <p>La première version s'ouvrait en <strong>poussant</strong> le contenu et en l'animant : toute la grille se recalculait à chaque ouverture, d'où les saccades et le texte coupé. Les trois propositions laissent le contenu <strong>immobile</strong> ; la barre se replie <strong>sans animation</strong> dès que le focus la quitte (→ ou Retour).</p>
+    <div class="options">
+      <div class="opt">
+        <div class="label">R1 · Icônes, s'ouvre par-dessus <span class="tag reco">Recommandé</span></div>
+        <div class="tv">
+          <div class="shell"><div class="rail icons">
+            <div class="it here"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg></div>
+            <div class="it"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="13" rx="2"/></svg></div>
+            <div class="it"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/></svg></div>
+            <div class="it"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/></svg></div>
+          </div><div class="content"><div class="grid"><div class="poster focus"></div><div class="poster p2"></div><div class="poster p3"></div><div class="poster p4"></div></div></div></div>
+          <p class="note">Au repos : 52 dp d'icônes, l'accueil en ambre.</p>
+        </div>
+        <div class="tv stage">
+          <div class="shell"><div style="width:52px;flex:none"></div><div class="content dim"><div class="grid"><div class="poster"></div><div class="poster p2"></div><div class="poster p3"></div><div class="poster p4"></div></div></div></div>
+          <div class="rail over" style="top:18px;left:18px;bottom:auto">
+            <div class="it here"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg>Accueil</div>
+            <div class="it on"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="13" rx="2"/></svg>Direct</div>
+            <div class="it"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/></svg>Films</div>
+            <div class="it"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/></svg>Recherche</div>
+          </div>
+          <p class="note" style="margin-top:auto;padding-left:170px">◀ : elle s'ouvre à 150 dp <strong>au-dessus</strong> du contenu, qui s'assombrit sans bouger.</p>
+        </div>
+        <p class="note">Les grilles gagnent ~100 dp (une colonne de plus en Films). Le contenu ne se recalcule jamais : seule la barre est redessinée, ce qui est léger sur la Wanbo.</p>
+      </div>
+      <div class="opt">
+        <div class="label">R2 · Icônes seules, bulle de nom</div>
+        <div class="tv stage">
+          <div class="shell"><div class="rail icons">
+            <div class="it here"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg></div>
+            <div class="it on"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="13" rx="2"/></svg></div>
+            <div class="it"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/></svg></div>
+            <div class="it"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/></svg></div>
+          </div><div class="content"><div class="grid"><div class="poster"></div><div class="poster p2"></div><div class="poster p3"></div><div class="poster p4"></div></div></div></div>
+          <span class="bubble" style="left:84px;top:66px">Direct</span>
+        </div>
+        <p class="note">La barre ne s'ouvre jamais : seul le nom de l'icône ciblée s'affiche dans une bulle. C'est le plus simple et le plus rapide, mais on ne voit qu'un nom à la fois.</p>
+      </div>
+      <div class="opt">
+        <div class="label">R3 · Cachée, menu au bord gauche</div>
+        <div class="tv stage">
+          <div class="shell"><div class="content"><div class="grid"><div class="poster focus"></div><div class="poster p2"></div><div class="poster p3"></div><div class="poster p4"></div></div></div></div>
+          <p class="note">Plein écran. ◀ sur la première colonne (ou Retour) ouvre le menu complet par-dessus, comme R1 ouvert.</p>
+        </div>
+        <p class="note">C'est le plus de place, mais rien n'indique où l'on est ni qu'un menu existe : il faut le découvrir.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="item" id="pop">
+    <div class="head"><span class="num">2</span><h2>Langue, vitesse, format : une bulle au lieu du panneau</h2></div>
+    <p class="ask">« pour le fermer faut faire retour plusieurs fois, je préfère un popover »</p>
+    <p>Aujourd'hui un bouton ouvre le panneau de droite à la page du réglage ; Retour revient à la liste des réglages, puis ferme. Dans les trois propositions : <strong>OK choisit et ferme</strong>, <strong>un seul Retour ferme</strong>, et le focus revient sur le bouton d'origine. Les commandes restent visibles et la vidéo continue.</p>
+    <div class="options">
+      <div class="opt">
+        <div class="label">P1 · Bulle au-dessus du bouton <span class="tag reco">Recommandé</span></div>
+        <div class="tv stage" style="min-height:280px;justify-content:flex-end">
+          <div class="pop" style="left:62px;--tip:40px">
+            <div class="o">0,75×</div><div class="o sel">1× <span>✓</span></div><div class="o focus">1,25×</div><div class="o">1,5×</div><div class="o">2×</div>
+          </div>
+          <div class="ctrl"><span class="btn">◐ Français</span><span class="btn focus">⏲ 1×</span><span class="btn">HD</span><span class="btn round">▭</span></div>
+        </div>
+        <p class="note">Une petite liste verticale qui sort du bouton pressé, avec une flèche vers lui. C'est le lien le plus clair entre le bouton et son choix, et elle marche pour toutes les listes, même longues (pistes audio : la bulle défile).</p>
+      </div>
+      <div class="opt">
+        <div class="label">P2 · Bandeau de choix au-dessus des boutons</div>
+        <div class="tv stage" style="min-height:280px;justify-content:flex-end">
+          <div class="row" style="margin-bottom:6px"><span class="note" style="color:var(--fg2)">Vitesse</span><div class="seg"><span>0,75×</span><span class="sel">1×</span><span class="focus">1,25×</span><span>1,5×</span><span>2×</span></div></div>
+          <div class="ctrl"><span class="btn">◐ Français</span><span class="btn focus">⏲ 1×</span><span class="btn">HD</span><span class="btn round">▭</span></div>
+        </div>
+        <p class="note">Les choix s'alignent en une rangée, à parcourir avec ◀ ▶. C'est très compact pour la vitesse et le format, mais c'est une rangée horizontale, contraire à la règle « pas de défilement horizontal » dès qu'il y a beaucoup de pistes.</p>
+      </div>
+      <div class="opt">
+        <div class="label">P3 · Petit panneau dans le coin</div>
+        <div class="tv stage" style="min-height:280px;justify-content:flex-end">
+          <div class="pop flat" style="right:18px;bottom:62px;min-width:180px">
+            <div class="o" style="color:var(--fg3);font-size:11px;text-transform:uppercase;letter-spacing:.08em">Vitesse</div>
+            <div class="o">0,75×</div><div class="o sel">1× <span>✓</span></div><div class="o focus">1,25×</div><div class="o">1,5×</div><div class="o">2×</div>
+          </div>
+          <div class="ctrl"><span class="btn">◐ Français</span><span class="btn focus">⏲ 1×</span><span class="btn">HD</span><span class="btn round">▭</span></div>
+        </div>
+        <p class="note">C'est le panneau actuel, réduit au seul réglage et toujours au même endroit (en bas à droite). C'est le moins de changement, mais le lien avec le bouton est moins évident qu'en P1.</p>
+      </div>
+    </div>
+    <div class="answer">
+      <h3>Dans tous les cas</h3>
+      <ul class="steps">
+        <li>Le panneau complet des réglages (taille des sous-titres, etc.) reste accessible par un bouton « ⋯ Réglages » s'il faut plus d'options.</li>
+        <li>Les commandes ne se masquent pas tant que la bulle est ouverte.</li>
+      </ul>
+    </div>
+  </section>
+</div>

@@ -33,9 +33,11 @@ puis reprendre la première case non cochée.
    (`adb shell settings put system accelerometer_rotation 0` puis `… user_rotation 1`), `adb reverse` ci-dessus, puis
    `ANDROID_SERIAL=emulator-5556 ./gradlew :app:generateBaselineProfile`. Le profil arrive dans
    `app/src/main/generated/baselineProfiles/` ; le committer.
-5. **En fin de session, toujours** : cocher les cases faites, mettre à jour « Où en est le projet »
-   (étape, branche, dernier état, prochaine action précise) et ajouter les décisions au journal en bas.
-   Un agent qui arrive doit pouvoir reprendre sans relire la conversation précédente.
+5. **En fin de session, toujours** : cocher les cases faites et écrire la note de la PR dans `docs/journal/`
+   (décision, ce qui s'ajoute ou sort de « Reste »), **sans toucher** à « Où en est le projet » ni au journal
+   ci-dessous : ils ne sont mis à jour que par la PR de regroupement (voir `docs/journal/README.md`), pour que deux
+   PR ouvertes en même temps n'entrent jamais en conflit. Un agent qui arrive lit ce plan **et** les notes en
+   attente dans `docs/journal/` : il doit pouvoir reprendre sans relire la conversation précédente.
 6. Une étape n'est **terminée** que si tous ses critères de fin sont remplis.
 7. **Fusion** : pousser la branche, ouvrir une PR vers `main`, puis activer l'auto-merge
    (`gh pr merge <n> --auto --squash`). GitHub fusionne seul quand la CI (`verify`) est verte ; `main` refuse
@@ -49,7 +51,7 @@ puis reprendre la première case non cochée.
 |---|---|
 | **Dépôt** | https://github.com/nadfri/NadfriPTV (public) |
 | **Étape en cours** | Retouches après essai sur une vraie box (Wanbo X7 Pro Max), avant l'étape 9 |
-| **Branche** | `sheet-player-picker` → PR vers `main` en auto-merge (voir `gh pr list`) |
+| **Branches** | Les PR ouvertes : `gh pr list` (cette ligne n'est plus tenue à la main). |
 | **Dernière mise à jour** | 2026-12-01 |
 | **État** | Étapes 1 à 8 fusionnées, puis les retouches de décembre (#19 : sortie confirmée, épisodes avec image et résumé, Favoris avec cœurs, rail ouvert, barre de progression, « Lire avec… », fond flou) et la PR de performance #20 (fond peint une seule fois). |
 | **Reste** | Changement de catégorie : gel ≈ 0,6 s sur la Wanbo (composition des cartes) ; regrouper les versions d'un même titre (toutes ses qualités sur une affiche) ; « Favoris » en tête de TV en direct ; à-coups des rangées de l'Accueil ; carte « Voir tout » et « Les mieux notés » qui alternent (propositions en attente) ; erreurs 403/503. |
@@ -353,6 +355,8 @@ Retouches notées en testant avec une vraie playlist (à traiter ensemble, sur u
 ---
 
 ## Journal des décisions
+
+Les décisions récentes attendent dans `docs/journal/` (une note par PR) jusqu'au prochain regroupement.
 
 | Date | Décision |
 |---|---|
