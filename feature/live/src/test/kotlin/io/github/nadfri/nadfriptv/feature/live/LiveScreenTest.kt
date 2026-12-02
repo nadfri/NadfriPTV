@@ -82,6 +82,33 @@ class LiveScreenTest {
     }
 
     @Test
+    fun `the kept channels are named Favoris`() {
+        compose.setContent {
+            NpTheme {
+                LiveScreen(
+                    LiveUiState(
+                        loading = false,
+                        categories =
+                            listOf(
+                                LiveCategory("@favorites", "", isFavorites = true),
+                                LiveCategory("sport", "Sport"),
+                            ),
+                        selectedCategory = "@favorites",
+                        channels = listOf(stade),
+                        preview = stade,
+                    ),
+                    onSelectCategory = {},
+                    onFocusChannel = {},
+                    onPlay = {},
+                )
+            }
+        }
+
+        compose.onNodeWithText("Favoris", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Favoris · 1 chaîne").assertExists()
+    }
+
+    @Test
     fun leftReachesTheCategoriesAndOkSelectsOne() {
         var selected: String? = null
         compose.setContent {

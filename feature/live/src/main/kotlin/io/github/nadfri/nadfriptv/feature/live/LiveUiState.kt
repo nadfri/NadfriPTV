@@ -3,12 +3,14 @@ package io.github.nadfri.nadfriptv.feature.live
 import androidx.compose.runtime.Immutable
 import io.github.nadfri.nadfriptv.core.domain.browse.ChannelChoice
 import io.github.nadfri.nadfriptv.core.domain.browse.LiveSelection
+import io.github.nadfri.nadfriptv.core.domain.browse.MergedCategory
 import io.github.nadfri.nadfriptv.core.domain.guide.NowNext
 import io.github.nadfri.nadfriptv.core.model.EpgProgram
 import io.github.nadfri.nadfriptv.core.model.Quality
 
+/** A category of the column; [isFavorites] is the kept channels, named by the screen. */
 @Immutable
-data class LiveCategory(val key: String, val name: String)
+data class LiveCategory(val key: String, val name: String, val isFavorites: Boolean = false)
 
 @Immutable
 data class ProgramInfo(val title: String, val startAt: Long, val endAt: Long, val description: String?)
@@ -39,7 +41,9 @@ data class LiveUiState(
     /** The channel shown in the preview panel: the focused one, else the first. */
     val preview: LiveChannel? = null,
 ) {
-    val selectedName: String? get() = categories.firstOrNull { it.key == selectedCategory }?.name
+    val selected: LiveCategory? get() = categories.firstOrNull { it.key == selectedCategory }
+
+    val selectedName: String? get() = selected?.name
 }
 
 /** The screen without the focus: the preview is the first channel until [previewing] picks another. */
@@ -56,7 +60,7 @@ internal fun liveUiStateOf(
         }
     return LiveUiState(
         loading = catalog.loading,
-        categories = catalog.categories.map { LiveCategory(it.key, it.name) },
+        categories = catalog.categories.map { LiveCategory(it.key, it.name, it == MergedCategory.Favorites) },
         selectedCategory = catalog.selected?.key,
         channels = channels,
         preview = channels.firstOrNull(),

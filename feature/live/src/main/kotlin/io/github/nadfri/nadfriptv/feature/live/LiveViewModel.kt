@@ -56,6 +56,7 @@ class LiveViewModel
                         browse.liveCategorySettings(id),
                         selectedKey,
                         session.preferences.preferredQuality,
+                        favorites.favorites(id).map { it.channels },
                     ) { remoteIds -> browse.channels(id, remoteIds) }
                 }.shareIn(viewModelScope, SharingStarted.WhileSubscribed(), 1)
 

@@ -8,7 +8,12 @@ import io.github.nadfri.nadfriptv.core.model.Channel
 import io.github.nadfri.nadfriptv.core.model.Quality
 
 /** One entry of the category column: every quality variant of a provider category (SPEC-UX § 8). */
-data class MergedCategory(val key: String, val name: String, val remoteIds: List<String>)
+data class MergedCategory(val key: String, val name: String, val remoteIds: List<String>) {
+    companion object {
+        /** The channels the user keeps, at the top of the column; its name is the screen's to write. */
+        val Favorites = MergedCategory(key = "@favorites", name = "", remoteIds = emptyList())
+    }
+}
 
 /**
  * One row of the channel list: the variant to play, picked by quality, its [quality] (null when the
