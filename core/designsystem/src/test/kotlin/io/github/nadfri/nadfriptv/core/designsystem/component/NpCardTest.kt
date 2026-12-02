@@ -2,6 +2,7 @@ package io.github.nadfri.nadfriptv.core.designsystem.component
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -9,6 +10,7 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
@@ -103,5 +105,19 @@ class NpCardTest {
         }
 
         listOf("--", "4K", "FHD", "EN").forEach { compose.onNodeWithText(it, useUnmergedTree = true).assertExists() }
+    }
+
+    @Test
+    fun theHeartLeavesTheBadgeWhereItIsAndSitsBottomRight() {
+        val favorite = mutableStateOf(false)
+        compose.setContent {
+            NpTheme { NpCard(title = "Film", badge = "Nouveau", favorite = favorite.value, onClick = {}) }
+        }
+        val before = compose.onNodeWithText("Nouveau", useUnmergedTree = true).getBoundsInRoot()
+        favorite.value = true
+        compose.waitForIdle()
+        assertThat(compose.onNodeWithText("Nouveau", useUnmergedTree = true).getBoundsInRoot()).isEqualTo(before)
+        val heart = compose.onNodeWithTag(NP_FAVORITE_TAG, useUnmergedTree = true).getBoundsInRoot()
+        assertThat(heart.top).isGreaterThan(before.bottom)
     }
 }

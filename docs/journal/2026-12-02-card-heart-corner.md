@@ -1,0 +1,1 @@
+Décision : sur une carte d'affiche, le cœur des favoris passe en bas à droite. Chaque coin a un rôle fixe (pastille en haut à gauche, note et qualité en haut à droite, tags et progression en bas à gauche, cœur en bas à droite) : ajouter un favori ne décale plus la pastille « Nouveau » ni ne la glisse sous la note.

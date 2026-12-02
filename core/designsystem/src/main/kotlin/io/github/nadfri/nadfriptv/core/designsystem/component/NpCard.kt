@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -48,7 +47,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
  * @param rating provider rating already formatted (« 7,4 »), shown top right (SPEC-UX § 9).
  * @param qualities « 4K », « HD »…: the versions available, stacked under the rating, 4K highlighted.
  * @param tags short facts at the bottom left of the poster: a language, « 3 saisons ».
- * @param favorite a pink heart top left: the user keeps this title in Favoris.
+ * @param favorite a pink heart bottom right: the user keeps this title in Favoris.
  * @param format [NpCardFormat.Wide] (16:9) for « Continuer à regarder », posters elsewhere.
  * @param poster the image slot (Coil arrives in plan step 7); empty = neutral surface.
  */
@@ -102,16 +101,9 @@ private fun PosterBox(
                 .background(colors.surface2),
     ) {
         poster()
-        if (decor.favorite || decor.badge != null) {
-            Row(
-                Modifier.align(Alignment.TopStart).padding(MarkInset),
-                horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (decor.favorite) NpFavoriteMark()
-                decor.badge?.let { NpPill(text = it) }
-            }
-        }
+        decor.badge?.let { NpPill(text = it, modifier = Modifier.align(Alignment.TopStart).padding(MarkInset)) }
+        // Bottom right, a corner of its own: the heart never moves the pill or the marks.
+        if (decor.favorite) NpFavoriteMark(Modifier.align(Alignment.BottomEnd).padding(MarkInset))
         PosterMarks(decor.rating, decor.qualities, decor.tags, Modifier.matchParentSize())
         // Above the progress bar, when there is one, and above the tags.
         decor.newEpisodes?.let {
