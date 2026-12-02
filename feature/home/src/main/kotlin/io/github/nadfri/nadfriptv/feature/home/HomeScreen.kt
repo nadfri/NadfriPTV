@@ -25,6 +25,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.npBackdropSource
 import io.github.nadfri.nadfriptv.core.designsystem.component.rememberNpBackdropState
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+import io.github.nadfri.nadfriptv.core.model.TitleRanking
 
 /**
  * Home (SPEC-UX screen 03), without state: the update line, the last thing watched, then rows of
@@ -38,6 +39,7 @@ fun HomeScreen(
     onOpen: (HomeTarget) -> Unit,
     onPlay: (target: HomeTarget, fromStart: Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    onSeeAll: (TitleRanking) -> Unit = {},
 ) {
     val firstFocus = remember { FocusRequester() }
     val backdrop = rememberNpBackdropState()
@@ -55,7 +57,11 @@ fun HomeScreen(
                     ResumeHero(last, state.now, onPlay, Modifier.npBackdropSource(backdrop, last.posterUrl), firstFocus)
                 }
             }
-            cardRows(state, HomeCardActions(onOpen, backdrop), if (state.resume.isEmpty()) firstFocus else null)
+            cardRows(
+                state,
+                HomeCardActions(onOpen, backdrop, onSeeAll),
+                if (state.resume.isEmpty()) firstFocus else null,
+            )
             if (state.isEmpty) {
                 item(key = "empty", contentType = "empty") { EmptyHome() }
             }
@@ -85,13 +91,13 @@ private fun LazyListScope.cardRows(
     val newestFocus = firstFocus?.takeIf { newsFocus == null && state.newest.isNotEmpty() }
     if (state.newest.isNotEmpty()) {
         item(key = "newest", contentType = "row") {
-            PosterRow(stringResource(R.string.home_newest), state.newest, actions, newestFocus)
+            PosterRow(TitleRanking.NEWEST, state.newest, actions, newestFocus)
         }
     }
     if (state.topRated.isNotEmpty()) {
         item(key = "top", contentType = "row") {
             PosterRow(
-                stringResource(R.string.home_top_rated),
+                TitleRanking.TOP_RATED,
                 state.topRated,
                 actions,
                 firstFocus.takeIf { newsFocus == null && newestFocus == null },
@@ -114,6 +120,8 @@ private fun EmptyHome() {
 internal class HomeCardActions(
     val onOpen: (HomeTarget) -> Unit,
     val backdrop: NpBackdropState,
+    /** « Voir tout » at the end of a row of titles. */
+    val onSeeAll: (TitleRanking) -> Unit = {},
 )
 
 /** Puts [requester] on the first card only, so the screen knows where to land. */

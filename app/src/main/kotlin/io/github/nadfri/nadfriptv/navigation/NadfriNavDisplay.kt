@@ -17,10 +17,12 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.feature.home.HomeTarget
 import io.github.nadfri.nadfriptv.ui.ComingSoonScreen
 import io.github.nadfri.nadfriptv.feature.epg.GuideRoute as GuideScreenRoute
 import io.github.nadfri.nadfriptv.feature.home.HomeRoute as HomeScreenRoute
+import io.github.nadfri.nadfriptv.feature.home.SeeAllRoute as SeeAllScreenRoute
 import io.github.nadfri.nadfriptv.feature.live.LiveRoute as LiveScreenRoute
 import io.github.nadfri.nadfriptv.feature.onboarding.connection.ConnectionRoute as ConnectionScreenRoute
 import io.github.nadfri.nadfriptv.feature.onboarding.sync.SyncRoute as SyncScreenRoute
@@ -90,7 +92,14 @@ private fun EntryProviderScope<NavKey>.onboardingEntries(
 /** The screens shown with the rail; what is not built yet shows « bientôt disponible ». */
 private fun EntryProviderScope<NavKey>.mainEntries(open: (NavKey) -> Unit) {
     entry<HomeRoute> {
-        HomeScreenRoute(onOpen = { open(it.sheet()) }, onPlay = { target, fromStart -> open(target.player(fromStart)) })
+        HomeScreenRoute(
+            onOpen = { open(it.sheet()) },
+            onPlay = { target, fromStart -> open(target.player(fromStart)) },
+            onSeeAll = { open(SeeAllRoute(it)) },
+        )
+    }
+    entry<SeeAllRoute> { route ->
+        SeeAllScreenRoute(route.ranking, onOpen = { type, id -> open(sheetOf(type, id)) })
     }
     entry<LiveRoute> { LiveScreenRoute(onPlay = { open(channelPlayer(it)) }) }
     entry<GuideRoute> { GuideScreenRoute(onPlay = { open(channelPlayer(it)) }) }
@@ -112,6 +121,12 @@ private fun HomeTarget.sheet(): NavKey =
         is HomeTarget.Series -> SeriesSheetRoute(id)
         is HomeTarget.Episode -> SeriesSheetRoute(seriesId)
     }
+
+/** The sheet of a film or series picked on « Voir tout ». */
+private fun sheetOf(
+    type: ContentType,
+    id: Long,
+): NavKey = if (type == ContentType.SERIES) SeriesSheetRoute(id) else MovieSheetRoute(id)
 
 /** Replaces the whole stack: Back then follows [routes], never a screen left behind. */
 private fun NavBackStack<NavKey>.replaceWith(routes: List<NavKey>) {

@@ -5,12 +5,12 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalResources
 
-/** What the grid adds to its posters besides their own titles: hearts and season counts. */
+/** What a grid adds to its posters besides their own titles: hearts, season counts, progress bars. */
 @Immutable
-internal data class GridMarks(
-    val favoriteIds: Set<Long>,
-    val seasonCounts: Map<Long, Int>,
-    val progress: Map<Long, Float>,
+data class GridMarks(
+    val favoriteIds: Set<Long> = emptySet(),
+    val seasonCounts: Map<Long, Int> = emptyMap(),
+    val progress: Map<Long, Float> = emptyMap(),
 )
 
 internal fun VodGridUiState.marks() = GridMarks(favoriteIds, seasonCounts, progress)

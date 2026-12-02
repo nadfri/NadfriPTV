@@ -22,6 +22,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.NpButton
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpButtonStyle
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpCard
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpMoreCard
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpProgressBar
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpRemoteImage
 import io.github.nadfri.nadfriptv.core.designsystem.component.npBackdropSource
@@ -29,6 +30,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.npRailFocus
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpRatingFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+import io.github.nadfri.nadfriptv.core.model.TitleRanking
 import io.github.nadfri.nadfriptv.core.ui.durationText
 import io.github.nadfri.nadfriptv.core.ui.newEpisodesText
 
@@ -169,14 +171,14 @@ internal fun NewEpisodesRow(
 
 @Composable
 internal fun PosterRow(
-    title: String,
+    ranking: TitleRanking,
     cards: List<PosterCard>,
     actions: HomeCardActions,
     focus: FocusRequester?,
 ) {
     val ratings = rememberNpRatingFormat()
     val series = stringResource(R.string.home_series)
-    Section(title) {
+    Section(stringResource(ranking.title)) {
         cards.forEachIndexed { index, card ->
             NpCard(
                 title = card.title,
@@ -187,6 +189,7 @@ internal fun PosterRow(
                 poster = { NpRemoteImage(card.posterUrl, NpDimens.PosterWidth, NpDimens.PosterHeight) },
             )
         }
+        NpMoreCard(stringResource(R.string.home_see_all), onClick = { actions.onSeeAll(ranking) })
     }
 }
 

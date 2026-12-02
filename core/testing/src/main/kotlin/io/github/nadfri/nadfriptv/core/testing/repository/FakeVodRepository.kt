@@ -8,6 +8,7 @@ import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.Movie
 import io.github.nadfri.nadfriptv.core.model.PlaybackPosition
 import io.github.nadfri.nadfriptv.core.model.Series
+import io.github.nadfri.nadfriptv.core.model.TitleRanking
 import io.github.nadfri.nadfriptv.core.model.VodSort
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,6 +38,19 @@ class FakeVodRepository(private val browse: FakeBrowseRepository? = null) : VodR
     override fun series(playlistId: Long, categoryRemoteIds: List<String>, sort: VodSort): Flow<PagingData<Series>> {
         pageRequests += Triple(ContentType.SERIES, categoryRemoteIds, sort)
         return series.map { list -> PagingData.from(list.filter { it.categoryRemoteId in categoryRemoteIds }) }
+    }
+
+    /** What « Voir tout » asked for. */
+    val allRequests = mutableListOf<Pair<ContentType, TitleRanking>>()
+
+    override fun allMovies(playlistId: Long, ranking: TitleRanking): Flow<PagingData<Movie>> {
+        allRequests += ContentType.MOVIE to ranking
+        return movies.map { PagingData.from(it) }
+    }
+
+    override fun allSeries(playlistId: Long, ranking: TitleRanking): Flow<PagingData<Series>> {
+        allRequests += ContentType.SERIES to ranking
+        return series.map { PagingData.from(it) }
     }
 
     override fun count(playlistId: Long, type: ContentType, categoryRemoteIds: List<String>): Flow<Int> =

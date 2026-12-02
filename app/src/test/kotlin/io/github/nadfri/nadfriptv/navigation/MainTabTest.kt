@@ -1,6 +1,7 @@
 package io.github.nadfri.nadfriptv.navigation
 
 import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.model.TitleRanking
 import org.junit.Test
 
 class MainTabTest {
@@ -19,5 +20,10 @@ class MainTabTest {
         assertThat(MainTab.of(GuideRoute)).isEqualTo(MainTab.GUIDE)
         assertThat(MainTab.of(PlayerRoute(PlayKind.MOVIE, 1))).isNull()
         assertThat(MainTab.of(MovieSheetRoute(1))).isNull()
+    }
+
+    @Test
+    fun `voir tout keeps the rail on home`() {
+        assertThat(MainTab.of(SeeAllRoute(TitleRanking.TOP_RATED))).isEqualTo(MainTab.HOME)
     }
 }

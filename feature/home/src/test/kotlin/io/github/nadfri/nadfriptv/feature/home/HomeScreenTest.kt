@@ -17,6 +17,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.NpNavItem
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpNavigationScaffold
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
+import io.github.nadfri.nadfriptv.core.model.TitleRanking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -46,8 +47,9 @@ class HomeScreenTest {
         onPlay: (HomeTarget, Boolean) -> Unit = { _, _ -> },
         onOpen: (HomeTarget) -> Unit = {},
         onUpdate: () -> Unit = {},
+        onSeeAll: (TitleRanking) -> Unit = {},
     ) {
-        compose.setContent { NpTheme { HomeScreen(state, onUpdate, onOpen, onPlay) } }
+        compose.setContent { NpTheme { HomeScreen(state, onUpdate, onOpen, onPlay, onSeeAll = onSeeAll) } }
     }
 
     @OptIn(ExperimentalTestApi::class)
@@ -147,6 +149,18 @@ class HomeScreenTest {
         compose.onNodeWithText("Film 1").assertIsFocused()
         compose.onNodeWithText("Nouveautés").assertExists()
         compose.onNodeWithText("Les mieux notés").assertExists()
+    }
+
+    @Test
+    fun voirToutEndsTheRowOfTitlesAndOpensItsRanking() {
+        val asked = mutableListOf<TitleRanking>()
+        show(HomeUiState(loading = false, now = NOW, topRated = listOf(poster(2, 9f))), onSeeAll = { asked += it })
+
+        press(Key.DirectionRight)
+        compose.onNodeWithText("Voir tout").assertIsFocused()
+        press(Key.DirectionCenter)
+
+        assertThat(asked).containsExactly(TitleRanking.TOP_RATED)
     }
 
     @Test

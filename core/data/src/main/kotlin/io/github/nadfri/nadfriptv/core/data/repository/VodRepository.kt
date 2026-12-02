@@ -16,6 +16,7 @@ import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.Movie
 import io.github.nadfri.nadfriptv.core.model.PlaybackPosition
 import io.github.nadfri.nadfriptv.core.model.Series
+import io.github.nadfri.nadfriptv.core.model.TitleRanking
 import io.github.nadfri.nadfriptv.core.model.VodSort
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -33,6 +34,12 @@ interface VodRepository {
     fun movies(playlistId: Long, categoryRemoteIds: List<String>, sort: VodSort): Flow<PagingData<Movie>>
 
     fun series(playlistId: Long, categoryRemoteIds: List<String>, sort: VodSort): Flow<PagingData<Series>>
+
+    /** Every film of the playlist, whatever its category (« Voir tout » on Home). */
+    fun allMovies(playlistId: Long, ranking: TitleRanking): Flow<PagingData<Movie>>
+
+    /** Every series of the playlist, whatever its category. */
+    fun allSeries(playlistId: Long, ranking: TitleRanking): Flow<PagingData<Series>>
 
     /** How many titles the category holds, for « Thriller · 412 films ». */
     fun count(playlistId: Long, type: ContentType, categoryRemoteIds: List<String>): Flow<Int>
@@ -80,6 +87,22 @@ internal class RoomVodRepository
                     VodSort.NEWEST -> series.pageNewest(playlistId, categoryRemoteIds)
                     VodSort.TOP_RATED -> series.pageTopRated(playlistId, categoryRemoteIds)
                     VodSort.ALPHABETICAL -> series.pageAlphabetical(playlistId, categoryRemoteIds)
+                }
+            }.map { page -> page.map { it.toModel() } }
+
+        override fun allMovies(playlistId: Long, ranking: TitleRanking): Flow<PagingData<Movie>> =
+            pages {
+                when (ranking) {
+                    TitleRanking.NEWEST -> movies.pageAllNewest(playlistId)
+                    TitleRanking.TOP_RATED -> movies.pageAllTopRated(playlistId)
+                }
+            }.map { page -> page.map { it.toModel() } }
+
+        override fun allSeries(playlistId: Long, ranking: TitleRanking): Flow<PagingData<Series>> =
+            pages {
+                when (ranking) {
+                    TitleRanking.NEWEST -> series.pageAllNewest(playlistId)
+                    TitleRanking.TOP_RATED -> series.pageAllTopRated(playlistId)
                 }
             }.map { page -> page.map { it.toModel() } }
 
