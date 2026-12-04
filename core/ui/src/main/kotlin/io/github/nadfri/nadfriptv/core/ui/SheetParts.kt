@@ -3,10 +3,12 @@ package io.github.nadfri.nadfriptv.core.ui
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.res.stringResource
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpBackButton
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIconButton
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
+import io.github.nadfri.nadfriptv.core.designsystem.component.npRailFocus
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 
 /** Adds to or removes from Favoris: a round button with a pink heart when kept, a grey outline when not. */
@@ -36,5 +38,10 @@ fun FavoriteButton(
 @Composable
 fun SheetBackButton(modifier: Modifier = Modifier) {
     val dispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
-    NpBackButton(stringResource(R.string.sheet_back), onClick = { dispatcher?.onBackPressed() }, modifier = modifier)
+    val rail = npRailFocus
+    NpBackButton(
+        stringResource(R.string.sheet_back),
+        onClick = { dispatcher?.onBackPressed() },
+        modifier = modifier.focusProperties { if (rail != null) left = rail },
+    )
 }

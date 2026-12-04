@@ -13,17 +13,15 @@ class MainTabTest {
     }
 
     @Test
-    fun `the rail follows the spec order and screens opened from cards have no tab`() {
+    fun `the rail follows the spec order`() {
         assertThat(MainTab.entries.map { it.name })
             .containsExactly("SEARCH", "HOME", "LIVE", "GUIDE", "MOVIES", "SERIES", "MY_LIST", "SETTINGS")
             .inOrder()
-        assertThat(MainTab.of(GuideRoute)).isEqualTo(MainTab.GUIDE)
-        assertThat(MainTab.of(PlayerRoute(PlayKind.MOVIE, 1))).isNull()
-        assertThat(MainTab.of(MovieSheetRoute(1))).isNull()
+        assertThat(MainTab.of(listOf(HomeRoute, GuideRoute))).isEqualTo(MainTab.GUIDE)
     }
 
     @Test
     fun `voir tout keeps the rail on home`() {
-        assertThat(MainTab.of(SeeAllRoute(TitleRanking.TOP_RATED))).isEqualTo(MainTab.HOME)
+        assertThat(MainTab.of(listOf(HomeRoute, SeeAllRoute(TitleRanking.TOP_RATED)))).isEqualTo(MainTab.HOME)
     }
 }

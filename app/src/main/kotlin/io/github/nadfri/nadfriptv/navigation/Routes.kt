@@ -40,6 +40,9 @@ data class MovieSheetRoute(val movieId: Long) : NavKey
 @Serializable
 data class SeriesSheetRoute(val seriesId: Long) : NavKey
 
+internal val NavKey.isVodSheet: Boolean
+    get() = this is MovieSheetRoute || this is SeriesSheetRoute
+
 /** The player, full screen: a movie, an episode of [seriesId], or a live channel. */
 @Serializable
 data class PlayerRoute(

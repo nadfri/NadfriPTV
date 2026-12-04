@@ -40,7 +40,7 @@ fun NadfriNavDisplay(
     // Back on the last screen would close the app: ask first.
     BackHandler(enabled = backStack.size == 1 && !askExit) { askExit = true }
     // One rail for every main screen, kept while the screens change under it.
-    MainShell(MainTab.of(backStack.last()), openTab, modifier) { Screens(backStack, openTab) { askExit = true } }
+    MainShell(backStack, openTab, modifier) { Screens(backStack, openTab) { askExit = true } }
     if (askExit) ExitConfirmation(onExit = { activity?.finish() }, onStay = { askExit = false })
 }
 
