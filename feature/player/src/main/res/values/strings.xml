@@ -6,6 +6,8 @@
     <string name="player_live">En direct</string>
     <string name="player_ends_at">Fin à %1$s</string>
     <string name="player_loading">Chargement…</string>
+    <string name="player_rebuffering">Reprise de la lecture…</string>
+    <string name="player_brand_name" translatable="false">NadfriPTV</string>
     <string name="player_play">Lecture</string>
     <string name="player_pause">Pause</string>
     <string name="player_back_30">Reculer de 30 secondes</string>
@@ -78,4 +80,6 @@
     <string name="player_retry">Réessayer</string>
     <string name="player_back">Retour</string>
     <string name="player_seek_bar">Position dans la vidéo</string>
+    <string name="player_quick_seek_forward">+%1$d s</string>
+    <string name="player_quick_seek_back">−%1$d s</string>
 </resources>

@@ -4,7 +4,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
@@ -58,11 +62,82 @@ class PlayerScreenTest {
     private fun press(key: Key) = compose.onRoot().performKeyInput { pressKey(key) }
 
     @Test
-    fun `with only the picture, OK and the arrows ask for the controls`() {
+    fun `opening a stream shows the brand as progress without a visible loading message`() {
+        show(PlayerUiState())
+
+        compose.onNodeWithText("NadfriPTV").assertIsDisplayed().assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.ProgressBarRangeInfo, ProgressBarRangeInfo.Indeterminate),
+        )
+        compose.onNodeWithText("Chargement…").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a short playback stall does not flash a loader but a longer one does`() {
+        var state by mutableStateOf(episode.copy(hasStarted = true))
+        compose.setContent { NpTheme { PlayerScreen(state, {}, player = null) } }
+        compose.mainClock.autoAdvance = false
+        val loader = compose.onNodeWithText("NadfriPTV")
+
+        state = state.copy(playing = false, buffering = true)
+        compose.mainClock.advanceTimeByFrame()
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(250)
+        loader.assertDoesNotExist()
+        state = state.copy(playing = true, buffering = false)
+        compose.mainClock.advanceTimeBy(100)
+        loader.assertDoesNotExist()
+
+        state = state.copy(playing = false, buffering = true)
+        compose.mainClock.advanceTimeByFrame()
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(350)
+        loader.assertIsDisplayed().assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Reprise de la lecture…"),
+        )
+        state = state.copy(playing = true, buffering = false)
+        compose.mainClock.advanceTimeByFrame()
+        loader.assertDoesNotExist()
+    }
+
+    @Test
+    fun `with only the picture, OK opens controls and left and right request a quick seek`() {
         show(episode)
         press(Key.DirectionCenter)
         press(Key.DirectionLeft)
-        assertThat(events).containsExactly(PlayerEvent.KeyPressed, PlayerEvent.KeyPressed)
+        press(Key.DirectionRight)
+        assertThat(events)
+            .containsExactly(
+                PlayerEvent.KeyPressed,
+                PlayerEvent.QuickSeek(forward = false),
+                PlayerEvent.QuickSeek(forward = true),
+            ).inOrder()
+    }
+
+    @Test
+    fun `quick seek feedback is displayed on the matching side without the controls`() {
+        var state by mutableStateOf(episode.copy(seekHintForward = false))
+        compose.setContent { NpTheme { PlayerScreen(state, {}, player = null) } }
+        val center =
+            compose
+                .onRoot()
+                .fetchSemanticsNode()
+                .boundsInRoot.center.x
+        val backward = compose.onNodeWithText("−10 s").assertIsDisplayed()
+        assertThat(
+            backward
+                .fetchSemanticsNode()
+                .boundsInRoot.center.x,
+        ).isLessThan(center)
+
+        state = state.copy(seekHintForward = true)
+        val forward = compose.onNodeWithText("+10 s").assertIsDisplayed()
+        assertThat(
+            forward
+                .fetchSemanticsNode()
+                .boundsInRoot.center.x,
+        ).isGreaterThan(center)
+        backward.assertDoesNotExist()
+        compose.onNodeWithContentDescription("Position dans la vidéo").assertDoesNotExist()
     }
 
     @Test
@@ -98,22 +173,26 @@ class PlayerScreenTest {
     }
 
     @Test
-    fun `after next episode the focus comes back to pause and the remote keeps working`() {
+    fun `after the controls close on next episode OK can open them again`() {
         var state by mutableStateOf(episode.copy(overlay = PlayerOverlay.Controls))
         compose.setContent { NpTheme { PlayerScreen(state, { events += it }, player = null) } }
         press(Key.DirectionRight)
         press(Key.DirectionRight)
         compose.onNodeWithContentDescription("Épisode suivant").assertIsFocused()
+        press(Key.DirectionCenter)
+        assertThat(events).contains(PlayerEvent.Skip(1))
 
-        // The next episode loads: what was playing is gone, and its « Épisode suivant » with it.
-        state = state.copy(loading = true, hasNext = false, hasPrevious = false)
+        state = PlayerUiState(loading = true)
         compose.waitForIdle()
-        state = state.copy(loading = false, hasNext = true, hasPrevious = true)
+        state = episode.copy(episode = EpisodeLabel(2, 5, "L'Aube"))
+        compose.onNodeWithContentDescription("Pause").assertDoesNotExist()
 
-        compose.onNodeWithContentDescription("Pause").assertIsFocused()
         events.clear()
         press(Key.DirectionCenter)
-        assertThat(events).contains(PlayerEvent.TogglePlay)
+        assertThat(events).containsExactly(PlayerEvent.KeyPressed)
+
+        state = state.copy(overlay = PlayerOverlay.Controls)
+        compose.onNodeWithContentDescription("Pause").assertIsFocused()
     }
 
     @Test

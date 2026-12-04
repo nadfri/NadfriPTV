@@ -105,6 +105,7 @@ class PlayerViewModel
                 PlayerEvent.ResumeHere -> resumeHere()
                 PlayerEvent.ResumeFromStart -> viewModelScope.launch { play(0) }
                 is PlayerEvent.AdjustResume -> timers.adjustResume(event.deltaMs)
+                is PlayerEvent.QuickSeek -> if (seeks.quick(event.forward)) timers.showSeekHint(event.forward)
                 PlayerEvent.NextUpNow -> follower.skip(1)
                 PlayerEvent.NextUpCancel -> model.update { it.copy(nextUpCancelled = true) }
                 // A choice in the settings bubble: applied, and the bubble closes on the controls.
@@ -118,12 +119,9 @@ class PlayerViewModel
         private fun open(request: PlayRequest) {
             follower.loading()
             timers.cancel()
-            model.update {
-                PlayerModel(
-                    overlay =
-                        it.overlay.takeIf { o -> o is PlayerOverlay.Controls } ?: PlayerOverlay.None,
-                )
-            }
+            val keepControls = request !is PlayRequest.Episode && model.value.overlay == PlayerOverlay.Controls
+            model.value = PlayerModel(overlay = if (keepControls) PlayerOverlay.Controls else PlayerOverlay.None)
+            if (keepControls) timers.showControls()
             viewModelScope.launch {
                 val playable = loader.load(request)
                 val link = playable?.let { repository.streamUrl(it.playlistId, it.type, it.stream) }

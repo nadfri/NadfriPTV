@@ -17,6 +17,9 @@ sealed interface PlayerEvent {
 
     data class SeekBy(val deltaMs: Long) : PlayerEvent
 
+    /** A 10-second jump from the bare picture, with a brief on-screen hint. */
+    data class QuickSeek(val forward: Boolean) : PlayerEvent
+
     /** The cursor of the progress bar was let go at [positionMs]. */
     data class SeekTo(val positionMs: Long) : PlayerEvent
 

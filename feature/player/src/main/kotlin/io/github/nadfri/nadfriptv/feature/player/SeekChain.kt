@@ -1,5 +1,6 @@
 package io.github.nadfri.nadfriptv.feature.player
 
+import io.github.nadfri.nadfriptv.core.domain.playback.SeekScrub
 import io.github.nadfri.nadfriptv.core.player.PlayerEngine
 import io.github.nadfri.nadfriptv.core.player.PlayerStatus
 import kotlinx.coroutines.CoroutineScope
@@ -22,6 +23,17 @@ internal class SeekChain(
     private var settle: Job? = null
 
     fun by(deltaMs: Long) = to((model.value.seekingTo ?: engine.positionMs) + deltaMs)
+
+    fun quick(forward: Boolean): Boolean {
+        val duration = engine.state.value.durationMs
+        val current = model.value
+        if (duration <= 0 || current.overlay != PlayerOverlay.None || current.playable?.live != false) return false
+        val from = (current.seekingTo ?: engine.positionMs).coerceIn(0, duration)
+        val target = SeekScrub.move(from, forward, repeatCount = 0, duration)
+        val moved = target != from
+        if (moved) to(target)
+        return moved
+    }
 
     fun to(target: Long) {
         val position = target.coerceAtLeast(0)

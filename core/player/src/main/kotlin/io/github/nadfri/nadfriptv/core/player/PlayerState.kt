@@ -4,6 +4,8 @@ package io.github.nadfri.nadfriptv.core.player
 data class PlayerState(
     val status: PlayerStatus = PlayerStatus.IDLE,
     val playing: Boolean = false,
+    /** Stays true through stalls and seeks once the current stream has shown a frame or played audio only. */
+    val hasStarted: Boolean = false,
     /** 0 while unknown, and for live streams. */
     val durationMs: Long = 0,
     val live: Boolean = false,

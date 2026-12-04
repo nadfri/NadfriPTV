@@ -9,8 +9,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * The two timers of the player (SPEC-UX § 5): controls hide after 5 s without a key, the resume
- * window starts on its own after 6 s.
+ * Times the player's controls, the resume countdown and the quick seek hint (SPEC-UX § 5).
  */
 internal class OverlayTimers(
     private val scope: CoroutineScope,
@@ -18,16 +17,27 @@ internal class OverlayTimers(
 ) {
     private var hideControls: Job? = null
     private var resumeCountdown: Job? = null
+    private var seekHint: Job? = null
 
     /** Shows the controls, or keeps them 5 s more when they are already up. */
     fun showControls() {
         if (model.value.overlay !is PlayerOverlay.None && model.value.overlay !is PlayerOverlay.Controls) return
-        model.update { it.copy(overlay = PlayerOverlay.Controls) }
+        model.update { it.copy(overlay = PlayerOverlay.Controls, seekHintForward = null) }
         hideControls?.cancel()
         hideControls =
             scope.launch {
                 delay(PlayerTimings.CONTROLS_HIDE_MS)
                 model.update { if (it.overlay is PlayerOverlay.Controls) it.copy(overlay = PlayerOverlay.None) else it }
+            }
+    }
+
+    fun showSeekHint(forward: Boolean) {
+        seekHint?.cancel()
+        model.update { it.copy(seekHintForward = forward) }
+        seekHint =
+            scope.launch {
+                delay(SEEK_HINT_MS)
+                model.update { it.copy(seekHintForward = null) }
             }
     }
 
@@ -68,9 +78,11 @@ internal class OverlayTimers(
     fun cancel() {
         hideControls?.cancel()
         resumeCountdown?.cancel()
+        seekHint?.cancel()
     }
 
     private companion object {
         const val MS_PER_SECOND = 1_000L
+        const val SEEK_HINT_MS = 1_200L
     }
 }

@@ -18,6 +18,7 @@ internal data class PlayerModel(
     val exit: Boolean = false,
     /** Where a seek is going, shown until the stream gets there. */
     val seekingTo: Long? = null,
+    val seekHintForward: Boolean? = null,
 )
 
 /** What the player engine reports, gathered so the screen state is built in one place. */
@@ -47,12 +48,14 @@ internal fun playerUiState(model: PlayerModel, engine: EngineSnapshot, appLangua
         live = playable?.live == true,
         playing = state.playing,
         buffering = state.status == PlayerStatus.BUFFERING,
+        hasStarted = state.hasStarted,
         positionMs = shownPosition(model, engine.positionMs),
         durationMs = state.durationMs,
         hasPrevious = playable?.previous != null,
         hasNext = playable?.next != null,
         nextUp = nextUp(model, state, model.seekingTo ?: engine.positionMs),
         overlay = model.overlay,
+        seekHintForward = model.seekHintForward,
         speed = state.speed,
         audio = audioOptions(state, appLanguage),
         subtitles = subtitleOptions(state, appLanguage),

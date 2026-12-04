@@ -66,10 +66,16 @@ class PlayerViewModelOverlaysTest {
     fun `another quality of a channel is another stream`() =
         runTest {
             val viewModel = open(PlayRequest.Channel(11))
+            viewModel.onEvent(PlayerEvent.KeyPressed)
+            viewModel.onEvent(PlayerEvent.OpenSettings(SettingsSection.QUALITY))
             viewModel.onEvent(PlayerEvent.SelectQuality(QualityKey.Variant(10)))
             runCurrent()
             assertThat(engine.opened.last().url).isEqualTo("http://stream.test/live/10")
             assertThat(fixture.repository.saved).isEmpty()
+            assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.Controls)
+
+            advanceTimeBy(5_001)
+            assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.None)
         }
 
     @Test
