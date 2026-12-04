@@ -322,6 +322,11 @@ contrats tirés du wiki VideoLAN « Android Player Intents » et de la page API 
 - [ ] Accessibilité : TalkBack, contrastes, tailles de texte
 - [ ] Traduction anglaise de `strings.xml`
 - [ ] Nom définitif, icône, bannière TV
+- [ ] Replay TV (catch-up), d'abord pour Xtream : permettre de remonter aux jours précédents dans le Guide TV
+      et de lancer une émission terminée avec « Voir en replay ». N'afficher l'action que si la chaîne annonce
+      des archives et que l'émission est encore dans la période d'archivage. Lire le flux fourni par la
+      playlist dans le lecteur existant, sans enregistrement local. Support M3U à traiter ensuite, pour les
+      playlists qui déclarent des liens de replay.
 
 Retouches notées en testant avec une vraie playlist (à traiter ensemble, sur une branche `retouches-…`) :
 
