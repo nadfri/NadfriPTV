@@ -95,7 +95,8 @@ class DataFixture(scope: CoroutineScope, folder: File, dispatchers: AppDispatche
         UserPreferencesDataSource(
             PreferenceDataStoreFactory.create(scope = scope) { File(folder, "prefs.preferences_pb") },
         )
-    val newEpisodes: NewEpisodesRepository = RoomNewEpisodesRepository(database.newEpisodesDao(), preferences, clock)
+    val newEpisodes: NewEpisodesRepository =
+        RoomNewEpisodesRepository(database.newEpisodesDao(), database.seriesDao(), preferences, clock)
     val syncer =
         CatalogSyncer(
             credentials,

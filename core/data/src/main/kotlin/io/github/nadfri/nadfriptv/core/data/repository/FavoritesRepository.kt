@@ -1,5 +1,7 @@
 package io.github.nadfri.nadfriptv.core.data.repository
 
+import androidx.paging.PagingData
+import androidx.paging.map
 import io.github.nadfri.nadfriptv.core.common.Clock
 import io.github.nadfri.nadfriptv.core.database.dao.FavoriteDao
 import io.github.nadfri.nadfriptv.core.database.entity.FavoriteEntity
@@ -31,6 +33,14 @@ interface FavoritesRepository {
     suspend fun setFavorite(playlistId: Long, type: ContentType, contentId: Long, favorite: Boolean)
 
     fun favorites(playlistId: Long): Flow<Favorites>
+
+    fun favoriteChannels(playlistId: Long): Flow<List<Channel>>
+
+    fun favoriteMovies(playlistId: Long): Flow<PagingData<Movie>>
+
+    fun favoriteSeries(playlistId: Long): Flow<PagingData<Series>>
+
+    fun favoriteTitleCount(playlistId: Long, type: ContentType): Flow<Int>
 
     /** The ids of the kept titles or channels of one [type], for the hearts on posters and rows. */
     fun favoriteIds(playlistId: Long, type: ContentType): Flow<Set<Long>>
@@ -65,7 +75,23 @@ internal class RoomFavoritesRepository
             combine(
                 favorites.observeMovies(playlistId).map { list -> list.map { it.toModel() } },
                 favorites.observeSeries(playlistId).map { list -> list.map { it.toModel() } },
-                favorites.observeChannels(playlistId).map { list -> list.map { it.toModel() } },
+                favoriteChannels(playlistId),
                 ::Favorites,
             )
+
+        override fun favoriteChannels(playlistId: Long) =
+            favorites.observeChannels(playlistId).map { list -> list.map { it.toModel() } }
+
+        override fun favoriteMovies(playlistId: Long) =
+            vodPages { favorites.pageMovies(playlistId) }.map { page -> page.map { it.toModel() } }
+
+        override fun favoriteSeries(playlistId: Long) =
+            vodPages { favorites.pageSeries(playlistId) }.map { page -> page.map { it.toModel() } }
+
+        override fun favoriteTitleCount(playlistId: Long, type: ContentType) =
+            when (type) {
+                ContentType.MOVIE -> favorites.observeMovieCount(playlistId)
+                ContentType.SERIES -> favorites.observeSeriesCount(playlistId)
+                ContentType.LIVE -> error("Live channels are not in the movie and series grids")
+            }
     }

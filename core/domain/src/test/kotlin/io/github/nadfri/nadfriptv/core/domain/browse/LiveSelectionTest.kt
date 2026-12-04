@@ -7,13 +7,13 @@ import io.github.nadfri.nadfriptv.core.model.Channel
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.Quality
 import io.github.nadfri.nadfriptv.core.model.StreamLocator
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.take
-import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -40,8 +40,14 @@ class LiveSelectionTest {
     private fun selection(
         settings: CategorySettings = CategorySettings(),
         key: String? = null,
-        favorites: List<Channel> = emptyList(),
-    ) = LiveSelection.of(categories, flowOf(settings), MutableStateFlow(key), Quality.FHD, flowOf(favorites)) { ids ->
+        favorites: List<Channel>? = null,
+    ) = LiveSelection.of(
+        categories,
+        flowOf(settings),
+        MutableStateFlow(key),
+        Quality.FHD,
+        favorites?.let { flowOf(it) },
+    ) { ids ->
         requested += ids
         flowOf(channels).map { all -> all.filter { it.categoryRemoteId in ids } }
     }
@@ -109,27 +115,32 @@ class LiveSelectionTest {
         }
 
     @Test
-    fun `without kept channels there is no Favoris category`() =
+    fun `the empty Favoris category stays visible and selectable on live TV`() =
         runTest {
-            val state = selection(key = MergedCategory.Favorites.key).first()
+            val state = selection(key = MergedCategory.Favorites.key, favorites = emptyList()).first()
 
-            assertThat(state.categories.map { it.name }).containsExactly("Sport", "Info").inOrder()
-            assertThat(state.selected?.name).isEqualTo("Sport")
+            assertThat(state.categories.first()).isEqualTo(MergedCategory.Favorites)
+            assertThat(state.selected).isEqualTo(MergedCategory.Favorites)
+            assertThat(state.channels).isEmpty()
+            assertThat(requested).isEmpty()
         }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun `keeping a first channel does not leave the category on screen`() =
         runTest {
             val kept = MutableStateFlow(emptyList<Channel>())
-            val states =
-                LiveSelection
-                    .of(categories, flowOf(CategorySettings()), MutableStateFlow(null), Quality.FHD, kept) { ids ->
-                        flowOf(channels.filter { it.categoryRemoteId in ids })
-                    }.take(2)
-                    .onEach { if (kept.value.isEmpty()) kept.value = listOf(channels[2]) }
-                    .toList()
+            val settings = flowOf(CategorySettings())
+            val listing =
+                LiveSelection.of(categories, settings, flowOf(null), Quality.FHD, kept) { ids ->
+                    flowOf(channels.filter { it.categoryRemoteId in ids })
+                }
+            val shown = mutableListOf<String?>()
+            backgroundScope.launch { listing.collect { shown += it.selected?.name } }
+            runCurrent()
+            kept.value = listOf(channels[2])
+            runCurrent()
 
-            assertThat(states.last().categories.first()).isEqualTo(MergedCategory.Favorites)
-            assertThat(states.map { it.selected?.name }).containsExactly("Sport", "Sport")
+            assertThat(shown).containsExactly("Sport")
         }
 }

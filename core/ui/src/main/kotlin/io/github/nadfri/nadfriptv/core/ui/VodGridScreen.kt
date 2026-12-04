@@ -49,6 +49,8 @@ import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoomPadding
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpRatingFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+import io.github.nadfri.nadfriptv.core.domain.browse.MergedCategory
+import io.github.nadfri.nadfriptv.core.domain.browse.VodSelection
 import io.github.nadfri.nadfriptv.core.domain.title.ProviderTitle
 import io.github.nadfri.nadfriptv.core.model.Quality
 import io.github.nadfri.nadfriptv.core.model.VodSort
@@ -91,7 +93,8 @@ fun VodGridScreen(
         ) {
             CategoryColumn(state, texts.title, actions.onSelectCategory, Modifier.width(CategoryWidth).fillMaxHeight())
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL)) {
-                Header(state, texts.heading, actions.onSelectSort, focus.sort)
+                val showSort = state.selectedCategory.builtInLabel() == null
+                Header(state, texts.heading, actions.onSelectSort, focus.sort.takeIf { showSort })
                 // Only once the titles are read: while they load, « nothing here » would flash for a frame.
                 val read = posters.loadState.refresh is LoadState.NotLoading
                 if (!state.loading && read && posters.itemCount == 0) {
@@ -108,6 +111,7 @@ fun VodGridScreen(
                         focus,
                         state.selectedCategory to state.sort,
                         COLUMNS,
+                        showSort,
                     )
                     PosterVeilOverlay(veil, Modifier.matchParentSize())
                 }
@@ -132,9 +136,10 @@ private fun CategoryColumn(
         ) {
             items(state.categories, key = { it.key }, contentType = { "category" }) { category ->
                 NpCategoryRow(
-                    category.name,
+                    category.key.builtInLabel() ?: category.name,
                     selected = category.key == state.selectedCategory,
                     onClick = { onSelect(category.key) },
+                    favorite = category.key == MergedCategory.Favorites.key,
                 )
             }
         }
@@ -146,7 +151,7 @@ private fun Header(
     state: VodGridUiState,
     heading: String?,
     onSelectSort: (VodSort) -> Unit,
-    sortFocus: FocusRequester,
+    sortFocus: FocusRequester?,
 ) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
@@ -156,13 +161,15 @@ private fun Header(
             maxLines = 1,
             modifier = Modifier.weight(1f),
         )
-        val labels = VodSort.entries.map { stringResource(it.label()) }
-        NpTabs(
-            labels,
-            selectedIndex = state.sort.ordinal,
-            onSelect = { onSelectSort(VodSort.entries[it]) },
-            selectedFocus = sortFocus,
-        )
+        if (sortFocus != null) {
+            val labels = VodSort.entries.map { stringResource(it.label()) }
+            NpTabs(
+                labels,
+                selectedIndex = state.sort.ordinal,
+                onSelect = { onSelectSort(VodSort.entries[it]) },
+                selectedFocus = sortFocus,
+            )
+        }
     }
 }
 
@@ -175,6 +182,7 @@ internal fun PosterGrid(
     focus: GridFocus,
     selection: Any,
     columns: Int,
+    showSort: Boolean = true,
 ) {
     val ratings = rememberNpRatingFormat()
     val texts = rememberPosterTexts()
@@ -196,12 +204,14 @@ internal fun PosterGrid(
         items(posters.itemCount, contentType = posters.itemContentType { "poster" }) { index ->
             val poster = posters[index] ?: return@items
             if (index == 0) LandsOnFirstPoster(focus)
+            val sortFocus = focus.sort.takeIf { showSort && index < columns }
             NpCard(
                 title = poster.title,
                 onClick = { onOpen(poster.id) },
-                modifier = Modifier.gridPoster(index, poster.posterUrl, focus, columns),
+                modifier = Modifier.gridPoster(index, poster.posterUrl, focus, sortFocus),
                 subtitle = poster.year?.toString(),
-                badge = texts.newBadge.takeIf { poster.isNew },
+                badge = texts.newBadge.takeIf { marks.seriesBadges.showNew(poster.id, poster.isNew) },
+                newEpisodes = newEpisodesText(marks.seriesBadges.episodesFor(poster.id)),
                 rating = poster.rating?.let(ratings::format) ?: texts.noRating.takeIf { poster.qualities.isNotEmpty() },
                 qualities = poster.qualities.map { NpMark(it, highlighted = it == HIGHLIGHTED_QUALITY) },
                 tags = texts.tags(poster, marks.seasonCounts[poster.id]),
@@ -226,11 +236,11 @@ private fun LandsOnFirstPoster(focus: GridFocus) {
 }
 
 /** Focus of a poster in the grid, and its image behind the screen while focused. */
-private fun Modifier.gridPoster(index: Int, posterUrl: String?, focus: GridFocus, columns: Int): Modifier =
+private fun Modifier.gridPoster(index: Int, posterUrl: String?, focus: GridFocus, sort: FocusRequester?): Modifier =
     then(if (index == 0) Modifier.focusRequester(focus.firstPoster) else Modifier)
         .npBackdropSource(focus.backdrop, posterUrl)
         // ▲ from the first row goes to the sort (or the tabs), which sits on the right above the grid.
-        .focusProperties { if (index < columns) up = focus.sort }
+        .focusProperties { if (sort != null) up = sort }
 
 /**
  * Another category or sort starts at the top of the grid. Not when the screen is built again with the
@@ -274,6 +284,17 @@ private fun VodSort.label() =
     }
 
 private const val COLUMNS = 5
+
+@Composable
+fun VodGridUiState.selectedCategoryLabel(): String? = selectedCategory.builtInLabel() ?: selectedName
+
+@Composable
+private fun String?.builtInLabel(): String? =
+    when (this) {
+        VodSelection.Newest.key -> stringResource(R.string.vod_category_newest)
+        MergedCategory.Favorites.key -> stringResource(R.string.vod_category_favorites)
+        else -> null
+    }
 
 /** The only quality drawn in the accent: the others read as plainly as the rating. */
 private val HIGHLIGHTED_QUALITY = ProviderTitle.label(Quality.UHD)

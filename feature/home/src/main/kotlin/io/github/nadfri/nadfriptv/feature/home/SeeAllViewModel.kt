@@ -15,6 +15,7 @@ import io.github.nadfri.nadfriptv.core.common.AppDispatchers
 import io.github.nadfri.nadfriptv.core.common.Clock
 import io.github.nadfri.nadfriptv.core.data.repository.BrowseRepository
 import io.github.nadfri.nadfriptv.core.data.repository.FavoritesRepository
+import io.github.nadfri.nadfriptv.core.data.repository.NewEpisodesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.VodRepository
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.TitleRanking
@@ -32,6 +33,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
@@ -49,6 +51,7 @@ class SeeAllViewModel
         private val vod: VodRepository,
         private val favorites: FavoritesRepository,
         dispatchers: AppDispatchers,
+        newEpisodes: NewEpisodesRepository,
         private val clock: Clock,
     ) : ViewModel() {
         private val type = MutableStateFlow(ContentType.MOVIE)
@@ -56,8 +59,10 @@ class SeeAllViewModel
         val uiState: StateFlow<SeeAllUiState> =
             type
                 .flatMapLatest { type ->
-                    posterMarks(type, browse, vod, favorites).map { SeeAllUiState(type, it, loading = false) }
-                }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SeeAllUiState())
+                    posterMarks(type, browse, vod, favorites, newEpisodes)
+                        .map { SeeAllUiState(type, it, loading = false) }
+                }.flowOn(dispatchers.default)
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SeeAllUiState())
 
         val posters: Flow<PagingData<PosterItem>> =
             combine(browse.session.map { it?.playlist?.id }.distinctUntilChanged(), type, ::Pair)
@@ -82,7 +87,10 @@ class SeeAllViewModel
             type: ContentType,
         ): Flow<PagingData<PosterItem>> =
             if (type == ContentType.SERIES) {
-                vod.allSeries(playlistId, ranking).map { page -> page.map { it.toPoster() } }
+                vod.allSeries(playlistId, ranking).map { page ->
+                    val now = clock.now()
+                    page.map { it.toPoster(now) }
+                }
             } else {
                 vod.allMovies(playlistId, ranking).map { page ->
                     val now = clock.now()

@@ -105,6 +105,37 @@ class VodQueriesTest {
         }
 
     @Test
+    fun `newest titles use playlist dates across categories and stop at the query limit`() =
+        runTest {
+            val (data, id) = setUp()
+            val other = data.playlists.add("Ailleurs", PlaylistConnection.M3uUrl("http://example.test/other.m3u"))
+            data.database.movieDao().insertAll(listOf(movie(other, "Autre film", "a", null, addedAt = 90)))
+            data.database.seriesDao().insertAll(
+                listOf(
+                    SeriesEntity(0, id, "new", "Mise à jour", "a", null, null, null, 30, 0),
+                    SeriesEntity(0, id, "old", "Plus ancienne", "b", null, null, null, 10, 0),
+                    SeriesEntity(0, id, "mid", "Intermédiaire", "b", null, null, null, 20, 0),
+                    SeriesEntity(0, other, "external", "Autre série", "a", null, null, null, 90, 0),
+                ),
+            )
+
+            assertThat(
+                data.browse
+                    .newestMovies(id, limit = 2)
+                    .first()
+                    .map { it.name },
+            ).containsExactly("Zénith", "avant")
+                .inOrder()
+            assertThat(
+                data.browse
+                    .newestSeries(id, limit = 2)
+                    .first()
+                    .map { it.name },
+            ).containsExactly("Mise à jour", "Intermédiaire")
+                .inOrder()
+        }
+
+    @Test
     fun `similar movies come from the same category, best rated first, without the movie itself`() =
         runTest {
             val (data, _) = setUp()
@@ -140,6 +171,47 @@ class VodQueriesTest {
                     .first()
                     .movies,
             ).isEmpty()
+        }
+
+    @Test
+    fun `the favorite grids page only the active playlist and type`() =
+        runTest {
+            val (data, id) = setUp()
+            val other = data.playlists.add("Ailleurs", PlaylistConnection.M3uUrl("http://example.test/other.m3u"))
+            val external =
+                data.database
+                    .movieDao()
+                    .insertAll(listOf(movie(other, "Externe", "a", null, 1)))
+                    .single()
+            val series =
+                data.database
+                    .seriesDao()
+                    .insertAll(
+                        listOf(SeriesEntity(0, id, "s", "Série préférée", "a", null, null, null, 1, 0)),
+                    ).single()
+            val movie =
+                data.database
+                    .movieDao()
+                    .syncKeys(id)
+                    .first { it.remoteId == "avant" }
+                    .id
+            data.favorites.setFavorite(id, ContentType.MOVIE, movie, favorite = true)
+            data.favorites.setFavorite(id, ContentType.SERIES, series, favorite = true)
+            data.favorites.setFavorite(other, ContentType.MOVIE, external, favorite = true)
+
+            assertThat(
+                data.favorites
+                    .favoriteMovies(id)
+                    .asSnapshot()
+                    .map { it.name },
+            ).containsExactly("avant")
+            assertThat(
+                data.favorites
+                    .favoriteSeries(id)
+                    .asSnapshot()
+                    .map { it.name },
+            ).containsExactly("Série préférée")
+            assertThat(data.favorites.favoriteTitleCount(id, ContentType.MOVIE).first()).isEqualTo(1)
         }
 
     @Test

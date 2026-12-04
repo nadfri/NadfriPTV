@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npClickable
@@ -45,6 +46,7 @@ fun NpCategoryRow(
     countPill: Boolean = false,
     /** A dot of the accent after [name], read out as this text: « Nouveaux épisodes » on a season. */
     dot: String? = null,
+    favorite: Boolean = false,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -69,7 +71,7 @@ fun NpCategoryRow(
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceS),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Name(name, if (focused) colors.textPrimary else content, dot, Modifier.weight(1f))
+        Name(name, if (focused) colors.textPrimary else content, dot, favorite, Modifier.weight(1f))
         if (count != null) Count(count, selected, countPill)
     }
 }
@@ -112,6 +114,7 @@ private fun Name(
     name: String,
     color: Color,
     dot: String?,
+    favorite: Boolean,
     modifier: Modifier,
 ) {
     Row(
@@ -127,6 +130,14 @@ private fun Name(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false),
         )
+        if (favorite) {
+            Icon(
+                NpIcons.HeartFilled,
+                contentDescription = null,
+                tint = color,
+                modifier = Modifier.size(14.dp),
+            )
+        }
         if (dot != null) Dot(dot)
     }
 }

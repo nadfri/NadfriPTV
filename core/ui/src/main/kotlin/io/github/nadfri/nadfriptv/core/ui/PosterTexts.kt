@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalResources
+import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
 
 /** What a grid adds to its posters besides their own titles: hearts, season counts, progress bars. */
 @Immutable
@@ -11,9 +12,24 @@ data class GridMarks(
     val favoriteIds: Set<Long> = emptySet(),
     val seasonCounts: Map<Long, Int> = emptyMap(),
     val progress: Map<Long, Float> = emptyMap(),
+    val seriesBadges: SeriesPosterBadges = SeriesPosterBadges(),
 )
 
-internal fun VodGridUiState.marks() = GridMarks(favoriteIds, seasonCounts, progress)
+internal fun VodGridUiState.marks() = GridMarks(favoriteIds, seasonCounts, progress, seriesBadges)
+
+/** A provider timestamp is only a freshness hint; followed series use confirmed episode news instead. */
+@Immutable
+data class SeriesPosterBadges(
+    private val followed: Set<Long> = emptySet(),
+    private val episodes: Map<Long, NewEpisodesBadge> = emptyMap(),
+) {
+    fun episodesFor(id: Long): NewEpisodesBadge? = episodes[id].takeIf { id in followed }
+
+    fun showNew(id: Long, recent: Boolean): Boolean = recent && id !in followed
+}
+
+@Composable
+fun newTitleText(isNew: Boolean): String? = if (isNew) LocalResources.current.getString(R.string.vod_new) else null
 
 /**
  * Texts of the marks on a poster, read once per grid. The language the interface is written in is not

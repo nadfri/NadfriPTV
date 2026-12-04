@@ -192,6 +192,7 @@ class XtreamSyncTest {
             val (data, playlistId) = setUp(series = 1)
             val seriesId = data.loadedSeries(playlistId)
 
+            data.favorites.setFavorite(playlistId, ContentType.SERIES, seriesId, true)
             data.syncer.syncEpisodes(seriesId)
 
             val news =
@@ -208,6 +209,9 @@ class XtreamSyncTest {
                     .single()
             assertThat(listed.series.id).isEqualTo(seriesId)
             assertThat(listed.newEpisodes).isEqualTo(news)
+            data.favorites.setFavorite(playlistId, ContentType.SERIES, seriesId, false)
+            assertThat(data.newEpisodes.seriesWithNewEpisodes(playlistId).first()).isEmpty()
+
             data.newEpisodes.launched(seriesId, EpisodeKey(2, 2))
             data.newEpisodes.launched(seriesId, EpisodeKey(3, 1))
             assertThat(data.newEpisodes.newEpisodes(playlistId).first()).isEmpty()

@@ -2,16 +2,24 @@ package io.github.nadfri.nadfriptv.core.ui
 
 import androidx.paging.PagingData
 import androidx.paging.map
+import androidx.paging.testing.asSnapshot
 import app.cash.turbine.TurbineTestContext
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.common.AppDispatchers
+import io.github.nadfri.nadfriptv.core.data.repository.Favorites
+import io.github.nadfri.nadfriptv.core.domain.browse.MergedCategory
+import io.github.nadfri.nadfriptv.core.domain.browse.VodSelection
+import io.github.nadfri.nadfriptv.core.domain.episodes.EpisodeKey
+import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodes
+import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.UserPreferences
 import io.github.nadfri.nadfriptv.core.model.VodSort
 import io.github.nadfri.nadfriptv.core.testing.MainDispatcherRule
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeBrowseRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeFavoritesRepository
+import io.github.nadfri.nadfriptv.core.testing.repository.FakeNewEpisodesRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeVodRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.TestTitles
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -19,6 +27,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
@@ -58,7 +67,7 @@ class VodGridViewModelTest {
         private val vod: FakeVodRepository,
         favorites: FakeFavoritesRepository,
         dispatchers: AppDispatchers,
-    ) : VodGridViewModel(ContentType.MOVIE, browse, vod, favorites, dispatchers) {
+    ) : VodGridViewModel(ContentType.MOVIE, browse, vod, favorites, dispatchers, { 0L }) {
         /** Where the pages were read: Paging reads and maps each page there too. */
         val readOn = mutableListOf<ContinuationInterceptor?>()
 
@@ -95,7 +104,10 @@ class VodGridViewModelTest {
             model.uiState.test {
                 val state = awaitLoaded()
 
-                assertThat(state.categories.map { it.name }).containsExactly("Action", "Thriller").inOrder()
+                assertThat(state.categories.map { it.key }.take(2))
+                    .containsExactly(VodSelection.Newest.key, MergedCategory.Favorites.key)
+                    .inOrder()
+                assertThat(state.categories.drop(2).map { it.name }).containsExactly("Action", "Thriller").inOrder()
                 assertThat(state.selectedName).isEqualTo("Action")
                 assertThat(state.count).isEqualTo(2)
                 assertThat(state.sort).isEqualTo(VodSort.NEWEST)
@@ -122,6 +134,81 @@ class VodGridViewModelTest {
             backgroundScope.launch { model.posters.collect {} }
             runCurrent()
             assertThat(vod.pageRequests.last().second).containsExactly("20")
+        }
+
+    @Test
+    fun `Nouveautes caps the full catalogue independently of the provider sort`() =
+        runTest {
+            browse.signIn(preferences = UserPreferences(movieSort = VodSort.ALPHABETICAL))
+            browse.movies.value =
+                (1L..41L).map { id ->
+                    TestTitles.movie(id, "Film $id", category = if (id % 2 == 0L) "10" else "20").copy(addedAt = id)
+                }
+            val model = viewModel()
+
+            model.onSelectCategory(VodSelection.Newest.key)
+
+            val posters = model.posters.take(1).asSnapshot()
+            assertThat(posters.map { it.id }).containsExactlyElementsIn(41L downTo 2L).inOrder()
+            model.uiState.test {
+                assertThat(awaitUntil { it.selectedCategory == VodSelection.Newest.key }.count).isEqualTo(40)
+            }
+        }
+
+    @Test
+    fun `the last favorite disappears without leaving the series category`() =
+        runTest {
+            browse.signIn()
+            val kept = TestTitles.series(7, "Le Phare")
+            favorites.favorites.value = Favorites(movies = listOf(vod.movies.value.first()), series = listOf(kept))
+            val model = SeriesGrid(browse, vod, favorites, AppDispatchers(main.dispatcher, main.dispatcher))
+            model.onSelectCategory(MergedCategory.Favorites.key)
+
+            val posters = model.posters.take(1).asSnapshot()
+            assertThat(posters.map { it.title }).containsExactly("Le Phare")
+            model.uiState.test {
+                assertThat(awaitUntil { it.count == 1 }.selectedCategory).isEqualTo(MergedCategory.Favorites.key)
+                favorites.favorites.value = favorites.favorites.value.copy(series = emptyList())
+                assertThat(awaitUntil { it.count == 0 }.selectedCategory).isEqualTo(MergedCategory.Favorites.key)
+            }
+            runCurrent()
+            assertThat(model.posters.take(1).asSnapshot()).isEmpty()
+        }
+
+    @Test
+    fun `news badges follow the series without reloading its provider category`() =
+        runTest {
+            browse.signIn()
+            vod.categories.value += TestTitles.category(ContentType.SERIES, "30", "Drame", 0)
+            val fresh = TestTitles.series(7, "Le Phare", "30").copy(lastModifiedAt = 100L)
+            val followed = fresh.copy(id = 8, name = "Terrain vague")
+            val undated = fresh.copy(id = 9, name = "La Rive", lastModifiedAt = null)
+            vod.series.value = listOf(fresh, followed, undated)
+            val episode = EpisodeKey(season = 2, number = 1)
+            val news =
+                FakeNewEpisodesRepository().apply {
+                    this.followed.value = setOf(followed.id)
+                    bySeries.value = mapOf(followed.id to NewEpisodes(setOf(episode), setOf(1), detectedAt = 90L))
+                }
+            val model = SeriesGrid(browse, vod, favorites, AppDispatchers(main.dispatcher, main.dispatcher), news)
+            val posters = model.posters.take(1).asSnapshot()
+
+            model.uiState.test {
+                val shown = awaitLoaded()
+                assertThat(shown.selectedName).isEqualTo("Drame")
+                assertThat(shown.categories.map { it.key })
+                    .containsExactly(VodSelection.Newest.key, MergedCategory.Favorites.key, shown.selectedCategory)
+                    .inOrder()
+                assertThat(posters.filter { shown.seriesBadges.showNew(it.id, it.isNew) }.map { it.id })
+                    .containsExactly(fresh.id)
+                assertThat(shown.seriesBadges.episodesFor(followed.id)).isEqualTo(NewEpisodesBadge.NewSeason(2))
+
+                news.launched(followed.id, episode)
+                val watched = awaitUntil { it.seriesBadges.episodesFor(followed.id) == null }
+                assertThat(watched.seriesBadges.showNew(followed.id, recent = true)).isFalse()
+                assertThat(watched.selectedCategory).isEqualTo(shown.selectedCategory)
+                assertThat(vod.pageRequests).hasSize(1)
+            }
         }
 
     @Test
@@ -196,9 +283,12 @@ class VodGridViewModelTest {
         private val vod: FakeVodRepository,
         favorites: FakeFavoritesRepository,
         dispatchers: AppDispatchers,
-    ) : VodGridViewModel(ContentType.SERIES, browse, vod, favorites, dispatchers) {
+        news: FakeNewEpisodesRepository = FakeNewEpisodesRepository(),
+    ) : VodGridViewModel(ContentType.SERIES, browse, vod, favorites, dispatchers, { 100L }, news) {
         override fun pages(query: Query): Flow<PagingData<PosterItem>> =
-            vod.series(query.playlistId, query.categoryRemoteIds, query.sort).map { page -> page.map { it.toPoster() } }
+            vod.series(query.playlistId, query.categoryRemoteIds, query.sort).map { page ->
+                page.map { it.toPoster(100L) }
+            }
     }
 
     @Test

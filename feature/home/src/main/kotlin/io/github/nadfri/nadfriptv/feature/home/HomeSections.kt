@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -23,6 +24,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.NpButtonStyle
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpCard
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpMoreCard
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpPill
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpProgressBar
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpRemoteImage
 import io.github.nadfri.nadfriptv.core.designsystem.component.npBackdropSource
@@ -33,6 +35,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.model.TitleRanking
 import io.github.nadfri.nadfriptv.core.ui.durationText
 import io.github.nadfri.nadfriptv.core.ui.newEpisodesText
+import io.github.nadfri.nadfriptv.core.ui.newTitleText
 
 @Composable
 internal fun UpdateLine(
@@ -72,7 +75,7 @@ internal fun ResumeHero(
     focus: FocusRequester? = null,
 ) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl)) {
-        Poster(card.posterUrl)
+        Poster(card.posterUrl, newEpisodesText(card.newEpisodes))
         Column(Modifier.width(HeroTextWidth), verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceS)) {
             Text(
                 stringResource(R.string.home_last_watched, elapsedText(card.watchedAt, now)),
@@ -112,13 +115,14 @@ internal fun ResumeHero(
 }
 
 @Composable
-private fun Poster(url: String?) {
+private fun Poster(url: String?, badge: String?) {
     Box(
         Modifier
             .size(NpDimens.PosterWidth, NpDimens.PosterHeight)
             .background(NpTheme.colors.surface2, NpDimens.MediumShape),
     ) {
         NpRemoteImage(url, NpDimens.PosterWidth, NpDimens.PosterHeight)
+        badge?.let { NpPill(it, Modifier.align(Alignment.BottomStart).padding(NpDimens.SpaceS)) }
     }
 }
 
@@ -185,6 +189,8 @@ internal fun PosterRow(
                 onClick = { actions.onOpen(card.target) },
                 modifier = Modifier.firstFocus(focus, index).npBackdropSource(actions.backdrop, card.posterUrl),
                 subtitle = series.takeIf { card.target is HomeTarget.Series },
+                badge = newTitleText(card.isNew),
+                newEpisodes = newEpisodesText(card.newEpisodes),
                 rating = card.rating?.let(ratings::format),
                 poster = { NpRemoteImage(card.posterUrl, NpDimens.PosterWidth, NpDimens.PosterHeight) },
             )

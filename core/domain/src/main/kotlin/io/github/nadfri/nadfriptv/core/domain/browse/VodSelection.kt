@@ -15,7 +15,10 @@ data class VodSelection(
     val selected: MergedCategory? = null,
 ) {
     companion object {
-        /** [selectedKey], or the first category when it is null or gone. */
+        val Newest = MergedCategory(key = "@newest", name = "", remoteIds = emptyList())
+        private val BuiltIn = listOf(Newest, MergedCategory.Favorites)
+
+        /** [selectedKey], or the first provider category when it is null or gone. */
         fun of(
             categories: Flow<List<Category>>,
             settings: Flow<CategorySettings>,
@@ -23,7 +26,8 @@ data class VodSelection(
         ): Flow<VodSelection> =
             combine(categories, settings, selectedKey) { all, arrangement, key ->
                 val merged = LiveBrowsing.categories(all, arrangement)
-                VodSelection(merged, merged.firstOrNull { it.key == key } ?: merged.firstOrNull())
+                val shown = BuiltIn + merged
+                VodSelection(shown, shown.firstOrNull { it.key == key } ?: merged.firstOrNull() ?: Newest)
             }.distinctUntilChanged()
     }
 }

@@ -23,7 +23,7 @@ data class PosterItem(
     val qualities: List<String> = emptyList(),
     /** « EN »: the language the provider's name announces, or null. */
     val language: String? = null,
-    /** A film added this week (« Nouveau »). */
+    /** A film added or a series updated this week. */
     val isNew: Boolean = false,
 )
 
@@ -43,23 +43,27 @@ data class VodGridUiState(
     val seasonCounts: Map<Long, Int> = emptyMap(),
     /** How far each started film was watched (0–1), by film id, for the bar under its poster. */
     val progress: Map<Long, Float> = emptyMap(),
+    val seriesBadges: SeriesPosterBadges = SeriesPosterBadges(),
 )
 
 /** [now] tells a film added this week; without it, none is new (« Dans la même veine »). */
 fun Movie.toPoster(now: Long? = null) =
     poster(id, name, posterUrl, rating, year, isNew = now != null && NewTitle.isNew(addedAt, now))
 
-fun Series.toPoster() = poster(id, name, posterUrl, rating, year, isNew = false)
+fun Series.toPoster(now: Long? = null) =
+    poster(id, name, posterUrl, rating, year, isNew = now != null && isRecentlyUpdated(now))
+
+fun Series.isRecentlyUpdated(now: Long): Boolean = NewTitle.isNew(lastModifiedAt, now)
 
 @Suppress("LongParameterList")
 private fun poster(id: Long, name: String, posterUrl: String?, rating: Float?, year: Int?, isNew: Boolean): PosterItem {
-    val parts = ProviderTitle.parse(name)
+    val parts = ProviderTitle.parse(name, knownYear = year)
     return PosterItem(
         id = id,
         title = parts.title,
         posterUrl = posterUrl,
         rating = rating?.takeIf { it > 0f },
-        year = year,
+        year = parts.year,
         qualities = listOfNotNull(parts.quality?.let(ProviderTitle::label)),
         language = parts.language,
         isNew = isNew,

@@ -82,7 +82,7 @@ class LiveScreenTest {
     }
 
     @Test
-    fun `the kept channels are named Favoris`() {
+    fun `the favorites category is uppercase without changing provider names`() {
         compose.setContent {
             NpTheme {
                 LiveScreen(
@@ -104,8 +104,9 @@ class LiveScreenTest {
             }
         }
 
-        compose.onNodeWithText("Favoris", useUnmergedTree = true).assertExists()
-        compose.onNodeWithText("Favoris · 1 chaîne").assertExists()
+        compose.onNodeWithText("FAVORIS", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("FAVORIS · 1 chaîne").assertExists()
+        compose.onNodeWithText("Sport").assertExists()
     }
 
     @Test

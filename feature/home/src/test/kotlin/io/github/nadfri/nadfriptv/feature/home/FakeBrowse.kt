@@ -10,6 +10,7 @@ import io.github.nadfri.nadfriptv.core.model.Playlist
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 
 internal class FakeBrowse : BrowseRepository {
     override val session = MutableStateFlow<BrowseSession?>(null)
@@ -20,6 +21,10 @@ internal class FakeBrowse : BrowseRepository {
         homeRequests += playlistId to rowSize
         return home
     }
+
+    override fun newestMovies(playlistId: Long, limit: Int) = home.map { it.newMovies.take(limit) }
+
+    override fun newestSeries(playlistId: Long, limit: Int) = home.map { it.newSeries.take(limit) }
 
     override fun liveCategories(playlistId: Long) = flowOf(emptyList<io.github.nadfri.nadfriptv.core.model.Category>())
 

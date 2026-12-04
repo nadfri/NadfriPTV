@@ -140,6 +140,33 @@ class HomeViewModelTest {
         }
 
     @Test
+    fun `Home series posters show catalogue freshness or confirmed episode news, never both`() =
+        runTest {
+            browse.session.value = BrowseSession(salon, UserPreferences(activePlaylistId = 3))
+            val fresh = Series(7, 3, "Atlas", null, null, 7.9f, null, NOW - 1)
+            val followed = fresh.copy(id = 8, name = "Les Veilleurs")
+            val season = EpisodeKey(3, 1)
+            browse.home.value =
+                HomeContent(
+                    newSeries = listOf(fresh, followed),
+                    topSeries = listOf(followed),
+                    newMovies = listOf(movie(8)),
+                )
+            newEpisodes.followed.value = setOf(followed.id)
+            newEpisodes.series.value = listOf(followed)
+            newEpisodes.bySeries.value = mapOf(followed.id to NewEpisodes(setOf(season), setOf(1, 2), NOW))
+
+            viewModel().uiState.test {
+                skipItems(1)
+                val state = awaitItem()
+                assertThat(state.newest.filter { it.isNew }.map { it.target }).containsExactly(HomeTarget.Series(7))
+                assertThat(state.newest.filter { it.newEpisodes != null }.map { it.target })
+                    .containsExactly(HomeTarget.Series(8))
+                assertThat(state.topRated.single().newEpisodes).isEqualTo(NewEpisodesBadge.NewSeason(3))
+            }
+        }
+
+    @Test
     fun `followed series with something new get their row, except those already resumed`() =
         runTest {
             browse.session.value = BrowseSession(salon, UserPreferences(activePlaylistId = 3))

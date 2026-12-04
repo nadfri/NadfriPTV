@@ -69,7 +69,7 @@ internal class RoomVodRepository
         override fun categorySettings(playlistId: Long, type: ContentType) = categorySettings.settings(playlistId, type)
 
         override fun movies(playlistId: Long, categoryRemoteIds: List<String>, sort: VodSort): Flow<PagingData<Movie>> =
-            pages {
+            vodPages {
                 when (sort) {
                     VodSort.NEWEST -> movies.pageNewest(playlistId, categoryRemoteIds)
                     VodSort.TOP_RATED -> movies.pageTopRated(playlistId, categoryRemoteIds)
@@ -82,7 +82,7 @@ internal class RoomVodRepository
             categoryRemoteIds: List<String>,
             sort: VodSort,
         ): Flow<PagingData<Series>> =
-            pages {
+            vodPages {
                 when (sort) {
                     VodSort.NEWEST -> series.pageNewest(playlistId, categoryRemoteIds)
                     VodSort.TOP_RATED -> series.pageTopRated(playlistId, categoryRemoteIds)
@@ -91,7 +91,7 @@ internal class RoomVodRepository
             }.map { page -> page.map { it.toModel() } }
 
         override fun allMovies(playlistId: Long, ranking: TitleRanking): Flow<PagingData<Movie>> =
-            pages {
+            vodPages {
                 when (ranking) {
                     TitleRanking.NEWEST -> movies.pageAllNewest(playlistId)
                     TitleRanking.TOP_RATED -> movies.pageAllTopRated(playlistId)
@@ -99,7 +99,7 @@ internal class RoomVodRepository
             }.map { page -> page.map { it.toModel() } }
 
         override fun allSeries(playlistId: Long, ranking: TitleRanking): Flow<PagingData<Series>> =
-            pages {
+            vodPages {
                 when (ranking) {
                     TitleRanking.NEWEST -> series.pageAllNewest(playlistId)
                     TitleRanking.TOP_RATED -> series.pageAllTopRated(playlistId)
@@ -128,15 +128,13 @@ internal class RoomVodRepository
 
         override fun positions(type: ContentType): Flow<List<PlaybackPosition>> =
             positions.observeOfType(type).map { list -> list.map { it.toModel() } }
-
-        private fun <T : Any> pages(source: () -> PagingSource<Int, T>): Flow<PagingData<T>> =
-            Pager(
-                PagingConfig(pageSize = PAGE_SIZE, initialLoadSize = PAGE_SIZE * 2, enablePlaceholders = false),
-                pagingSourceFactory = source,
-            ).flow
-
-        private companion object {
-            /** Five posters a row: eight rows a page, about three screens. */
-            const val PAGE_SIZE = 40
-        }
     }
+
+internal fun <T : Any> vodPages(source: () -> PagingSource<Int, T>): Flow<PagingData<T>> =
+    Pager(
+        PagingConfig(pageSize = PAGE_SIZE, initialLoadSize = PAGE_SIZE * 2, enablePlaceholders = false),
+        pagingSourceFactory = source,
+    ).flow
+
+/** Five posters a row: eight rows a page, about three screens. */
+private const val PAGE_SIZE = 40

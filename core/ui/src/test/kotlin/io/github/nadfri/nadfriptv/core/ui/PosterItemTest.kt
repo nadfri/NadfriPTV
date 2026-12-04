@@ -23,6 +23,18 @@ class PosterItemTest {
 
         assertThat(poster.qualities).isEmpty()
         assertThat(poster.language).isNull()
+        assertThat(poster.year).isNull()
+    }
+
+    @Test
+    fun `posters keep the catalogue year or recover it from the title`() {
+        val film = TestTitles.movie(1, "Silence radio (2021)").toPoster()
+        val series = TestTitles.series(2, "Les Veilleurs - 2019 [HD]", year = 2020).toPoster()
+
+        assertThat(film.title).isEqualTo("Silence radio")
+        assertThat(film.year).isEqualTo(2021)
+        assertThat(series.title).isEqualTo("Les Veilleurs")
+        assertThat(series.year).isEqualTo(2020)
     }
 
     @Test

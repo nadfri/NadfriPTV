@@ -27,12 +27,12 @@ interface NewEpisodesDao {
     )
     fun observeForPlaylist(playlistId: Long): Flow<List<NewEpisodesEntity>>
 
-    /** The series of one playlist that have new episodes, the latest found first. */
+    /** The followed series of one playlist that have new episodes, the latest found first. */
     @Query(
         """SELECT series.*, new_episodes.* FROM new_episodes
         JOIN series ON series.id = new_episodes.seriesId
-        WHERE series.playlistId = :playlistId
-        ORDER BY new_episodes.detectedAt DESC, series.sortName""",
+        WHERE series.playlistId = :playlistId AND """ + SERIES_IS_FOLLOWED +
+            " ORDER BY new_episodes.detectedAt DESC, series.sortName",
     )
     fun observeSeriesForPlaylist(playlistId: Long): Flow<List<SeriesWithNewEpisodes>>
 }

@@ -26,7 +26,7 @@ class MoviesViewModel
         favorites: FavoritesRepository,
         dispatchers: AppDispatchers,
         private val clock: Clock,
-    ) : VodGridViewModel(ContentType.MOVIE, browse, vod, favorites, dispatchers) {
+    ) : VodGridViewModel(ContentType.MOVIE, browse, vod, favorites, dispatchers, clock) {
         override fun pages(query: Query): Flow<PagingData<PosterItem>> =
             vod.movies(query.playlistId, query.categoryRemoteIds, query.sort).map { page ->
                 val now = clock.now()

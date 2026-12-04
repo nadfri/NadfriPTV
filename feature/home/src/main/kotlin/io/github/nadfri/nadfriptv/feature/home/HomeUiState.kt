@@ -10,6 +10,8 @@ import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
 import io.github.nadfri.nadfriptv.core.domain.playback.ResumeRules
 import io.github.nadfri.nadfriptv.core.domain.title.ProviderTitle
 import io.github.nadfri.nadfriptv.core.model.HistoryEntry
+import io.github.nadfri.nadfriptv.core.ui.SeriesPosterBadges
+import io.github.nadfri.nadfriptv.core.ui.isRecentlyUpdated
 import java.util.TimeZone
 
 /** What a card of the Home screen opens. */
@@ -55,7 +57,14 @@ data class NewEpisodesCard(
 )
 
 @Immutable
-data class PosterCard(val target: HomeTarget, val title: String, val posterUrl: String?, val rating: Float?)
+data class PosterCard(
+    val target: HomeTarget,
+    val title: String,
+    val posterUrl: String?,
+    val rating: Float?,
+    val newEpisodes: NewEpisodesBadge? = null,
+    val isNew: Boolean = false,
+)
 
 @Immutable
 data class HomeUiState(
@@ -84,14 +93,17 @@ internal const val RESUME_SIZE = ROW_SIZE + 1
 
 /** [day] is the user's day, local time: « Les mieux notés » changes at midnight. */
 internal fun HomeContent.toCards(
-    newEpisodes: Map<Long, NewEpisodes> = emptyMap(),
-    day: Long = 0,
-): Triple<List<ResumeCard>, List<PosterCard>, List<PosterCard>> =
-    Triple(
+    newEpisodes: Map<Long, NewEpisodes>,
+    followed: Set<Long>,
+    now: Long,
+): Triple<List<ResumeCard>, List<PosterCard>, List<PosterCard>> {
+    val badges = SeriesPosterBadges(followed, newEpisodes.mapValues { it.value.badge })
+    return Triple(
         HomeRows.resume(history, RESUME_SIZE).mapNotNull { it.toResumeCard(newEpisodes) },
-        HomeRows.newest(newMovies, newSeries, ROW_SIZE).map { it.toPosterCard() },
-        HomeRows.topRatedOfTheDay(topMovies, topSeries, ROW_SIZE, day).map { it.toPosterCard() },
+        HomeRows.newest(newMovies, newSeries, ROW_SIZE).map { it.toPosterCard(badges, now) },
+        HomeRows.topRatedOfTheDay(topMovies, topSeries, ROW_SIZE, localDay(now)).map { it.toPosterCard(badges, now) },
     )
+}
 
 /** The local day of [now], counted from 1970, for the draw of the day. */
 internal fun localDay(now: Long, zone: TimeZone = TimeZone.getDefault()): Long =
@@ -152,11 +164,18 @@ private fun HistoryEntry.toResumeCard(newEpisodes: Map<Long, NewEpisodes>): Resu
     }
 }
 
-private fun Title.toPosterCard(): PosterCard {
+private fun Title.toPosterCard(badges: SeriesPosterBadges, now: Long): PosterCard {
     val target =
         when (this) {
             is Title.OfMovie -> HomeTarget.Movie(id)
             is Title.OfSeries -> HomeTarget.Series(id)
         }
-    return PosterCard(target, ProviderTitle.card(name), posterUrl, rating?.takeIf { it > 0f })
+    return PosterCard(
+        target,
+        ProviderTitle.card(name),
+        posterUrl,
+        rating?.takeIf { it > 0f },
+        newEpisodes = if (this is Title.OfSeries) badges.episodesFor(id) else null,
+        isNew = this is Title.OfSeries && badges.showNew(id, series.isRecentlyUpdated(now)),
+    )
 }

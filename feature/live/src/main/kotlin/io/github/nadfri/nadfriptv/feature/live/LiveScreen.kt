@@ -90,6 +90,7 @@ private fun CategoryColumn(
                     category.label(),
                     selected = category.key == state.selectedCategory,
                     onClick = { onSelect(category.key) },
+                    favorite = category.isFavorites,
                 )
             }
         }
@@ -110,9 +111,9 @@ private fun ChannelColumn(
             }
         Text(title.orEmpty(), style = MaterialTheme.typography.headlineMedium, color = NpTheme.colors.textSecondary)
         if (!state.loading && state.channels.isEmpty()) {
-            val empty = if (state.categories.isEmpty()) R.string.live_empty else R.string.live_empty_category
-            Text(stringResource(empty), style = MaterialTheme.typography.bodyLarge, color = NpTheme.colors.textTertiary)
+            EmptyChannels(state)
         }
+
         LazyColumn(
             Modifier.npFocusRoom().focusRestorer(),
             contentPadding = npFocusRoomPadding(),
@@ -145,6 +146,17 @@ private class ChannelActions(
     val onPlay: (Long) -> Unit,
     val onToggleFavorite: (Long) -> Unit,
 )
+
+@Composable
+private fun EmptyChannels(state: LiveUiState) {
+    val empty =
+        when {
+            state.selected?.isFavorites == true -> R.string.live_empty_favorites
+            state.categories.isEmpty() -> R.string.live_empty
+            else -> R.string.live_empty_category
+        }
+    Text(stringResource(empty), style = MaterialTheme.typography.bodyLarge, color = NpTheme.colors.textTertiary)
+}
 
 private val CategoryWidth = 160.dp
 private val ChannelWidth = 320.dp

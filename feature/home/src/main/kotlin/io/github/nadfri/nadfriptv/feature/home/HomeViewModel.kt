@@ -39,10 +39,11 @@ class HomeViewModel
                         browse.home(playlist.id, ROW_SIZE),
                         sync.status(playlist.id),
                         newEpisodes.seriesWithNewEpisodes(playlist.id),
-                    ) { content, status, news ->
+                        newEpisodes.followedSeriesIds(playlist.id),
+                    ) { content, status, news, followed ->
                         val now = clock.now()
                         val (resume, newest, topRated) =
-                            content.toCards(news.associate { it.series.id to it.newEpisodes }, localDay(now))
+                            content.toCards(news.associate { it.series.id to it.newEpisodes }, followed, now)
                         HomeUiState(
                             loading = false,
                             lastSyncAt = playlist.lastSyncAt,
