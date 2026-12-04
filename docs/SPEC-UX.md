@@ -17,6 +17,9 @@ https://claude.ai/artifact/Cfmr5SAorVZKBkwWzZc8nN). En cas de doute entre la maq
 - Barre de navigation à gauche : réduite 112 px (icônes), ouverte 320 px (icônes + libellés) quand elle a le focus.
   Ouverte, elle passe par-dessus le contenu (rien ne se décale) et le contenu derrière est assombri.
   Entrées : Recherche, Accueil, TV en direct, Guide TV, Films, Séries, Ma liste, Paramètres.
+  Elle reste accessible sur les fiches Film et Série, avec l'onglet d'origine sélectionné, même
+  quand on ouvre une autre fiche depuis la première. Depuis le bouton « Retour », ◀ ouvre le menu.
+  Le lecteur plein écran et la connexion initiale n'affichent pas le menu.
 
 ## 2. Couleurs et typographie (thème par défaut « Ambre de minuit »)
 
@@ -68,6 +71,7 @@ Plus : couleur d'accent personnalisée, mode contraste élevé, animations rédu
 ## 4. Pastilles « nouveaux épisodes » (séries suivies)
 
 Détection : à chaque mise à jour, comparer les identifiants d'épisodes enregistrés à ceux reçus.
+Une série est suivie si elle est en favoris ou si un de ses épisodes a déjà été lancé.
 
 | Cas | Texte |
 |---|---|
@@ -77,13 +81,25 @@ Détection : à chaque mise à jour, comparer les identifiants d'épisodes enreg
 | Nouvelle saison (prioritaire) | « Saison 4 disponible » |
 | Nouvelle saison + épisodes d'une saison existante | « Saison 3 + 1 épisode » |
 
-- Affichées sur l'Accueil, Ma liste (+ filtre Nouveautés) et la fiche série (pastille + point sur l'onglet de saison).
+- Affichées sur l'Accueil (y compris « Voir tout »), dans Ma liste, sur les affiches de Séries
+  (catégories du fournisseur, « Nouveautés » et « Favoris ») et sur la fiche série
+  (pastille + point sur l'onglet de saison). Aucune catégorie supplémentaire.
+- Une série non suivie dont la date de mise à jour du fournisseur remonte à moins d'une semaine porte la pastille
+  « Nouveau », y compris dans sa catégorie fournisseur. Cette date ne suffit pas à annoncer un épisode ou une saison.
 - Disparaissent quand l'épisode concerné est lancé, ou au bout de 14 jours.
 - Désactivables dans Paramètres › Mise à jour.
 
 ## 5. Lecteur intégré
 
-- Les commandes n'apparaissent **que** sur OK ou une flèche ; elles disparaissent après 5 s sans touche.
+- À l’ouverture d’un flux, **NadfriPTV** est centré sur fond sombre, suivi d’un anneau animé autour
+  d’une icône Lecture fixe. Pas de texte de chargement à l’écran. Si la lecture s’interrompt,
+  la version compacte apparaît après 300 ms et laisse la vidéo visible. L’indicateur ne prend
+  pas le focus et reste fixe en mode « Animations réduites ».
+- OK affiche les commandes, qui disparaissent après 5 s sans touche. Sur l'image d'un film ou d'un
+  épisode, sans les commandes, ◀ recule de 10 s (« −10 s » à gauche) et ▶ avance de 10 s
+  (« +10 s » à droite). Le texte flotte sur un voile sombre qui se fond dans l'image depuis le bord
+  concerné. L'indicateur disparaît seul et les commandes restent masquées.
+  Quand on passe à l'épisode suivant ou précédent, les commandes se ferment sans attendre.
 - Barre : épisode précédent, −30 s, lecture/pause, +30 s, épisode suivant ; puis piste audio (drapeau),
   sous-titres (drapeau), vitesse, qualité, format d'image (icône seule), « Lire avec… ».
   **Audio avant sous-titres.**
@@ -121,6 +137,7 @@ Détection : à chaque mise à jour, comparer les identifiants d'épisodes enreg
 - Paramètre « qualité préférée » ; à la lecture, on prend la préférée, sinon la meilleure disponible ;
   le choix reste modifiable dans Réglages › Qualité.
 - Catégories : renommer, masquer, réordonner (Live, Films et Séries séparément).
+- **TV › Direct** : « Favoris » reste en tête, même sans chaîne favorite. Le Guide TV est inchangé.
 
 ## 9. Notes, nouveautés et tri (films et séries)
 
@@ -128,7 +145,14 @@ Décidé avec le propriétaire le 2026-11-30.
 
 - **Badge de note** sur chaque affiche de film et de série : note du fournisseur sur 10, une décimale
   (« 7,8 »), dans un coin de l'affiche. Pas de badge quand le fournisseur ne donne pas de note (ou une note à 0).
+- Dans les deux grilles, l'année figure sous le titre si elle est renseignée dans le catalogue
+  ou identifiable dans le nom fourni. Sinon, elle reste masquée.
 - **Accueil** : rangée « Nouveautés » (films par date d'ajout, séries par dernière mise à jour) et rangée
   « Les mieux notés ». Les fournisseurs ne donnent aucune audience : l'app n'affiche jamais « les plus regardés ».
+- **Films et Séries** : « NOUVEAUTÉS », puis « FAVORIS », précèdent les catégories du fournisseur.
+  « NOUVEAUTÉS » affiche jusqu'à 40 titres selon le même ordre que l'Accueil. « FAVORIS » montre les titres
+  favoris de la section sur la playlist active, du favori le plus récemment ajouté au plus ancien.
+  Dans les colonnes de TV en direct, Films et Séries, un cœur suit le libellé « FAVORIS » et reprend sa couleur.
 - **Tri** des grilles Films et Séries : **Plus récents** (par défaut), **Mieux notés**, **A → Z**.
-  Les éléments sans date ou sans note passent en fin de liste. Le tri choisi est mémorisé.
+  Les éléments sans date ou sans note passent en fin de liste. Le tri des catégories du fournisseur
+  est mémorisé et ne s'applique pas à « Nouveautés » ni à « Favoris ».
