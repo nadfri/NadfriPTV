@@ -1,7 +1,10 @@
 package io.github.nadfri.nadfriptv.benchmark
 
+import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.benchmark.macro.junit4.BaselineProfileRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Until
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,6 +34,7 @@ class BaselineProfileGenerator {
             // back from a sheet opens the rail. Without the category changes, building a new grid ran
             // partly uncompiled.
             openMovies()
+            visitBuiltInCategories("Films 0", "Film n°")
             changeCategories(CATEGORY_CHANGES)
             // Down the grid: Paging loads more pages and new rows of posters are built.
             repeat(SCROLL_STEPS) { device.pressDPadDown() }
@@ -39,6 +43,7 @@ class BaselineProfileGenerator {
             device.pressBack()
             pickInRail(1)
             waitForText("Séries 0")
+            visitBuiltInCategories("Séries 0", "Série ")
             changeCategories(CATEGORY_CHANGES)
             // Down the grid: Paging loads more pages and new rows of posters are built.
             repeat(SCROLL_STEPS) { device.pressDPadDown() }
@@ -58,12 +63,30 @@ class BaselineProfileGenerator {
             browseHomeRows(HOME_ROWS, HOME_STEPS)
         }
 
+    private fun MacrobenchmarkScope.visitBuiltInCategories(provider: String, poster: String) {
+        val focusedPoster = By.focused(true).hasDescendant(By.textStartsWith(poster))
+        check(device.wait(Until.hasObject(focusedPoster), FOCUS_WAIT_MS)) { "No focused poster in $provider" }
+        device.pressDPadLeft()
+        repeat(UP_TO_NEWEST) { device.pressDPadUp() }
+        device.pressDPadCenter()
+        waitForText("NOUVEAUTÉS ·")
+        device.pressDPadDown()
+        device.pressDPadCenter()
+        waitForText("FAVORIS ·")
+        device.pressDPadDown()
+        device.pressDPadCenter()
+        waitForText("$provider ·")
+        device.pressDPadRight()
+    }
+
     private companion object {
         const val SCROLL_STEPS = 15
         const val MAX_RUNS = 4
         const val STABLE_RUNS = 2
         const val SHEET_STEPS = 3
         const val CATEGORY_CHANGES = 4
+        const val UP_TO_NEWEST = 2
+        const val FOCUS_WAIT_MS = 10_000L
         const val HOME_ROWS = 6
         const val HOME_STEPS = 6
 
