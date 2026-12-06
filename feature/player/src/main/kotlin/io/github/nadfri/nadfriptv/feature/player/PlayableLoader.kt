@@ -119,6 +119,10 @@ internal class PlayableLoader
                 next = LiveZapping.neighbor(groups, group, 1)?.let { PlayRequest.Channel(it.pick(preferred).id) },
                 nextEpisode = null,
                 variants = group.variants.map { (variant, quality) -> variant.id to quality },
+                channels =
+                    groups.map {
+                        ChannelOption(if (it === group) channelId else it.pick(preferred).id, it.displayName)
+                    },
             )
         }
 

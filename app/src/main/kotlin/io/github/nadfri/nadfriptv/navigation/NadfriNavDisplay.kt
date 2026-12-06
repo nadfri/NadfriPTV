@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
@@ -23,7 +24,6 @@ import io.github.nadfri.nadfriptv.ui.ComingSoonScreen
 import io.github.nadfri.nadfriptv.feature.epg.GuideRoute as GuideScreenRoute
 import io.github.nadfri.nadfriptv.feature.home.HomeRoute as HomeScreenRoute
 import io.github.nadfri.nadfriptv.feature.home.SeeAllRoute as SeeAllScreenRoute
-import io.github.nadfri.nadfriptv.feature.live.LiveRoute as LiveScreenRoute
 import io.github.nadfri.nadfriptv.feature.onboarding.connection.ConnectionRoute as ConnectionScreenRoute
 import io.github.nadfri.nadfriptv.feature.onboarding.sync.SyncRoute as SyncScreenRoute
 
@@ -50,11 +50,13 @@ private fun Screens(
     openTab: (MainTab) -> Unit,
     askExit: () -> Unit,
 ) {
+    val owner = checkNotNull(LocalViewModelStoreOwner.current)
     val entries =
-        remember(backStack) {
+        remember(backStack, owner) {
             entryProvider {
                 onboardingEntries(backStack, openTab)
                 mainEntries(backStack::add)
+                galleryEntries(backStack, owner)
                 vodEntries(backStack::add)
                 playerEntries(close = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) })
             }
@@ -101,7 +103,6 @@ private fun EntryProviderScope<NavKey>.mainEntries(open: (NavKey) -> Unit) {
     entry<SeeAllRoute> { route ->
         SeeAllScreenRoute(route.ranking, onOpen = { type, id -> open(sheetOf(type, id)) })
     }
-    entry<LiveRoute> { LiveScreenRoute(onPlay = { open(channelPlayer(it)) }) }
     entry<GuideRoute> { GuideScreenRoute(onPlay = { open(channelPlayer(it)) }) }
     entry<ComingSoonRoute> { route -> ComingSoonScreen(route.place) }
 }

@@ -4,6 +4,7 @@
     <string name="player_episode">S%1$d · É%2$d « %3$s »</string>
     <string name="player_episode_short">É%1$d · %2$s</string>
     <string name="player_live">En direct</string>
+    <string name="player_channels">Chaînes</string>
     <string name="player_ends_at">Fin à %1$s</string>
     <string name="player_loading">Chargement…</string>
     <string name="player_rebuffering">Reprise de la lecture…</string>
@@ -74,6 +75,7 @@
     <string name="player_problem_not_found">Ce contenu n\'est plus proposé par votre fournisseur.</string>
     <string name="player_problem_no_connection">La connexion à la playlist est introuvable. Reconnectez-la dans les paramètres.</string>
     <string name="player_problem_network">Le serveur du fournisseur ne répond pas. Vérifiez la connexion Internet, puis réessayez.</string>
+    <string name="player_problem_live_timeout">La chaîne n’a pas démarré à temps. Réessayez ou choisissez une autre chaîne.</string>
     <string name="player_problem_refused">Le serveur du fournisseur refuse la lecture (code %1$d). Souvent, l\'abonnement est déjà utilisé sur un autre appareil, ou le contenu n\'est plus disponible chez lui.</string>
     <string name="player_problem_unsupported">Cet appareil ne sait pas lire ce format. Essayez « Lire avec… » un autre lecteur.</string>
     <string name="player_problem_other">La lecture s\'est arrêtée sur une erreur.</string>

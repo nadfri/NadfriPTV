@@ -15,6 +15,7 @@ data class PlayerUiState(
     val title: String = "",
     val episode: EpisodeLabel? = null,
     val live: Boolean = false,
+    val channelId: Long? = null,
     val playing: Boolean = false,
     val buffering: Boolean = false,
     val hasStarted: Boolean = false,
@@ -40,13 +41,17 @@ data class PlayerUiState(
     val exit: Boolean = false,
 )
 
-enum class PlayerProblem { NOT_FOUND, NO_CONNECTION, NETWORK, REFUSED, UNSUPPORTED, OTHER }
+enum class PlayerProblem { NOT_FOUND, NO_CONNECTION, NETWORK, LIVE_TIMEOUT, REFUSED, UNSUPPORTED, OTHER }
 
 @Immutable
 data class EpisodeLabel(val season: Int, val number: Int, val title: String)
 
 @Immutable
 data class NextUpUi(val episode: EpisodeLabel, val secondsLeft: Int)
+
+/** A channel in the merged category, with the stream to select. */
+@Immutable
+data class ChannelOption(val channelId: Long, val title: String)
 
 /** One audio or subtitle choice; a null [id] is « Désactivés ». */
 @Immutable
@@ -76,6 +81,9 @@ sealed interface PlayerOverlay {
     data object None : PlayerOverlay
 
     data object Controls : PlayerOverlay
+
+    @Immutable
+    data class Channels(val options: List<ChannelOption>, val currentChannelId: Long) : PlayerOverlay
 
     /** Screen 10: the choices of one setting, in a bubble above its button; the controls stay. */
     data class Settings(val section: SettingsSection) : PlayerOverlay

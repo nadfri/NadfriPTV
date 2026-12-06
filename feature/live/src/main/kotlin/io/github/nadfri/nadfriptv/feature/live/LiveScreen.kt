@@ -44,6 +44,7 @@ fun LiveScreen(
     onPlay: (channelId: Long) -> Unit,
     modifier: Modifier = Modifier,
     onToggleFavorite: (channelId: Long) -> Unit = {},
+    video: LiveVideoPreview? = null,
 ) {
     val firstChannel = remember { FocusRequester() }
     Row(
@@ -55,11 +56,12 @@ fun LiveScreen(
         CategoryColumn(state, onSelectCategory, Modifier.width(CategoryWidth).fillMaxHeight())
         ChannelColumn(
             state,
-            ChannelActions(onFocusChannel, onPlay, onToggleFavorite),
+            ChannelActions(onFocusChannel, onPlay, onToggleFavorite, video?.channelId),
             firstChannel,
             Modifier.width(ChannelWidth).fillMaxHeight(),
         )
-        state.preview?.let { LivePreview(it, Modifier.weight(1f)) }
+        val playing = state.channels.firstOrNull { it.channelId == video?.channelId }
+        (playing ?: state.preview)?.let { LivePreview(it, Modifier.weight(1f), video) }
     }
     val hasChannels = state.channels.isNotEmpty()
     LaunchedEffect(hasChannels) {
@@ -131,6 +133,7 @@ private fun ChannelColumn(
                     number = channel.number?.toString(),
                     program = channel.current?.title,
                     progress = channel.progress,
+                    playing = channel.channelId == actions.playingChannelId,
                     favorite = channel.favorite,
                     onLongClick = { actions.onToggleFavorite(channel.channelId) },
                     logo = { NpRemoteImage(channel.logoUrl, LogoWidth, LogoHeight, contentScale = ContentScale.Fit) },
@@ -145,6 +148,7 @@ private class ChannelActions(
     val onFocus: (String) -> Unit,
     val onPlay: (Long) -> Unit,
     val onToggleFavorite: (Long) -> Unit,
+    val playingChannelId: Long?,
 )
 
 @Composable

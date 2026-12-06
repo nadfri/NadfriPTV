@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -149,12 +150,35 @@ class PlayerScreenTest {
     }
 
     @Test
+    fun `the remote opens the channel list and focuses the current channel even far down the list`() {
+        var state by mutableStateOf(PlayerUiState(loading = false, live = true, overlay = PlayerOverlay.Controls))
+        compose.setContent { NpTheme { PlayerScreen(state, { events += it }, player = null) } }
+
+        press(Key.DirectionUp)
+        compose.onNodeWithContentDescription("Chaînes").assertIsFocused()
+        press(Key.DirectionCenter)
+        assertThat(events).contains(PlayerEvent.OpenChannels)
+
+        val channels = (1L..30L).map { ChannelOption(it, "Canal $it") }
+        state = state.copy(overlay = PlayerOverlay.Channels(channels, currentChannelId = 18))
+        compose.onNodeWithText("Canal 18").assertIsFocused().assertIsSelected()
+        events.clear()
+        press(Key.DirectionDown)
+        compose.onNodeWithText("Canal 19").assertIsFocused()
+        assertThat(events).isEmpty()
+        press(Key.DirectionCenter)
+        press(Key.Back)
+        assertThat(events).containsExactly(PlayerEvent.SelectChannel(19), PlayerEvent.Back).inOrder()
+    }
+
+    @Test
     fun `the controls show what plays, focus pause, and audio comes before subtitles`() {
         show(episode.copy(overlay = PlayerOverlay.Controls))
         compose.onNodeWithText("Les Veilleurs du Nord").assertIsDisplayed()
         compose.onNodeWithText("S2 · É4 « Brume »").assertIsDisplayed()
         compose.onNodeWithText("22:31").assertIsDisplayed()
         compose.onNodeWithContentDescription("Pause").assertIsFocused()
+        compose.onNodeWithContentDescription("Chaînes").assertDoesNotExist()
         compose.onNodeWithText("FR 5.1").assertIsDisplayed()
 
         press(Key.DirectionCenter)

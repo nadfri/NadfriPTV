@@ -86,7 +86,7 @@ internal fun PlayerControls(
                 .padding(horizontal = NpDimens.SafeHorizontal, vertical = NpDimens.SafeVertical),
             verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL),
         ) {
-            if (state.live) NpPill(stringResource(R.string.player_live)) else Progress(state, onEvent)
+            if (state.live) LiveActions(onEvent) else Progress(state, onEvent)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceS),
                 verticalAlignment = Alignment.CenterVertically,
@@ -101,6 +101,18 @@ internal fun PlayerControls(
 }
 
 private val Scrim = Color.Black.copy(alpha = 0.85f)
+
+@Composable
+private fun LiveActions(onEvent: (PlayerEvent) -> Unit) {
+    val label = stringResource(R.string.player_channels)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        NpPill(stringResource(R.string.player_live))
+        NpIconButton(NpIcons.Live, label, onClick = { onEvent(PlayerEvent.OpenChannels) }, value = label)
+    }
+}
 
 @Composable
 private fun Heading(state: PlayerUiState, modifier: Modifier) {

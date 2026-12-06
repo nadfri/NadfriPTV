@@ -91,6 +91,10 @@ Une série est suivie si elle est en favoris ou si un de ses épisodes a déjà 
 
 ## 5. Lecteur intégré
 
+- Dans la galerie du Direct, OK lance la chaîne dans l'aperçu. Un deuxième OK sur la même chaîne
+  passe en plein écran sans rouvrir le flux ; Retour retrouve l'aperçu. Le focus seul ne change pas de flux.
+- Si une chaîne ne donne ni image ni lecture audio après 10 s à partir de l'ouverture du flux,
+  le lecteur affiche une erreur permettant de réessayer au lieu de rester sur le chargement.
 - À l’ouverture d’un flux, **NadfriPTV** est centré sur fond sombre, suivi d’un anneau animé autour
   d’une icône Lecture fixe. Pas de texte de chargement à l’écran. Si la lecture s’interrompt,
   la version compacte apparaît après 300 ms et laisse la vidéo visible. L’indicateur ne prend
@@ -100,6 +104,9 @@ Une série est suivie si elle est en favoris ou si un de ses épisodes a déjà 
   (« +10 s » à droite). Le texte flotte sur un voile sombre qui se fond dans l'image depuis le bord
   concerné. L'indicateur disparaît seul et les commandes restent masquées.
   Quand on passe à l'épisode suivant ou précédent, les commandes se ferment sans attendre.
+- En direct, le bouton « Chaînes » ouvre une liste verticale de la catégorie fusionnée, avec le focus sur la
+  chaîne en cours. La vidéo continue pendant la navigation (▲ ▼). OK choisit la chaîne et ferme la liste ;
+  Retour ferme la liste sans changer de flux.
 - Barre : épisode précédent, −30 s, lecture/pause, +30 s, épisode suivant ; puis piste audio (drapeau),
   sous-titres (drapeau), vitesse, qualité, format d'image (icône seule), « Lire avec… ».
   **Audio avant sous-titres.**

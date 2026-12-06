@@ -23,6 +23,9 @@ data class SeeAllRoute(val ranking: TitleRanking) : NavKey
 data object LiveRoute : NavKey
 
 @Serializable
+data class LivePlayerRoute(val channelId: Long) : NavKey
+
+@Serializable
 data object GuideRoute : NavKey
 
 @Serializable

@@ -13,6 +13,14 @@ sealed interface PlayerEvent {
     /** Back: closes the open window, otherwise leaves the player. */
     data object Back : PlayerEvent
 
+    sealed interface Gallery : PlayerEvent
+
+    data class StartPreview(val channelId: Long) : Gallery
+
+    data object ClosePreview : Gallery
+
+    data object PreviewRestored : Gallery
+
     data object TogglePlay : PlayerEvent
 
     data class SeekBy(val deltaMs: Long) : PlayerEvent
@@ -25,6 +33,10 @@ sealed interface PlayerEvent {
 
     /** Previous / next episode, or channel on live TV. */
     data class Skip(val step: Int) : PlayerEvent
+
+    data object OpenChannels : PlayerEvent
+
+    data class SelectChannel(val channelId: Long) : PlayerEvent
 
     /** A settings button of the controls: its choices open in a bubble above it. */
     data class OpenSettings(val section: SettingsSection) : PlayerEvent

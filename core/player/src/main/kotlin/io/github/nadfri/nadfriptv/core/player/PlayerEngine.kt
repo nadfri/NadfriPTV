@@ -24,7 +24,7 @@ interface PlayerEngine {
     val positionMs: Long
 
     /** Plays [url] from [startMs] (0 for live), at [speed]. Replaces what was playing. */
-    fun open(url: String, startMs: Long, speed: Float)
+    fun open(url: String, startMs: Long, speed: Float, live: Boolean = false)
 
     fun play()
 

@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Times the player's controls, the resume countdown and the quick seek hint (SPEC-UX § 5).
+ * Manages the player's controls, the channel panel, the resume countdown and the quick seek hint (SPEC-UX § 5).
  */
 internal class OverlayTimers(
     private val scope: CoroutineScope,
@@ -29,6 +29,18 @@ internal class OverlayTimers(
                 delay(PlayerTimings.CONTROLS_HIDE_MS)
                 model.update { if (it.overlay is PlayerOverlay.Controls) it.copy(overlay = PlayerOverlay.None) else it }
             }
+    }
+
+    fun openChannels() {
+        val current = model.value
+        val playable = current.playable ?: return
+        if (current.overlay != PlayerOverlay.Controls || playable.channels.isEmpty()) return
+        hideControls?.cancel()
+        model.value = current.copy(overlay = PlayerOverlay.Channels(playable.channels, playable.contentId))
+    }
+
+    fun closeOverlay() {
+        model.update { it.copy(overlay = PlayerOverlay.None) }
     }
 
     fun showSeekHint(forward: Boolean) {

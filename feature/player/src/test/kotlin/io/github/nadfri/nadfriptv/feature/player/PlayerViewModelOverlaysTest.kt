@@ -63,6 +63,45 @@ class PlayerViewModelOverlaysTest {
         }
 
     @Test
+    fun `browsing leaves the live stream playing until a different merged channel is chosen`() =
+        runTest {
+            val viewModel = open(PlayRequest.Channel(20))
+            fixture.playing(durationMs = 0, positionMs = 0)
+            viewModel.onEvent(PlayerEvent.KeyPressed)
+            viewModel.onEvent(PlayerEvent.OpenChannels)
+            advanceTimeBy(5_001)
+
+            val panel = viewModel.uiState.value.overlay as PlayerOverlay.Channels
+            assertThat(panel.options.map { it.title })
+                .containsExactly("Canal Un", "Canal Deux", "Canal Trois")
+                .inOrder()
+            assertThat(viewModel.uiState.value.playing).isTrue()
+            assertThat(engine.opened).hasSize(1)
+
+            viewModel.onEvent(PlayerEvent.Back)
+            runCurrent()
+            assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.None)
+            assertThat(viewModel.uiState.value.exit).isFalse()
+            assertThat(engine.stopped).isEqualTo(0)
+
+            viewModel.onEvent(PlayerEvent.KeyPressed)
+            viewModel.onEvent(PlayerEvent.OpenChannels)
+            viewModel.onEvent(PlayerEvent.SelectChannel(20))
+            runCurrent()
+            assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.None)
+            assertThat(engine.opened).hasSize(1)
+
+            viewModel.onEvent(PlayerEvent.KeyPressed)
+            viewModel.onEvent(PlayerEvent.OpenChannels)
+            viewModel.onEvent(PlayerEvent.SelectChannel(panel.options.first().channelId))
+            runCurrent()
+            assertThat(engine.opened.map { it.url })
+                .containsExactly("http://stream.test/live/20", "http://stream.test/live/11")
+                .inOrder()
+            assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.None)
+        }
+
+    @Test
     fun `another quality of a channel is another stream`() =
         runTest {
             val viewModel = open(PlayRequest.Channel(11))

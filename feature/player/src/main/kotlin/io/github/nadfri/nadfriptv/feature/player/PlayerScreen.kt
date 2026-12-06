@@ -29,6 +29,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.domain.playback.SeekScrub
 import io.github.nadfri.nadfriptv.core.model.SubtitleSize
+import io.github.nadfri.nadfriptv.feature.player.ui.ChannelPanel
 import io.github.nadfri.nadfriptv.feature.player.ui.NextUpCard
 import io.github.nadfri.nadfriptv.feature.player.ui.NpPlayerLoader
 import io.github.nadfri.nadfriptv.feature.player.ui.PlayerChooser
@@ -95,13 +96,8 @@ private fun SeekHint(forward: Boolean, modifier: Modifier) {
 
 @Composable
 private fun Overlays(state: PlayerUiState, onEvent: (PlayerEvent) -> Unit, languageTag: String) {
-    val problem = state.problem
-    when {
-        problem != null -> ProblemMessage(problem, state.problemCode, onEvent)
-        state.loading -> NpPlayerLoader(compact = false)
-        state.buffering && state.overlay == PlayerOverlay.None -> NpPlayerLoader(compact = state.hasStarted)
-    }
-    if (problem != null) return
+    PlaybackFeedback(state, onEvent)
+    if (state.problem != null) return
     val overlay = state.overlay
     // One place for the controls, kept under the settings bubble: their focus survives it.
     if (overlay == PlayerOverlay.Controls || overlay is PlayerOverlay.Settings) {
@@ -109,10 +105,21 @@ private fun Overlays(state: PlayerUiState, onEvent: (PlayerEvent) -> Unit, langu
     }
     when (overlay) {
         PlayerOverlay.None, PlayerOverlay.Controls -> state.nextUp?.let { NextUpCard(it, onEvent) }
+        is PlayerOverlay.Channels -> ChannelPanel(overlay, onEvent)
         is PlayerOverlay.Settings -> Unit
         is PlayerOverlay.Resume -> ResumeWindow(state.title, overlay, onEvent)
         is PlayerOverlay.Chooser -> PlayerChooser(overlay, state.title, onEvent)
         PlayerOverlay.Away -> AwayMessage()
+    }
+}
+
+@Composable
+private fun PlaybackFeedback(state: PlayerUiState, onEvent: (PlayerEvent) -> Unit) {
+    val problem = state.problem
+    when {
+        problem != null -> ProblemMessage(problem, state.problemCode, onEvent)
+        state.loading -> NpPlayerLoader(compact = false)
+        state.buffering && state.overlay == PlayerOverlay.None -> NpPlayerLoader(compact = state.hasStarted)
     }
 }
 

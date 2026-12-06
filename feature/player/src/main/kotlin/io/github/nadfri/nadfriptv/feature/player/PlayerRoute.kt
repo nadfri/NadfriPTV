@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.nadfri.nadfriptv.core.domain.playback.ExternalResult
@@ -38,6 +39,42 @@ fun PlayerRoute(
         hiltViewModel<PlayerViewModel, PlayerViewModel.Factory>(key = request.toString()) {
             it.create(request, languageTag)
         }
+    PlayerContent(viewModel, onExit, modifier, languageTag)
+}
+
+@Composable
+fun rememberGalleryPlayer(owner: ViewModelStoreOwner): PlayerViewModel {
+    val languageTag = stringResource(DesignR.string.np_number_locale)
+    return hiltViewModel<PlayerViewModel, PlayerViewModel.Factory>(viewModelStoreOwner = owner, key = "live-gallery") {
+        it.create(null, languageTag)
+    }
+}
+
+/** Full-screen presentation of the already open gallery stream. */
+@Composable
+fun GalleryPlayerRoute(viewModel: PlayerViewModel, channelId: Long, onExit: () -> Unit) {
+    val languageTag = stringResource(DesignR.string.np_number_locale)
+    LaunchedEffect(viewModel, channelId) {
+        if (viewModel.uiState.value.channelId == null) viewModel.onEvent(PlayerEvent.StartPreview(channelId))
+    }
+    PlayerContent(
+        viewModel,
+        onExit = {
+            viewModel.onEvent(PlayerEvent.PreviewRestored)
+            onExit()
+        },
+        modifier = Modifier,
+        languageTag = languageTag,
+    )
+}
+
+@Composable
+private fun PlayerContent(
+    viewModel: PlayerViewModel,
+    onExit: () -> Unit,
+    modifier: Modifier,
+    languageTag: String,
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val exit by rememberUpdatedState(onExit)
     LaunchedEffect(state.exit) { if (state.exit) exit() }

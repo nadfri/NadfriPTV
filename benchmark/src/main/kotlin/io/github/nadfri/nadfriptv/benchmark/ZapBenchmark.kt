@@ -37,6 +37,8 @@ class ZapBenchmark {
                 openLive()
                 device.pressDPadCenter()
                 Thread.sleep(PLAY_WAIT_MS)
+                device.pressDPadCenter()
+                Thread.sleep(PLAY_WAIT_MS)
             },
         ) {
             repeat(ZAPS) {

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -26,32 +27,41 @@ import io.github.nadfri.nadfriptv.core.model.Quality
 import java.util.Date
 
 /**
- * The focused channel: its logo where the video preview will go (built-in player, step 8), then
- * what it shows now and next.
+ * The channel in preview (or under focus before the first OK) and its programmes.
  */
 @Composable
 internal fun LivePreview(
     channel: LiveChannel,
     modifier: Modifier = Modifier,
+    video: LiveVideoPreview? = null,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceM)) {
-        VideoArea(channel.logoUrl)
+        VideoArea(channel.logoUrl, video?.content)
         Row(horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceS)) {
             NpPill(stringResource(R.string.live_badge), style = NpPillStyle.Live)
             channel.quality?.let { NpPill(stringResource(it.label()), style = NpPillStyle.Neutral) }
         }
-        Text(channel.name, style = MaterialTheme.typography.headlineMedium, color = NpTheme.colors.textPrimary)
-        Programmes(channel)
+        val title = video?.title?.takeIf { it.isNotBlank() } ?: channel.name
+        Text(title, style = MaterialTheme.typography.headlineMedium, color = NpTheme.colors.textPrimary)
+        if (video == null || video.channelId == channel.channelId) Programmes(channel)
         Text(
-            stringResource(R.string.live_hint),
+            stringResource(if (video?.canExpand == true) R.string.live_hint_fullscreen else R.string.live_hint),
             style = MaterialTheme.typography.bodySmall,
             color = NpTheme.colors.textTertiary,
         )
     }
 }
 
+@Immutable
+data class LiveVideoPreview(
+    val channelId: Long,
+    val title: String,
+    val canExpand: Boolean,
+    val content: @Composable () -> Unit,
+)
+
 @Composable
-private fun VideoArea(logoUrl: String?) {
+private fun VideoArea(logoUrl: String?, video: (@Composable () -> Unit)?) {
     Box(
         Modifier
             .fillMaxWidth()
@@ -59,7 +69,11 @@ private fun VideoArea(logoUrl: String?) {
             .background(NpTheme.colors.surface1, NpDimens.LargeShape),
         contentAlignment = Alignment.Center,
     ) {
-        NpRemoteImage(logoUrl, PreviewLogoWidth, PreviewLogoHeight, contentScale = ContentScale.Fit)
+        if (video == null) {
+            NpRemoteImage(logoUrl, PreviewLogoWidth, PreviewLogoHeight, contentScale = ContentScale.Fit)
+        } else {
+            video()
+        }
     }
 }
 

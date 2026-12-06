@@ -5,6 +5,7 @@ import io.github.nadfri.nadfriptv.core.player.PlayerState
 import io.github.nadfri.nadfriptv.core.player.PlayerStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
@@ -53,7 +54,21 @@ internal class PlaybackFollower(
     fun skip(step: Int) {
         val playable = model.value.playable
         val target = if (step < 0) playable?.previous else playable?.next
-        if (target == null || switching) return
+        if (target != null) switchTo(target)
+    }
+
+    fun selectChannel(channelId: Long) {
+        val overlay = model.value.overlay as? PlayerOverlay.Channels ?: return
+        if (overlay.options.none { it.channelId == channelId }) return
+        if (channelId == overlay.currentChannelId) {
+            model.update { it.copy(overlay = PlayerOverlay.None) }
+        } else {
+            switchTo(PlayRequest.Channel(channelId))
+        }
+    }
+
+    private fun switchTo(target: PlayRequest) {
+        if (switching) return
         switching = true
         session.engine.traceZap()
         scope.launch {
