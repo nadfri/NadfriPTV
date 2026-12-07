@@ -28,7 +28,7 @@ class VodSelectionTest {
         runTest {
             val state = selection().first()
 
-            assertThat(state.categories.drop(2).map { it.name }).containsExactly("Action", "Thriller").inOrder()
+            assertThat(state.categories.drop(3).map { it.name }).containsExactly("Action", "Thriller").inOrder()
             assertThat(state.selected?.remoteIds).containsExactly("10", "11")
         }
 
@@ -59,11 +59,21 @@ class VodSelectionTest {
         }
 
     @Test
-    fun `without provider categories the catalog is empty though Nouveautes and Favoris are listed`() =
+    fun `Favoris, Vus recemment and Nouveautes come first, in that order`() =
+        runTest {
+            val state = selection().first()
+
+            assertThat(state.categories.take(3))
+                .containsExactly(MergedCategory.Favorites, MergedCategory.Recent, VodSelection.Newest)
+                .inOrder()
+        }
+
+    @Test
+    fun `without provider categories the catalog is empty though the built-in categories are listed`() =
         runTest {
             val empty = VodSelection.of(flowOf(emptyList()), flowOf(CategorySettings()), MutableStateFlow(null)).first()
 
-            assertThat(empty.categories).hasSize(2)
+            assertThat(empty.categories).hasSize(3)
             assertThat(empty.catalogEmpty).isTrue()
             assertThat(selection().first().catalogEmpty).isFalse()
         }

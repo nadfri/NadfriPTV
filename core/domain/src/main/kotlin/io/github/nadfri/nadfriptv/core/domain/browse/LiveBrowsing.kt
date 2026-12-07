@@ -12,6 +12,9 @@ data class MergedCategory(val key: String, val name: String, val remoteIds: List
     companion object {
         /** The channels the user keeps, at the top of the column; its name is the screen's to write. */
         val Favorites = MergedCategory(key = "@favorites", name = "", remoteIds = emptyList())
+
+        /** What was played lately, under Favoris; named by the screen too. */
+        val Recent = MergedCategory(key = "@recent", name = "", remoteIds = emptyList())
     }
 }
 

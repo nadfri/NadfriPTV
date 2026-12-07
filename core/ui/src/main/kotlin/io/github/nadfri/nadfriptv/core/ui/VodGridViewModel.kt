@@ -16,6 +16,8 @@ import io.github.nadfri.nadfriptv.core.data.repository.NewTitlesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.VodRepository
 import io.github.nadfri.nadfriptv.core.domain.browse.MergedCategory
 import io.github.nadfri.nadfriptv.core.domain.browse.VodSelection
+import io.github.nadfri.nadfriptv.core.model.Movie
+import io.github.nadfri.nadfriptv.core.model.Series
 import io.github.nadfri.nadfriptv.core.model.TitleKind
 import io.github.nadfri.nadfriptv.core.model.VodSort
 import kotlinx.coroutines.CoroutineScope
@@ -63,10 +65,11 @@ abstract class VodGridViewModel(
                     .map { Selection(id, session.sortOf(kind), it) }
             }.distinctUntilChanged()
             .flatMapLatest { selected ->
-                if (selected == null || selected.vod.selected != VodSelection.Newest) {
+                val listed = selected?.let { listedPosters(it.playlistId, it.vod.selected) }
+                if (selected == null || listed == null) {
                     flowOf(selected)
                 } else {
-                    newestPosters(selected.playlistId).map { selected.copy(newest = it) }
+                    listed.map { selected.copy(listed = it) }
                 }
             }.flowOn(dispatchers.default)
             .shareIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), 1)
@@ -90,14 +93,14 @@ abstract class VodGridViewModel(
         selection
             .distinctUntilChangedBy {
                 it?.let { selection ->
-                    Triple(selection.query(), selection.favoritePlaylist, selection.newest)
+                    Triple(selection.query(), selection.favoritePlaylist, selection.listed)
                 }
             }.flatMapLatest { selected ->
-                val newest = selected?.newest
+                val listed = selected?.listed
                 val favoritePlaylist = selected?.favoritePlaylist
                 val query = selected?.query()
                 when {
-                    newest != null -> flowOf(PagingData.from(newest, sourceLoadStates = CompleteLoadStates))
+                    listed != null -> flowOf(PagingData.from(listed, sourceLoadStates = CompleteLoadStates))
                     favoritePlaylist != null -> favoritePages(favoritePlaylist)
                     query != null -> pages(query)
                     else -> flowOf(NoPosters)
@@ -121,17 +124,18 @@ abstract class VodGridViewModel(
     /** What [pages] reads. */
     data class Query(val playlistId: Long, val categoryRemoteIds: List<String>, val sort: VodSort)
 
+    /** [listed]: the few posters of Nouveautés or Vus récemment, read at once rather than paged. */
     private data class Selection(
         val playlistId: Long,
         val sort: VodSort,
         val vod: VodSelection,
-        val newest: List<PosterItem>? = null,
+        val listed: List<PosterItem>? = null,
     ) {
         val favoritePlaylist get() = playlistId.takeIf { vod.selected == MergedCategory.Favorites }
 
         fun query() =
             vod.selected
-                ?.takeUnless { it == VodSelection.Newest || it == MergedCategory.Favorites }
+                ?.takeUnless { it in BuiltIn }
                 ?.let { Query(playlistId, it.remoteIds, sort) }
     }
 
@@ -139,23 +143,30 @@ abstract class VodGridViewModel(
         val query = selection?.query()
         val favoritePlaylist = selection?.favoritePlaylist
         return when {
-            selection?.newest != null -> flowOf(selection.newest.size)
+            selection?.listed != null -> flowOf(selection.listed.size)
             favoritePlaylist != null -> favorites.favoriteTitleCount(favoritePlaylist, kind)
             query != null -> vod.count(query.playlistId, type, query.categoryRemoteIds)
             else -> flowOf(0)
         }
     }
 
-    private fun newestPosters(playlistId: Long): Flow<List<PosterItem>> =
+    /** Nouveautés or Vus récemment as one short list; null for the other categories. */
+    private fun listedPosters(playlistId: Long, category: MergedCategory?): Flow<List<PosterItem>>? =
+        when (category) {
+            VodSelection.Newest -> titles(browse::newestMovies, browse::newestSeries, playlistId, NEWEST_LIMIT)
+            MergedCategory.Recent -> titles(browse::recentMovies, browse::recentSeries, playlistId, RECENT_LIMIT)
+            else -> null
+        }
+
+    private fun titles(
+        movies: (Long, Int) -> Flow<List<Movie>>,
+        series: (Long, Int) -> Flow<List<Series>>,
+        playlistId: Long,
+        limit: Int,
+    ): Flow<List<PosterItem>> =
         when (kind) {
-            TitleKind.MOVIE ->
-                browse.newestMovies(playlistId, NEWEST_LIMIT).map { titles ->
-                    titles.map { it.toPoster() }
-                }
-            TitleKind.SERIES ->
-                browse.newestSeries(playlistId, NEWEST_LIMIT).map { titles ->
-                    titles.map { it.toPoster() }
-                }
+            TitleKind.MOVIE -> movies(playlistId, limit).map { titles -> titles.map { it.toPoster() } }
+            TitleKind.SERIES -> series(playlistId, limit).map { titles -> titles.map { it.toPoster() } }
         }
 
     private fun favoritePages(playlistId: Long): Flow<PagingData<PosterItem>> =
@@ -189,6 +200,9 @@ abstract class VodGridViewModel(
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L
         const val NEWEST_LIMIT = 40
+        const val RECENT_LIMIT = 40
+
+        val BuiltIn = setOf(MergedCategory.Favorites, MergedCategory.Recent, VodSelection.Newest)
 
         private val Complete = LoadState.NotLoading(endOfPaginationReached = true)
         val CompleteLoadStates = LoadStates(Complete, Complete, Complete)

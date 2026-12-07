@@ -2,6 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="vod_category_newest">NOUVEAUTÉS</string>
     <string name="vod_category_favorites">FAVORIS</string>
+    <string name="vod_category_recent">VUS RÉCEMMENT</string>
     <string name="vod_sort_newest">Plus récents</string>
     <string name="vod_sort_top_rated">Mieux notés</string>
     <string name="vod_sort_alphabetical">A → Z</string>

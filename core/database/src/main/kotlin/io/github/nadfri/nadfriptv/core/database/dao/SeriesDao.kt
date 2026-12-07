@@ -51,6 +51,16 @@ interface SeriesDao : CatalogTableDao<SeriesEntity>, SearchIndexDao {
     @Query("SELECT * FROM series WHERE playlistId = :playlistId ORDER BY lastModifiedAt DESC, id DESC LIMIT :limit")
     fun observeRecentlyUpdated(playlistId: Long, limit: Int): Flow<List<SeriesEntity>>
 
+    /** The series one episode of which was played lately (« Vus récemment »), the latest first. */
+    @Query(
+        """SELECT series.* FROM series JOIN episodes ON episodes.seriesId = series.id
+        JOIN playback_positions
+        ON playback_positions.contentType = 'SERIES' AND playback_positions.contentId = episodes.id
+        WHERE series.playlistId = :playlistId GROUP BY series.id
+        ORDER BY MAX(playback_positions.updatedAt) DESC LIMIT :limit""",
+    )
+    fun observeRecentlyWatched(playlistId: Long, limit: Int): Flow<List<SeriesEntity>>
+
     @Query(
         """SELECT * FROM series WHERE playlistId = :playlistId AND rating > 0
         ORDER BY rating DESC, lastModifiedAt DESC, id DESC LIMIT :limit""",

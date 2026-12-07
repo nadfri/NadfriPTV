@@ -43,6 +43,14 @@ interface MovieDao : CatalogTableDao<MovieEntity>, SearchIndexDao {
     @Query("SELECT * FROM movies WHERE playlistId = :playlistId ORDER BY addedAt DESC, id DESC LIMIT :limit")
     fun observeRecentlyAdded(playlistId: Long, limit: Int): Flow<List<MovieEntity>>
 
+    /** The films played lately (« Vus récemment »), the latest first. */
+    @Query(
+        """SELECT movies.* FROM movies JOIN playback_positions
+        ON playback_positions.contentType = 'MOVIE' AND playback_positions.contentId = movies.id
+        WHERE movies.playlistId = :playlistId ORDER BY playback_positions.updatedAt DESC LIMIT :limit""",
+    )
+    fun observeRecentlyWatched(playlistId: Long, limit: Int): Flow<List<MovieEntity>>
+
     @Query(
         """SELECT * FROM movies WHERE playlistId = :playlistId AND rating > 0
         ORDER BY rating DESC, addedAt DESC, id DESC LIMIT :limit""",

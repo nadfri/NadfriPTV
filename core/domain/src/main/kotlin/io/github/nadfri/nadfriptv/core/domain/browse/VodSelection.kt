@@ -19,7 +19,7 @@ data class VodSelection(
 
     companion object {
         val Newest = MergedCategory(key = "@newest", name = "", remoteIds = emptyList())
-        private val BuiltIn = listOf(Newest, MergedCategory.Favorites)
+        private val BuiltIn = listOf(MergedCategory.Favorites, MergedCategory.Recent, Newest)
 
         /** [selectedKey], or the first provider category when it is null or gone. */
         fun of(

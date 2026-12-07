@@ -63,6 +63,20 @@ class PlayerViewModelOverlaysTest {
         }
 
     @Test
+    fun `each channel watched is noted for Vus recemment, with no position to resume`() =
+        runTest {
+            val viewModel = open(PlayRequest.Channel(11))
+            fixture.now = 5_000
+            viewModel.onEvent(PlayerEvent.Skip(1))
+            runCurrent()
+
+            val noted = fixture.repository.saved.filter { it.contentType == ContentType.LIVE }
+            assertThat(noted.map { it.contentId }).containsExactly(11L, 20L).inOrder()
+            assertThat(noted.last().updatedAt).isEqualTo(5_000)
+            assertThat(noted.map { it.positionMs to it.durationMs }.toSet()).containsExactly(0L to 0L)
+        }
+
+    @Test
     fun `browsing leaves the live stream playing until a different merged channel is chosen`() =
         runTest {
             val viewModel = open(PlayRequest.Channel(20))
@@ -110,7 +124,12 @@ class PlayerViewModelOverlaysTest {
             viewModel.onEvent(PlayerEvent.SelectQuality(QualityKey.Variant(10)))
             runCurrent()
             assertThat(engine.opened.last().url).isEqualTo("http://stream.test/live/10")
-            assertThat(fixture.repository.saved).isEmpty()
+            // Only « watched » notes: live TV keeps no position to resume.
+            assertThat(
+                fixture.repository.saved
+                    .map { it.positionMs }
+                    .toSet(),
+            ).containsExactly(0L)
             assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.Controls)
 
             advanceTimeBy(5_001)

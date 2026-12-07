@@ -13,9 +13,11 @@
     <string name="live_hint">OK : lancer l’aperçu · OK maintenu : favori</string>
     <string name="live_hint_fullscreen">OK sur la même chaîne : plein écran · OK maintenu : favori</string>
     <string name="live_favorites">FAVORIS</string>
+    <string name="live_recent">VUS RÉCEMMENT</string>
     <string name="live_empty">Aucune chaîne dans cette playlist.</string>
     <string name="live_empty_category">Aucune chaîne dans cette catégorie.</string>
     <string name="live_empty_favorites">Aucune chaîne favorite.</string>
+    <string name="live_empty_recent">Aucune chaîne regardée récemment.</string>
     <string name="quality_sd">SD</string>
     <string name="quality_hd">HD</string>
     <string name="quality_fhd">FHD</string>

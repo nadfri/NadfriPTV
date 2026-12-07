@@ -23,6 +23,7 @@ internal class FakeLiveBrowse : BrowseRepository {
     val settings = MutableStateFlow(CategorySettings())
     val channels = MutableStateFlow<List<Channel>>(emptyList())
     val programs = MutableStateFlow<List<EpgProgram>>(emptyList())
+    val recent = MutableStateFlow<List<Channel>>(emptyList())
     val guideWindows = mutableListOf<Pair<Long, Long>>()
 
     override fun home(playlistId: Long, rowSize: Int): Flow<HomeContent> = emptyFlow()
@@ -30,6 +31,12 @@ internal class FakeLiveBrowse : BrowseRepository {
     override fun newestMovies(playlistId: Long, limit: Int): Flow<List<Movie>> = emptyFlow()
 
     override fun newestSeries(playlistId: Long, limit: Int): Flow<List<Series>> = emptyFlow()
+
+    override fun recentMovies(playlistId: Long, limit: Int): Flow<List<Movie>> = emptyFlow()
+
+    override fun recentSeries(playlistId: Long, limit: Int): Flow<List<Series>> = emptyFlow()
+
+    override fun recentChannels(playlistId: Long, limit: Int) = recent.map { it.take(limit) }
 
     override fun liveCategories(playlistId: Long) = categories
 

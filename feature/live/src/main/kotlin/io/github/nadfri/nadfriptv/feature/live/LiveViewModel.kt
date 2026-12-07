@@ -57,6 +57,7 @@ class LiveViewModel
                         selectedKey,
                         session.preferences.preferredQuality,
                         favorites.favoriteChannels(id),
+                        browse.recentChannels(id, RECENT_LIMIT),
                     ) { remoteIds -> browse.channels(id, remoteIds) }
                 }.shareIn(viewModelScope, SharingStarted.WhileSubscribed(), 1)
 
@@ -122,6 +123,7 @@ class LiveViewModel
             const val STOP_TIMEOUT_MS = 5_000L
             const val MINUTE_MS = 60_000L
             const val HOUR_MS = 3_600_000L
+            const val RECENT_LIMIT = 30
 
             /** Enough for « now » and « next » even for long programmes. */
             const val GUIDE_SPAN_MS = 12 * HOUR_MS

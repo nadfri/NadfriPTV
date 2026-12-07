@@ -106,10 +106,10 @@ class VodGridViewModelTest {
             model.uiState.test {
                 val state = awaitLoaded()
 
-                assertThat(state.categories.map { it.key }.take(2))
-                    .containsExactly(VodSelection.Newest.key, MergedCategory.Favorites.key)
+                assertThat(state.categories.map { it.key }.take(3))
+                    .containsExactly(MergedCategory.Favorites.key, MergedCategory.Recent.key, VodSelection.Newest.key)
                     .inOrder()
-                assertThat(state.categories.drop(2).map { it.name }).containsExactly("Action", "Thriller").inOrder()
+                assertThat(state.categories.drop(3).map { it.name }).containsExactly("Action", "Thriller").inOrder()
                 assertThat(state.selectedName).isEqualTo("Action")
                 assertThat(state.count).isEqualTo(2)
                 assertThat(state.sort).isEqualTo(VodSort.NEWEST)
@@ -155,6 +155,27 @@ class VodGridViewModelTest {
             model.uiState.test {
                 assertThat(awaitUntil { it.selectedCategory == VodSelection.Newest.key }.count).isEqualTo(40)
             }
+        }
+
+    @Test
+    fun `Vus recemment lists the films played lately, latest first, and says when there is none`() =
+        runTest {
+            browse.signIn()
+            val (first, _, third) = vod.movies.value
+            browse.recentMovies.value = listOf(third, first)
+            val model = viewModel()
+
+            model.onSelectCategory(MergedCategory.Recent.key)
+
+            val posters = model.posters.take(1).asSnapshot()
+            assertThat(posters.map { it.id }).containsExactly(third.id, first.id).inOrder()
+            model.uiState.test {
+                val shown = awaitUntil { it.selectedCategory == MergedCategory.Recent.key && it.count == 2 }
+                assertThat(shown.recentSelected).isTrue()
+                browse.recentMovies.value = emptyList()
+                assertThat(awaitUntil { it.count == 0 }.recentSelected).isTrue()
+            }
+            assertThat(vod.pageRequests).isEmpty()
         }
 
     @Test
@@ -204,8 +225,12 @@ class VodGridViewModelTest {
                 val shown = awaitLoaded()
                 assertThat(shown.selectedName).isEqualTo("Drame")
                 assertThat(shown.categories.map { it.key })
-                    .containsExactly(VodSelection.Newest.key, MergedCategory.Favorites.key, shown.selectedCategory)
-                    .inOrder()
+                    .containsExactly(
+                        MergedCategory.Favorites.key,
+                        MergedCategory.Recent.key,
+                        VodSelection.Newest.key,
+                        shown.selectedCategory,
+                    ).inOrder()
                 assertThat(posters.filter { shown.badges.isNew(it.id) }.map { it.id }).containsExactly(fresh.id)
                 assertThat(shown.badges.episodesFor(followed.id)).isEqualTo(NewEpisodesBadge.NewSeason(2))
 

@@ -293,6 +293,7 @@ private fun String?.builtInLabel(): String? =
     when (this) {
         VodSelection.Newest.key -> stringResource(R.string.vod_category_newest)
         MergedCategory.Favorites.key -> stringResource(R.string.vod_category_favorites)
+        MergedCategory.Recent.key -> stringResource(R.string.vod_category_recent)
         else -> null
     }
 
