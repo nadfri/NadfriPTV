@@ -19,6 +19,11 @@ fun interface GuideRefresher {
     fun refreshGuide(playlistId: Long)
 }
 
+/** Starts a sync the user did not ask for; its end is announced wherever the user is. */
+fun interface AutomaticSyncStarter {
+    fun startAutomatic(playlistId: Long, needsNetwork: Boolean)
+}
+
 /** When automatic updates happen (SPEC-UX § 7). */
 object SyncPolicy {
     private const val DAY_MS = 24 * 60 * 60 * 1000L

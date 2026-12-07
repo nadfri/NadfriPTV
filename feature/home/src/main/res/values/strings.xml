@@ -2,7 +2,15 @@
 <resources>
     <string name="home_last_update">Mis à jour %1$s</string>
     <string name="home_never_updated">Pas encore mis à jour</string>
-    <string name="home_updating">Mise à jour en cours…</string>
+    <string name="home_last_update_news">Mis à jour %1$s · %2$s</string>
+    <string name="home_updating_button">En cours…</string>
+    <string name="home_retry">Réessayer</string>
+    <string name="home_step_live">Chaînes</string>
+    <string name="home_step_movies">Films</string>
+    <string name="home_step_series">Séries</string>
+    <string name="home_step_done">%1$s ✓ %2$s</string>
+    <string name="home_step_running">%1$s %2$s…</string>
+    <string name="home_step_waiting">%1$s en attente</string>
     <string name="home_waiting_network">En attente du réseau…</string>
     <string name="home_update_failed">La dernière mise à jour a échoué</string>
     <string name="home_update_now">Mettre à jour</string>

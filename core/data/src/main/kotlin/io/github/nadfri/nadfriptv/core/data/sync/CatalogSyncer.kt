@@ -50,6 +50,7 @@ class CatalogSyncer
             lock.withLock { syncUnlocked(playlistId, listener) }
 
         private suspend fun syncUnlocked(playlistId: Long, listener: SyncProgressListener): SyncReport {
+            val firstLoad = playlists.get(playlistId)?.lastSyncAt == null
             val report =
                 when (val connection = credentials.get(playlistId) ?: throw MissingConnectionException()) {
                     is PlaylistConnection.Xtream -> xtream.sync(playlistId, connection, listener)
@@ -60,7 +61,7 @@ class CatalogSyncer
             playlists.setLastSync(playlistId, now)
             // « Nouveau » lasts a week; what is older goes now, not one by one as posters are read.
             newTitles.deleteBefore(now - NewTitle.WINDOW_MS)
-            return report
+            return if (firstLoad) report else report.copy(news = SyncNews(report.movies.added, report.series.added))
         }
 
         private suspend fun syncFile(

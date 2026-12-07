@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -40,38 +39,6 @@ import io.github.nadfri.nadfriptv.core.model.TitleRanking
 import io.github.nadfri.nadfriptv.core.ui.durationText
 import io.github.nadfri.nadfriptv.core.ui.newEpisodesText
 import io.github.nadfri.nadfriptv.core.ui.newTitleText
-
-@Composable
-internal fun UpdateLine(
-    state: HomeUiState,
-    onUpdateNow: () -> Unit,
-) {
-    val text =
-        when {
-            state.waitingForNetwork -> stringResource(R.string.home_waiting_network)
-            state.updating -> stringResource(R.string.home_updating)
-            state.updateFailed -> stringResource(R.string.home_update_failed)
-            state.lastSyncAt == null -> stringResource(R.string.home_never_updated)
-            else -> stringResource(R.string.home_last_update, elapsedText(state.lastSyncAt, state.now))
-        }
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceL, Alignment.End),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text,
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (state.updateFailed) NpTheme.colors.live else NpTheme.colors.textTertiary,
-        )
-        // Kept while updating, OK then does nothing: removed, it took the focus away to the rail.
-        NpButton(
-            stringResource(R.string.home_update_now),
-            onClick = { if (!state.updating) onUpdateNow() },
-            icon = NpIcons.Refresh,
-        )
-    }
-}
 
 /** The last thing watched, large, with « Reprendre » and « Depuis le début ». */
 @Composable

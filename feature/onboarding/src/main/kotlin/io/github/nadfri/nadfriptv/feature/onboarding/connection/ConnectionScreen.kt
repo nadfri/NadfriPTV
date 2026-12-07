@@ -34,8 +34,8 @@ import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.domain.onboarding.ConnectionForm
 import io.github.nadfri.nadfriptv.core.domain.onboarding.FormField
 import io.github.nadfri.nadfriptv.core.model.PlaylistKind
+import io.github.nadfri.nadfriptv.core.ui.message
 import io.github.nadfri.nadfriptv.feature.onboarding.R
-import io.github.nadfri.nadfriptv.feature.onboarding.message
 
 /** Everything the Connexion screen can ask for. */
 @Immutable

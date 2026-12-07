@@ -6,7 +6,9 @@ import io.github.nadfri.nadfriptv.core.data.repository.BrowseSession
 import io.github.nadfri.nadfriptv.core.data.repository.HomeContent
 import io.github.nadfri.nadfriptv.core.data.repository.SeeAllCounts
 import io.github.nadfri.nadfriptv.core.data.sync.SyncError
+import io.github.nadfri.nadfriptv.core.data.sync.SyncNews
 import io.github.nadfri.nadfriptv.core.data.sync.SyncProgress
+import io.github.nadfri.nadfriptv.core.data.sync.TypeProgress
 import io.github.nadfri.nadfriptv.core.data.work.SyncStatus
 import io.github.nadfri.nadfriptv.core.domain.episodes.EpisodeKey
 import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodes
@@ -85,7 +87,7 @@ class HomeViewModelTest {
             viewModel().uiState.test {
                 skipItems(1)
                 val state = awaitItem()
-                assertThat(state.lastSyncAt).isEqualTo(1_000)
+                assertThat(state.update).isEqualTo(UpdateState.Idle(lastSyncAt = 1_000))
                 assertThat(state.now).isEqualTo(NOW)
                 val hero = state.resume.single()
                 assertThat(hero.target).isEqualTo(HomeTarget.Episode(seriesId = 7, episodeId = 70))
@@ -166,26 +168,24 @@ class HomeViewModelTest {
 
             viewModel.uiState.test {
                 skipItems(1)
-                assertThat(awaitItem().updating).isFalse()
+                assertThat(awaitItem().update.busy).isFalse()
 
                 viewModel.onUpdateNow()
                 advanceUntilIdle()
                 assertThat(sync.started.map { it.id }).containsExactly(3L)
 
                 sync.status.value = SyncStatus.Queued
-                val queued = awaitItem()
-                assertThat(queued.updating).isTrue()
-                assertThat(queued.waitingForNetwork).isTrue()
+                assertThat(awaitItem().update).isEqualTo(UpdateState.WaitingForNetwork)
 
-                sync.status.value = SyncStatus.Running(SyncProgress())
-                val running = awaitItem()
-                assertThat(running.updating).isTrue()
-                assertThat(running.waitingForNetwork).isFalse()
+                val progress = SyncProgress(live = TypeProgress.Done(1240, 12), movies = TypeProgress.Running(3120))
+                sync.status.value = SyncStatus.Running(progress)
+                assertThat(awaitItem().update).isEqualTo(UpdateState.Running(progress))
 
-                sync.status.value = SyncStatus.Failed(SyncError.SERVER_UNREACHABLE, SyncProgress())
-                val failed = awaitItem()
-                assertThat(failed.updating).isFalse()
-                assertThat(failed.updateFailed).isTrue()
+                sync.status.value = SyncStatus.Failed(SyncError.ACCOUNT_EXPIRED, SyncProgress())
+                assertThat(awaitItem().update).isEqualTo(UpdateState.Failed(SyncError.ACCOUNT_EXPIRED))
+
+                sync.status.value = SyncStatus.Succeeded(SyncProgress(), SyncNews(movies = 12, series = 3))
+                assertThat(awaitItem().update).isEqualTo(UpdateState.Idle(1_000, SyncNews(movies = 12, series = 3)))
             }
         }
 

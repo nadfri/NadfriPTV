@@ -21,7 +21,16 @@ data class SyncReport(
     val series: SyncCounts,
     val episodes: SyncCounts = SyncCounts(),
     val durationMs: Long,
+    /** Null for the first load of a playlist: there is nothing to compare with. */
+    val news: SyncNews? = null,
 )
+
+/**
+ * Films and series an update brought, for « 12 nouveaux films » on Home and in the update notice.
+ */
+data class SyncNews(val movies: Int = 0, val series: Int = 0) {
+    val isEmpty get() = movies == 0 && series == 0
+}
 
 /** What opening a series loaded: how its episodes changed, and its sheet when the provider has one. */
 data class EpisodesSync(val counts: SyncCounts = SyncCounts(), val details: SeriesDetails? = null)

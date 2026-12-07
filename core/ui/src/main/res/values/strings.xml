@@ -45,4 +45,29 @@
     </plurals>
     <string name="sheet_plot_more">Voir plus</string>
     <string name="sheet_plot_close">Fermer</string>
+
+    <!-- Why a sync failed (Synchronisation, Connexion, Home, the update notice). -->
+    <string name="error_invalid_credentials">Nom d\'utilisateur ou mot de passe refusé par le serveur.</string>
+    <string name="error_account_expired">Cet abonnement a expiré. Contactez votre fournisseur.</string>
+    <string name="error_server_unreachable">Serveur injoignable. Vérifiez l\'adresse et la connexion Internet.</string>
+    <string name="error_server_error">Le serveur a rencontré une erreur. Réessayez dans quelques minutes.</string>
+    <string name="error_invalid_address">Adresse introuvable. Vérifiez l\'URL du serveur.</string>
+    <string name="error_not_a_playlist">Cette adresse ne renvoie pas une playlist IPTV.</string>
+    <string name="error_file_unreadable">Impossible de lire ce fichier. Choisissez-le à nouveau.</string>
+    <string name="error_local_network_denied">Ce serveur est sur votre réseau local et NadfriPTV n\'a pas le droit de le joindre. Autorisez « Appareils à proximité » pour NadfriPTV dans les paramètres d\'Android.</string>
+    <string name="error_missing_connection">Les informations de connexion sont introuvables. Reconnectez la playlist.</string>
+
+    <!-- What an update brought (Home, the update notice). -->
+    <plurals name="sync_news_movies">
+        <item quantity="one">%d nouveau film</item>
+        <item quantity="many">%d nouveaux films</item>
+        <item quantity="other">%d nouveaux films</item>
+    </plurals>
+    <plurals name="sync_news_series">
+        <item quantity="one">%d nouvelle série</item>
+        <item quantity="many">%d nouvelles séries</item>
+        <item quantity="other">%d nouvelles séries</item>
+    </plurals>
+    <string name="sync_news_both">%1$s, %2$s</string>
+    <string name="sync_news_none">rien de nouveau</string>
 </resources>

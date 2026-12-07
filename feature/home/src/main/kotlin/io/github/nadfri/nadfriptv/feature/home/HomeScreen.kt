@@ -52,7 +52,7 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl),
             cacheWindow = HomeCacheWindow,
         ) {
-            item(key = "update", contentType = "update") { UpdateLine(state, onUpdateNow) }
+            item(key = "update", contentType = "update") { UpdateLine(state.update, state.now, onUpdateNow) }
             state.resume.firstOrNull()?.let { last ->
                 item(key = "hero", contentType = "hero") {
                     ResumeHero(last, state.now, onPlay, Modifier.npBackdropSource(backdrop, last.posterUrl), firstFocus)

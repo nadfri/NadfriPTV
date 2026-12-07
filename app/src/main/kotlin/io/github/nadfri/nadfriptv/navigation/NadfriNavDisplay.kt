@@ -20,6 +20,7 @@ import androidx.navigation3.ui.NavDisplay
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.feature.home.HomeTarget
 import io.github.nadfri.nadfriptv.ui.ComingSoonScreen
+import io.github.nadfri.nadfriptv.ui.SyncNoticeHost
 import io.github.nadfri.nadfriptv.feature.epg.GuideRoute as GuideScreenRoute
 import io.github.nadfri.nadfriptv.feature.home.HomeRoute as HomeScreenRoute
 import io.github.nadfri.nadfriptv.feature.home.SeeAllRoute as SeeAllScreenRoute
@@ -41,6 +42,7 @@ fun NadfriNavDisplay(
     BackHandler(enabled = backStack.size == 1 && !askExit) { askExit = true }
     // One rail for every main screen, kept while the screens change under it.
     MainShell(backStack, openTab, modifier) { Screens(backStack, openTab, tabReset) { askExit = true } }
+    SyncNoticeHost(hidden = backStack.last().hidesSyncNotice)
     if (askExit) ExitConfirmation(onExit = { activity?.finish() }, onStay = { askExit = false })
 }
 
@@ -134,6 +136,18 @@ private fun sheetOf(
     type: ContentType,
     id: Long,
 ): NavKey = if (type == ContentType.SERIES) SeriesSheetRoute(id) else MovieSheetRoute(id)
+
+/**
+ * Screens where the end of an automatic update is not announced: Home says it in its update line, the
+ * player must stay clear, and the first sync has its own screen.
+ */
+internal val NavKey.hidesSyncNotice: Boolean
+    get() =
+        this is HomeRoute ||
+            this is PlayerRoute ||
+            this is LivePlayerRoute ||
+            this is SyncRoute ||
+            this is ConnectionRoute
 
 /** Replaces the whole stack: Back then follows [routes], never a screen left behind. */
 internal fun MutableList<NavKey>.replaceWith(routes: List<NavKey>) {

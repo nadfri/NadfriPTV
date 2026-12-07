@@ -71,14 +71,9 @@ data class PosterCard(
 @Immutable
 data class HomeUiState(
     val loading: Boolean = true,
-    /** When the catalogue was last updated; null before the first sync ends. */
-    val lastSyncAt: Long? = null,
+    val update: UpdateState = UpdateState.Idle(lastSyncAt = null),
     /** Time the state was built, for « il y a 3 h ». */
     val now: Long = 0,
-    val updating: Boolean = false,
-    /** The sync is queued until the box has network: no use saying it is running. */
-    val waitingForNetwork: Boolean = false,
-    val updateFailed: Boolean = false,
     val resume: List<ResumeCard> = emptyList(),
     /** Followed series with something new, except those already in « Continuer à regarder ». */
     val newEpisodes: List<NewEpisodesCard> = emptyList(),
