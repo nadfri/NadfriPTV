@@ -84,8 +84,9 @@ Une série est suivie si elle est en favoris ou si un de ses épisodes a déjà 
 - Affichées sur l'Accueil (y compris « Voir tout »), dans Ma liste, sur les affiches de Séries
   (catégories du fournisseur, « Nouveautés » et « Favoris ») et sur la fiche série
   (pastille + point sur l'onglet de saison). Aucune catégorie supplémentaire.
-- Une série non suivie dont la date de mise à jour du fournisseur remonte à moins d'une semaine porte la pastille
-  « Nouveau », y compris dans sa catégorie fournisseur. Cette date ne suffit pas à annoncer un épisode ou une saison.
+- Un film ou une série non suivie apparu lors d'une mise à jour de la playlist (absent du chargement précédent)
+  porte la pastille « Nouveau » pendant 7 jours, partout où son affiche paraît. Jamais au tout premier chargement
+  d'une playlist : rien n'est nouveau sans chargement précédent. La date du fournisseur n'y joue aucun rôle.
 - Disparaissent quand l'épisode concerné est lancé, ou au bout de 14 jours.
 - Désactivables dans Paramètres › Mise à jour.
 
@@ -156,8 +157,10 @@ Décidé avec le propriétaire le 2026-11-30.
   (« 7,8 »), dans un coin de l'affiche. Pas de badge quand le fournisseur ne donne pas de note (ou une note à 0).
 - Dans les deux grilles, l'année figure sous le titre si elle est renseignée dans le catalogue
   ou identifiable dans le nom fourni. Sinon, elle reste masquée.
-- **Accueil** : rangée « Nouveautés » (films par date d'ajout, séries par dernière mise à jour) et rangée
-  « Les mieux notés ». Les fournisseurs ne donnent aucune audience : l'app n'affiche jamais « les plus regardés ».
+- **Accueil** : après « Continuer à regarder » et les nouveaux épisodes, quatre rangées dans cet ordre :
+  « Nouvelles séries » (par dernière mise à jour), « Séries les mieux notées », « Nouveaux films » (par date d'ajout),
+  « Films les mieux notés ». Une rangée vide n'est pas affichée. Une carte « Continuer à regarder » lance la lecture
+  par-dessus la fiche du titre : Retour ramène à la fiche (choisir un autre épisode), puis à l'Accueil. Les fournisseurs ne donnent aucune audience : l'app n'affiche jamais « les plus regardés ».
 - **Films et Séries** : « NOUVEAUTÉS », puis « FAVORIS », précèdent les catégories du fournisseur.
   « NOUVEAUTÉS » affiche jusqu'à 40 titres selon le même ordre que l'Accueil. « FAVORIS » montre les titres
   favoris de la section sur la playlist active, du favori le plus récemment ajouté au plus ancien.
