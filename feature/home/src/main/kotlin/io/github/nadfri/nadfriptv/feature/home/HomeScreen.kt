@@ -25,6 +25,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.npBackdropSource
 import io.github.nadfri.nadfriptv.core.designsystem.component.rememberNpBackdropState
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.TitleRanking
 
 /**
@@ -39,7 +40,7 @@ fun HomeScreen(
     onOpen: (HomeTarget) -> Unit,
     onPlay: (target: HomeTarget, fromStart: Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    onSeeAll: (TitleRanking) -> Unit = {},
+    onSeeAll: (TitleRanking, ContentType) -> Unit = { _, _ -> },
 ) {
     val firstFocus = remember { FocusRequester() }
     val backdrop = rememberNpBackdropState()
@@ -88,20 +89,9 @@ private fun LazyListScope.cardRows(
     if (state.newEpisodes.isNotEmpty()) {
         item(key = "new-episodes", contentType = "row") { NewEpisodesRow(state.newEpisodes, actions, newsFocus) }
     }
-    val newestFocus = firstFocus?.takeIf { newsFocus == null && state.newest.isNotEmpty() }
-    if (state.newest.isNotEmpty()) {
-        item(key = "newest", contentType = "row") {
-            PosterRow(TitleRanking.NEWEST, state.newest, actions, newestFocus)
-        }
-    }
-    if (state.topRated.isNotEmpty()) {
-        item(key = "top", contentType = "row") {
-            PosterRow(
-                TitleRanking.TOP_RATED,
-                state.topRated,
-                actions,
-                firstFocus.takeIf { newsFocus == null && newestFocus == null },
-            )
+    state.titleRows.forEachIndexed { index, row ->
+        item(key = row.key, contentType = "row") {
+            PosterRow(row, actions, firstFocus.takeIf { newsFocus == null && index == 0 })
         }
     }
 }
@@ -121,7 +111,7 @@ internal class HomeCardActions(
     val onOpen: (HomeTarget) -> Unit,
     val backdrop: NpBackdropState,
     /** « Voir tout » at the end of a row of titles. */
-    val onSeeAll: (TitleRanking) -> Unit = {},
+    val onSeeAll: (TitleRanking, ContentType) -> Unit = { _, _ -> },
 )
 
 /** Puts [requester] on the first card only, so the screen knows where to land. */

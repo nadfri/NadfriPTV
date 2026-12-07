@@ -2,6 +2,7 @@ package io.github.nadfri.nadfriptv.core.data.repository
 
 import io.github.nadfri.nadfriptv.core.common.Clock
 import io.github.nadfri.nadfriptv.core.database.dao.NewEpisodesDao
+import io.github.nadfri.nadfriptv.core.database.dao.SeriesDao
 import io.github.nadfri.nadfriptv.core.database.entity.NewEpisodesEntity
 import io.github.nadfri.nadfriptv.core.datastore.UserPreferencesDataSource
 import io.github.nadfri.nadfriptv.core.domain.episodes.EpisodeKey
@@ -20,6 +21,9 @@ data class SeriesNews(val series: Series, val newEpisodes: NewEpisodes)
 
 /** The new episodes of the followed series (SPEC-UX § 4), for their badges. */
 interface NewEpisodesRepository {
+    /** Kept or started series, independent of the episode notification setting. */
+    fun followedSeriesIds(playlistId: Long): Flow<Set<Long>>
+
     /** By series id; nothing once expired, and nothing at all when the user turned the badges off. */
     fun newEpisodes(playlistId: Long): Flow<Map<Long, NewEpisodes>>
 
@@ -38,9 +42,13 @@ internal class RoomNewEpisodesRepository
     @Inject
     constructor(
         private val store: NewEpisodesDao,
+        private val series: SeriesDao,
         private val preferences: UserPreferencesDataSource,
         private val clock: Clock,
     ) : NewEpisodesRepository {
+        override fun followedSeriesIds(playlistId: Long): Flow<Set<Long>> =
+            series.observeFollowedIds(playlistId).map { it.toSet() }.distinctUntilChanged()
+
         override fun newEpisodes(playlistId: Long): Flow<Map<Long, NewEpisodes>> =
             whenOn(emptyMap()) {
                 store.observeForPlaylist(playlistId).map { list ->

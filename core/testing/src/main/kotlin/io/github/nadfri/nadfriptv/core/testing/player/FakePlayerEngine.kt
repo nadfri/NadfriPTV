@@ -19,7 +19,7 @@ class FakePlayerEngine : PlayerEngine {
     var stopped = 0
         private set
 
-    override fun open(url: String, startMs: Long, speed: Float) {
+    override fun open(url: String, startMs: Long, speed: Float, live: Boolean) {
         opened += Opened(url, startMs, speed)
         positionMs = startMs
         state.value = PlayerState(status = PlayerStatus.BUFFERING, speed = speed)

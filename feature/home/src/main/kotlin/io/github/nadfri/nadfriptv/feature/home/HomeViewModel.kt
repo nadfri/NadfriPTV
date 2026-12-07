@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.nadfri.nadfriptv.core.common.Clock
 import io.github.nadfri.nadfriptv.core.data.repository.BrowseRepository
 import io.github.nadfri.nadfriptv.core.data.repository.NewEpisodesRepository
+import io.github.nadfri.nadfriptv.core.data.repository.NewTitlesRepository
 import io.github.nadfri.nadfriptv.core.data.work.CatalogSyncController
 import io.github.nadfri.nadfriptv.core.data.work.SyncStatus
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -28,6 +29,7 @@ class HomeViewModel
         private val browse: BrowseRepository,
         private val sync: CatalogSyncController,
         private val newEpisodes: NewEpisodesRepository,
+        private val newTitles: NewTitlesRepository,
         private val clock: Clock,
     ) : ViewModel() {
         val uiState: StateFlow<HomeUiState> =
@@ -39,10 +41,12 @@ class HomeViewModel
                         browse.home(playlist.id, ROW_SIZE),
                         sync.status(playlist.id),
                         newEpisodes.seriesWithNewEpisodes(playlist.id),
-                    ) { content, status, news ->
+                        newEpisodes.followedSeriesIds(playlist.id),
+                        newTitles.all(playlist.id),
+                    ) { content, status, news, followed, fresh ->
                         val now = clock.now()
-                        val (resume, newest, topRated) =
-                            content.toCards(news.associate { it.series.id to it.newEpisodes }, localDay(now))
+                        val (resume, rows) =
+                            content.toCards(news.associate { it.series.id to it.newEpisodes }, followed, fresh, now)
                         HomeUiState(
                             loading = false,
                             lastSyncAt = playlist.lastSyncAt,
@@ -51,8 +55,7 @@ class HomeViewModel
                             updateFailed = status is SyncStatus.Failed,
                             resume = resume,
                             newEpisodes = newEpisodesCards(news, resume),
-                            newest = newest,
-                            topRated = topRated,
+                            titleRows = rows,
                         )
                     }
                 }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), HomeUiState())

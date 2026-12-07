@@ -42,6 +42,10 @@ interface BrowseRepository {
 
     fun home(playlistId: Long, rowSize: Int): Flow<HomeContent>
 
+    fun newestMovies(playlistId: Long, limit: Int): Flow<List<Movie>>
+
+    fun newestSeries(playlistId: Long, limit: Int): Flow<List<Series>>
+
     fun liveCategories(playlistId: Long): Flow<List<Category>>
 
     fun liveCategorySettings(playlistId: Long): Flow<CategorySettings>
@@ -69,13 +73,17 @@ internal class RoomBrowseRepository
         override fun home(playlistId: Long, rowSize: Int): Flow<HomeContent> =
             combine(
                 history.recent(playlistId),
-                catalog.recentlyAddedMovies(playlistId, rowSize),
-                catalog.recentlyUpdatedSeries(playlistId, rowSize),
+                newestMovies(playlistId, rowSize),
+                newestSeries(playlistId, rowSize),
                 // The pool « Les mieux notés » draws from each day, not just one row.
                 catalog.topRatedMovies(playlistId, HomeRows.TOP_POOL),
                 catalog.topRatedSeries(playlistId, HomeRows.TOP_POOL),
                 ::HomeContent,
             )
+
+        override fun newestMovies(playlistId: Long, limit: Int) = catalog.recentlyAddedMovies(playlistId, limit)
+
+        override fun newestSeries(playlistId: Long, limit: Int) = catalog.recentlyUpdatedSeries(playlistId, limit)
 
         override fun liveCategories(playlistId: Long) = catalog.categories(playlistId, ContentType.LIVE)
 

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -23,6 +24,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.NpButtonStyle
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpCard
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpMoreCard
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpPill
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpProgressBar
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpRemoteImage
 import io.github.nadfri.nadfriptv.core.designsystem.component.npBackdropSource
@@ -30,9 +32,11 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.npRailFocus
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpRatingFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.TitleRanking
 import io.github.nadfri.nadfriptv.core.ui.durationText
 import io.github.nadfri.nadfriptv.core.ui.newEpisodesText
+import io.github.nadfri.nadfriptv.core.ui.newTitleText
 
 @Composable
 internal fun UpdateLine(
@@ -56,9 +60,12 @@ internal fun UpdateLine(
             style = MaterialTheme.typography.bodyMedium,
             color = if (state.updateFailed) NpTheme.colors.live else NpTheme.colors.textTertiary,
         )
-        if (!state.updating) {
-            NpButton(stringResource(R.string.home_update_now), onUpdateNow, icon = NpIcons.Refresh)
-        }
+        // Kept while updating, OK then does nothing: removed, it took the focus away to the rail.
+        NpButton(
+            stringResource(R.string.home_update_now),
+            onClick = { if (!state.updating) onUpdateNow() },
+            icon = NpIcons.Refresh,
+        )
     }
 }
 
@@ -72,7 +79,7 @@ internal fun ResumeHero(
     focus: FocusRequester? = null,
 ) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl)) {
-        Poster(card.posterUrl)
+        Poster(card.posterUrl, newEpisodesText(card.newEpisodes))
         Column(Modifier.width(HeroTextWidth), verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceS)) {
             Text(
                 stringResource(R.string.home_last_watched, elapsedText(card.watchedAt, now)),
@@ -112,13 +119,14 @@ internal fun ResumeHero(
 }
 
 @Composable
-private fun Poster(url: String?) {
+private fun Poster(url: String?, badge: String?) {
     Box(
         Modifier
             .size(NpDimens.PosterWidth, NpDimens.PosterHeight)
             .background(NpTheme.colors.surface2, NpDimens.MediumShape),
     ) {
         NpRemoteImage(url, NpDimens.PosterWidth, NpDimens.PosterHeight)
+        badge?.let { NpPill(it, Modifier.align(Alignment.BottomStart).padding(NpDimens.SpaceS)) }
     }
 }
 
@@ -171,25 +179,24 @@ internal fun NewEpisodesRow(
 
 @Composable
 internal fun PosterRow(
-    ranking: TitleRanking,
-    cards: List<PosterCard>,
+    row: TitleRow,
     actions: HomeCardActions,
     focus: FocusRequester?,
 ) {
     val ratings = rememberNpRatingFormat()
-    val series = stringResource(R.string.home_series)
-    Section(stringResource(ranking.title)) {
-        cards.forEachIndexed { index, card ->
+    Section(stringResource(row.title)) {
+        row.cards.forEachIndexed { index, card ->
             NpCard(
                 title = card.title,
                 onClick = { actions.onOpen(card.target) },
                 modifier = Modifier.firstFocus(focus, index).npBackdropSource(actions.backdrop, card.posterUrl),
-                subtitle = series.takeIf { card.target is HomeTarget.Series },
+                badge = newTitleText(card.isNew),
+                newEpisodes = newEpisodesText(card.newEpisodes),
                 rating = card.rating?.let(ratings::format),
                 poster = { NpRemoteImage(card.posterUrl, NpDimens.PosterWidth, NpDimens.PosterHeight) },
             )
         }
-        NpMoreCard(stringResource(R.string.home_see_all), onClick = { actions.onSeeAll(ranking) })
+        NpMoreCard(stringResource(R.string.home_see_all), onClick = { actions.onSeeAll(row.ranking, row.type) })
     }
 }
 
@@ -209,3 +216,19 @@ private fun Section(
 }
 
 private val HeroTextWidth = 420.dp
+
+/** The name of a row of titles: the kind of title is in it, since each row has only one. */
+private val TitleRow.title
+    get() =
+        when (ranking) {
+            TitleRanking.NEWEST ->
+                if (type ==
+                    ContentType.SERIES
+                ) {
+                    R.string.home_newest_series
+                } else {
+                    R.string.home_newest_movies
+                }
+            TitleRanking.TOP_RATED ->
+                if (type == ContentType.SERIES) R.string.home_top_rated_series else R.string.home_top_rated_movies
+        }

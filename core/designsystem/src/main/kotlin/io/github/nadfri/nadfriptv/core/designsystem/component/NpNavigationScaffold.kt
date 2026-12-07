@@ -36,10 +36,11 @@ private const val RAIL_SCRIM_ALPHA = 0.6f
  * while it has the focus. The content is laid out once, next to the icons: opening the rail never
  * re-measures the screen, it only dims it (drawn in the draw phase).
  *
- * One frame for every screen: with [selectedId] null (sheets, player) the rail is hidden and the
+ * One frame for every screen: with [selectedId] null (e.g. the player) the rail is hidden and the
  * content takes the whole screen, without being rebuilt. → and Back close the rail and give the
  * focus back where it was in the content. The screens of the rail share one backdrop ([NpBackdropHost]).
- * Content far from the left edge reaches the rail with ◀ through [npRailFocus].
+ * Set [showBackdrop] to false when the screen draws its own backdrop. Content far from the left
+ * edge reaches the rail with ◀ through [npRailFocus].
  */
 @Composable
 fun NpNavigationScaffold(
@@ -48,6 +49,7 @@ fun NpNavigationScaffold(
     onSelect: (NpNavItem) -> Unit,
     appName: String,
     modifier: Modifier = Modifier,
+    showBackdrop: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val contentFocus = remember { FocusRequester() }
@@ -70,8 +72,7 @@ fun NpNavigationScaffold(
                 .focusGroup(),
         ) {
             CompositionLocalProvider(LocalNpRailFocus provides railFocus.takeIf { selectedId != null }) {
-                // Not behind a sheet: the screen it covers is still built, but nothing of it shows.
-                NpBackdropHost(visible = selectedId != null, content)
+                NpBackdropHost(visible = selectedId != null && showBackdrop, content)
             }
         }
         if (selectedId != null) {

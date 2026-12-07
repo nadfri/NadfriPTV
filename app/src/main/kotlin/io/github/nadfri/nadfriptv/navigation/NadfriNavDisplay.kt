@@ -23,7 +23,6 @@ import io.github.nadfri.nadfriptv.ui.ComingSoonScreen
 import io.github.nadfri.nadfriptv.feature.epg.GuideRoute as GuideScreenRoute
 import io.github.nadfri.nadfriptv.feature.home.HomeRoute as HomeScreenRoute
 import io.github.nadfri.nadfriptv.feature.home.SeeAllRoute as SeeAllScreenRoute
-import io.github.nadfri.nadfriptv.feature.live.LiveRoute as LiveScreenRoute
 import io.github.nadfri.nadfriptv.feature.onboarding.connection.ConnectionRoute as ConnectionScreenRoute
 import io.github.nadfri.nadfriptv.feature.onboarding.sync.SyncRoute as SyncScreenRoute
 
@@ -40,7 +39,7 @@ fun NadfriNavDisplay(
     // Back on the last screen would close the app: ask first.
     BackHandler(enabled = backStack.size == 1 && !askExit) { askExit = true }
     // One rail for every main screen, kept while the screens change under it.
-    MainShell(MainTab.of(backStack.last()), openTab, modifier) { Screens(backStack, openTab) { askExit = true } }
+    MainShell(backStack, openTab, modifier) { Screens(backStack, openTab) { askExit = true } }
     if (askExit) ExitConfirmation(onExit = { activity?.finish() }, onStay = { askExit = false })
 }
 
@@ -50,11 +49,13 @@ private fun Screens(
     openTab: (MainTab) -> Unit,
     askExit: () -> Unit,
 ) {
+    val gallery = remember { GalleryOwner() }
     val entries =
         remember(backStack) {
             entryProvider {
                 onboardingEntries(backStack, openTab)
                 mainEntries(backStack::add)
+                galleryEntries(backStack, gallery)
                 vodEntries(backStack::add)
                 playerEntries(close = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) })
             }
@@ -94,24 +95,27 @@ private fun EntryProviderScope<NavKey>.mainEntries(open: (NavKey) -> Unit) {
     entry<HomeRoute> {
         HomeScreenRoute(
             onOpen = { open(it.sheet()) },
-            onPlay = { target, fromStart -> open(target.player(fromStart)) },
-            onSeeAll = { open(SeeAllRoute(it)) },
+            onPlay = { target, fromStart -> target.playStack(fromStart).forEach(open) },
+            onSeeAll = { ranking, type -> open(SeeAllRoute(ranking, type)) },
         )
     }
     entry<SeeAllRoute> { route ->
-        SeeAllScreenRoute(route.ranking, onOpen = { type, id -> open(sheetOf(type, id)) })
+        SeeAllScreenRoute(route.ranking, route.type, onOpen = { type, id -> open(sheetOf(type, id)) })
     }
-    entry<LiveRoute> { LiveScreenRoute(onPlay = { open(channelPlayer(it)) }) }
     entry<GuideRoute> { GuideScreenRoute(onPlay = { open(channelPlayer(it)) }) }
     entry<ComingSoonRoute> { route -> ComingSoonScreen(route.place) }
 }
 
-/** What « Reprendre » plays on Home: a series card without episode opens its sheet instead. */
-private fun HomeTarget.player(fromStart: Boolean): NavKey =
+/**
+ * What « Reprendre » opens on Home: the player over the title's sheet, so Back leaves the player for the
+ * sheet (another episode, the seasons) and then Home. A series card without episode opens its sheet only.
+ */
+internal fun HomeTarget.playStack(fromStart: Boolean): List<NavKey> =
     when (this) {
-        is HomeTarget.Movie -> PlayerRoute(PlayKind.MOVIE, id, start = startOf(fromStart))
-        is HomeTarget.Episode -> PlayerRoute(PlayKind.EPISODE, episodeId, seriesId, startOf(fromStart))
-        is HomeTarget.Series -> SeriesSheetRoute(id)
+        is HomeTarget.Movie -> listOf(sheet(), PlayerRoute(PlayKind.MOVIE, id, start = startOf(fromStart)))
+        is HomeTarget.Episode ->
+            listOf(sheet(), PlayerRoute(PlayKind.EPISODE, episodeId, seriesId, startOf(fromStart)))
+        is HomeTarget.Series -> listOf(sheet())
     }
 
 /** The sheet a Home card leads to: an episode opens its series. */

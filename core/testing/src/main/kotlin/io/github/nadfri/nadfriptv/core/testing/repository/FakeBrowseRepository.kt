@@ -7,8 +7,10 @@ import io.github.nadfri.nadfriptv.core.model.Category
 import io.github.nadfri.nadfriptv.core.model.CategorySettings
 import io.github.nadfri.nadfriptv.core.model.Channel
 import io.github.nadfri.nadfriptv.core.model.EpgProgram
+import io.github.nadfri.nadfriptv.core.model.Movie
 import io.github.nadfri.nadfriptv.core.model.Playlist
 import io.github.nadfri.nadfriptv.core.model.PlaylistKind
+import io.github.nadfri.nadfriptv.core.model.Series
 import io.github.nadfri.nadfriptv.core.model.UserPreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,12 +22,22 @@ class FakeBrowseRepository : BrowseRepository {
     override val session = MutableStateFlow<BrowseSession?>(null)
     val liveCategories = MutableStateFlow<List<Category>>(emptyList())
     val liveChannels = MutableStateFlow<List<Channel>>(emptyList())
+    val movies = MutableStateFlow<List<Movie>>(emptyList())
+    val series = MutableStateFlow<List<Series>>(emptyList())
 
     fun signIn(playlistId: Long = PLAYLIST_ID, preferences: UserPreferences = UserPreferences()) {
         session.value = BrowseSession(Playlist(playlistId, "Maison", PlaylistKind.XTREAM, lastSyncAt = 1), preferences)
     }
 
     override fun home(playlistId: Long, rowSize: Int): Flow<HomeContent> = flowOf(HomeContent())
+
+    override fun newestMovies(playlistId: Long, limit: Int) =
+        movies.map { list -> list.filter { it.playlistId == playlistId }.sortedByDescending { it.addedAt }.take(limit) }
+
+    override fun newestSeries(playlistId: Long, limit: Int) =
+        series.map { list ->
+            list.filter { it.playlistId == playlistId }.sortedByDescending { it.lastModifiedAt }.take(limit)
+        }
 
     override fun liveCategories(playlistId: Long): Flow<List<Category>> = liveCategories
 

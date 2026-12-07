@@ -25,6 +25,7 @@ internal data class Playable(
     val nextEpisode: EpisodeLabel?,
     /** Quality variants of a live channel (channel id, quality); empty otherwise. */
     val variants: List<Pair<Long, Quality?>> = emptyList(),
+    val channels: List<ChannelOption> = emptyList(),
 ) {
     val live: Boolean get() = type == ContentType.LIVE
 }

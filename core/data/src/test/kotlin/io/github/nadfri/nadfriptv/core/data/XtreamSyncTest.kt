@@ -1,10 +1,12 @@
 package io.github.nadfri.nadfriptv.core.data
 
 import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.data.repository.NewTitleIds
 import io.github.nadfri.nadfriptv.core.data.sync.SyncCounts
 import io.github.nadfri.nadfriptv.core.domain.episodes.EpisodeKey
 import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodes
 import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
+import io.github.nadfri.nadfriptv.core.domain.title.NewTitle
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.PlaylistConnection
 import io.github.nadfri.nadfriptv.core.network.CatalogException
@@ -120,6 +122,34 @@ class XtreamSyncTest {
         }
 
     @Test
+    fun `Nouveau is what an update brings, never the first load, and lasts a week`() =
+        runTest {
+            val (data, playlistId) = setUp(movies = 2, series = 1)
+            data.syncer.sync(playlistId)
+            assertThat(data.newTitles.all(playlistId).first()).isEqualTo(NewTitleIds())
+
+            data.answer("get_vod_streams", CatalogGenerator.xtreamMovies(3))
+            data.answer("get_series", CatalogGenerator.xtreamSeries(2))
+            data.now += 1_000
+            data.syncer.sync(playlistId)
+
+            val fresh = data.newTitles.all(playlistId).first()
+            assertThat(fresh.movies).hasSize(1)
+            assertThat(fresh.series).hasSize(1)
+            val added =
+                data.database
+                    .movieDao()
+                    .syncKeys(playlistId)
+                    .single { it.remoteId == "2" }
+                    .id
+            assertThat(fresh.movies).containsExactly(added)
+
+            data.now += NewTitle.WINDOW_MS + 1
+            data.syncer.sync(playlistId)
+            assertThat(data.newTitles.all(playlistId).first()).isEqualTo(NewTitleIds())
+        }
+
+    @Test
     fun `a failed download keeps the previous catalogue`() =
         runTest {
             val (data, playlistId) = setUp()
@@ -192,6 +222,7 @@ class XtreamSyncTest {
             val (data, playlistId) = setUp(series = 1)
             val seriesId = data.loadedSeries(playlistId)
 
+            data.favorites.setFavorite(playlistId, ContentType.SERIES, seriesId, true)
             data.syncer.syncEpisodes(seriesId)
 
             val news =
@@ -208,6 +239,9 @@ class XtreamSyncTest {
                     .single()
             assertThat(listed.series.id).isEqualTo(seriesId)
             assertThat(listed.newEpisodes).isEqualTo(news)
+            data.favorites.setFavorite(playlistId, ContentType.SERIES, seriesId, false)
+            assertThat(data.newEpisodes.seriesWithNewEpisodes(playlistId).first()).isEmpty()
+
             data.newEpisodes.launched(seriesId, EpisodeKey(2, 2))
             data.newEpisodes.launched(seriesId, EpisodeKey(3, 1))
             assertThat(data.newEpisodes.newEpisodes(playlistId).first()).isEmpty()

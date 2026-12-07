@@ -9,6 +9,9 @@ import io.github.nadfri.nadfriptv.core.model.PlaybackPosition
 import io.github.nadfri.nadfriptv.core.model.TrackChoice
 import io.github.nadfri.nadfriptv.core.player.PlayerEngine
 import io.github.nadfri.nadfriptv.core.player.PlayerState
+import io.github.nadfri.nadfriptv.core.player.PlayerStatus
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
 /**
@@ -34,12 +37,20 @@ internal class PlaybackSession
             tracksApplied = false
         }
 
-        suspend fun start(playable: Playable, url: String, startMs: Long, appLanguage: String) {
+        /**
+         * Returns false when a live stream neither plays nor fails within [LIVE_START_TIMEOUT_MS]: some streams
+         * stay stuck loading for ever. Playing counts even before a frame is drawn (no surface yet, audio only).
+         */
+        suspend fun start(playable: Playable, url: String, startMs: Long, appLanguage: String): Boolean {
             prepare(playable, appLanguage)
             val key = playable.memory?.storageKey
             remembered = key?.let { repository.tracks(it) }
             val speed = if (key == null) PlaybackSpeed.NORMAL else PlaybackSpeed.coerce(repository.speed(key))
-            engine.open(url, startMs, speed)
+            engine.open(url, startMs, speed, playable.live)
+            return !playable.live ||
+                withTimeoutOrNull(LIVE_START_TIMEOUT_MS) {
+                    engine.state.first { it.hasStarted || it.playing || it.status == PlayerStatus.ERROR }
+                } != null
         }
 
         /** Called on each player state: the first time tracks are listed, picks the default ones. */
@@ -112,5 +123,8 @@ internal class PlaybackSession
 
         private companion object {
             const val DEFAULT_LANGUAGE = "fr"
+
+            /** Far past a slow start (1 to 3 s on a TV box): only a stream that will never start. */
+            const val LIVE_START_TIMEOUT_MS = 20_000L
         }
     }

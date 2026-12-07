@@ -10,12 +10,14 @@ import io.github.nadfri.nadfriptv.core.data.repository.CheckedPlaylistConnector
 import io.github.nadfri.nadfriptv.core.data.repository.FavoritesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.GuideRepository
 import io.github.nadfri.nadfriptv.core.data.repository.NewEpisodesRepository
+import io.github.nadfri.nadfriptv.core.data.repository.NewTitlesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.PlaybackRepository
 import io.github.nadfri.nadfriptv.core.data.repository.PlaylistConnector
 import io.github.nadfri.nadfriptv.core.data.repository.PlaylistRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomBrowseRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomFavoritesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomNewEpisodesRepository
+import io.github.nadfri.nadfriptv.core.data.repository.RoomNewTitlesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomPlaylistRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomTitleRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomVodRepository
@@ -89,13 +91,17 @@ class DataFixture(scope: CoroutineScope, folder: File, dispatchers: AppDispatche
             database.seriesDao(),
             database.episodeDao(),
             RoomTransactionRunner(database),
+            database.playlistDao(),
+            database.newTitleDao(),
+            clock,
         )
 
     val preferences =
         UserPreferencesDataSource(
             PreferenceDataStoreFactory.create(scope = scope) { File(folder, "prefs.preferences_pb") },
         )
-    val newEpisodes: NewEpisodesRepository = RoomNewEpisodesRepository(database.newEpisodesDao(), preferences, clock)
+    val newEpisodes: NewEpisodesRepository =
+        RoomNewEpisodesRepository(database.newEpisodesDao(), database.seriesDao(), preferences, clock)
     val syncer =
         CatalogSyncer(
             credentials,
@@ -108,7 +114,9 @@ class DataFixture(scope: CoroutineScope, folder: File, dispatchers: AppDispatche
             clock,
             NewEpisodesTracker(database.episodeDao(), database.newEpisodesDao(), clock),
             preferences,
+            database.newTitleDao(),
         )
+    val newTitles: NewTitlesRepository = RoomNewTitlesRepository(database.newTitleDao(), clock)
     val guide =
         GuideSyncer(
             credentials,

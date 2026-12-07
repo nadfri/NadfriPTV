@@ -8,6 +8,8 @@ import io.github.nadfri.nadfriptv.core.model.CategorySettings
 import io.github.nadfri.nadfriptv.core.model.Channel
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.EpgProgram
+import io.github.nadfri.nadfriptv.core.model.Movie
+import io.github.nadfri.nadfriptv.core.model.Series
 import io.github.nadfri.nadfriptv.core.model.StreamLocator
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,6 +26,10 @@ internal class FakeLiveBrowse : BrowseRepository {
     val guideWindows = mutableListOf<Pair<Long, Long>>()
 
     override fun home(playlistId: Long, rowSize: Int): Flow<HomeContent> = emptyFlow()
+
+    override fun newestMovies(playlistId: Long, limit: Int): Flow<List<Movie>> = emptyFlow()
+
+    override fun newestSeries(playlistId: Long, limit: Int): Flow<List<Series>> = emptyFlow()
 
     override fun liveCategories(playlistId: Long) = categories
 

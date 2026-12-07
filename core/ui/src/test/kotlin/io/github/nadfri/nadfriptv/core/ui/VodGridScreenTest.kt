@@ -32,6 +32,9 @@ import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.designsystem.component.NP_FAVORITE_TAG
 import io.github.nadfri.nadfriptv.core.designsystem.component.NP_PROGRESS_TAG
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+import io.github.nadfri.nadfriptv.core.domain.browse.MergedCategory
+import io.github.nadfri.nadfriptv.core.domain.browse.VodSelection
+import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
 import io.github.nadfri.nadfriptv.core.model.VodSort
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -93,12 +96,25 @@ class VodGridScreenTest {
     @Test
     fun `a poster wears its quality, a language other than French, its seasons and « Nouveau »`() {
         val own = "FR"
-        val loaded = PosterItem(1, "Station Kepler", null, 8.1f, 2022, listOf("4K"), language = "IT", isNew = true)
+        val loaded = PosterItem(1, "Station Kepler", null, 8.1f, 2022, listOf("4K"), language = "IT")
         val ownLanguage = PosterItem(2, "Le Phare", null, null, 2018, language = own)
-        show(listOf(loaded, ownLanguage), uiState = state.copy(seasonCounts = mapOf(1L to 3)))
+        show(
+            listOf(loaded, ownLanguage),
+            uiState = state.copy(seasonCounts = mapOf(1L to 3), badges = TitleBadges(newIds = setOf(1L))),
+        )
 
         listOf("4K", "IT", "3 saisons", "Nouveau").forEach { compose.onNodeWithText(it).assertExists() }
         compose.onNodeWithText(own).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a followed series shows the existing season badge instead of Nouveau`() {
+        val updated = PosterItem(1, "Le Phare", null, null, null)
+        val badges = TitleBadges(setOf(1L), setOf(1L), mapOf(1L to NewEpisodesBadge.NewSeason(3)))
+        show(listOf(updated), uiState = state.copy(badges = badges))
+
+        compose.onNodeWithText("Saison 3 disponible").assertIsDisplayed()
+        compose.onNodeWithText("Nouveau").assertDoesNotExist()
     }
 
     @Test
@@ -180,6 +196,33 @@ class VodGridScreenTest {
         compose.waitForIdle()
 
         compose.onNode(isFocused()).assert(hasText("Action") or hasText("Thriller"))
+    }
+
+    @Test
+    fun `the D pad can leave a newest poster and select Favoris without sort tabs`() {
+        val newest = VodSelection.Newest
+        val favorites = MergedCategory.Favorites
+        val chosen = mutableListOf<String>()
+        show(
+            posters(2),
+            actions = VodGridActions(onSelectCategory = { chosen += it }),
+            uiState =
+                state.copy(
+                    categories = listOf(GridCategory(newest.key, ""), GridCategory(favorites.key, "")),
+                    selectedCategory = newest.key,
+                ),
+        )
+        compose.onNodeWithText("Film 1").assertIsFocused()
+        compose.onNodeWithText("Plus récents").assertDoesNotExist()
+
+        press(Key.DirectionLeft)
+        press(Key.DirectionUp)
+        compose.onNodeWithText("NOUVEAUTÉS").assertIsFocused()
+        press(Key.DirectionDown)
+        compose.onNodeWithText("FAVORIS").assertIsFocused()
+        press(Key.DirectionCenter)
+
+        assertThat(chosen).containsExactly(favorites.key)
     }
 
     @Test

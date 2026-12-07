@@ -13,14 +13,18 @@ import io.github.nadfri.nadfriptv.core.model.TitleRanking
 import io.github.nadfri.nadfriptv.core.ui.SeeAllActions
 import io.github.nadfri.nadfriptv.core.ui.SeeAllScreen
 
-/** « Voir tout » of the Home row in [ranking]; [onOpen] opens the sheet of a film or series. */
+/** « Voir tout » of the Home row in [ranking], first on [type]; [onOpen] opens the sheet of a film or series. */
 @Composable
 fun SeeAllRoute(
     ranking: TitleRanking,
+    type: ContentType,
     onOpen: (type: ContentType, id: Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val viewModel = hiltViewModel<SeeAllViewModel, SeeAllViewModel.Factory>(key = ranking.name) { it.create(ranking) }
+    val viewModel =
+        hiltViewModel<SeeAllViewModel, SeeAllViewModel.Factory>(key = "$ranking-$type") {
+            it.create(ranking, type)
+        }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val posters = viewModel.posters.collectAsLazyPagingItems()
     val actions = remember(viewModel, onOpen) { SeeAllActions(viewModel::onSelectType, onOpen) }

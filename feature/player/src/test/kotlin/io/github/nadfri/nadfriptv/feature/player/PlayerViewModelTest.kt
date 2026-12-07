@@ -165,6 +165,21 @@ class PlayerViewModelTest {
         }
 
     @Test
+    fun `skipping to the next episode hides the open controls`() =
+        runTest {
+            val viewModel = open(PlayRequest.Episode(7, 71, PlayStart.BEGINNING))
+            viewModel.onEvent(PlayerEvent.KeyPressed)
+            runCurrent()
+            assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.Controls)
+
+            viewModel.onEvent(PlayerEvent.Skip(1))
+            runCurrent()
+
+            assertThat(viewModel.uiState.value.episode).isEqualTo(EpisodeLabel(1, 2, "Le Signal"))
+            assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.None)
+        }
+
+    @Test
     fun `the end of an episode saves it as watched and goes on to the next one`() =
         runTest {
             val viewModel = open(PlayRequest.Episode(7, 72, PlayStart.BEGINNING))
@@ -210,6 +225,30 @@ class PlayerViewModelTest {
             runCurrent()
             assertThat(viewModel.uiState.value.exit).isTrue()
             assertThat(engine.stopped).isEqualTo(1)
+        }
+
+    @Test
+    fun `quick seeks accumulate while buffering and the hint hides after the last press`() =
+        runTest {
+            val viewModel = open(PlayRequest.Movie(1, PlayStart.BEGINNING))
+            fixture.playing(durationMs = 7_200_000, positionMs = 60_000)
+            runCurrent()
+
+            viewModel.onEvent(PlayerEvent.QuickSeek(forward = true))
+            runCurrent()
+            assertThat(viewModel.uiState.value.seekHintForward).isTrue()
+            engine.positionMs = 60_000
+            engine.state.value = engine.state.value.copy(status = PlayerStatus.BUFFERING, playing = false)
+            advanceTimeBy(900)
+            viewModel.onEvent(PlayerEvent.QuickSeek(forward = false))
+            runCurrent()
+
+            assertThat(engine.seeks).containsExactly(70_000L, 60_000L).inOrder()
+            assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.None)
+            advanceTimeBy(900)
+            assertThat(viewModel.uiState.value.seekHintForward).isFalse()
+            advanceTimeBy(400)
+            assertThat(viewModel.uiState.value.seekHintForward).isNull()
         }
 
     @Test

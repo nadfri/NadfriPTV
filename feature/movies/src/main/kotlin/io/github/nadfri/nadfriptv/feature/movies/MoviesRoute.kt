@@ -13,6 +13,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpNumberFormat
 import io.github.nadfri.nadfriptv.core.ui.VodGridActions
 import io.github.nadfri.nadfriptv.core.ui.VodGridScreen
 import io.github.nadfri.nadfriptv.core.ui.VodGridTexts
+import io.github.nadfri.nadfriptv.core.ui.selectedCategoryLabel
 
 /** Films of the active playlist; [onOpen] opens the sheet of a title. */
 @Composable
@@ -25,10 +26,15 @@ fun MoviesRoute(
     val posters = viewModel.posters.collectAsLazyPagingItems()
     val numbers = rememberNpNumberFormat()
     val heading =
-        state.selectedName?.let {
+        state.selectedCategoryLabel()?.let {
             pluralStringResource(R.plurals.movies_heading, state.count, it, numbers.format(state.count))
         }
-    val empty = if (state.categories.isEmpty()) R.string.movies_empty else R.string.movies_empty_category
+    val empty =
+        when {
+            state.catalogEmpty -> R.string.movies_empty
+            state.favoritesSelected -> R.string.movies_empty_favorites
+            else -> R.string.movies_empty_category
+        }
     val actions =
         remember(viewModel, onOpen) {
             VodGridActions(viewModel::onSelectCategory, viewModel::onSelectSort, onOpen)

@@ -13,6 +13,7 @@ import io.github.nadfri.nadfriptv.core.database.dao.EpisodeDao
 import io.github.nadfri.nadfriptv.core.database.dao.FavoriteDao
 import io.github.nadfri.nadfriptv.core.database.dao.MovieDao
 import io.github.nadfri.nadfriptv.core.database.dao.NewEpisodesDao
+import io.github.nadfri.nadfriptv.core.database.dao.NewTitleDao
 import io.github.nadfri.nadfriptv.core.database.dao.PlaybackPositionDao
 import io.github.nadfri.nadfriptv.core.database.dao.PlaylistDao
 import io.github.nadfri.nadfriptv.core.database.dao.SeriesDao
@@ -26,6 +27,7 @@ import io.github.nadfri.nadfriptv.core.database.entity.MovieDetailsEntity
 import io.github.nadfri.nadfriptv.core.database.entity.MovieEntity
 import io.github.nadfri.nadfriptv.core.database.entity.MovieFtsEntity
 import io.github.nadfri.nadfriptv.core.database.entity.NewEpisodesEntity
+import io.github.nadfri.nadfriptv.core.database.entity.NewTitleEntity
 import io.github.nadfri.nadfriptv.core.database.entity.PlaybackPositionEntity
 import io.github.nadfri.nadfriptv.core.database.entity.PlaylistEntity
 import io.github.nadfri.nadfriptv.core.database.entity.SeriesDetailsEntity
@@ -39,8 +41,9 @@ import io.github.nadfri.nadfriptv.core.database.entity.SeriesFtsEntity
         SeriesEntity::class, EpisodeEntity::class, PlaybackPositionEntity::class,
         ChannelFtsEntity::class, MovieFtsEntity::class, SeriesFtsEntity::class, EpgProgramEntity::class,
         FavoriteEntity::class, MovieDetailsEntity::class, SeriesDetailsEntity::class, NewEpisodesEntity::class,
+        NewTitleEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
     autoMigrations = [
         // 2: TV guide table, sort indexes for the home rows (newest series, top rated).
@@ -53,6 +56,8 @@ import io.github.nadfri.nadfriptv.core.database.entity.SeriesFtsEntity
         AutoMigration(from = 4, to = 5),
         // 6: the new episodes of the followed series.
         AutoMigration(from = 5, to = 6),
+        // 7: the films and series that appeared in an update, for « Nouveau ».
+        AutoMigration(from = 6, to = 7),
     ],
 )
 abstract class CatalogDatabase : RoomDatabase() {
@@ -75,6 +80,8 @@ abstract class CatalogDatabase : RoomDatabase() {
     abstract fun favoriteDao(): FavoriteDao
 
     abstract fun newEpisodesDao(): NewEpisodesDao
+
+    abstract fun newTitleDao(): NewTitleDao
 
     companion object {
         const val FILE_NAME = "catalog.db"

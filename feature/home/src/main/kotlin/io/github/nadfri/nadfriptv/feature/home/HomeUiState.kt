@@ -2,6 +2,7 @@ package io.github.nadfri.nadfriptv.feature.home
 
 import androidx.compose.runtime.Immutable
 import io.github.nadfri.nadfriptv.core.data.repository.HomeContent
+import io.github.nadfri.nadfriptv.core.data.repository.NewTitleIds
 import io.github.nadfri.nadfriptv.core.data.repository.SeriesNews
 import io.github.nadfri.nadfriptv.core.domain.browse.HomeRows
 import io.github.nadfri.nadfriptv.core.domain.browse.Title
@@ -9,7 +10,10 @@ import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodes
 import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
 import io.github.nadfri.nadfriptv.core.domain.playback.ResumeRules
 import io.github.nadfri.nadfriptv.core.domain.title.ProviderTitle
+import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.HistoryEntry
+import io.github.nadfri.nadfriptv.core.model.TitleRanking
+import io.github.nadfri.nadfriptv.core.ui.TitleBadges
 import java.util.TimeZone
 
 /** What a card of the Home screen opens. */
@@ -55,7 +59,14 @@ data class NewEpisodesCard(
 )
 
 @Immutable
-data class PosterCard(val target: HomeTarget, val title: String, val posterUrl: String?, val rating: Float?)
+data class PosterCard(
+    val target: HomeTarget,
+    val title: String,
+    val posterUrl: String?,
+    val rating: Float?,
+    val newEpisodes: NewEpisodesBadge? = null,
+    val isNew: Boolean = false,
+)
 
 @Immutable
 data class HomeUiState(
@@ -69,11 +80,17 @@ data class HomeUiState(
     val resume: List<ResumeCard> = emptyList(),
     /** Followed series with something new, except those already in « Continuer à regarder ». */
     val newEpisodes: List<NewEpisodesCard> = emptyList(),
-    val newest: List<PosterCard> = emptyList(),
-    val topRated: List<PosterCard> = emptyList(),
+    /** New and best rated series, then the same for films: never empty rows. */
+    val titleRows: List<TitleRow> = emptyList(),
 ) {
     val isEmpty: Boolean
-        get() = !loading && resume.isEmpty() && newEpisodes.isEmpty() && newest.isEmpty() && topRated.isEmpty()
+        get() = !loading && resume.isEmpty() && newEpisodes.isEmpty() && titleRows.isEmpty()
+}
+
+/** A Home row of one kind of title in one [ranking]: « Nouvelles séries », « Films les mieux notés »… */
+@Immutable
+data class TitleRow(val ranking: TitleRanking, val type: ContentType, val cards: List<PosterCard>) {
+    val key: String get() = "${type.name}-${ranking.name}"
 }
 
 /** Cards per row: five posters fill the width left by the open rail, so no row ever scrolls sideways. */
@@ -82,16 +99,38 @@ internal const val ROW_SIZE = 5
 /** The hero, then one full row. */
 internal const val RESUME_SIZE = ROW_SIZE + 1
 
-/** [day] is the user's day, local time: « Les mieux notés » changes at midnight. */
+/** Home's cards: « Continuer à regarder », then the [TitleRow]s. « Les mieux notés » changes at local midnight. */
 internal fun HomeContent.toCards(
-    newEpisodes: Map<Long, NewEpisodes> = emptyMap(),
-    day: Long = 0,
-): Triple<List<ResumeCard>, List<PosterCard>, List<PosterCard>> =
-    Triple(
-        HomeRows.resume(history, RESUME_SIZE).mapNotNull { it.toResumeCard(newEpisodes) },
-        HomeRows.newest(newMovies, newSeries, ROW_SIZE).map { it.toPosterCard() },
-        HomeRows.topRatedOfTheDay(topMovies, topSeries, ROW_SIZE, day).map { it.toPosterCard() },
-    )
+    newEpisodes: Map<Long, NewEpisodes>,
+    followed: Set<Long>,
+    newTitles: NewTitleIds,
+    now: Long,
+): Pair<List<ResumeCard>, List<TitleRow>> {
+    val seriesBadges = TitleBadges(newTitles.series, followed, newEpisodes.mapValues { it.value.badge })
+    val movieBadges = TitleBadges(newTitles.movies)
+    val day = localDay(now)
+
+    fun row(ranking: TitleRanking, type: ContentType, titles: List<Title>): TitleRow {
+        val badges = if (type == ContentType.SERIES) seriesBadges else movieBadges
+        return TitleRow(ranking, type, titles.map { it.toPosterCard(badges) })
+    }
+    val rows =
+        listOf(
+            row(TitleRanking.NEWEST, ContentType.SERIES, HomeRows.newest(emptyList(), newSeries, ROW_SIZE)),
+            row(
+                TitleRanking.TOP_RATED,
+                ContentType.SERIES,
+                HomeRows.topRatedOfTheDay(emptyList(), topSeries, ROW_SIZE, day),
+            ),
+            row(TitleRanking.NEWEST, ContentType.MOVIE, HomeRows.newest(newMovies, emptyList(), ROW_SIZE)),
+            row(
+                TitleRanking.TOP_RATED,
+                ContentType.MOVIE,
+                HomeRows.topRatedOfTheDay(topMovies, emptyList(), ROW_SIZE, day),
+            ),
+        ).filter { it.cards.isNotEmpty() }
+    return HomeRows.resume(history, RESUME_SIZE).mapNotNull { it.toResumeCard(newEpisodes) } to rows
+}
 
 /** The local day of [now], counted from 1970, for the draw of the day. */
 internal fun localDay(now: Long, zone: TimeZone = TimeZone.getDefault()): Long =
@@ -152,11 +191,18 @@ private fun HistoryEntry.toResumeCard(newEpisodes: Map<Long, NewEpisodes>): Resu
     }
 }
 
-private fun Title.toPosterCard(): PosterCard {
+private fun Title.toPosterCard(badges: TitleBadges): PosterCard {
     val target =
         when (this) {
             is Title.OfMovie -> HomeTarget.Movie(id)
             is Title.OfSeries -> HomeTarget.Series(id)
         }
-    return PosterCard(target, ProviderTitle.card(name), posterUrl, rating?.takeIf { it > 0f })
+    return PosterCard(
+        target,
+        ProviderTitle.card(name),
+        posterUrl,
+        rating?.takeIf { it > 0f },
+        newEpisodes = badges.episodesFor(id),
+        isNew = badges.isNew(id),
+    )
 }

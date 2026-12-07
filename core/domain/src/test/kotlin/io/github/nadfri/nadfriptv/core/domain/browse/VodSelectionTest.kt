@@ -28,7 +28,7 @@ class VodSelectionTest {
         runTest {
             val state = selection().first()
 
-            assertThat(state.categories.map { it.name }).containsExactly("Action", "Thriller").inOrder()
+            assertThat(state.categories.drop(2).map { it.name }).containsExactly("Action", "Thriller").inOrder()
             assertThat(state.selected?.remoteIds).containsExactly("10", "11")
         }
 
@@ -50,12 +50,21 @@ class VodSelectionTest {
             val key =
                 selection()
                     .first()
-                    .categories
-                    .first()
+                    .selected!!
                     .key
 
             val state = selection(CategorySettings(renamed = mapOf(key to "Films d'action")), key = key).first()
 
             assertThat(state.selected?.name).isEqualTo("Films d'action")
+        }
+
+    @Test
+    fun `without provider categories the catalog is empty though Nouveautes and Favoris are listed`() =
+        runTest {
+            val empty = VodSelection.of(flowOf(emptyList()), flowOf(CategorySettings()), MutableStateFlow(null)).first()
+
+            assertThat(empty.categories).hasSize(2)
+            assertThat(empty.catalogEmpty).isTrue()
+            assertThat(selection().first().catalogEmpty).isFalse()
         }
 }

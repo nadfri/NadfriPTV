@@ -6,20 +6,26 @@ import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
-/** Live TV of the active playlist; [onPlay] opens the player on a channel. */
+/** Live TV of the active playlist; [onPlay] activates the chosen channel. */
 @Composable
 fun LiveRoute(
     onPlay: (channelId: Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LiveViewModel = hiltViewModel(),
+    video: LiveVideoPreview? = null,
+    onLeaveCategory: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LiveScreen(
         state,
-        onSelectCategory = viewModel::onSelectCategory,
+        onSelectCategory = {
+            if (it != state.selectedCategory) onLeaveCategory()
+            viewModel.onSelectCategory(it)
+        },
         onFocusChannel = viewModel::onFocusChannel,
         onPlay = onPlay,
         modifier = modifier,
         onToggleFavorite = viewModel::onToggleFavorite,
+        video = video,
     )
 }

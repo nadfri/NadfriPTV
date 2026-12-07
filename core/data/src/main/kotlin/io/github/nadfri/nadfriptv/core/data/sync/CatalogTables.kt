@@ -1,14 +1,18 @@
 package io.github.nadfri.nadfriptv.core.data.sync
 
+import io.github.nadfri.nadfriptv.core.common.Clock
 import io.github.nadfri.nadfriptv.core.database.TransactionRunner
 import io.github.nadfri.nadfriptv.core.database.dao.CatalogTableDao
 import io.github.nadfri.nadfriptv.core.database.dao.CategoryDao
 import io.github.nadfri.nadfriptv.core.database.dao.ChannelDao
 import io.github.nadfri.nadfriptv.core.database.dao.EpisodeDao
 import io.github.nadfri.nadfriptv.core.database.dao.MovieDao
+import io.github.nadfri.nadfriptv.core.database.dao.NewTitleDao
+import io.github.nadfri.nadfriptv.core.database.dao.PlaylistDao
 import io.github.nadfri.nadfriptv.core.database.dao.SeriesDao
 import io.github.nadfri.nadfriptv.core.database.entity.CategoryEntity
 import io.github.nadfri.nadfriptv.core.database.entity.EpisodeEntity
+import io.github.nadfri.nadfriptv.core.database.entity.NewTitleEntity
 import io.github.nadfri.nadfriptv.core.database.entity.SyncKey
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.network.RemoteChannel
@@ -26,6 +30,9 @@ internal class CatalogTables
         private val series: SeriesDao,
         private val episodes: EpisodeDao,
         private val transactions: TransactionRunner,
+        private val playlists: PlaylistDao,
+        private val newTitles: NewTitleDao,
+        private val clock: Clock,
     ) {
         fun categories(playlistId: Long, type: ContentType) =
             TableSync<PositionedCategory, CategoryEntity>(
@@ -44,7 +51,8 @@ internal class CatalogTables
                 channels,
                 transactions,
                 RemoteChannel::remoteId,
-            ) { item, id -> item.toEntity(playlistId, id) }
+                toEntity = { item, id -> item.toEntity(playlistId, id) },
+            )
 
         fun movies(playlistId: Long) =
             TableSync<RemoteMovie, _>(
@@ -53,7 +61,9 @@ internal class CatalogTables
                 movies,
                 transactions,
                 RemoteMovie::remoteId,
-            ) { item, id -> item.toEntity(playlistId, id) }
+                toEntity = { item, id -> item.toEntity(playlistId, id) },
+                onInserted = { ids -> recordNew(playlistId, ContentType.MOVIE, ids) },
+            )
 
         fun series(playlistId: Long) =
             TableSync<RemoteSeries, _>(
@@ -62,7 +72,19 @@ internal class CatalogTables
                 series,
                 transactions,
                 RemoteSeries::remoteId,
-            ) { item, id -> item.toEntity(playlistId, id) }
+                toEntity = { item, id -> item.toEntity(playlistId, id) },
+                onInserted = { ids -> recordNew(playlistId, ContentType.SERIES, ids) },
+            )
+
+        /**
+         * Titles added by an update are new to the user; those of the first load are not, or every poster
+         * would say « Nouveau ». The first load is the one before the playlist was ever synced, retries included.
+         */
+        private suspend fun recordNew(playlistId: Long, type: ContentType, ids: List<Long>) {
+            if (playlists.get(playlistId)?.lastSyncAt == null) return
+            val now = clock.now()
+            newTitles.insertAll(ids.map { NewTitleEntity(type, it, playlistId, now) })
+        }
 
         /** Episodes of every series of the playlist (M3U). */
         fun episodes(playlistId: Long) =
@@ -72,7 +94,8 @@ internal class CatalogTables
                 search = null,
                 transactions,
                 remoteId = { it.episode.remoteId },
-            ) { item, id -> item.toEntity(id) }
+                toEntity = { item, id -> item.toEntity(id) },
+            )
 
         /** Episodes of one series (Xtream, loaded when the series is opened). */
         fun episodesOfSeries(seriesId: Long) =
@@ -82,7 +105,8 @@ internal class CatalogTables
                 search = null,
                 transactions,
                 remoteId = { it.episode.remoteId },
-            ) { item, id -> item.toEntity(id) }
+                toEntity = { item, id -> item.toEntity(id) },
+            )
     }
 
 /** The category table seen as one table per content type. */

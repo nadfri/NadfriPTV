@@ -15,8 +15,11 @@ import kotlinx.coroutines.flow.combine
  */
 class FakeNewEpisodesRepository : NewEpisodesRepository {
     val bySeries = MutableStateFlow<Map<Long, NewEpisodes>>(emptyMap())
+    val followed = MutableStateFlow<Set<Long>>(emptySet())
     val series = MutableStateFlow<List<Series>>(emptyList())
     val launches = mutableListOf<Pair<Long, EpisodeKey>>()
+
+    override fun followedSeriesIds(playlistId: Long): Flow<Set<Long>> = followed
 
     override fun newEpisodes(playlistId: Long): Flow<Map<Long, NewEpisodes>> = bySeries
 

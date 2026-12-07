@@ -150,17 +150,8 @@ internal fun ProblemMessage(
 ) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(problem) { focus.requestFocus() }
-    val text =
-        when (problem) {
-            PlayerProblem.NOT_FOUND -> R.string.player_problem_not_found
-            PlayerProblem.NO_CONNECTION -> R.string.player_problem_no_connection
-            PlayerProblem.NETWORK -> R.string.player_problem_network
-            PlayerProblem.REFUSED -> R.string.player_problem_refused
-            PlayerProblem.UNSUPPORTED -> R.string.player_problem_unsupported
-            PlayerProblem.OTHER -> R.string.player_problem_other
-        }
     DialogBox(modifier) {
-        Text(stringResource(text, code ?: 0), style = MaterialTheme.typography.bodyLarge)
+        Text(problemText(problem, code), style = MaterialTheme.typography.bodyLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM)) {
             NpButton(
                 stringResource(R.string.player_retry),
@@ -176,8 +167,21 @@ internal fun ProblemMessage(
     }
 }
 
+@Composable
+internal fun problemText(problem: PlayerProblem, code: Int?): String =
+    when (problem) {
+        PlayerProblem.NOT_FOUND -> stringResource(R.string.player_problem_not_found)
+        PlayerProblem.NO_CONNECTION -> stringResource(R.string.player_problem_no_connection)
+        PlayerProblem.NETWORK -> stringResource(R.string.player_problem_network)
+        PlayerProblem.LIVE_TIMEOUT -> stringResource(R.string.player_problem_live_timeout)
+        PlayerProblem.REFUSED -> stringResource(R.string.player_problem_refused, code ?: 0)
+        PlayerProblem.UNSUPPORTED -> stringResource(R.string.player_problem_unsupported)
+        PlayerProblem.OTHER -> stringResource(R.string.player_problem_other)
+    }
+
 /** Problems of the stream itself, where another player may do better. */
-private val streamProblems = setOf(PlayerProblem.NETWORK, PlayerProblem.REFUSED, PlayerProblem.UNSUPPORTED)
+private val streamProblems =
+    setOf(PlayerProblem.NETWORK, PlayerProblem.LIVE_TIMEOUT, PlayerProblem.REFUSED, PlayerProblem.UNSUPPORTED)
 
 @Composable
 internal fun DialogBox(modifier: Modifier = Modifier, content: @Composable () -> Unit) {

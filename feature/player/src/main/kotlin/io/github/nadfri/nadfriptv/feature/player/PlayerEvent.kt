@@ -13,15 +13,34 @@ sealed interface PlayerEvent {
     /** Back: closes the open window, otherwise leaves the player. */
     data object Back : PlayerEvent
 
+    /** The live preview of the Direct gallery, played by one player kept under the full screen. */
+    sealed interface Gallery : PlayerEvent
+
+    data class StartPreview(val channelId: Long) : Gallery
+
+    data object ClosePreview : Gallery
+
+    /** The preview goes full screen: in the player the user always uses, if there is one. */
+    data object Expand : Gallery
+
+    data object PreviewRestored : Gallery
+
     data object TogglePlay : PlayerEvent
 
     data class SeekBy(val deltaMs: Long) : PlayerEvent
+
+    /** A 10-second jump from the bare picture, with a brief on-screen hint. */
+    data class QuickSeek(val forward: Boolean) : PlayerEvent
 
     /** The cursor of the progress bar was let go at [positionMs]. */
     data class SeekTo(val positionMs: Long) : PlayerEvent
 
     /** Previous / next episode, or channel on live TV. */
     data class Skip(val step: Int) : PlayerEvent
+
+    data object OpenChannels : PlayerEvent
+
+    data class SelectChannel(val channelId: Long) : PlayerEvent
 
     /** A settings button of the controls: its choices open in a bubble above it. */
     data class OpenSettings(val section: SettingsSection) : PlayerEvent

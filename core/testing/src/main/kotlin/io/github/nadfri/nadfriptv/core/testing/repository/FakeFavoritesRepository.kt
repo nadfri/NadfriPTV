@@ -1,9 +1,11 @@
 package io.github.nadfri.nadfriptv.core.testing.repository
 
+import androidx.paging.PagingData
 import io.github.nadfri.nadfriptv.core.data.repository.Favorites
 import io.github.nadfri.nadfriptv.core.data.repository.FavoritesRepository
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.HistoryEntry
+import io.github.nadfri.nadfriptv.core.model.TitleKind
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -22,6 +24,22 @@ class FakeFavoritesRepository : FavoritesRepository {
     }
 
     override fun favorites(playlistId: Long): Flow<Favorites> = favorites
+
+    override fun favoriteChannels(playlistId: Long) = favorites.map { it.channels }
+
+    override fun favoriteMovies(playlistId: Long) =
+        favorites.map { kept -> PagingData.from(kept.movies.filter { it.playlistId == playlistId }) }
+
+    override fun favoriteSeries(playlistId: Long) =
+        favorites.map { kept -> PagingData.from(kept.series.filter { it.playlistId == playlistId }) }
+
+    override fun favoriteTitleCount(playlistId: Long, kind: TitleKind) =
+        favorites.map { kept ->
+            when (kind) {
+                TitleKind.MOVIE -> kept.movies.count { it.playlistId == playlistId }
+                TitleKind.SERIES -> kept.series.count { it.playlistId == playlistId }
+            }
+        }
 
     override fun favoriteIds(playlistId: Long, type: ContentType): Flow<Set<Long>> =
         marked.map { kept -> kept.filter { it.first == type }.map { it.second }.toSet() }

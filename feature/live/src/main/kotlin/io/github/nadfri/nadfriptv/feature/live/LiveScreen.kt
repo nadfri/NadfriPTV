@@ -8,11 +8,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -31,6 +34,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoom
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoomPadding
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+import kotlinx.coroutines.flow.first
 
 /**
  * TV en direct (SPEC-UX screen 04), without state: categories, channels of the selected category,
@@ -44,6 +48,7 @@ fun LiveScreen(
     onPlay: (channelId: Long) -> Unit,
     modifier: Modifier = Modifier,
     onToggleFavorite: (channelId: Long) -> Unit = {},
+    video: LiveVideoPreview? = null,
 ) {
     val firstChannel = remember { FocusRequester() }
     Row(
@@ -55,11 +60,12 @@ fun LiveScreen(
         CategoryColumn(state, onSelectCategory, Modifier.width(CategoryWidth).fillMaxHeight())
         ChannelColumn(
             state,
-            ChannelActions(onFocusChannel, onPlay, onToggleFavorite),
+            ChannelActions(onFocusChannel, onPlay, onToggleFavorite, video?.channelId),
             firstChannel,
             Modifier.width(ChannelWidth).fillMaxHeight(),
         )
-        state.preview?.let { LivePreview(it, Modifier.weight(1f)) }
+        val playing = state.channels.firstOrNull { it.channelId == video?.channelId }
+        (playing ?: state.preview)?.let { LivePreview(it, Modifier.weight(1f), video) }
     }
     val hasChannels = state.channels.isNotEmpty()
     LaunchedEffect(hasChannels) {
@@ -90,6 +96,7 @@ private fun CategoryColumn(
                     category.label(),
                     selected = category.key == state.selectedCategory,
                     onClick = { onSelect(category.key) },
+                    favorite = category.isFavorites,
                 )
             }
         }
@@ -110,32 +117,57 @@ private fun ChannelColumn(
             }
         Text(title.orEmpty(), style = MaterialTheme.typography.headlineMedium, color = NpTheme.colors.textSecondary)
         if (!state.loading && state.channels.isEmpty()) {
-            val empty = if (state.categories.isEmpty()) R.string.live_empty else R.string.live_empty_category
-            Text(stringResource(empty), style = MaterialTheme.typography.bodyLarge, color = NpTheme.colors.textTertiary)
+            EmptyChannels(state)
         }
+
+        val list = rememberLazyListState()
+        val playingRow = remember { FocusRequester() }
+        FollowPlayingChannel(list, state.channels.indexOfFirst { it.channelId == actions.playingChannelId }, playingRow)
         LazyColumn(
             Modifier.npFocusRoom().focusRestorer(),
+            state = list,
             contentPadding = npFocusRoomPadding(),
             verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
         ) {
             items(state.channels, key = { it.key }, contentType = { "channel" }) { channel ->
-                val first = channel.key == state.channels.first().key
-                NpChannelRow(
-                    name = channel.name,
-                    onClick = { actions.onPlay(channel.channelId) },
-                    modifier =
-                        Modifier
-                            .then(if (first) Modifier.focusRequester(firstChannel) else Modifier)
-                            .onFocusChanged { if (it.isFocused) actions.onFocus(channel.key) },
-                    number = channel.number?.toString(),
-                    program = channel.current?.title,
-                    progress = channel.progress,
-                    favorite = channel.favorite,
-                    onLongClick = { actions.onToggleFavorite(channel.channelId) },
-                    logo = { NpRemoteImage(channel.logoUrl, LogoWidth, LogoHeight, contentScale = ContentScale.Fit) },
-                )
+                val first = firstChannel.takeIf { channel.key == state.channels.first().key }
+                val playing = playingRow.takeIf { channel.channelId == actions.playingChannelId }
+                ChannelItem(channel, actions, listOfNotNull(first, playing))
             }
         }
+    }
+}
+
+@Composable
+private fun ChannelItem(channel: LiveChannel, actions: ChannelActions, requesters: List<FocusRequester>) {
+    NpChannelRow(
+        name = channel.name,
+        onClick = { actions.onPlay(channel.channelId) },
+        modifier =
+            requesters
+                .fold(Modifier as Modifier) { modifier, requester -> modifier.focusRequester(requester) }
+                .onFocusChanged { if (it.isFocused) actions.onFocus(channel.key) },
+        number = channel.number?.toString(),
+        program = channel.current?.title,
+        progress = channel.progress,
+        playing = channel.channelId == actions.playingChannelId,
+        favorite = channel.favorite,
+        onLongClick = { actions.onToggleFavorite(channel.channelId) },
+        logo = { NpRemoteImage(channel.logoUrl, LogoWidth, LogoHeight, contentScale = ContentScale.Fit) },
+    )
+}
+
+/**
+ * Puts the focus on the channel playing when it changes: back from a full screen where the user zapped,
+ * the list shows where they are now rather than where they left.
+ */
+@Composable
+private fun FollowPlayingChannel(list: LazyListState, index: Int, row: FocusRequester) {
+    LaunchedEffect(index) {
+        if (index < 0) return@LaunchedEffect
+        if (list.layoutInfo.visibleItemsInfo.none { it.index == index }) list.scrollToItem(index)
+        snapshotFlow { list.layoutInfo.visibleItemsInfo.any { it.index == index } }.first { it }
+        row.requestFocus()
     }
 }
 
@@ -144,7 +176,20 @@ private class ChannelActions(
     val onFocus: (String) -> Unit,
     val onPlay: (Long) -> Unit,
     val onToggleFavorite: (Long) -> Unit,
+    val playingChannelId: Long?,
 )
+
+@Composable
+private fun EmptyChannels(state: LiveUiState) {
+    val empty =
+        when {
+            // Favoris is listed even without any channel: an empty playlist says so first.
+            state.categories.all { it.isFavorites } -> R.string.live_empty
+            state.selected?.isFavorites == true -> R.string.live_empty_favorites
+            else -> R.string.live_empty_category
+        }
+    Text(stringResource(empty), style = MaterialTheme.typography.bodyLarge, color = NpTheme.colors.textTertiary)
+}
 
 private val CategoryWidth = 160.dp
 private val ChannelWidth = 320.dp

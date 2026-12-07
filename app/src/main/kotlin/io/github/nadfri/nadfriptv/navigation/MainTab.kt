@@ -38,8 +38,10 @@ enum class MainTab(
     val backStack: List<NavKey> get() = if (this == HOME) listOf(HomeRoute) else listOf(HomeRoute, route)
 
     companion object {
-        /** The tab a route belongs to; null for screens shown without the rail. */
-        fun of(route: NavKey): MainTab? =
-            if (route is SeeAllRoute) HOME else entries.firstOrNull { it.route == route }
+        /** A detail page keeps the tab it was opened from, even through nested sheets. */
+        fun of(backStack: List<NavKey>): MainTab? {
+            val route = backStack.lastOrNull { !it.isVodSheet }
+            return if (route is SeeAllRoute) HOME else entries.firstOrNull { it.route == route }
+        }
     }
 }

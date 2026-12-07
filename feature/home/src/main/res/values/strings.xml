@@ -23,7 +23,10 @@
     <string name="home_newest">Nouveautés</string>
     <string name="home_top_rated">Les mieux notés</string>
     <string name="home_see_all">Voir tout</string>
-    <string name="home_series">Série</string>
+    <string name="home_newest_series">Nouvelles séries</string>
+    <string name="home_top_rated_series">Séries les mieux notées</string>
+    <string name="home_newest_movies">Nouveaux films</string>
+    <string name="home_top_rated_movies">Films les mieux notés</string>
     <string name="home_empty">Aucun film ni aucune série dans cette playlist pour l\'instant. Les chaînes sont dans TV en direct.</string>
 
     <string name="time_just_now">à l\'instant</string>

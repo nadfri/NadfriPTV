@@ -31,6 +31,7 @@ internal object PlayerStates {
         return PlayerState(
             status = status(player.playbackState, error),
             playing = player.isPlaying,
+            hasStarted = previous.hasStarted || player.isPlayingAudioOnly(),
             durationMs = player.duration.takeIf { it != C.TIME_UNSET && !player.isCurrentMediaItemLive } ?: 0,
             live = player.isCurrentMediaItemLive,
             speed = player.playbackParameters.speed,
@@ -63,6 +64,11 @@ internal object PlayerStates {
             httpCode = error?.let(::httpCodeOf),
         )
     }
+
+    private fun Player.isPlayingAudioOnly(): Boolean =
+        isPlaying &&
+            currentTracks.isTypeSelected(C.TRACK_TYPE_AUDIO) &&
+            !currentTracks.isTypeSelected(C.TRACK_TYPE_VIDEO)
 
     private fun status(state: Int, error: PlaybackException?) =
         when {

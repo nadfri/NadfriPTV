@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.navigation3.runtime.NavKey
 import io.github.nadfri.nadfriptv.R
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpNavItem
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpNavigationScaffold
@@ -11,7 +12,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.NpNavigationScaffo
 /** The frame of every screen: the navigation rail on the left of a main screen, none for the others. */
 @Composable
 internal fun MainShell(
-    selected: MainTab?,
+    backStack: List<NavKey>,
     onSelect: (MainTab) -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
@@ -28,10 +29,11 @@ internal fun MainShell(
         }
     NpNavigationScaffold(
         items = items,
-        selectedId = selected?.name,
+        selectedId = MainTab.of(backStack)?.name,
         onSelect = { item -> onSelect(MainTab.valueOf(item.id)) },
         appName = stringResource(R.string.app_name),
         modifier = modifier,
+        showBackdrop = !backStack.last().isVodSheet,
         content = content,
     )
 }

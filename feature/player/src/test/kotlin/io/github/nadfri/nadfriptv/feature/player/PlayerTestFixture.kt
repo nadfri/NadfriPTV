@@ -50,7 +50,7 @@ internal class PlayerTestFixture {
     val relay = FakeStreamRelay()
     val newEpisodes = FakeNewEpisodesRepository()
 
-    fun viewModel(request: PlayRequest) =
+    fun viewModel(request: PlayRequest?) =
         PlayerViewModel(
             request = request,
             appLanguage = "fr",

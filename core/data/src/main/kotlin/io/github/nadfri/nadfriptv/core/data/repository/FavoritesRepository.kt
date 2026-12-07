@@ -1,5 +1,7 @@
 package io.github.nadfri.nadfriptv.core.data.repository
 
+import androidx.paging.PagingData
+import androidx.paging.map
 import io.github.nadfri.nadfriptv.core.common.Clock
 import io.github.nadfri.nadfriptv.core.database.dao.FavoriteDao
 import io.github.nadfri.nadfriptv.core.database.entity.FavoriteEntity
@@ -8,6 +10,7 @@ import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.HistoryEntry
 import io.github.nadfri.nadfriptv.core.model.Movie
 import io.github.nadfri.nadfriptv.core.model.Series
+import io.github.nadfri.nadfriptv.core.model.TitleKind
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -31,6 +34,14 @@ interface FavoritesRepository {
     suspend fun setFavorite(playlistId: Long, type: ContentType, contentId: Long, favorite: Boolean)
 
     fun favorites(playlistId: Long): Flow<Favorites>
+
+    fun favoriteChannels(playlistId: Long): Flow<List<Channel>>
+
+    fun favoriteMovies(playlistId: Long): Flow<PagingData<Movie>>
+
+    fun favoriteSeries(playlistId: Long): Flow<PagingData<Series>>
+
+    fun favoriteTitleCount(playlistId: Long, kind: TitleKind): Flow<Int>
 
     /** The ids of the kept titles or channels of one [type], for the hearts on posters and rows. */
     fun favoriteIds(playlistId: Long, type: ContentType): Flow<Set<Long>>
@@ -65,7 +76,22 @@ internal class RoomFavoritesRepository
             combine(
                 favorites.observeMovies(playlistId).map { list -> list.map { it.toModel() } },
                 favorites.observeSeries(playlistId).map { list -> list.map { it.toModel() } },
-                favorites.observeChannels(playlistId).map { list -> list.map { it.toModel() } },
+                favoriteChannels(playlistId),
                 ::Favorites,
             )
+
+        override fun favoriteChannels(playlistId: Long) =
+            favorites.observeChannels(playlistId).map { list -> list.map { it.toModel() } }
+
+        override fun favoriteMovies(playlistId: Long) =
+            vodPages { favorites.pageMovies(playlistId) }.map { page -> page.map { it.toModel() } }
+
+        override fun favoriteSeries(playlistId: Long) =
+            vodPages { favorites.pageSeries(playlistId) }.map { page -> page.map { it.toModel() } }
+
+        override fun favoriteTitleCount(playlistId: Long, kind: TitleKind) =
+            when (kind) {
+                TitleKind.MOVIE -> favorites.observeMovieCount(playlistId)
+                TitleKind.SERIES -> favorites.observeSeriesCount(playlistId)
+            }
     }

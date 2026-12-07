@@ -11,6 +11,14 @@ import io.github.nadfri.nadfriptv.core.database.entity.SeriesEntity
 import io.github.nadfri.nadfriptv.core.database.entity.SyncKey
 import kotlinx.coroutines.flow.Flow
 
+internal const val SERIES_IS_FOLLOWED =
+    """(series.id IN (SELECT contentId FROM favorites WHERE contentType = 'SERIES' AND playlistId = :playlistId)
+        OR series.id IN (
+            SELECT episodes.seriesId FROM playback_positions
+            JOIN episodes ON episodes.id = playback_positions.contentId
+            WHERE playback_positions.contentType = 'SERIES'
+        ))"""
+
 @Dao
 interface SeriesDao : CatalogTableDao<SeriesEntity>, SearchIndexDao {
     @Query("SELECT id, remoteId, contentHash FROM series WHERE playlistId = :playlistId")
@@ -125,17 +133,11 @@ interface SeriesDao : CatalogTableDao<SeriesEntity>, SearchIndexDao {
      * Series the user follows in one playlist: kept in Favoris, or with an episode started. Their
      * episodes are checked after each update, for the « nouveaux épisodes » badges.
      */
-    @Query(
-        """SELECT id FROM series WHERE playlistId = :playlistId AND (
-            id IN (SELECT contentId FROM favorites WHERE contentType = 'SERIES' AND playlistId = :playlistId)
-            OR id IN (
-                SELECT episodes.seriesId FROM playback_positions
-                JOIN episodes ON episodes.id = playback_positions.contentId
-                WHERE playback_positions.contentType = 'SERIES'
-            )
-        ) LIMIT :limit""",
-    )
+    @Query("SELECT id FROM series WHERE playlistId = :playlistId AND " + SERIES_IS_FOLLOWED + " LIMIT :limit")
     suspend fun followedIds(playlistId: Long, limit: Int): List<Long>
+
+    @Query("SELECT id FROM series WHERE playlistId = :playlistId AND " + SERIES_IS_FOLLOWED)
+    fun observeFollowedIds(playlistId: Long): Flow<List<Long>>
 
     companion object {
         /** Newest first in one merged category: see `MovieDao.PAGE_NEWEST` for why the index is named. */

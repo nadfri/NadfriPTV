@@ -2,6 +2,7 @@
 <resources>
     <string name="series_title">Séries</string>
     <string name="series_empty">Aucune série dans cette playlist.</string>
+    <string name="series_empty_favorites">Aucune série favorite.</string>
     <string name="series_empty_category">Aucune série dans cette catégorie.</string>
     <plurals name="series_heading">
         <item quantity="one">%1$s · %2$s série</item>

@@ -49,6 +49,7 @@ internal class ExoPlayerEngine
                 }
 
                 override fun onRenderedFirstFrame() {
+                    mutableState.value = mutableState.value.copy(hasStarted = true)
                     endZapTrace()
                 }
 
@@ -63,11 +64,18 @@ internal class ExoPlayerEngine
                 }
             }
 
-        override fun open(url: String, startMs: Long, speed: Float) {
+        override fun open(url: String, startMs: Long, speed: Float, live: Boolean) {
             val player = exo ?: ExoPlayerFactory.create(context, listener).also { exo = it }
+            mutableState.value = mutableState.value.copy(hasStarted = false)
             mutableSubtitles.value = ""
             TrackSelector.reset(player)
-            player.setMediaItem(MediaItem.fromUri(url), startMs)
+            val media =
+                MediaItem
+                    .Builder()
+                    .setUri(url)
+                    .setTag(if (live) LiveStreamTag else null)
+                    .build()
+            player.setMediaItem(media, if (live) C.TIME_UNSET else startMs)
             player.playbackParameters = PlaybackParameters(speed)
             player.prepare()
             player.playWhenReady = true

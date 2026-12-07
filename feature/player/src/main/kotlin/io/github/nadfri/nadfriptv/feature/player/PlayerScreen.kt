@@ -3,15 +3,19 @@ package io.github.nadfri.nadfriptv.feature.player
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.res.stringResource
@@ -22,13 +26,18 @@ import androidx.media3.common.Player
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
+import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+import io.github.nadfri.nadfriptv.core.domain.playback.SeekScrub
 import io.github.nadfri.nadfriptv.core.model.SubtitleSize
+import io.github.nadfri.nadfriptv.feature.player.ui.ChannelPanel
 import io.github.nadfri.nadfriptv.feature.player.ui.NextUpCard
 import io.github.nadfri.nadfriptv.feature.player.ui.PlayerChooser
 import io.github.nadfri.nadfriptv.feature.player.ui.PlayerControls
+import io.github.nadfri.nadfriptv.feature.player.ui.PlayerLoader
 import io.github.nadfri.nadfriptv.feature.player.ui.ProblemMessage
 import io.github.nadfri.nadfriptv.feature.player.ui.ResumeWindow
 import io.github.nadfri.nadfriptv.feature.player.ui.VideoFrame
+import java.util.concurrent.TimeUnit
 
 /**
  * Lecteur without state: the picture (09a), and over it at most one window — the controls (09),
@@ -56,19 +65,39 @@ fun PlayerScreen(
         if (state.overlay != PlayerOverlay.Away) {
             VideoFrame(player, state.display.aspect, state.videoWidth, state.videoHeight)
         }
+        if (bare) {
+            state.seekHintForward?.let { forward ->
+                val side = if (forward) AbsoluteAlignment.CenterRight else AbsoluteAlignment.CenterLeft
+                SeekHint(forward, Modifier.align(side))
+            }
+        }
         Subtitles(state)
         Overlays(state, onEvent, languageTag)
     }
 }
 
 @Composable
-private fun Overlays(state: PlayerUiState, onEvent: (PlayerEvent) -> Unit, languageTag: String) {
-    val problem = state.problem
-    when {
-        problem != null -> ProblemMessage(problem, state.problemCode, onEvent)
-        state.loading || state.buffering && state.overlay == PlayerOverlay.None -> Loading()
+private fun SeekHint(forward: Boolean, modifier: Modifier) {
+    val label = if (forward) R.string.player_quick_seek_forward else R.string.player_quick_seek_back
+    val edge = NpTheme.colors.background.copy(alpha = 0.94f)
+    val clear = edge.copy(alpha = 0f)
+    val veil = Brush.horizontalGradient(if (forward) listOf(clear, edge) else listOf(edge, clear))
+    Box(
+        modifier.fillMaxWidth(0.34f).fillMaxHeight().background(veil),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            stringResource(label, TimeUnit.MILLISECONDS.toSeconds(SeekScrub.TAP_STEP_MS)),
+            color = NpTheme.colors.textPrimary,
+            style = MaterialTheme.typography.headlineSmall,
+        )
     }
-    if (problem != null) return
+}
+
+@Composable
+private fun Overlays(state: PlayerUiState, onEvent: (PlayerEvent) -> Unit, languageTag: String) {
+    PlaybackFeedback(state, onEvent)
+    if (state.problem != null) return
     val overlay = state.overlay
     // One place for the controls, kept under the settings bubble: their focus survives it.
     if (overlay == PlayerOverlay.Controls || overlay is PlayerOverlay.Settings) {
@@ -76,6 +105,7 @@ private fun Overlays(state: PlayerUiState, onEvent: (PlayerEvent) -> Unit, langu
     }
     when (overlay) {
         PlayerOverlay.None, PlayerOverlay.Controls -> state.nextUp?.let { NextUpCard(it, onEvent) }
+        is PlayerOverlay.Channels -> ChannelPanel(overlay, onEvent)
         is PlayerOverlay.Settings -> Unit
         is PlayerOverlay.Resume -> ResumeWindow(state.title, overlay, onEvent)
         is PlayerOverlay.Chooser -> PlayerChooser(overlay, state.title, onEvent)
@@ -84,9 +114,12 @@ private fun Overlays(state: PlayerUiState, onEvent: (PlayerEvent) -> Unit, langu
 }
 
 @Composable
-private fun Loading() {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(stringResource(R.string.player_loading), style = MaterialTheme.typography.titleMedium)
+private fun PlaybackFeedback(state: PlayerUiState, onEvent: (PlayerEvent) -> Unit) {
+    val problem = state.problem
+    when {
+        problem != null -> ProblemMessage(problem, state.problemCode, onEvent)
+        state.loading -> PlayerLoader(compact = false)
+        state.buffering && state.overlay == PlayerOverlay.None -> PlayerLoader(compact = state.hasStarted)
     }
 }
 

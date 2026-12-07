@@ -1,7 +1,7 @@
 package io.github.nadfri.nadfriptv.core.ui
 
 import androidx.compose.runtime.Immutable
-import io.github.nadfri.nadfriptv.core.domain.title.NewTitle
+import io.github.nadfri.nadfriptv.core.domain.browse.MergedCategory
 import io.github.nadfri.nadfriptv.core.domain.title.ProviderTitle
 import io.github.nadfri.nadfriptv.core.model.Movie
 import io.github.nadfri.nadfriptv.core.model.Series
@@ -23,14 +23,14 @@ data class PosterItem(
     val qualities: List<String> = emptyList(),
     /** « EN »: the language the provider's name announces, or null. */
     val language: String? = null,
-    /** A film added this week (« Nouveau »). */
-    val isNew: Boolean = false,
 )
 
 /** Films or Séries grid (SPEC-UX screens 06): the posters themselves are paged apart. */
 @Immutable
 data class VodGridUiState(
     val categories: List<GridCategory> = emptyList(),
+    /** No title of this kind in the playlist: « Nouveautés » and « Favoris » are listed all the same. */
+    val catalogEmpty: Boolean = true,
     val selectedCategory: String? = null,
     val selectedName: String? = null,
     /** Titles in the selected category, for « Thriller · 412 films ». */
@@ -43,25 +43,25 @@ data class VodGridUiState(
     val seasonCounts: Map<Long, Int> = emptyMap(),
     /** How far each started film was watched (0–1), by film id, for the bar under its poster. */
     val progress: Map<Long, Float> = emptyMap(),
-)
+    val badges: TitleBadges = TitleBadges(),
+) {
+    /** Favoris is open: empty, it says « no favourite » rather than « nothing in this category ». */
+    val favoritesSelected: Boolean get() = selectedCategory == MergedCategory.Favorites.key
+}
 
-/** [now] tells a film added this week; without it, none is new (« Dans la même veine »). */
-fun Movie.toPoster(now: Long? = null) =
-    poster(id, name, posterUrl, rating, year, isNew = now != null && NewTitle.isNew(addedAt, now))
+fun Movie.toPoster() = poster(id, name, posterUrl, rating, year)
 
-fun Series.toPoster() = poster(id, name, posterUrl, rating, year, isNew = false)
+fun Series.toPoster() = poster(id, name, posterUrl, rating, year)
 
-@Suppress("LongParameterList")
-private fun poster(id: Long, name: String, posterUrl: String?, rating: Float?, year: Int?, isNew: Boolean): PosterItem {
-    val parts = ProviderTitle.parse(name)
+private fun poster(id: Long, name: String, posterUrl: String?, rating: Float?, year: Int?): PosterItem {
+    val parts = ProviderTitle.parse(name, knownYear = year)
     return PosterItem(
         id = id,
         title = parts.title,
         posterUrl = posterUrl,
         rating = rating?.takeIf { it > 0f },
-        year = year,
+        year = parts.year,
         qualities = listOfNotNull(parts.quality?.let(ProviderTitle::label)),
         language = parts.language,
-        isNew = isNew,
     )
 }
