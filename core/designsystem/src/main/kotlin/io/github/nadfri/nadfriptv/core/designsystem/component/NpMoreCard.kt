@@ -54,8 +54,8 @@ fun NpMoreCard(
                 .size(NpDimens.PosterWidth, NpDimens.PosterHeight)
                 .zIndex(if (focused) 1f else 0f)
                 .npClickable(interaction, Role.Button, onClick)
-                .npFocusRing(focused, NpDimens.MediumShape, colors.accent)
-                .background(colors.surface1, NpDimens.MediumShape)
+                .npFocusRing(focused, NpDimens.CardRadius, colors.accent)
+                .background(colors.surface1, NpDimens.CardShape)
                 .padding(bottom = NpDimens.SpaceM),
         verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
         horizontalAlignment = Alignment.CenterHorizontally,

@@ -49,7 +49,7 @@ fun NpGuideCell(
         modifier =
             modifier
                 .fillMaxHeight()
-                .npFocusRing(focused, NpDimens.SmallShape, colors.accent)
+                .npFocusRing(focused, NpDimens.SmallRadius, colors.accent)
                 .background(container, NpDimens.SmallShape)
                 .npClickable(interaction, Role.Button, onClick)
                 .padding(horizontal = NpDimens.SpaceS, vertical = NpDimens.SpaceXs),

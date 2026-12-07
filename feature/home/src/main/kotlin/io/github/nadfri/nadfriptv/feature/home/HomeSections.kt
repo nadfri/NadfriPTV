@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -126,7 +127,8 @@ private fun Poster(url: String?, badge: String?) {
     Box(
         Modifier
             .size(NpDimens.PosterWidth, NpDimens.PosterHeight)
-            .background(NpTheme.colors.surface2, NpDimens.MediumShape),
+            .background(NpTheme.colors.surface2, NpDimens.CardShape)
+            .clip(NpDimens.CardShape),
     ) {
         NpRemoteImage(url, NpDimens.PosterWidth, NpDimens.PosterHeight)
         badge?.let { NpPill(it, Modifier.align(Alignment.BottomStart).padding(NpDimens.SpaceS)) }

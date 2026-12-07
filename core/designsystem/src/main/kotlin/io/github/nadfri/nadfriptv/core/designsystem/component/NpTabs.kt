@@ -19,17 +19,16 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import io.github.nadfri.nadfriptv.core.designsystem.focus.choiceColors
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npClickable
-import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRing
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 
 /**
- * A few mutually exclusive choices in a pill (Xtream / M3U / file). It never scrolls: it is meant
- * for 2 to 4 short labels. The selected tab is filled; the focused one gets the ring.
+ * A few mutually exclusive choices side by side (Xtream / M3U / file). It never scrolls: it is meant
+ * for 2 to 4 short labels. Selected, focused or both each look different: see [choiceColors].
  * [selectedFocus] lets a screen send the focus to the selected tab (« ▲ » from a grid, for instance).
  */
 @Composable
@@ -43,7 +42,7 @@ fun NpTabs(
     Row(
         modifier =
             modifier
-                .background(NpTheme.colors.surface1, NpDimens.PillShape)
+                .background(NpTheme.colors.surface1, NpDimens.TabsShape)
                 .padding(NpDimens.SpaceXs),
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
     ) {
@@ -64,13 +63,12 @@ private fun NpTab(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val colors = NpTheme.colors
+    val (container, content) = colors.choiceColors(focused, selected, colors.textSecondary)
     Box(
         modifier =
             Modifier
                 .then(if (focus != null) Modifier.focusRequester(focus) else Modifier)
-                .zIndex(if (focused) 1f else 0f)
-                .npFocusRing(focused, NpDimens.PillShape, colors.accent)
-                .background(if (selected) colors.textPrimary else colors.surface1, NpDimens.PillShape)
+                .background(container, NpDimens.TabShape)
                 .semantics { this.selected = selected }
                 .npClickable(interaction, Role.Tab, onClick)
                 .height(TabHeight)
@@ -80,7 +78,7 @@ private fun NpTab(
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,
-            color = if (selected) colors.background else colors.textSecondary,
+            color = content,
             maxLines = 1,
         )
     }

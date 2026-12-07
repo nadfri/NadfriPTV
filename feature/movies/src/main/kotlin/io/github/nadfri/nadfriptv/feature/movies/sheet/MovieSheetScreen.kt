@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -114,7 +115,7 @@ private fun Page(
                 state.resume?.let { Stopped(it) }
                 Actions(state, actions, playFocus)
             }
-            NpRemoteImage(state.posterUrl, PosterWidth, PosterHeight)
+            NpRemoteImage(state.posterUrl, PosterWidth, PosterHeight, Modifier.clip(NpDimens.CardShape))
         }
         Similar(state, actions.onOpenMovie)
     }

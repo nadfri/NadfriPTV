@@ -70,8 +70,8 @@ fun NpEpisodeRow(
             modifier
                 .fillMaxWidth()
                 .heightIn(min = if (thumb != null) ThumbRowHeight else EpisodeRowHeight)
-                .npFocusRing(focused, NpDimens.MediumShape, colors.accent)
-                .background(if (focused) colors.surface2 else colors.surface1, NpDimens.MediumShape)
+                .npFocusRing(focused, NpDimens.CardRadius, colors.accent)
+                .background(if (focused) colors.surface2 else colors.surface1, NpDimens.CardShape)
                 .npClickable(interaction, Role.Button, onClick)
                 .padding(if (thumb != null) NpDimens.SpaceS else NpDimens.SpaceL),
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM),
