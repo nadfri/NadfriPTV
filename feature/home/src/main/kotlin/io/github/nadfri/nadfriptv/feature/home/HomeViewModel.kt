@@ -52,6 +52,7 @@ class HomeViewModel
                             lastSyncAt = playlist.lastSyncAt,
                             now = now,
                             updating = status == SyncStatus.Queued || status is SyncStatus.Running,
+                            waitingForNetwork = status == SyncStatus.Queued,
                             updateFailed = status is SyncStatus.Failed,
                             resume = resume,
                             newEpisodes = newEpisodesCards(news, resume),

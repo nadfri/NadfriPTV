@@ -3,6 +3,7 @@
     <string name="home_last_update">Mis à jour %1$s</string>
     <string name="home_never_updated">Pas encore mis à jour</string>
     <string name="home_updating">Mise à jour en cours…</string>
+    <string name="home_waiting_network">En attente du réseau…</string>
     <string name="home_update_failed">La dernière mise à jour a échoué</string>
     <string name="home_update_now">Mettre à jour</string>
 

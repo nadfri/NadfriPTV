@@ -145,8 +145,15 @@ class HomeViewModelTest {
                 advanceUntilIdle()
                 assertThat(sync.started.map { it.id }).containsExactly(3L)
 
+                sync.status.value = SyncStatus.Queued
+                val queued = awaitItem()
+                assertThat(queued.updating).isTrue()
+                assertThat(queued.waitingForNetwork).isTrue()
+
                 sync.status.value = SyncStatus.Running(SyncProgress())
-                assertThat(awaitItem().updating).isTrue()
+                val running = awaitItem()
+                assertThat(running.updating).isTrue()
+                assertThat(running.waitingForNetwork).isFalse()
 
                 sync.status.value = SyncStatus.Failed(SyncError.SERVER_UNREACHABLE, SyncProgress())
                 val failed = awaitItem()

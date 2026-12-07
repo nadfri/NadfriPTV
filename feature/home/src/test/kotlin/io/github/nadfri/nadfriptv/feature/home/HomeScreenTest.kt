@@ -202,7 +202,10 @@ class HomeScreenTest {
         compose.onNodeWithText("Mettre à jour").performKeyInputOk()
         assertThat(updates).isEqualTo(1)
 
-        state = state.copy(updating = true)
+        state = state.copy(updating = true, waitingForNetwork = true)
+        compose.onNodeWithText("En attente du réseau…").assertExists()
+
+        state = state.copy(waitingForNetwork = false)
         compose.onNodeWithText("Mise à jour en cours…").assertExists()
         compose.onNodeWithText("Mettre à jour").assertIsFocused()
         press(Key.DirectionCenter)
