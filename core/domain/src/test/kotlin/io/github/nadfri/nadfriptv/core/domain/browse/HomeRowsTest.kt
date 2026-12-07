@@ -135,4 +135,26 @@ class HomeRowsTest {
 
         assertThat(titles.map { it.name }).containsExactly("Bravo", "Alpha", "Moyen").inOrder()
     }
+
+    @Test
+    fun `see all shows the newest titles that come after the row`() {
+        val movies = (1L..9L).map { movie(it, "Film $it", addedAt = it) }
+        val ranked = HomeRows.newest(movies, emptyList(), size = 5 + HomeRows.PEEK)
+        val row = ranked.take(5)
+
+        assertThat(HomeRows.next(row, ranked).map { it.id }).containsExactly(4L, 3L, 2L).inOrder()
+    }
+
+    @Test
+    fun `see all shows the best rated that the draw of the day left out`() {
+        val movies = (1L..20L).map { movie(it, "Film $it", rating = 7.5f + it / 10f) }
+        val row = HomeRows.topRatedOfTheDay(movies, emptyList(), size = 5, day = 3)
+        val ranked = HomeRows.topRated(movies, emptyList(), HomeRows.TOP_POOL)
+
+        val next = HomeRows.next(row, ranked)
+
+        assertThat(next).hasSize(HomeRows.PEEK)
+        assertThat(next).containsNoneIn(row)
+        assertThat(next).isInOrder(compareByDescending<Title> { it.rating })
+    }
 }

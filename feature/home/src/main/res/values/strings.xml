@@ -34,4 +34,14 @@
     <string name="time_minutes_ago">il y a %1$d min</string>
     <string name="time_hours_ago">il y a %1$d h</string>
     <string name="time_days_ago">il y a %1$d j</string>
+    <plurals name="home_see_all_movies">
+        <item quantity="one">%s film</item>
+        <item quantity="many">%s de films</item>
+        <item quantity="other">%s films</item>
+    </plurals>
+    <plurals name="home_see_all_series">
+        <item quantity="one">%s série</item>
+        <item quantity="many">%s de séries</item>
+        <item quantity="other">%s séries</item>
+    </plurals>
 </resources>

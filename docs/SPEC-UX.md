@@ -161,6 +161,9 @@ Décidé avec le propriétaire le 2026-11-30.
   « Nouvelles séries » (par dernière mise à jour), « Séries les mieux notées », « Nouveaux films » (par date d'ajout),
   « Films les mieux notés ». Une rangée vide n'est pas affichée. Une carte « Continuer à regarder » lance la lecture
   par-dessus la fiche du titre : Retour ramène à la fiche (choisir un autre épisode), puis à l'Accueil. Les fournisseurs ne donnent aucune audience : l'app n'affiche jamais « les plus regardés ».
+  Chaque rangée finit par une carte « Voir tout » de la taille d'une affiche : les affiches des trois titres
+  suivants posées en éventail, puis « Voir tout » et le nombre de titres de la liste complète (« 128 films »).
+  Au focus, seul l'anneau la marque et le libellé passe à la couleur d'accent ; l'éventail ne bouge pas.
 - **Films et Séries** : « NOUVEAUTÉS », puis « FAVORIS », précèdent les catégories du fournisseur.
   « NOUVEAUTÉS » affiche jusqu'à 40 titres selon le même ordre que l'Accueil. « FAVORIS » montre les titres
   favoris de la section sur la playlist active, du favori le plus récemment ajouté au plus ancien.

@@ -6,8 +6,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -188,6 +190,18 @@ class HomeScreenTest {
         press(Key.DirectionCenter)
 
         assertThat(asked).containsExactly(TitleRanking.TOP_RATED to ContentType.MOVIE)
+    }
+
+    @Test
+    fun voirToutSaysHowManyTitlesTheFullListHolds() {
+        val films = movies(TitleRanking.NEWEST, poster(1)).copy(next = listOf(null, null), total = 128)
+        // Before its count is known, a card says nothing rather than « 0 séries ».
+        val series = TitleRow(TitleRanking.TOP_RATED, ContentType.SERIES, listOf(poster(3)))
+        show(HomeUiState(loading = false, now = NOW, titleRows = listOf(films, series)))
+
+        compose.onAllNodesWithText("Voir tout").assertCountEquals(2)
+        compose.onNodeWithText("128 films").assertExists()
+        compose.onAllNodesWithText("série", substring = true).assertCountEquals(0)
     }
 
     @Test

@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.data.repository.BrowseSession
 import io.github.nadfri.nadfriptv.core.data.repository.HomeContent
+import io.github.nadfri.nadfriptv.core.data.repository.SeeAllCounts
 import io.github.nadfri.nadfriptv.core.data.sync.SyncError
 import io.github.nadfri.nadfriptv.core.data.sync.SyncProgress
 import io.github.nadfri.nadfriptv.core.data.work.SyncStatus
@@ -96,6 +97,32 @@ class HomeViewModelTest {
                 assertThat(state.cards(TitleRanking.TOP_RATED, ContentType.MOVIE).single().rating).isEqualTo(8.5f)
             }
             assertThat(browse.homeRequests).containsExactly(3L to ROW_SIZE)
+        }
+
+    @Test
+    fun `the see all card piles the next posters of its row and counts the full list`() =
+        runTest {
+            browse.session.value = BrowseSession(salon, UserPreferences(activePlaylistId = 3))
+            browse.home.value =
+                HomeContent(
+                    newMovies = (9L downTo 1L).map { movie(it) },
+                    seeAll = SeeAllCounts(movies = 12_480),
+                )
+
+            viewModel().uiState.test {
+                skipItems(1)
+                val row = awaitItem().titleRows.single()
+                assertThat(
+                    row.cards.map { it.target },
+                ).containsExactly(*(9L downTo 5L).map { HomeTarget.Movie(it) }.toTypedArray())
+                assertThat(row.next)
+                    .containsExactly(
+                        "http://example.test/4.jpg",
+                        "http://example.test/3.jpg",
+                        "http://example.test/2.jpg",
+                    ).inOrder()
+                assertThat(row.total).isEqualTo(12_480)
+            }
         }
 
     @Test

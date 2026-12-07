@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
@@ -29,6 +30,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.NpProgressBar
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpRemoteImage
 import io.github.nadfri.nadfriptv.core.designsystem.component.npBackdropSource
 import io.github.nadfri.nadfriptv.core.designsystem.component.npRailFocus
+import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpNumberFormat
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpRatingFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
@@ -197,8 +199,22 @@ internal fun PosterRow(
                 poster = { NpRemoteImage(card.posterUrl, NpDimens.PosterWidth, NpDimens.PosterHeight) },
             )
         }
-        NpMoreCard(stringResource(R.string.home_see_all), onClick = { actions.onSeeAll(row.ranking, row.type) })
+        NpMoreCard(
+            stringResource(R.string.home_see_all),
+            onClick = { actions.onSeeAll(row.ranking, row.type) },
+            posters = row.next,
+            caption = seeAllCount(row),
+        )
     }
+}
+
+/** « 128 films »: how many titles « Voir tout » lists; nothing while the count is not known. */
+@Composable
+private fun seeAllCount(row: TitleRow): String? {
+    if (row.total <= 0) return null
+    val numbers = rememberNpNumberFormat()
+    val plural = if (row.type == ContentType.SERIES) R.plurals.home_see_all_series else R.plurals.home_see_all_movies
+    return pluralStringResource(plural, row.total, numbers.format(row.total))
 }
 
 @Composable

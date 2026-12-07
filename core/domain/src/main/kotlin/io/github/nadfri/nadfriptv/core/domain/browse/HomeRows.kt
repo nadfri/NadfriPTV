@@ -76,6 +76,16 @@ object HomeRows {
         return pool.shuffled(Random(day)).take(size).sortedWith(byRating)
     }
 
+    /**
+     * The titles a row's « Voir tout » card shows in its pile: the first of [ranked] the [row] does not show,
+     * a glimpse of what the full list holds.
+     */
+    fun next(row: List<Title>, ranked: List<Title>, count: Int = PEEK): List<Title> =
+        ranked.filterNot { it in row }.take(count)
+
+    /** How many posters the « Voir tout » card piles up. */
+    const val PEEK = 3
+
     /** How many of the best rated films and series the draw of the day picks from. */
     const val TOP_POOL = 60
 
