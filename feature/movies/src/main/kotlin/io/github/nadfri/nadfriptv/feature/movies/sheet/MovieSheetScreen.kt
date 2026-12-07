@@ -100,6 +100,8 @@ private fun Page(
             Text(stringResource(R.string.movie_sheet_missing), style = MaterialTheme.typography.bodyLarge)
             return@Column
         }
+        // Until the film is read, nothing: an empty heart and blank facts would be false.
+        if (state.loading) return@Column
         Row(horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceM)) {
                 Identity(state)

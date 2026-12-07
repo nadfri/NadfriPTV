@@ -144,6 +144,14 @@ class SeriesSheetScreenTest {
     }
 
     @Test
+    fun `while the series is read, the sheet shows neither an empty heart nor no episode`() {
+        show(SeriesSheetUiState())
+        compose.onNodeWithText("Retour").assertExists()
+        compose.onNodeWithContentDescription("Ajouter aux favoris").assertDoesNotExist()
+        compose.onNodeWithText("Aucun épisode pour le moment.").assertDoesNotExist()
+    }
+
+    @Test
     fun `while the provider answers, the episodes are loading`() {
         show(state.copy(episodes = emptyList(), episodesLoading = true))
         compose.onNodeWithText("Chargement des épisodes…").assertIsDisplayed()

@@ -37,6 +37,14 @@ class MovieSheetScreenTest {
     private fun press(key: Key) = compose.onRoot().performKeyInput { pressKey(key) }
 
     @Test
+    fun `while the film is read, the sheet shows neither an empty heart nor a button`() {
+        show(MovieSheetUiState())
+        compose.onNodeWithText("Retour").assertExists()
+        compose.onNodeWithContentDescription("Ajouter aux favoris").assertDoesNotExist()
+        compose.onNodeWithText("Lecture").assertDoesNotExist()
+    }
+
+    @Test
     fun `a movie never started lands on Lecture`() {
         show(state)
         compose.onNodeWithText("Lecture").assertIsFocused()

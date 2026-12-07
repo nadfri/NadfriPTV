@@ -80,6 +80,8 @@ fun SeriesSheetScreen(
                 Text(stringResource(R.string.series_sheet_missing), style = MaterialTheme.typography.bodyLarge)
                 return@Column
             }
+            // Until the series is read, nothing: an empty heart and « no episode » would be false.
+            if (state.loading) return@Column
             Identity(state)
             Actions(state, actions, playFocus)
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl)) {
