@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -73,7 +74,8 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxSize().focusRestorer(),
                 state = list,
                 contentPadding = PaddingValues(horizontal = NpDimens.SpaceXl, vertical = NpDimens.SafeVertical),
-                verticalArrangement = Arrangement.spacedBy(SectionSpacing),
+                // Between a title and its cards; titles and the hero add the rest of the space between rows.
+                verticalArrangement = Arrangement.spacedBy(SectionTitleGap),
                 cacheWindow = HomeCacheWindow,
             ) {
                 val items = WholeHomeItems(this, whole)
@@ -125,6 +127,20 @@ private class WholeHomeItems(
             Box(Modifier.npWholeItem(whole, index)) { content() }
         }
     }
+
+    /** A row of cards under its title: the cards are shown whole with their title. */
+    fun addSection(
+        key: String,
+        title: @Composable () -> Unit,
+        cards: @Composable () -> Unit,
+    ) {
+        val top = count
+        add("$key-title", "title", title)
+        val index = count++
+        scope.item(key = key, contentType = "row") {
+            Box(Modifier.npWholeItem(whole, index, top)) { cards() }
+        }
+    }
 }
 
 /** The last thing watched, large, when there is one. */
@@ -136,7 +152,13 @@ private fun WholeHomeItems.hero(
 ) {
     val last = state.resume.firstOrNull() ?: return
     add("hero", "hero") {
-        ResumeHero(last, state.now, onPlay, Modifier.npBackdropSource(backdrop, last.posterUrl), firstFocus)
+        ResumeHero(
+            last,
+            state.now,
+            onPlay,
+            Modifier.padding(top = SectionSpacing - SectionTitleGap).npBackdropSource(backdrop, last.posterUrl),
+            firstFocus,
+        )
     }
 }
 
@@ -147,15 +169,22 @@ private fun WholeHomeItems.cardRows(
 ) {
     val rest = state.resume.drop(1)
     if (rest.isNotEmpty()) {
-        add("resume", "row") { ResumeRow(rest, actions) }
+        addSection("resume", {
+            SectionTitle(
+                stringResource(R.string.home_continue_watching),
+                stringResource(R.string.home_continue_watching_hint),
+            )
+        }) { ResumeRow(rest, actions) }
     }
     // With nothing to resume, the focus lands on the first row there is.
     val newsFocus = firstFocus?.takeIf { state.newEpisodes.isNotEmpty() }
     if (state.newEpisodes.isNotEmpty()) {
-        add("new-episodes", "row") { NewEpisodesRow(state.newEpisodes, actions, newsFocus) }
+        addSection("new-episodes", {
+            SectionTitle(stringResource(R.string.home_new_episodes), stringResource(R.string.home_new_episodes_hint))
+        }) { NewEpisodesRow(state.newEpisodes, actions, newsFocus) }
     }
     state.titleRows.forEachIndexed { index, row ->
-        add(row.key, "row") {
+        addSection(row.key, { TitleRowTitle(row) }) {
             PosterRow(row, actions, firstFocus.takeIf { newsFocus == null && index == 0 })
         }
     }
@@ -175,7 +204,9 @@ private fun rememberHomePosterHeight(constraints: Constraints): Dp {
             val poster = NpDimens.PosterHeight.roundToPx()
             val available =
                 if (constraints.hasBoundedHeight) {
-                    constraints.maxHeight - 2 * NpDimens.SafeVertical.roundToPx()
+                    // Less the space a row's title keeps above itself, even the first one's.
+                    constraints.maxHeight - 2 * NpDimens.SafeVertical.roundToPx() -
+                        (SectionSpacing - SectionTitleGap).roundToPx()
                 } else {
                     Int.MAX_VALUE / 2
                 }
@@ -191,7 +222,8 @@ private fun rememberHomePosterHeight(constraints: Constraints): Dp {
     }
 }
 
-private val SectionSpacing = NpDimens.SpaceXl
+/** Between two rows: a row's title adds it above itself. */
+internal val SectionSpacing = NpDimens.SpaceXl
 
 /** Between a row's title and its cards (see `Section`). */
 internal val SectionTitleGap = NpDimens.SpaceM

@@ -109,7 +109,7 @@ internal fun ResumeRow(
     actions: HomeCardActions,
 ) {
     val ratings = rememberNpRatingFormat()
-    Section(stringResource(R.string.home_continue_watching), stringResource(R.string.home_continue_watching_hint)) {
+    SectionCards {
         cards.forEach { card ->
             val what =
                 card.episode?.let { stringResource(R.string.home_episode_short, it.season, it.number) }
@@ -135,7 +135,7 @@ internal fun NewEpisodesRow(
     focus: FocusRequester?,
 ) {
     val ratings = rememberNpRatingFormat()
-    Section(stringResource(R.string.home_new_episodes), stringResource(R.string.home_new_episodes_hint)) {
+    SectionCards {
         cards.forEachIndexed { index, card ->
             NpCard(
                 title = card.title,
@@ -157,7 +157,7 @@ internal fun PosterRow(
     focus: FocusRequester?,
 ) {
     val ratings = rememberNpRatingFormat()
-    Section(stringResource(row.title)) {
+    SectionCards {
         row.cards.forEachIndexed { index, card ->
             NpCard(
                 title = card.title,
@@ -187,19 +187,31 @@ private fun seeAllCount(row: TitleRow): String? {
     return pluralStringResource(plural, row.total, numbers.format(row.total))
 }
 
+/**
+ * The title of a row of cards, an item of its own: when the cards below do not fit the screen whole,
+ * the title alone still shows that there is more further down.
+ */
 @Composable
-private fun Section(
+internal fun SectionTitle(
     title: String,
     hint: String? = null,
-    cards: @Composable () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(SectionTitleGap)) {
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM)) {
-            Text(title, style = MaterialTheme.typography.headlineMedium, color = NpTheme.colors.textPrimary)
-            hint?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = NpTheme.colors.textTertiary) }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceL)) { cards() }
+    Row(
+        Modifier.padding(top = SectionSpacing - SectionTitleGap),
+        verticalAlignment = Alignment.Bottom,
+        horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM),
+    ) {
+        Text(title, style = MaterialTheme.typography.headlineMedium, color = NpTheme.colors.textPrimary)
+        hint?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = NpTheme.colors.textTertiary) }
     }
+}
+
+@Composable
+internal fun TitleRowTitle(row: TitleRow) = SectionTitle(stringResource(row.title))
+
+@Composable
+private fun SectionCards(cards: @Composable () -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceL)) { cards() }
 }
 
 private val HeroTextWidth = 420.dp
