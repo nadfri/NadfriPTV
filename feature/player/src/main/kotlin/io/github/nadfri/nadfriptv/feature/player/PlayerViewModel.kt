@@ -189,6 +189,7 @@ class PlayerViewModel
 
         private suspend fun begin(playable: Playable, start: PlayStart) {
             session.prepare(playable, appLanguage)
+            session.noteChannelWatched()
             model.update { it.copy(loading = false, playable = playable) }
             val resumeAt = ResumeRules.resumeAt(playable.position)
             when {

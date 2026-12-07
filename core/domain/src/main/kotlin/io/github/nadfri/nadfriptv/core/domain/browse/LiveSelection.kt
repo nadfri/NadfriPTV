@@ -27,7 +27,8 @@ data class LiveSelection(
         /**
          * Follows the provider's categories, the user's arrangement and the chosen category
          * ([selectedKey]; else the one on screen, or the first), and lists its channels.
-         * When [favorites] is supplied (live TV), its category stays on top even when empty.
+         * When [favorites] is supplied (live TV), its category stays on top even when empty, and so does
+         * [recent] under it.
          */
         @OptIn(ExperimentalCoroutinesApi::class)
         fun of(
@@ -36,6 +37,7 @@ data class LiveSelection(
             selectedKey: Flow<String?>,
             preferred: Quality,
             favorites: Flow<List<Channel>>? = null,
+            recent: Flow<List<Channel>>? = null,
             channelsOf: (remoteIds: List<String>) -> Flow<List<Channel>>,
         ): Flow<LiveSelection> =
             combine(
@@ -43,7 +45,7 @@ data class LiveSelection(
                 favorites?.map { it.isNotEmpty() }?.distinctUntilChanged() ?: flowOf(false),
                 selectedKey,
             ) { arranged, hasFavorites, key ->
-                val all = if (favorites != null) listOf(MergedCategory.Favorites) + arranged else arranged
+                val all = builtIn(favorites, recent) + arranged
                 val initial =
                     if (hasFavorites) {
                         MergedCategory.Favorites
@@ -63,9 +65,16 @@ data class LiveSelection(
                         when (selected) {
                             null -> return@flatMapLatest flowOf(LiveSelection(all, loading = false))
                             MergedCategory.Favorites -> requireNotNull(favorites)
+                            MergedCategory.Recent -> requireNotNull(recent)
                             else -> channelsOf(selected.remoteIds)
                         }
                     channels.map { LiveSelection(all, selected, LiveBrowsing.channels(it, preferred), loading = false) }
                 }
+
+        private fun builtIn(favorites: Flow<List<Channel>>?, recent: Flow<List<Channel>>?) =
+            listOfNotNull(
+                MergedCategory.Favorites.takeIf { favorites != null },
+                MergedCategory.Recent.takeIf { recent != null },
+            )
     }
 }

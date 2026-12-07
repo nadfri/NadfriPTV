@@ -8,9 +8,20 @@ import io.github.nadfri.nadfriptv.core.domain.guide.NowNext
 import io.github.nadfri.nadfriptv.core.model.EpgProgram
 import io.github.nadfri.nadfriptv.core.model.Quality
 
-/** A category of the column; [isFavorites] is the kept channels, named by the screen. */
+/**
+ * A category of the column; [isFavorites] is the kept channels and [isRecent] the ones played lately,
+ * both named by the screen.
+ */
 @Immutable
-data class LiveCategory(val key: String, val name: String, val isFavorites: Boolean = false)
+data class LiveCategory(
+    val key: String,
+    val name: String,
+    val isFavorites: Boolean = false,
+    val isRecent: Boolean = false,
+) {
+    /** Listed by the app itself, whatever the playlist holds. */
+    val isBuiltIn: Boolean get() = isFavorites || isRecent
+}
 
 @Immutable
 data class ProgramInfo(val title: String, val startAt: Long, val endAt: Long, val description: String?)
@@ -60,7 +71,10 @@ internal fun liveUiStateOf(
         }
     return LiveUiState(
         loading = catalog.loading,
-        categories = catalog.categories.map { LiveCategory(it.key, it.name, it == MergedCategory.Favorites) },
+        categories =
+            catalog.categories.map {
+                LiveCategory(it.key, it.name, it == MergedCategory.Favorites, it == MergedCategory.Recent)
+            },
         selectedCategory = catalog.selected?.key,
         channels = channels,
         preview = channels.firstOrNull(),

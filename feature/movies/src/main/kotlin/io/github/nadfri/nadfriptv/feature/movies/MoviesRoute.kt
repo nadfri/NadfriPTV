@@ -33,6 +33,7 @@ fun MoviesRoute(
         when {
             state.catalogEmpty -> R.string.movies_empty
             state.favoritesSelected -> R.string.movies_empty_favorites
+            state.recentSelected -> R.string.movies_empty_recent
             else -> R.string.movies_empty_category
         }
     val actions =

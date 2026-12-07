@@ -109,6 +109,12 @@ internal class PlaybackSession
             )
         }
 
+        /** A channel only notes when it was watched, for « Vus récemment »: live TV has no position. */
+        suspend fun noteChannelWatched() {
+            val current = playable?.takeIf { it.live } ?: return
+            repository.savePosition(PlaybackPosition(current.type, current.contentId, 0, 0, clock.now()))
+        }
+
         /** Duration from the player, else from the catalogue or the last saved position; 0 when unknown. */
         fun durationMs(): Long =
             engine.state.value.durationMs

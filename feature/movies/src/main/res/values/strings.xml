@@ -3,6 +3,7 @@
     <string name="movies_title">Films</string>
     <string name="movies_empty">Aucun film dans cette playlist.</string>
     <string name="movies_empty_favorites">Aucun film favori.</string>
+    <string name="movies_empty_recent">Aucun film regardé récemment.</string>
     <string name="movies_empty_category">Aucun film dans cette catégorie.</string>
     <plurals name="movies_heading">
         <item quantity="one">%1$s · %2$s film</item>

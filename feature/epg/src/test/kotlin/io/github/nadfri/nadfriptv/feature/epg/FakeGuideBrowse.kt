@@ -31,6 +31,12 @@ internal class FakeGuideBrowse : BrowseRepository {
 
     override fun newestSeries(playlistId: Long, limit: Int): Flow<List<Series>> = emptyFlow()
 
+    override fun recentMovies(playlistId: Long, limit: Int): Flow<List<Movie>> = emptyFlow()
+
+    override fun recentSeries(playlistId: Long, limit: Int): Flow<List<Series>> = emptyFlow()
+
+    override fun recentChannels(playlistId: Long, limit: Int): Flow<List<Channel>> = emptyFlow()
+
     override fun liveCategories(playlistId: Long) = categories
 
     override fun liveCategorySettings(playlistId: Long) = settings

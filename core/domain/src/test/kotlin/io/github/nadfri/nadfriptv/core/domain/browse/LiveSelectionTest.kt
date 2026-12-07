@@ -41,12 +41,14 @@ class LiveSelectionTest {
         settings: CategorySettings = CategorySettings(),
         key: String? = null,
         favorites: List<Channel>? = null,
+        recent: List<Channel>? = null,
     ) = LiveSelection.of(
         categories,
         flowOf(settings),
         MutableStateFlow(key),
         Quality.FHD,
         favorites?.let { flowOf(it) },
+        recent?.let { flowOf(it) },
     ) { ids ->
         requested += ids
         flowOf(channels).map { all -> all.filter { it.categoryRemoteId in ids } }
@@ -122,6 +124,24 @@ class LiveSelectionTest {
             assertThat(state.categories.first()).isEqualTo(MergedCategory.Favorites)
             assertThat(state.selected).isEqualTo(MergedCategory.Favorites)
             assertThat(state.channels).isEmpty()
+            assertThat(requested).isEmpty()
+        }
+
+    @Test
+    fun `channels played lately make Vus recemment, under Favoris, latest first`() =
+        runTest {
+            val state =
+                selection(
+                    key = MergedCategory.Recent.key,
+                    favorites = emptyList(),
+                    recent = listOf(channels[2], channels[0]),
+                ).first()
+
+            assertThat(
+                state.categories.take(2),
+            ).containsExactly(MergedCategory.Favorites, MergedCategory.Recent).inOrder()
+            assertThat(state.selected).isEqualTo(MergedCategory.Recent)
+            assertThat(state.channels.map { it.channel.id }).containsExactly(3L, 1L).inOrder()
             assertThat(requested).isEmpty()
         }
 

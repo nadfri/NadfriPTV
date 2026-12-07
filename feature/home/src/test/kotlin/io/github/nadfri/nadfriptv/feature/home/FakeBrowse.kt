@@ -6,7 +6,10 @@ import io.github.nadfri.nadfriptv.core.data.repository.HomeContent
 import io.github.nadfri.nadfriptv.core.data.work.CatalogSyncController
 import io.github.nadfri.nadfriptv.core.data.work.SyncStatus
 import io.github.nadfri.nadfriptv.core.model.CategorySettings
+import io.github.nadfri.nadfriptv.core.model.Channel
+import io.github.nadfri.nadfriptv.core.model.Movie
 import io.github.nadfri.nadfriptv.core.model.Playlist
+import io.github.nadfri.nadfriptv.core.model.Series
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
@@ -25,6 +28,12 @@ internal class FakeBrowse : BrowseRepository {
     override fun newestMovies(playlistId: Long, limit: Int) = home.map { it.newMovies.take(limit) }
 
     override fun newestSeries(playlistId: Long, limit: Int) = home.map { it.newSeries.take(limit) }
+
+    override fun recentMovies(playlistId: Long, limit: Int) = flowOf(emptyList<Movie>())
+
+    override fun recentSeries(playlistId: Long, limit: Int) = flowOf(emptyList<Series>())
+
+    override fun recentChannels(playlistId: Long, limit: Int) = flowOf(emptyList<Channel>())
 
     override fun liveCategories(playlistId: Long) = flowOf(emptyList<io.github.nadfri.nadfriptv.core.model.Category>())
 

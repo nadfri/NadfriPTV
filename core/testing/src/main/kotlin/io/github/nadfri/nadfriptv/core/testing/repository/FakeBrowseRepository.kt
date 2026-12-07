@@ -25,6 +25,11 @@ class FakeBrowseRepository : BrowseRepository {
     val movies = MutableStateFlow<List<Movie>>(emptyList())
     val series = MutableStateFlow<List<Series>>(emptyList())
 
+    /** « Vus récemment », the latest first, whatever the playlist. */
+    val recentMovies = MutableStateFlow<List<Movie>>(emptyList())
+    val recentSeries = MutableStateFlow<List<Series>>(emptyList())
+    val recentChannels = MutableStateFlow<List<Channel>>(emptyList())
+
     fun signIn(playlistId: Long = PLAYLIST_ID, preferences: UserPreferences = UserPreferences()) {
         session.value = BrowseSession(Playlist(playlistId, "Maison", PlaylistKind.XTREAM, lastSyncAt = 1), preferences)
     }
@@ -38,6 +43,12 @@ class FakeBrowseRepository : BrowseRepository {
         series.map { list ->
             list.filter { it.playlistId == playlistId }.sortedByDescending { it.lastModifiedAt }.take(limit)
         }
+
+    override fun recentMovies(playlistId: Long, limit: Int) = recentMovies.map { it.take(limit) }
+
+    override fun recentSeries(playlistId: Long, limit: Int) = recentSeries.map { it.take(limit) }
+
+    override fun recentChannels(playlistId: Long, limit: Int) = recentChannels.map { it.take(limit) }
 
     override fun liveCategories(playlistId: Long): Flow<List<Category>> = liveCategories
 

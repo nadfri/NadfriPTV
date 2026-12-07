@@ -82,12 +82,30 @@ class LiveViewModelTest {
         }
 
     @Test
+    fun `Vus recemment comes under Favoris and lists the channels watched lately`() =
+        runTest {
+            browse.recent.value = listOf(browse.channels.value[3], browse.channels.value[0])
+            val model = viewModel()
+            model.uiState.test {
+                val first = expectMostRecentItemAfterLoading()
+                assertThat(first.categories.take(2).map { it.isFavorites to it.isRecent })
+                    .containsExactly(true to false, false to true)
+                    .inOrder()
+
+                model.onSelectCategory(first.categories[1].key)
+                val recent = awaitUntil { it.selected?.isRecent == true && it.channels.isNotEmpty() }
+                assertThat(recent.channels.map { it.name }).containsExactly("Info 24", "Stade 1").inOrder()
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
     fun `merged categories, the first one selected, channels in the preferred quality with now and next`() =
         runTest {
             viewModel().uiState.test {
                 val state = expectMostRecentItemAfterLoading()
 
-                val providerCategories = state.categories.filterNot { it.isFavorites }
+                val providerCategories = state.categories.filterNot { it.isBuiltIn }
                 assertThat(providerCategories.map { it.name }).containsExactly("Sport", "Info").inOrder()
                 assertThat(state.selectedName).isEqualTo("Sport")
                 assertThat(state.channels.map { it.name }).containsExactly("Stade 1", "Arena").inOrder()

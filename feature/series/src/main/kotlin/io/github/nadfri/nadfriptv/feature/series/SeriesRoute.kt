@@ -33,6 +33,7 @@ fun SeriesRoute(
         when {
             state.catalogEmpty -> R.string.series_empty
             state.favoritesSelected -> R.string.series_empty_favorites
+            state.recentSelected -> R.string.series_empty_recent
             else -> R.string.series_empty_category
         }
     val actions =

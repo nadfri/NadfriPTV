@@ -183,9 +183,10 @@ private class ChannelActions(
 private fun EmptyChannels(state: LiveUiState) {
     val empty =
         when {
-            // Favoris is listed even without any channel: an empty playlist says so first.
-            state.categories.all { it.isFavorites } -> R.string.live_empty
+            // Favoris and Vus récemment are listed even without any channel: an empty playlist says so first.
+            state.categories.all { it.isBuiltIn } -> R.string.live_empty
             state.selected?.isFavorites == true -> R.string.live_empty_favorites
+            state.selected?.isRecent == true -> R.string.live_empty_recent
             else -> R.string.live_empty_category
         }
     Text(stringResource(empty), style = MaterialTheme.typography.bodyLarge, color = NpTheme.colors.textTertiary)
@@ -197,4 +198,9 @@ private val LogoWidth = 40.dp
 private val LogoHeight = 28.dp
 
 @Composable
-private fun LiveCategory.label(): String = if (isFavorites) stringResource(R.string.live_favorites) else name
+private fun LiveCategory.label(): String =
+    when {
+        isFavorites -> stringResource(R.string.live_favorites)
+        isRecent -> stringResource(R.string.live_recent)
+        else -> name
+    }

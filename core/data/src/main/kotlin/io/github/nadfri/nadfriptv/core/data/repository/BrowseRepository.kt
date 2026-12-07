@@ -46,6 +46,13 @@ interface BrowseRepository {
 
     fun newestSeries(playlistId: Long, limit: Int): Flow<List<Series>>
 
+    /** « Vus récemment »: what was played lately, the latest first. */
+    fun recentMovies(playlistId: Long, limit: Int): Flow<List<Movie>>
+
+    fun recentSeries(playlistId: Long, limit: Int): Flow<List<Series>>
+
+    fun recentChannels(playlistId: Long, limit: Int): Flow<List<Channel>>
+
     fun liveCategories(playlistId: Long): Flow<List<Category>>
 
     fun liveCategorySettings(playlistId: Long): Flow<CategorySettings>
@@ -84,6 +91,12 @@ internal class RoomBrowseRepository
         override fun newestMovies(playlistId: Long, limit: Int) = catalog.recentlyAddedMovies(playlistId, limit)
 
         override fun newestSeries(playlistId: Long, limit: Int) = catalog.recentlyUpdatedSeries(playlistId, limit)
+
+        override fun recentMovies(playlistId: Long, limit: Int) = history.recentMovies(playlistId, limit)
+
+        override fun recentSeries(playlistId: Long, limit: Int) = history.recentSeries(playlistId, limit)
+
+        override fun recentChannels(playlistId: Long, limit: Int) = history.recentChannels(playlistId, limit)
 
         override fun liveCategories(playlistId: Long) = catalog.categories(playlistId, ContentType.LIVE)
 

@@ -44,6 +44,14 @@ interface ChannelDao : CatalogTableDao<ChannelEntity>, SearchIndexDao {
     )
     fun observeByCategories(playlistId: Long, categoryRemoteIds: List<String>): Flow<List<ChannelEntity>>
 
+    /** The channels played lately (« Vus récemment »), the latest first. */
+    @Query(
+        """SELECT channels.* FROM channels JOIN playback_positions
+        ON playback_positions.contentType = 'LIVE' AND playback_positions.contentId = channels.id
+        WHERE channels.playlistId = :playlistId ORDER BY playback_positions.updatedAt DESC LIMIT :limit""",
+    )
+    fun observeRecentlyWatched(playlistId: Long, limit: Int): Flow<List<ChannelEntity>>
+
     /** Guide ids the playlist's channels use: the guide update keeps only their programmes. */
     @Query("SELECT DISTINCT epgChannelId FROM channels WHERE playlistId = :playlistId AND epgChannelId IS NOT NULL")
     suspend fun epgChannelIds(playlistId: Long): List<String>

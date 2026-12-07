@@ -141,6 +141,7 @@ class DataFixture(scope: CoroutineScope, folder: File, dispatchers: AppDispatche
             database.movieDao(),
             database.seriesDao(),
             database.episodeDao(),
+            database.channelDao(),
         )
     val playback = PlaybackRepository(credentials, database.playbackPositionDao(), xtreamClient)
     private val categorySettings =

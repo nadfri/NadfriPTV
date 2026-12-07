@@ -29,7 +29,7 @@ data class PosterItem(
 @Immutable
 data class VodGridUiState(
     val categories: List<GridCategory> = emptyList(),
-    /** No title of this kind in the playlist: « Nouveautés » and « Favoris » are listed all the same. */
+    /** No title of this kind in the playlist: Favoris, Vus récemment and Nouveautés are listed all the same. */
     val catalogEmpty: Boolean = true,
     val selectedCategory: String? = null,
     val selectedName: String? = null,
@@ -47,6 +47,9 @@ data class VodGridUiState(
 ) {
     /** Favoris is open: empty, it says « no favourite » rather than « nothing in this category ». */
     val favoritesSelected: Boolean get() = selectedCategory == MergedCategory.Favorites.key
+
+    /** Vus récemment is open: empty, it says « nothing watched yet ». */
+    val recentSelected: Boolean get() = selectedCategory == MergedCategory.Recent.key
 }
 
 fun Movie.toPoster() = poster(id, name, posterUrl, rating, year)

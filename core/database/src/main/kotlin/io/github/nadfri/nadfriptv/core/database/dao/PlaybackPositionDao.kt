@@ -15,7 +15,8 @@ interface PlaybackPositionDao {
     @Query("SELECT * FROM playback_positions WHERE contentType = :type AND contentId = :contentId")
     suspend fun get(type: ContentType, contentId: Long): PlaybackPositionEntity?
 
-    @Query("SELECT * FROM playback_positions ORDER BY updatedAt DESC LIMIT :limit")
+    /** Films and episodes only: a channel's position only says when it was last watched. */
+    @Query("SELECT * FROM playback_positions WHERE contentType != 'LIVE' ORDER BY updatedAt DESC LIMIT :limit")
     fun observeRecent(limit: Int): Flow<List<PlaybackPositionEntity>>
 
     /** Every position of one kind of content: a few hundred rows at most, read for a whole grid. */
