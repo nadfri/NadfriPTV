@@ -34,8 +34,8 @@ import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpNumberFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.model.ContentType
+import io.github.nadfri.nadfriptv.core.ui.message
 import io.github.nadfri.nadfriptv.feature.onboarding.R
-import io.github.nadfri.nadfriptv.feature.onboarding.message
 import java.text.NumberFormat
 
 /** SPEC-UX screen 02: progress per content type; live TV is usable before the rest is in. */

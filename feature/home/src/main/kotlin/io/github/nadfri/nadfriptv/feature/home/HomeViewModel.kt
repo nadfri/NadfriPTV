@@ -8,7 +8,6 @@ import io.github.nadfri.nadfriptv.core.data.repository.BrowseRepository
 import io.github.nadfri.nadfriptv.core.data.repository.NewEpisodesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.NewTitlesRepository
 import io.github.nadfri.nadfriptv.core.data.work.CatalogSyncController
-import io.github.nadfri.nadfriptv.core.data.work.SyncStatus
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -49,11 +48,8 @@ class HomeViewModel
                             content.toCards(news.associate { it.series.id to it.newEpisodes }, followed, fresh, now)
                         HomeUiState(
                             loading = false,
-                            lastSyncAt = playlist.lastSyncAt,
+                            update = status.toUpdateState(playlist.lastSyncAt),
                             now = now,
-                            updating = status == SyncStatus.Queued || status is SyncStatus.Running,
-                            waitingForNetwork = status == SyncStatus.Queued,
-                            updateFailed = status is SyncStatus.Failed,
                             resume = resume,
                             newEpisodes = newEpisodesCards(news, resume),
                             titleRows = rows,

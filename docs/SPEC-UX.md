@@ -142,6 +142,13 @@ Une série est suivie si elle est en favoris ou si un de ses épisodes a déjà 
 - Fréquence automatique : À chaque démarrage · Tous les jours (défaut) · Tous les 3 jours · Chaque semaine · Jamais (manuel).
 - Guide TV : réglage séparé, quotidien par défaut.
 - Interrupteur « Signaler les nouveaux épisodes ».
+- **Ligne de mise à jour de l'Accueil** : pendant une mise à jour, chaque étape avec ce qu'elle a lu
+  (« Chaînes ✓ 1 240 · Films 3 120… · Séries en attente ») et une fine barre animée ; le bouton devient « En cours… »
+  et garde le focus. Après : « Mis à jour il y a 2 min · 12 nouveaux films, 3 nouvelles séries » (« rien de nouveau »
+  sinon ; aucun compte après le premier chargement). Échec : la cause en clair sous le titre rouge, et « Réessayer ».
+- **Mise à jour automatique** (au démarrage, ou planifiée) : sa fin s'annonce 6 s dans un coin de l'écran
+  (« Catalogue mis à jour » + ce qu'elle a apporté, ou la cause de l'échec), sans prendre le focus. Pas sur
+  l'Accueil (sa ligne le dit déjà), ni pendant la lecture, ni pendant la première synchronisation.
 
 ## 8. Catégories et qualités
 

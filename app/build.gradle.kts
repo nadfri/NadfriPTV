@@ -46,6 +46,7 @@ baselineProfile {
 dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.core.data)
+    implementation(projects.core.ui)
     implementation(projects.core.datastore)
     implementation(projects.core.common)
     implementation(projects.feature.onboarding)
@@ -86,4 +87,6 @@ configurations
 dependencies {
     testImplementation(libs.junit4)
     testImplementation(libs.truth)
+    testImplementation(projects.core.testing)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

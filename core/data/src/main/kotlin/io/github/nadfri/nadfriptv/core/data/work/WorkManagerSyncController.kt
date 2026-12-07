@@ -18,14 +18,25 @@ import javax.inject.Inject
 
 internal class WorkManagerSyncController
     @Inject
-    constructor(private val workManager: WorkManager) : CatalogSyncController, CatalogSyncScheduler, GuideRefresher {
-        override fun syncNow(playlist: Playlist) {
+    constructor(private val workManager: WorkManager) :
+    CatalogSyncController,
+        CatalogSyncScheduler,
+        GuideRefresher,
+        AutomaticSyncStarter {
+        override fun syncNow(playlist: Playlist) = enqueueSync(playlist.id, playlist.needsNetwork, automatic = false)
+
+        /** Retries on network errors like any scheduled work, and is tagged so its end is announced. */
+        override fun startAutomatic(playlistId: Long, needsNetwork: Boolean) =
+            enqueueSync(playlistId, needsNetwork, automatic = true)
+
+        private fun enqueueSync(playlistId: Long, needsNetwork: Boolean, automatic: Boolean) {
             val request =
                 OneTimeWorkRequestBuilder<CatalogSyncWorker>()
-                    .setInputData(SyncWorkData.input(playlist.id, background = false))
-                    .setConstraints(constraintsFor(playlist))
+                    .setInputData(SyncWorkData.input(playlistId, background = automatic))
+                    .setConstraints(constraints(needsNetwork))
+                    .apply { if (automatic) addTag(SyncWorkData.TAG_AUTOMATIC) }
                     .build()
-            workManager.enqueueUniqueWork(oneTimeName(playlist.id), ExistingWorkPolicy.KEEP, request)
+            workManager.enqueueUniqueWork(oneTimeName(playlistId), ExistingWorkPolicy.KEEP, request)
         }
 
         override fun status(playlistId: Long): Flow<SyncStatus> =
@@ -42,8 +53,7 @@ internal class WorkManagerSyncController
             }
             val request =
                 PeriodicWorkRequestBuilder<CatalogSyncWorker>(days.toLong(), TimeUnit.DAYS)
-                    .setInputData(SyncWorkData.input(playlist.id, background = true))
-                    .setConstraints(constraintsFor(playlist))
+                    .setInputData(SyncWorkData.trigger(playlist.id, playlist.needsNetwork))
                     .setInitialDelay(days.toLong(), TimeUnit.DAYS)
                     .build()
             workManager.enqueueUniquePeriodicWork(periodicName(playlist.id), ExistingPeriodicWorkPolicy.UPDATE, request)
@@ -51,7 +61,9 @@ internal class WorkManagerSyncController
 
         override fun onAppStart(playlist: Playlist, frequency: UpdateFrequency, now: Long) {
             schedule(playlist, frequency)
-            if (SyncPolicy.syncOnStart(frequency, playlist.lastSyncAt, now)) syncNow(playlist)
+            if (SyncPolicy.syncOnStart(frequency, playlist.lastSyncAt, now)) {
+                startAutomatic(playlist.id, playlist.needsNetwork)
+            }
         }
 
         override fun refreshGuide(playlistId: Long) {
@@ -86,19 +98,20 @@ internal class WorkManagerSyncController
         private val networkRequired =
             Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
-        private fun guideName(playlistId: Long) = "guide-sync-$playlistId"
-
-        private fun guidePeriodicName(playlistId: Long) = "guide-sync-periodic-$playlistId"
-
         /** A local file needs no network; a link or a server does. */
-        private fun constraintsFor(playlist: Playlist) =
+        private val Playlist.needsNetwork get() = kind != PlaylistKind.M3U_FILE
+
+        private fun constraints(needsNetwork: Boolean) =
             Constraints
                 .Builder()
-                .setRequiredNetworkType(
-                    if (playlist.kind == PlaylistKind.M3U_FILE) NetworkType.NOT_REQUIRED else NetworkType.CONNECTED,
-                ).build()
-
-        private fun oneTimeName(playlistId: Long) = "catalog-sync-$playlistId"
-
-        private fun periodicName(playlistId: Long) = "catalog-sync-periodic-$playlistId"
+                .setRequiredNetworkType(if (needsNetwork) NetworkType.CONNECTED else NetworkType.NOT_REQUIRED)
+                .build()
     }
+
+private fun guideName(playlistId: Long) = "guide-sync-$playlistId"
+
+private fun guidePeriodicName(playlistId: Long) = "guide-sync-periodic-$playlistId"
+
+private fun oneTimeName(playlistId: Long) = "catalog-sync-$playlistId"
+
+private fun periodicName(playlistId: Long) = "catalog-sync-periodic-$playlistId"

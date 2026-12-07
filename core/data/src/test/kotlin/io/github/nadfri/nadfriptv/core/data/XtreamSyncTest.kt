@@ -3,6 +3,7 @@ package io.github.nadfri.nadfriptv.core.data
 import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.data.repository.NewTitleIds
 import io.github.nadfri.nadfriptv.core.data.sync.SyncCounts
+import io.github.nadfri.nadfriptv.core.data.sync.SyncNews
 import io.github.nadfri.nadfriptv.core.domain.episodes.EpisodeKey
 import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodes
 import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
@@ -57,6 +58,7 @@ class XtreamSyncTest {
             assertThat(report.channels).isEqualTo(SyncCounts(added = 30))
             assertThat(report.movies).isEqualTo(SyncCounts(added = 20))
             assertThat(report.series).isEqualTo(SyncCounts(added = 10))
+            assertThat(report.news).isNull()
             assertThat(data.catalog.categories(playlistId, ContentType.LIVE).first()).hasSize(40)
             assertThat(
                 data.catalog
@@ -131,7 +133,7 @@ class XtreamSyncTest {
             data.answer("get_vod_streams", CatalogGenerator.xtreamMovies(3))
             data.answer("get_series", CatalogGenerator.xtreamSeries(2))
             data.now += 1_000
-            data.syncer.sync(playlistId)
+            assertThat(data.syncer.sync(playlistId).news).isEqualTo(SyncNews(movies = 1, series = 1))
 
             val fresh = data.newTitles.all(playlistId).first()
             assertThat(fresh.movies).hasSize(1)

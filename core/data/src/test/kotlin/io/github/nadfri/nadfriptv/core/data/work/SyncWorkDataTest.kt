@@ -5,6 +5,7 @@ import androidx.work.WorkInfo
 import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.data.sync.MissingConnectionException
 import io.github.nadfri.nadfriptv.core.data.sync.SyncError
+import io.github.nadfri.nadfriptv.core.data.sync.SyncNews
 import io.github.nadfri.nadfriptv.core.data.sync.SyncProgress
 import io.github.nadfri.nadfriptv.core.data.sync.TypeProgress
 import io.github.nadfri.nadfriptv.core.data.sync.UnreadableFileException
@@ -16,8 +17,27 @@ import java.util.UUID
 class SyncWorkDataTest {
     private val progress = SyncProgress(TypeProgress.Done(1248, 42), TypeProgress.Running(4310), TypeProgress.Waiting)
 
-    private fun info(state: WorkInfo.State, output: Data = Data.EMPTY, running: Data = Data.EMPTY) =
-        WorkInfo(UUID.randomUUID(), state, emptySet(), output, running)
+    private fun info(
+        state: WorkInfo.State,
+        output: Data = Data.EMPTY,
+        running: Data = Data.EMPTY,
+        tags: Set<String> = emptySet(),
+    ) = WorkInfo(UUID.randomUUID(), state, tags, output, running)
+
+    @Test
+    fun `what an update brought, and who started it, reach the screens`() {
+        val automatic = setOf(SyncWorkData.TAG_AUTOMATIC)
+        val update = SyncWorkData.progress(progress, news = SyncNews(movies = 12, series = 3))
+        val firstLoad = SyncWorkData.progress(progress)
+
+        assertThat(SyncWorkData.status(info(WorkInfo.State.SUCCEEDED, output = update, tags = automatic)))
+            .isEqualTo(SyncStatus.Succeeded(progress, SyncNews(12, 3), automatic = true))
+        assertThat(SyncWorkData.status(info(WorkInfo.State.SUCCEEDED, output = firstLoad)))
+            .isEqualTo(SyncStatus.Succeeded(progress, news = null, automatic = false))
+        val failed = SyncWorkData.progress(progress, SyncError.SERVER_UNREACHABLE)
+        assertThat(SyncWorkData.status(info(WorkInfo.State.FAILED, output = failed, tags = automatic)))
+            .isEqualTo(SyncStatus.Failed(SyncError.SERVER_UNREACHABLE, progress, automatic = true))
+    }
 
     @Test
     fun `progress survives the trip through WorkManager`() {

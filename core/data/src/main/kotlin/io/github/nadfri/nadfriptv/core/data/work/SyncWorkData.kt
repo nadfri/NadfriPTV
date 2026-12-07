@@ -3,6 +3,7 @@ package io.github.nadfri.nadfriptv.core.data.work
 import androidx.work.Data
 import androidx.work.WorkInfo
 import io.github.nadfri.nadfriptv.core.data.sync.SyncError
+import io.github.nadfri.nadfriptv.core.data.sync.SyncNews
 import io.github.nadfri.nadfriptv.core.data.sync.SyncProgress
 import io.github.nadfri.nadfriptv.core.data.sync.TypeProgress
 import io.github.nadfri.nadfriptv.core.model.ContentType
@@ -11,7 +12,16 @@ import io.github.nadfri.nadfriptv.core.model.ContentType
 internal object SyncWorkData {
     const val KEY_PLAYLIST_ID = "playlist_id"
     const val KEY_BACKGROUND = "background"
+
+    /** The periodic work only starts the one-time sync, which every screen watches. */
+    const val KEY_TRIGGER = "trigger"
+    const val KEY_NEEDS_NETWORK = "needs_network"
+
+    /** Tag of a one-time sync the app started on its own: its end is announced (SPEC-UX § 7). */
+    const val TAG_AUTOMATIC = "automatic"
     private const val KEY_ERROR = "error"
+    private const val KEY_NEW_MOVIES = "new_movies"
+    private const val KEY_NEW_SERIES = "new_series"
     private const val WAITING = 0
     private const val RUNNING = 1
     private const val DONE = 2
@@ -23,7 +33,19 @@ internal object SyncWorkData {
             .putBoolean(KEY_BACKGROUND, background)
             .build()
 
-    fun progress(progress: SyncProgress, error: SyncError? = null): Data {
+    fun trigger(playlistId: Long, needsNetwork: Boolean): Data =
+        Data
+            .Builder()
+            .putLong(KEY_PLAYLIST_ID, playlistId)
+            .putBoolean(KEY_TRIGGER, true)
+            .putBoolean(KEY_NEEDS_NETWORK, needsNetwork)
+            .build()
+
+    fun progress(
+        progress: SyncProgress,
+        error: SyncError? = null,
+        news: SyncNews? = null,
+    ): Data {
         val builder = Data.Builder()
         ContentType.entries.forEach { type ->
             val (state, items, categories) =
@@ -38,6 +60,7 @@ internal object SyncWorkData {
                 .putInt("${type.name}_categories", categories)
         }
         error?.let { builder.putString(KEY_ERROR, it.name) }
+        news?.let { builder.putInt(KEY_NEW_MOVIES, it.movies).putInt(KEY_NEW_SERIES, it.series) }
         return builder.build()
     }
 
@@ -56,12 +79,23 @@ internal object SyncWorkData {
     fun readError(data: Data): SyncError =
         SyncError.entries.firstOrNull { it.name == data.getString(KEY_ERROR) } ?: SyncError.SERVER_ERROR
 
-    fun status(info: WorkInfo?): SyncStatus =
-        when (info?.state) {
+    fun readNews(data: Data): SyncNews? =
+        if (data.hasKeyWithValueOfType(KEY_NEW_MOVIES, Int::class.javaObjectType)) {
+            SyncNews(data.getInt(KEY_NEW_MOVIES, 0), data.getInt(KEY_NEW_SERIES, 0))
+        } else {
+            null
+        }
+
+    fun status(info: WorkInfo?): SyncStatus {
+        val automatic = info != null && TAG_AUTOMATIC in info.tags
+        return when (info?.state) {
             null, WorkInfo.State.CANCELLED -> SyncStatus.Idle
             WorkInfo.State.ENQUEUED, WorkInfo.State.BLOCKED -> SyncStatus.Queued
             WorkInfo.State.RUNNING -> SyncStatus.Running(readProgress(info.progress))
-            WorkInfo.State.SUCCEEDED -> SyncStatus.Succeeded(readProgress(info.outputData))
-            WorkInfo.State.FAILED -> SyncStatus.Failed(readError(info.outputData), readProgress(info.outputData))
+            WorkInfo.State.SUCCEEDED ->
+                SyncStatus.Succeeded(readProgress(info.outputData), readNews(info.outputData), automatic)
+            WorkInfo.State.FAILED ->
+                SyncStatus.Failed(readError(info.outputData), readProgress(info.outputData), automatic)
         }
+    }
 }

@@ -17,6 +17,10 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.data.sync.SyncError
+import io.github.nadfri.nadfriptv.core.data.sync.SyncNews
+import io.github.nadfri.nadfriptv.core.data.sync.SyncProgress
+import io.github.nadfri.nadfriptv.core.data.sync.TypeProgress
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpNavItem
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpNavigationScaffold
@@ -28,6 +32,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.text.NumberFormat
+import java.util.Locale
 
 @RunWith(RobolectricTestRunner::class)
 class HomeScreenTest {
@@ -71,7 +77,7 @@ class HomeScreenTest {
         show(
             HomeUiState(
                 loading = false,
-                lastSyncAt = NOW - 3 * 3_600_000L,
+                update = UpdateState.Idle(lastSyncAt = NOW - 3 * 3_600_000L),
                 now = NOW,
                 resume = listOf(hero),
                 titleRows = listOf(movies(TitleRanking.NEWEST, poster(1), poster(2, rating = 7.44f))),
@@ -207,7 +213,7 @@ class HomeScreenTest {
     @Test
     fun `the update line shows the sync, the button keeps the focus while it runs and asks only once`() {
         var updates = 0
-        var state by mutableStateOf(HomeUiState(loading = false, lastSyncAt = null, now = NOW))
+        var state by mutableStateOf(HomeUiState(loading = false, now = NOW))
         compose.setContent {
             NpTheme { HomeScreen(state, { updates++ }, {}, { _, _ -> }, onSeeAll = { _, _ -> }) }
         }
@@ -216,13 +222,47 @@ class HomeScreenTest {
         compose.onNodeWithText("Mettre à jour").performKeyInputOk()
         assertThat(updates).isEqualTo(1)
 
-        state = state.copy(updating = true, waitingForNetwork = true)
+        state = state.copy(update = UpdateState.WaitingForNetwork)
         compose.onNodeWithText("En attente du réseau…").assertExists()
 
-        state = state.copy(waitingForNetwork = false)
-        compose.onNodeWithText("Mise à jour en cours…").assertExists()
-        compose.onNodeWithText("Mettre à jour").assertIsFocused()
+        state =
+            state.copy(
+                update =
+                    UpdateState.Running(
+                        SyncProgress(live = TypeProgress.Done(1240, 12), movies = TypeProgress.Running(3120)),
+                    ),
+            )
+        val n = NumberFormat.getIntegerInstance(Locale.FRENCH)
+        compose
+            .onNodeWithText("Chaînes ✓ ${n.format(1240)} · Films ${n.format(3120)}… · Séries en attente")
+            .assertExists()
+        compose.onNodeWithText("En cours…").assertIsFocused()
         press(Key.DirectionCenter)
+        assertThat(updates).isEqualTo(1)
+    }
+
+    @Test
+    fun `the update line says what the last update brought, or why it failed and offers to try again`() {
+        var updates = 0
+        var state by mutableStateOf(
+            HomeUiState(
+                loading = false,
+                now = NOW,
+                update = UpdateState.Idle(NOW - 60_000L, SyncNews(movies = 12, series = 1)),
+            ),
+        )
+        compose.setContent {
+            NpTheme { HomeScreen(state, { updates++ }, {}, { _, _ -> }, onSeeAll = { _, _ -> }) }
+        }
+        compose.onNodeWithText("Mis à jour il y a 1 min · 12 nouveaux films, 1 nouvelle série").assertExists()
+
+        state = state.copy(update = UpdateState.Idle(NOW - 60_000L, SyncNews()))
+        compose.onNodeWithText("Mis à jour il y a 1 min · rien de nouveau").assertExists()
+
+        state = state.copy(update = UpdateState.Failed(SyncError.ACCOUNT_EXPIRED))
+        compose.onNodeWithText("La dernière mise à jour a échoué").assertExists()
+        compose.onNodeWithText("Cet abonnement a expiré. Contactez votre fournisseur.").assertExists()
+        compose.onNodeWithText("Réessayer").performKeyInputOk()
         assertThat(updates).isEqualTo(1)
     }
 

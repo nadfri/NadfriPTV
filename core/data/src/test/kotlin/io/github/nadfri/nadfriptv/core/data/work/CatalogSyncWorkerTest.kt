@@ -2,6 +2,7 @@ package io.github.nadfri.nadfriptv.core.data.work
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import androidx.work.Data
 import androidx.work.ListenableWorker
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
@@ -29,6 +30,7 @@ class CatalogSyncWorkerTest {
     val folder = TemporaryFolder()
     private var fixture: DataFixture? = null
     private val guideRequests = mutableListOf<Long>()
+    private val automaticStarts = mutableListOf<Pair<Long, Boolean>>()
 
     @After
     fun tearDown() {
@@ -38,23 +40,31 @@ class CatalogSyncWorkerTest {
     private fun TestScope.data() =
         DataFixture(backgroundScope, folder.root, testDispatchers(testScheduler)).also { fixture = it }
 
-    private fun worker(data: DataFixture, playlistId: Long, background: Boolean, attempt: Int = 0) =
-        TestListenableWorkerBuilder<CatalogSyncWorker>(ApplicationProvider.getApplicationContext())
-            .setInputData(SyncWorkData.input(playlistId, background))
-            .setRunAttemptCount(attempt)
-            .setWorkerFactory(
-                object : WorkerFactory() {
-                    override fun createWorker(
-                        appContext: Context,
-                        workerClassName: String,
-                        workerParameters: WorkerParameters,
-                    ): ListenableWorker =
-                        CatalogSyncWorker(appContext, workerParameters, data.syncer) {
-                            guideRequests +=
-                                it
-                        }
-                },
-            ).build()
+    private fun worker(
+        data: DataFixture,
+        playlistId: Long,
+        background: Boolean,
+        attempt: Int = 0,
+        input: Data = SyncWorkData.input(playlistId, background),
+    ) = TestListenableWorkerBuilder<CatalogSyncWorker>(ApplicationProvider.getApplicationContext())
+        .setInputData(input)
+        .setRunAttemptCount(attempt)
+        .setWorkerFactory(
+            object : WorkerFactory() {
+                override fun createWorker(
+                    appContext: Context,
+                    workerClassName: String,
+                    workerParameters: WorkerParameters,
+                ): ListenableWorker =
+                    CatalogSyncWorker(
+                        appContext,
+                        workerParameters,
+                        data.syncer,
+                        guide = { guideRequests += it },
+                        automatic = { id, needsNetwork -> automaticStarts += id to needsNetwork },
+                    )
+            },
+        ).build()
 
     @Test
     fun `a successful sync returns the final counts`() =
@@ -97,5 +107,19 @@ class CatalogSyncWorkerTest {
                 .isInstanceOf(ListenableWorker.Result.Failure::class.java)
             assertThat(worker(data, 999, background = true).doWork())
                 .isInstanceOf(ListenableWorker.Result.Failure::class.java)
+        }
+
+    @Test
+    fun `the scheduled work only starts the one-time sync that the screens watch`() =
+        runTest {
+            val data = data()
+            val id = data.playlists.add("Salon", PlaylistConnection.Xtream(data.serverUrl, "demo", "secret"))
+
+            val result =
+                worker(data, id, background = true, input = SyncWorkData.trigger(id, needsNetwork = true)).doWork()
+
+            assertThat(result).isEqualTo(ListenableWorker.Result.success())
+            assertThat(automaticStarts).containsExactly(id to true)
+            assertThat(guideRequests).isEmpty()
         }
 }

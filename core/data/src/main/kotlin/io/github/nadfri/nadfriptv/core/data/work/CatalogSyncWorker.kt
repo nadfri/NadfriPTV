@@ -16,7 +16,9 @@ import java.io.IOException
 /**
  * Runs one catalogue sync in the background, reporting progress as it goes. A sync started by the
  * user fails at once so the screen can explain why; a scheduled one retries later on network errors.
- * A successful sync then asks for a TV guide update, which runs as its own work.
+ * A successful sync then asks for a TV guide update, which runs as its own work. The periodic work
+ * only starts a one-time sync ([SyncWorkData.KEY_TRIGGER]): the screens watch that one, so a scheduled
+ * update shows its progress and its result like any other.
  */
 @HiltWorker
 class CatalogSyncWorker
@@ -26,23 +28,29 @@ class CatalogSyncWorker
         @Assisted params: WorkerParameters,
         private val syncer: CatalogSyncer,
         private val guide: GuideRefresher,
+        private val automatic: AutomaticSyncStarter,
     ) : CoroutineWorker(context, params) {
         override suspend fun doWork(): Result {
             val playlistId = inputData.getLong(SyncWorkData.KEY_PLAYLIST_ID, NO_PLAYLIST)
+            if (inputData.getBoolean(SyncWorkData.KEY_TRIGGER, false)) {
+                automatic.startAutomatic(playlistId, inputData.getBoolean(SyncWorkData.KEY_NEEDS_NETWORK, true))
+                return Result.success()
+            }
             var last = SyncProgress()
             val throttle =
                 ProgressThrottle(PROGRESS_INTERVAL_MS, SystemClock::elapsedRealtime) {
                     setProgress(SyncWorkData.progress(it))
                 }
             return try {
-                syncer.sync(playlistId) { progress ->
-                    last = progress
-                    throttle.offer(progress)
-                }
+                val report =
+                    syncer.sync(playlistId) { progress ->
+                        last = progress
+                        throttle.offer(progress)
+                    }
                 // New channels may have new guide ids: the guide follows each catalogue update.
                 guide.refreshGuide(playlistId)
                 syncer.checkFollowedSeries(playlistId)
-                Result.success(SyncWorkData.progress(last))
+                Result.success(SyncWorkData.progress(last, news = report.news))
             } catch (e: IOException) {
                 failure(SyncError.of(e), last)
             } catch (e: MissingConnectionException) {

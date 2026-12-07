@@ -30,6 +30,7 @@ import io.github.nadfri.nadfriptv.core.data.repository.RoomVodRepository
 import io.github.nadfri.nadfriptv.core.data.repository.TitleRepository
 import io.github.nadfri.nadfriptv.core.data.repository.VodRepository
 import io.github.nadfri.nadfriptv.core.data.sync.PlaylistFileOpener
+import io.github.nadfri.nadfriptv.core.data.work.AutomaticSyncStarter
 import io.github.nadfri.nadfriptv.core.data.work.CatalogSyncController
 import io.github.nadfri.nadfriptv.core.data.work.CatalogSyncScheduler
 import io.github.nadfri.nadfriptv.core.data.work.GuideRefresher
@@ -81,6 +82,9 @@ internal interface DataBindings {
 
     @Binds
     fun guideRefresher(impl: WorkManagerSyncController): GuideRefresher
+
+    @Binds
+    fun automaticSync(impl: WorkManagerSyncController): AutomaticSyncStarter
 
     @Binds
     fun connector(impl: CheckedPlaylistConnector): PlaylistConnector
