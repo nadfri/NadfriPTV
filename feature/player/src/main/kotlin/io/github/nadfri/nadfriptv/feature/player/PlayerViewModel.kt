@@ -49,6 +49,9 @@ class PlayerViewModel
         private val gallery = request == null
         private val model = MutableStateFlow(PlayerModel(loading = !gallery))
         private var opening: Job? = null
+
+        /** The gallery's stream is shown full screen: it plays in the default player, as from the Guide. */
+        private var fullscreen = false
         private val timers = OverlayTimers(viewModelScope, model)
         private val follower = PlaybackFollower(viewModelScope, model, session, ::open, ::leave)
         private var url: String? = null
@@ -132,7 +135,19 @@ class PlayerViewModel
             if (!gallery) return
             when (event) {
                 is PlayerEvent.StartPreview -> open(PlayRequest.Channel(event.channelId))
+                // Still loading, [begin] will see [fullscreen]; already playing here, the default player takes over.
+                PlayerEvent.Expand -> {
+                    fullscreen = true
+                    if (model.value.playable != null) {
+                        viewModelScope.launch {
+                            val app = external.defaultPlayer() ?: return@launch
+                            opening?.cancel()
+                            external.launch(app, 0)
+                        }
+                    }
+                }
                 PlayerEvent.ClosePreview -> {
+                    fullscreen = false
                     if (model.value.request != null) {
                         opening?.cancel()
                         timers.cancel()
@@ -142,6 +157,7 @@ class PlayerViewModel
                     }
                 }
                 PlayerEvent.PreviewRestored -> {
+                    fullscreen = false
                     model.update {
                         if (it.overlay == PlayerOverlay.Away) PlayerModel(loading = false) else it.copy(exit = false)
                     }
@@ -187,7 +203,7 @@ class PlayerViewModel
         private suspend fun play(startMs: Long) {
             val playable = model.value.playable ?: return
             model.update { if (it.overlay is PlayerOverlay.Resume) it.copy(overlay = PlayerOverlay.None) else it }
-            val app = if (gallery) null else external.defaultPlayer()
+            val app = if (gallery && !fullscreen) null else external.defaultPlayer()
             if (app == null) playHere(startMs) else external.launch(app, startMs)
         }
 

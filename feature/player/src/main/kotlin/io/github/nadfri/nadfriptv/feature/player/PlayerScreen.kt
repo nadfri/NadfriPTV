@@ -31,9 +31,9 @@ import io.github.nadfri.nadfriptv.core.domain.playback.SeekScrub
 import io.github.nadfri.nadfriptv.core.model.SubtitleSize
 import io.github.nadfri.nadfriptv.feature.player.ui.ChannelPanel
 import io.github.nadfri.nadfriptv.feature.player.ui.NextUpCard
-import io.github.nadfri.nadfriptv.feature.player.ui.NpPlayerLoader
 import io.github.nadfri.nadfriptv.feature.player.ui.PlayerChooser
 import io.github.nadfri.nadfriptv.feature.player.ui.PlayerControls
+import io.github.nadfri.nadfriptv.feature.player.ui.PlayerLoader
 import io.github.nadfri.nadfriptv.feature.player.ui.ProblemMessage
 import io.github.nadfri.nadfriptv.feature.player.ui.ResumeWindow
 import io.github.nadfri.nadfriptv.feature.player.ui.VideoFrame
@@ -118,8 +118,8 @@ private fun PlaybackFeedback(state: PlayerUiState, onEvent: (PlayerEvent) -> Uni
     val problem = state.problem
     when {
         problem != null -> ProblemMessage(problem, state.problemCode, onEvent)
-        state.loading -> NpPlayerLoader(compact = false)
-        state.buffering && state.overlay == PlayerOverlay.None -> NpPlayerLoader(compact = state.hasStarted)
+        state.loading -> PlayerLoader(compact = false)
+        state.buffering && state.overlay == PlayerOverlay.None -> PlayerLoader(compact = state.hasStarted)
     }
 }
 

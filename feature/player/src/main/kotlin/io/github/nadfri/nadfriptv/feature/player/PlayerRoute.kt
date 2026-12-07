@@ -50,12 +50,13 @@ fun rememberGalleryPlayer(owner: ViewModelStoreOwner): PlayerViewModel {
     }
 }
 
-/** Full-screen presentation of the already open gallery stream. */
+/** The gallery's stream full screen: the same stream here, or the player the user always uses. */
 @Composable
 fun GalleryPlayerRoute(viewModel: PlayerViewModel, channelId: Long, onExit: () -> Unit) {
     val languageTag = stringResource(DesignR.string.np_number_locale)
     LaunchedEffect(viewModel, channelId) {
         if (viewModel.uiState.value.channelId == null) viewModel.onEvent(PlayerEvent.StartPreview(channelId))
+        viewModel.onEvent(PlayerEvent.Expand)
     }
     PlayerContent(
         viewModel,

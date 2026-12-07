@@ -13,11 +13,15 @@ sealed interface PlayerEvent {
     /** Back: closes the open window, otherwise leaves the player. */
     data object Back : PlayerEvent
 
+    /** The live preview of the Direct gallery, played by one player kept under the full screen. */
     sealed interface Gallery : PlayerEvent
 
     data class StartPreview(val channelId: Long) : Gallery
 
     data object ClosePreview : Gallery
+
+    /** The preview goes full screen: in the player the user always uses, if there is one. */
+    data object Expand : Gallery
 
     data object PreviewRestored : Gallery
 

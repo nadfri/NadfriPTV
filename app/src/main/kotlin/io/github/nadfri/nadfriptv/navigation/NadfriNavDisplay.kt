@@ -9,7 +9,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
@@ -50,13 +49,13 @@ private fun Screens(
     openTab: (MainTab) -> Unit,
     askExit: () -> Unit,
 ) {
-    val owner = checkNotNull(LocalViewModelStoreOwner.current)
+    val gallery = remember { GalleryOwner() }
     val entries =
-        remember(backStack, owner) {
+        remember(backStack) {
             entryProvider {
                 onboardingEntries(backStack, openTab)
                 mainEntries(backStack::add)
-                galleryEntries(backStack, owner)
+                galleryEntries(backStack, gallery)
                 vodEntries(backStack::add)
                 playerEntries(close = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) })
             }

@@ -14,7 +14,7 @@ import androidx.tv.material3.Text
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.model.AspectFormat
-import io.github.nadfri.nadfriptv.feature.player.ui.NpPlayerLoader
+import io.github.nadfri.nadfriptv.feature.player.ui.PlayerLoader
 import io.github.nadfri.nadfriptv.feature.player.ui.VideoFrame
 import io.github.nadfri.nadfriptv.feature.player.ui.problemText
 
@@ -33,7 +33,7 @@ fun GalleryPreview(viewModel: PlayerViewModel, state: PlayerUiState) {
             )
         } else {
             VideoFrame(viewModel.surfacePlayer, AspectFormat.FIT, state.videoWidth, state.videoHeight)
-            if (state.loading || !state.hasStarted || state.buffering) NpPlayerLoader(compact = true)
+            if (state.loading || !state.hasStarted || state.buffering) PlayerLoader(compact = true)
         }
     }
 }

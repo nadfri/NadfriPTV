@@ -32,7 +32,7 @@ class GalleryPlaybackTest {
         runTest {
             val viewModel = open(PlayRequest.Channel(20))
 
-            advanceTimeBy(9_000)
+            advanceTimeBy(19_000)
             assertThat(viewModel.uiState.value.problem).isNull()
             advanceTimeBy(1_001)
             assertThat(viewModel.uiState.value.problem).isEqualTo(PlayerProblem.LIVE_TIMEOUT)
@@ -42,6 +42,58 @@ class GalleryPlaybackTest {
             runCurrent()
             assertThat(viewModel.uiState.value.problem).isNull()
             assertThat(engine.opened).hasSize(2)
+        }
+
+    @Test
+    fun `a live stream that plays before its first frame is drawn is not stopped`() =
+        runTest {
+            val viewModel = open(PlayRequest.Channel(20))
+
+            engine.state.value = engine.state.value.copy(status = PlayerStatus.READY, playing = true)
+            advanceTimeBy(30_000)
+
+            assertThat(viewModel.uiState.value.problem).isNull()
+            assertThat(engine.stopped).isEqualTo(0)
+        }
+
+    @Test
+    fun `full screen hands the gallery's stream to the player the user always uses`() =
+        runTest {
+            fixture.installed = listOf(PlayerTestFixture.VLC)
+            fixture.repository.setDefaultPlayer(PlayerTestFixture.VLC.packageName)
+            val viewModel = open()
+
+            viewModel.onEvent(PlayerEvent.StartPreview(20))
+            runCurrent()
+            engine.state.value = engine.state.value.copy(status = PlayerStatus.READY, playing = true, hasStarted = true)
+            runCurrent()
+            assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.None)
+
+            viewModel.onEvent(PlayerEvent.Expand)
+            runCurrent()
+
+            assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.Away)
+            assertThat(
+                viewModel.uiState.value.externalLaunch
+                    ?.app,
+            ).isEqualTo(PlayerTestFixture.VLC)
+            assertThat(engine.stopped).isEqualTo(1)
+        }
+
+    @Test
+    fun `without a default player the full screen keeps the gallery's stream`() =
+        runTest {
+            fixture.installed = listOf(PlayerTestFixture.VLC)
+            val viewModel = open()
+            viewModel.onEvent(PlayerEvent.StartPreview(20))
+            runCurrent()
+
+            viewModel.onEvent(PlayerEvent.Expand)
+            runCurrent()
+
+            assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.None)
+            assertThat(engine.opened).hasSize(1)
+            assertThat(engine.stopped).isEqualTo(0)
         }
 
     @Test

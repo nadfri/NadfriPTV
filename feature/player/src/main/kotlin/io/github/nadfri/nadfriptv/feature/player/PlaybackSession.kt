@@ -37,7 +37,10 @@ internal class PlaybackSession
             tracksApplied = false
         }
 
-        /** Returns false if a live stream never reaches its first frame (or starts audio-only playback). */
+        /**
+         * Returns false when a live stream neither plays nor fails within [LIVE_START_TIMEOUT_MS]: some streams
+         * stay stuck loading for ever. Playing counts even before a frame is drawn (no surface yet, audio only).
+         */
         suspend fun start(playable: Playable, url: String, startMs: Long, appLanguage: String): Boolean {
             prepare(playable, appLanguage)
             val key = playable.memory?.storageKey
@@ -46,7 +49,7 @@ internal class PlaybackSession
             engine.open(url, startMs, speed, playable.live)
             return !playable.live ||
                 withTimeoutOrNull(LIVE_START_TIMEOUT_MS) {
-                    engine.state.first { it.hasStarted || it.status == PlayerStatus.ERROR }
+                    engine.state.first { it.hasStarted || it.playing || it.status == PlayerStatus.ERROR }
                 } != null
         }
 
@@ -120,6 +123,8 @@ internal class PlaybackSession
 
         private companion object {
             const val DEFAULT_LANGUAGE = "fr"
-            const val LIVE_START_TIMEOUT_MS = 10_000L
+
+            /** Far past a slow start (1 to 3 s on a TV box): only a stream that will never start. */
+            const val LIVE_START_TIMEOUT_MS = 20_000L
         }
     }

@@ -25,11 +25,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -48,8 +47,9 @@ import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.feature.player.R
 import kotlinx.coroutines.delay
 
+/** The wait for a stream: the app's name and a turning halo, full screen or small over a stalled picture. */
 @Composable
-internal fun NpPlayerLoader(compact: Boolean) {
+internal fun PlayerLoader(compact: Boolean) {
     var visible by remember(compact) { mutableStateOf(!compact) }
     if (compact) {
         LaunchedEffect(Unit) {
@@ -60,12 +60,9 @@ internal fun NpPlayerLoader(compact: Boolean) {
     if (!visible) return
 
     val accent = NpTheme.colors.accent
-    val backdrop =
-        if (compact) {
-            Modifier
-        } else {
-            Modifier.background(Brush.radialGradient(listOf(lerp(Color.Black, accent, 0.12f), Color.Black)))
-        }
+    // Plain black over the last picture of the channel left: a full-screen gradient is redrawn with each
+    // frame of the halo, on the GPU a TV box is short of while it starts the stream.
+    val backdrop = if (compact) Modifier else Modifier.background(Color.Black)
     Box(Modifier.fillMaxSize().then(backdrop), contentAlignment = Alignment.Center) {
         Brand(compact, accent)
     }
@@ -122,7 +119,8 @@ private fun PlayHalo(diameter: Dp, accent: Color) {
             )
         }
     Box(Modifier.size(diameter), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) {
+        // Its own layer: each turn redraws these few pixels only, not the screen around.
+        Canvas(Modifier.fillMaxSize().graphicsLayer()) {
             val stroke = Stroke(2.dp.toPx(), cap = StrokeCap.Round)
             val inset = stroke.width / 2
             drawCircle(Color.White.copy(alpha = 0.2f), radius = size.minDimension / 2 - inset, style = stroke)
