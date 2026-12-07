@@ -25,10 +25,11 @@ Reste − : ce qui en sort, parce que cette PR le règle (facultatif)
 Quand le dossier contient des notes **et qu'aucune autre PR n'est ouverte** (`gh pr list`), un agent ouvre une PR
 `chore(plan): fold journal notes` qui :
 
-1. ajoute chaque « Décision » au « Journal des décisions » de `docs/PLAN.md`, dans l'ordre des dates ;
-2. applique les « Reste + / − » à la ligne « Reste » ;
+1. ajoute chaque « Décision » au « Journal des décisions » de `docs/HISTORY.md`, dans l'ordre des dates ;
+2. applique les « Reste + / − » aux retouches ouvertes de l'étape 11 de `docs/PLAN.md`, et déplace les étapes ou
+   retouches terminées dans `docs/HISTORY.md` ;
 3. met à jour « Dernière mise à jour », « État » et « Prochaine action » ;
 4. supprime les notes regroupées (ce README reste).
 
-Elle est la seule PR à écrire dans « Où en est le projet » et le journal ; une note ajoutée entre-temps par une
+Elle est la seule PR à écrire dans « Où en est le projet » et `docs/HISTORY.md` ; une note ajoutée entre-temps par une
 autre PR ne la gêne pas (fichier différent), elle sera regroupée la fois suivante.
