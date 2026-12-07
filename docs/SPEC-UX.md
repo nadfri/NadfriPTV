@@ -17,6 +17,8 @@ https://claude.ai/artifact/Cfmr5SAorVZKBkwWzZc8nN). En cas de doute entre la maq
 - Barre de navigation à gauche : réduite 112 px (icônes), ouverte 320 px (icônes + libellés) quand elle a le focus.
   Ouverte, elle passe par-dessus le contenu (rien ne se décale) et le contenu derrière est assombri.
   Entrées : Recherche, Accueil, TV en direct, Guide TV, Films, Séries, Ma liste, Paramètres.
+  Un onglet choisi dans le rail s'ouvre en haut, même s'il est déjà affiché ; Retour, lui, retrouve l'écran tel
+  qu'il était.
   Elle reste accessible sur les fiches Film et Série, avec l'onglet d'origine sélectionné, même
   quand on ouvre une autre fiche depuis la première. Depuis le bouton « Retour », ◀ ouvre le menu.
   Le lecteur plein écran et la connexion initiale n'affichent pas le menu.
