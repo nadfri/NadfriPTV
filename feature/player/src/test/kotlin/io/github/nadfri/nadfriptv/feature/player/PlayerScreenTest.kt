@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -169,6 +170,17 @@ class PlayerScreenTest {
         press(Key.DirectionCenter)
         press(Key.Back)
         assertThat(events).containsExactly(PlayerEvent.SelectChannel(19), PlayerEvent.Back).inOrder()
+    }
+
+    @Test
+    fun `the channel list focuses its first channel when the one playing is not in it`() {
+        val channels = (1L..3L).map { ChannelOption(it, "Canal $it") }
+        val overlay = PlayerOverlay.Channels(channels, currentChannelId = 99)
+        compose.setContent {
+            NpTheme { PlayerScreen(PlayerUiState(loading = false, live = true, overlay = overlay), { }, null) }
+        }
+
+        compose.onNodeWithText("Canal 1").assertIsFocused().assertIsNotSelected()
     }
 
     @Test

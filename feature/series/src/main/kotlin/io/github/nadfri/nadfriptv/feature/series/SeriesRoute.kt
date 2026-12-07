@@ -29,7 +29,12 @@ fun SeriesRoute(
         state.selectedCategoryLabel()?.let {
             pluralStringResource(R.plurals.series_heading, state.count, it, numbers.format(state.count))
         }
-    val empty = if (state.catalogEmpty) R.string.series_empty else R.string.series_empty_category
+    val empty =
+        when {
+            state.catalogEmpty -> R.string.series_empty
+            state.favoritesSelected -> R.string.series_empty_favorites
+            else -> R.string.series_empty_category
+        }
     val actions =
         remember(viewModel, onOpen) {
             VodGridActions(viewModel::onSelectCategory, viewModel::onSelectSort, onOpen)

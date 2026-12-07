@@ -37,9 +37,12 @@ internal fun ChannelPanel(overlay: PlayerOverlay.Channels, onEvent: (PlayerEvent
     val index = remember(overlay) { overlay.options.indexOfFirst { it.channelId == current } }
     val list = rememberLazyListState(initialFirstVisibleItemIndex = (index - 1).coerceAtLeast(0))
     val focus = remember { FocusRequester() }
-    LaunchedEffect(current, list) {
+    // The channel playing may not be in the list (another category): the focus lands on the first one then.
+    val focused = overlay.options.getOrNull(index)?.channelId ?: overlay.options.firstOrNull()?.channelId
+    LaunchedEffect(focused, list) {
+        if (focused == null) return@LaunchedEffect
         // Wait until the lazy row is laid out before trying to focus it.
-        snapshotFlow { list.layoutInfo.visibleItemsInfo.any { it.key == current } }.first { it }
+        snapshotFlow { list.layoutInfo.visibleItemsInfo.any { it.key == focused } }.first { it }
         focus.requestFocus()
     }
     Column(
@@ -61,12 +64,11 @@ internal fun ChannelPanel(overlay: PlayerOverlay.Channels, onEvent: (PlayerEvent
         )
         LazyColumn(state = list, verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs)) {
             items(overlay.options, key = { it.channelId }, contentType = { "channel" }) { channel ->
-                val selected = channel.channelId == current
                 NpRadioRow(
                     label = channel.title,
-                    selected = selected,
+                    selected = channel.channelId == current,
                     onSelect = { onEvent(PlayerEvent.SelectChannel(channel.channelId)) },
-                    modifier = if (selected) Modifier.focusRequester(focus) else Modifier,
+                    modifier = if (channel.channelId == focused) Modifier.focusRequester(focus) else Modifier,
                 )
             }
         }

@@ -1,5 +1,8 @@
 package io.github.nadfri.nadfriptv.feature.live
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
@@ -79,6 +82,35 @@ class LiveScreenTest {
 
         assertThat(focused).containsExactly("stade", "arena").inOrder()
         assertThat(played).isEqualTo(3)
+    }
+
+    @Test
+    fun `back from a full screen where the user zapped, the focus is on the channel now playing`() {
+        val channels = (1L..30L).map { arena.copy(key = "c$it", channelId = it, name = "Canal $it") }
+        var video by mutableStateOf<LiveVideoPreview?>(LiveVideoPreview(1, "Canal 1", canExpand = true) {})
+        compose.setContent {
+            NpTheme {
+                LiveScreen(
+                    LiveUiState(
+                        loading = false,
+                        categories = listOf(LiveCategory("sport", "Sport")),
+                        selectedCategory = "sport",
+                        channels = channels,
+                    ),
+                    onSelectCategory = {},
+                    onFocusChannel = {},
+                    onPlay = {},
+                    video = video,
+                )
+            }
+        }
+        compose.onAllNodesWithText("Canal 1")[0].assertIsFocused()
+
+        video = null // the full screen covers the list
+        compose.waitForIdle()
+        video = LiveVideoPreview(24, "Canal 24", canExpand = true) {}
+
+        compose.onAllNodesWithText("Canal 24")[0].assertIsFocused()
     }
 
     @Test
