@@ -197,5 +197,5 @@ internal fun seasonName(number: Int): String =
         stringResource(R.string.series_sheet_season, number)
     }
 
-private const val PLOT_LINES = 3
+private const val PLOT_LINES = 4
 private val SeasonWidth = 140.dp
