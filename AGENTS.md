@@ -70,6 +70,14 @@ import de 50 000 entrées sans gel (lots en arrière-plan).
 - Mesurer sur le build `benchmark` (R8), jamais en debug (≈ 8 fois plus lent). Baseline Profile régénéré quand une
   étape touche au démarrage ou aux écrans principaux.
 
+## Économie de contexte
+
+- Lire des extraits, pas des fichiers entiers : `grep -n` pour situer, puis seulement la plage utile
+  (`sed -n 'a,bp'` ou lecture avec offset). Toujours limiter les recherches (`| head`, chemins précis).
+- Exploration de départ (« où est géré X dans les écrans ? ») : la confier à un sous-agent bon marché qui ne
+  renvoie qu'un résumé avec fichiers et lignes. Pour Claude Code : agent `Explore` avec `model: haiku`.
+- Une session par PR : ouvrir une nouvelle session pour la tâche suivante plutôt que d'enchaîner.
+
 ## Tests
 
 JUnit, Turbine, Truth / AssertK, **fakes plutôt que mocks** ; Room en mémoire et Compose UI Test sous Robolectric ;
