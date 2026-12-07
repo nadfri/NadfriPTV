@@ -115,7 +115,7 @@ private fun Identity(state: SeriesSheetUiState) {
             }
         SheetFacts(listOfNotNull(state.year?.toString(), seasons), state.rating, state.badges, episodes)
         when {
-            state.plot != null -> SheetPlot(state.plot, PLOT_LINES)
+            state.plot != null -> SheetPlot(state.plot, PLOT_LINES, state.title)
             state.detailsLoading -> SheetPlotPlaceholder(PLOT_LINES)
         }
         if (state.detailsLoading) SheetCreditsPlaceholder()
@@ -204,5 +204,5 @@ internal fun seasonName(number: Int): String =
         stringResource(R.string.series_sheet_season, number)
     }
 
-private const val PLOT_LINES = 2
+private const val PLOT_LINES = 4
 private val SeasonWidth = 140.dp

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
@@ -68,7 +69,7 @@ fun NpEpisodeRow(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(if (thumb != null) ThumbRowHeight else EpisodeRowHeight)
+                .heightIn(min = if (thumb != null) ThumbRowHeight else EpisodeRowHeight)
                 .npFocusRing(focused, NpDimens.MediumShape, colors.accent)
                 .background(if (focused) colors.surface2 else colors.surface1, NpDimens.MediumShape)
                 .npClickable(interaction, Role.Button, onClick)
@@ -185,7 +186,7 @@ private fun EpisodeTexts(
 }
 
 private const val OVER_IMAGE_ALPHA = 0.85f
-private const val PLOT_LINES = 2
+private const val PLOT_LINES = 3
 private val EpisodeRowHeight = 60.dp
 private val ThumbRowHeight = 88.dp
 private val ThumbWidth = 128.dp

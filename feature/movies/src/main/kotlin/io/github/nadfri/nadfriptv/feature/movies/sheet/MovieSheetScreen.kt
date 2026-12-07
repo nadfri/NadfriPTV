@@ -132,7 +132,7 @@ private fun Identity(state: MovieSheetUiState) {
         )
     }
     when {
-        state.plot != null -> SheetPlot(state.plot, PLOT_LINES)
+        state.plot != null -> SheetPlot(state.plot, PLOT_LINES, state.title)
         state.detailsLoading -> SheetPlotPlaceholder(PLOT_LINES)
     }
 }
