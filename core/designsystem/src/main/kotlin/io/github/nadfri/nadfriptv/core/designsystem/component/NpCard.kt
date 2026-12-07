@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.tv.material3.Icon
@@ -30,6 +31,8 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npClickable
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRing
+import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpLineHeight
+import io.github.nadfri.nadfriptv.core.designsystem.theme.LocalNpPosterHeight
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 
@@ -46,6 +49,8 @@ import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
  * @param tags short facts at the bottom left of the poster: a language, « 3 saisons ».
  * @param favorite a pink heart bottom right: the user keeps this title in Favoris.
  * @param format [NpCardFormat.Wide] (16:9) for « Continuer à regarder », posters elsewhere.
+ * @param posterHeight a smaller poster in the same shape, so that rows fit the screen whole; by default the
+ *   screen's [LocalNpPosterHeight].
  * @param poster the image slot (Coil arrives in plan step 7); empty = neutral surface.
  */
 @Composable
@@ -62,21 +67,23 @@ fun NpCard(
     tags: List<String> = emptyList(),
     favorite: Boolean = false,
     format: NpCardFormat = NpCardFormat.Poster,
+    posterHeight: Dp = if (format == NpCardFormat.Poster) LocalNpPosterHeight.current else format.height,
     poster: @Composable BoxScope.() -> Unit = {},
 ) {
+    val posterWidth = format.width * (posterHeight / format.height)
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val colors = NpTheme.colors
     Column(
         modifier =
             modifier
-                .width(format.width)
+                .width(posterWidth)
                 .zIndex(if (focused) 1f else 0f)
                 .npClickable(interaction, Role.Button, onClick),
-        // 12 dp: the 3 dp ring still leaves the title 9 dp of air.
-        verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceM),
+        verticalArrangement = Arrangement.spacedBy(PosterToTexts),
     ) {
-        PosterBox(focused, format, PosterDecor(badge, newEpisodes, rating, qualities, tags, progress, favorite), poster)
+        val decor = PosterDecor(badge, newEpisodes, rating, qualities, tags, progress, favorite)
+        PosterBox(focused, DpSize(posterWidth, posterHeight), decor, poster)
         CardTexts(title = title, subtitle = subtitle)
     }
 }
@@ -84,7 +91,7 @@ fun NpCard(
 @Composable
 private fun PosterBox(
     focused: Boolean,
-    format: NpCardFormat,
+    size: DpSize,
     decor: PosterDecor,
     poster: @Composable BoxScope.() -> Unit,
 ) {
@@ -92,7 +99,7 @@ private fun PosterBox(
     Box(
         modifier =
             Modifier
-                .size(format.width, format.height)
+                .size(size)
                 .npFocusRing(focused, NpDimens.CardRadius, colors.accent)
                 .clip(NpDimens.CardShape)
                 .background(colors.surface2),
@@ -151,13 +158,29 @@ fun NpFavoriteMark(modifier: Modifier = Modifier) {
     }
 }
 
+/**
+ * Height in pixels of a card under its poster: the gap, the title and a subtitle line. A grid adds it
+ * to the poster's to know the height of a row before laying one out.
+ */
+@Composable
+fun rememberNpCardTextsHeight(): Int {
+    val title = rememberNpLineHeight(MaterialTheme.typography.titleSmall)
+    val subtitle = rememberNpLineHeight(MaterialTheme.typography.bodySmall)
+    val gaps = with(LocalDensity.current) { (PosterToTexts + TitleToSubtitle).roundToPx() }
+    return gaps + title + subtitle
+}
+
+// 12 dp: the 3 dp ring still leaves the title 9 dp of air.
+private val PosterToTexts = NpDimens.SpaceM
+private val TitleToSubtitle = 2.dp
+
 @Composable
 private fun CardTexts(
     title: String,
     subtitle: String?,
 ) {
     val colors = NpTheme.colors
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(TitleToSubtitle)) {
         Text(
             text = title,
             style = MaterialTheme.typography.titleSmall,
