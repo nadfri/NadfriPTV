@@ -1,8 +1,8 @@
 package io.github.nadfri.nadfriptv.core.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
@@ -16,6 +16,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -75,7 +76,11 @@ fun SheetTitle(
     )
 }
 
-/** « 2025 · 2 h 04 · [7,4/10] [FR] [4K] »: what is known, in that order. */
+/**
+ * « 2025 · 2 h 04 · 24 épisodes   [7,4/10] [FR] [4K] »: the facts as plain text between dots, the
+ * [highlight] in bold among them, then the rating and badges in boxes that all share one height,
+ * shape and padding.
+ */
 @Composable
 fun SheetFacts(
     facts: List<String>,
@@ -83,34 +88,39 @@ fun SheetFacts(
     badges: List<String> = emptyList(),
     highlight: String? = null,
 ) {
-    val colors = NpTheme.colors
-    Row(horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceS), verticalAlignment = Alignment.CenterVertically) {
-        facts.forEachIndexed { index, fact ->
-            if (index > 0) Dot()
-            Text(
-                fact,
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Normal),
-                color = colors.textSecondary,
-            )
+    val texts = facts + listOfNotNull(highlight)
+    Row(horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceL), verticalAlignment = Alignment.CenterVertically) {
+        if (texts.isNotEmpty()) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceS),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                texts.forEachIndexed { index, text ->
+                    if (index > 0) Dot()
+                    Fact(text, bold = highlight != null && index == texts.lastIndex)
+                }
+            }
         }
-        if (highlight != null) {
-            if (facts.isNotEmpty()) Dot()
-            Text(
-                highlight,
-                style = MaterialTheme.typography.titleSmall,
-                color = colors.textPrimary,
-                modifier =
-                    Modifier
-                        .background(colors.surface2, NpDimens.PillShape)
-                        .padding(horizontal = NpDimens.SpaceS + 2.dp, vertical = 1.dp),
-            )
+        if (rating != null || badges.isNotEmpty()) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(BadgeGap),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                rating?.let { RatingBadge(it) }
+                badges.forEach { Badge(it) }
+            }
         }
-        if (rating != null) {
-            if (facts.isNotEmpty()) Dot()
-            RatingBadge(rating)
-        }
-        badges.forEach { Badge(it) }
     }
+}
+
+@Composable
+private fun Fact(text: String, bold: Boolean) {
+    val colors = NpTheme.colors
+    Text(
+        text,
+        style = MaterialTheme.typography.titleSmall.copy(fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal),
+        color = if (bold) colors.textPrimary else colors.textSecondary,
+    )
 }
 
 @Composable
@@ -118,7 +128,13 @@ private fun Dot() {
     Text("·", style = MaterialTheme.typography.titleSmall, color = NpTheme.colors.textTertiary)
 }
 
-/** « 7,4/10 » in a dark box with a thin outline. */
+/** The frame every badge shares, so the rating and « FR », « 4K » line up exactly. */
+private fun Modifier.badgeFrame(color: Color): Modifier =
+    height(BadgeHeight)
+        .border(1.dp, color.copy(alpha = BADGE_BORDER_ALPHA), BadgeShape)
+        .padding(horizontal = BadgePadding)
+
+/** « 7,4/10 »: the value in bold, the scale dimmed. */
 @Composable
 private fun RatingBadge(rating: Float) {
     val colors = NpTheme.colors
@@ -127,10 +143,7 @@ private fun RatingBadge(rating: Float) {
     Row(
         Modifier
             .clearAndSetSemantics { contentDescription = description }
-            .height(BadgeHeight)
-            .background(colors.background.copy(alpha = 0.8f), BadgeShape)
-            .border(1.dp, colors.textPrimary.copy(alpha = 0.2f), BadgeShape)
-            .padding(horizontal = 6.dp),
+            .badgeFrame(colors.textPrimary),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -146,19 +159,17 @@ private fun RatingBadge(rating: Float) {
     }
 }
 
-/** « 4K », « FR »: outlined, like the mockup's quality badges. */
+/** « 4K », « FR »: the same frame as the rating. */
 @Composable
 private fun Badge(text: String) {
     val colors = NpTheme.colors
-    Text(
-        text,
-        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-        color = colors.textSecondary,
-        modifier =
-            Modifier
-                .border(1.dp, colors.textPrimary.copy(alpha = 0.35f), BadgeShape)
-                .padding(horizontal = 5.dp, vertical = 1.dp),
-    )
+    Box(Modifier.badgeFrame(colors.textPrimary), contentAlignment = Alignment.Center) {
+        Text(
+            text,
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+            color = colors.textPrimary,
+        )
+    }
 }
 
 /**
@@ -212,7 +223,10 @@ fun SheetCredits(credits: List<Pair<String, String>>) {
 
 private const val TITLE_LINE_HEIGHT = 1.0f
 internal const val PLOT_LINE_HEIGHT = 1.5f
-private val BadgeHeight = 20.dp
+private val BadgeHeight = 22.dp
+private val BadgePadding = 7.dp
+private val BadgeGap = 6.dp
+private const val BADGE_BORDER_ALPHA = 0.22f
 private val BadgeShape = NpDimens.SmallShape
 internal val PlotWidth = 640.dp
 internal val CreditWidth = 300.dp
