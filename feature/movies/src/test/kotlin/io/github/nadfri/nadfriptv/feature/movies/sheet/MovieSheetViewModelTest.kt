@@ -109,6 +109,32 @@ class MovieSheetViewModelTest {
         }
 
     @Test
+    fun `a first opening says the summary is coming until the provider answers`() =
+        runTest {
+            titles.movieDetails = details
+            val answer = CompletableDeferred<Unit>()
+            titles.answer = answer
+            viewModel().uiState.test {
+                val waiting = expectMostRecentItem()
+                assertThat(waiting.detailsLoading).isTrue()
+                assertThat(waiting.plot).isNull()
+                answer.complete(Unit)
+                val ready = expectMostRecentItem()
+                assertThat(ready.detailsLoading).isFalse()
+                assertThat(ready.plot).isEqualTo("Une fuite à travers la ville.")
+            }
+        }
+
+    @Test
+    fun `without network a first opening stops waiting`() =
+        runTest {
+            titles.failure = IOException("offline")
+            viewModel().uiState.test {
+                assertThat(expectMostRecentItem().detailsLoading).isFalse()
+            }
+        }
+
+    @Test
     fun `without network a movie opened before keeps its sheet`() =
         runTest {
             titles.savedMovieDetails[1] = details

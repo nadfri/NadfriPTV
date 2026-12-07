@@ -45,6 +45,8 @@ data class SeriesPlay(
 @Immutable
 data class SeriesSheetUiState(
     val loading: Boolean = true,
+    /** First opening: the provider's summary is on its way, its place is held so nothing jumps. */
+    val detailsLoading: Boolean = false,
     val missing: Boolean = false,
     val title: String = "",
     val year: Int? = null,
@@ -111,6 +113,7 @@ internal fun seriesSheetOf(input: SeriesSheetInput): SeriesSheetUiState {
         selectedSeason = selected,
         episodes = episodesOf(input.episodes.filter { it.season == selected }, input.positions),
         episodesLoading = input.refreshing && input.episodes.isEmpty(),
+        detailsLoading = input.refreshing && details == null,
         play =
             resume?.let {
                 SeriesPlay(it.episode.id, it.episode.season, it.episode.number, it.resumeAtMs != null, it.started)

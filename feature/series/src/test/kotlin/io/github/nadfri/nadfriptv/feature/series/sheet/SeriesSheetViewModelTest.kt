@@ -67,6 +67,35 @@ class SeriesSheetViewModelTest {
         }
 
     @Test
+    fun `a first opening says the summary is coming until the provider answers`() =
+        runTest {
+            titles.seriesDetails = SeriesDetails("Un phare, l'hiver.", "Drame", null, null, null)
+            val answer = CompletableDeferred<Unit>()
+            titles.answer = answer
+            viewModel().uiState.test {
+                val waiting = expectMostRecentItem()
+                assertThat(waiting.detailsLoading).isTrue()
+                assertThat(waiting.plot).isNull()
+                answer.complete(Unit)
+                val ready = expectMostRecentItem()
+                assertThat(ready.detailsLoading).isFalse()
+                assertThat(ready.plot).isEqualTo("Un phare, l'hiver.")
+            }
+        }
+
+    @Test
+    fun `a series opened before shows its kept summary without waiting`() =
+        runTest {
+            titles.savedSeriesDetails[1] = SeriesDetails("Un phare, l'hiver.", "Drame", null, null, null)
+            titles.answer = CompletableDeferred()
+            viewModel().uiState.test {
+                val state = expectMostRecentItem()
+                assertThat(state.detailsLoading).isFalse()
+                assertThat(state.plot).isEqualTo("Un phare, l'hiver.")
+            }
+        }
+
+    @Test
     fun `opening the sheet asks the provider for the episodes and shows its summary`() =
         runTest {
             titles.seriesDetails = SeriesDetails("Un phare, l'hiver.", "Drame", null, null, null)

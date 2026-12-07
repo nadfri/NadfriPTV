@@ -211,8 +211,8 @@ fun SheetCredits(credits: List<Pair<String, String>>) {
 }
 
 private const val TITLE_LINE_HEIGHT = 1.0f
-private const val PLOT_LINE_HEIGHT = 1.5f
+internal const val PLOT_LINE_HEIGHT = 1.5f
 private val BadgeHeight = 20.dp
 private val BadgeShape = NpDimens.SmallShape
-private val PlotWidth = 640.dp
-private val CreditWidth = 300.dp
+internal val PlotWidth = 640.dp
+internal val CreditWidth = 300.dp
