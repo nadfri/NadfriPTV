@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -16,18 +17,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import io.github.nadfri.nadfriptv.core.designsystem.focus.controlColors
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npClickable
-import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRing
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 
 enum class NpButtonStyle { Primary, Secondary }
 
-/** Pill button. Primary = filled with the accent (one per screen), Secondary = neutral. */
+/** Button. Primary = filled with the accent (one per screen), Secondary = neutral. */
 @Composable
 fun NpButton(
     text: String,
@@ -39,14 +39,16 @@ fun NpButton(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val colors = NpTheme.colors
-    val container = if (style == NpButtonStyle.Primary) colors.accent else colors.surface2
-    val content = if (style == NpButtonStyle.Primary) colors.onAccent else colors.textPrimary
+    val (container, content) =
+        colors.controlColors(
+            focused,
+            container = if (style == NpButtonStyle.Primary) colors.accent else colors.surface2,
+            content = if (style == NpButtonStyle.Primary) colors.onAccent else colors.textPrimary,
+        )
     Row(
         modifier =
             modifier
-                .zIndex(if (focused) 1f else 0f)
-                .npFocusRing(focused, NpDimens.PillShape, colors.accent)
-                .background(container, NpDimens.PillShape)
+                .background(container, NpDimens.ControlShape)
                 .npClickable(interaction, Role.Button, onClick)
                 .height(NpDimens.ButtonHeight)
                 .padding(horizontal = NpDimens.SpaceXl),
@@ -60,7 +62,7 @@ fun NpButton(
     }
 }
 
-/** The small « Retour » pill at the top left of full-screen pages, quieter than the actions. */
+/** The small « Retour » button at the top left of full-screen pages, quieter than the actions. */
 @Composable
 fun NpBackButton(
     text: String,
@@ -68,7 +70,7 @@ fun NpBackButton(
     modifier: Modifier = Modifier,
 ) = NpSmallButton(text, onClick, modifier, NpIcons.Back)
 
-/** A small quiet pill (« Retour », « Voir plus »): a side action that must not compete with the buttons. */
+/** A small quiet button (« Retour », « Voir plus »): a side action that must not compete with the buttons. */
 @Composable
 fun NpSmallButton(
     text: String,
@@ -79,12 +81,12 @@ fun NpSmallButton(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val colors = NpTheme.colors
+    val (container, content) =
+        colors.controlColors(focused, colors.textPrimary.copy(alpha = BACK_ALPHA), colors.textSecondary)
     Row(
         modifier =
             modifier
-                .zIndex(if (focused) 1f else 0f)
-                .npFocusRing(focused, NpDimens.PillShape, colors.accent)
-                .background(colors.textPrimary.copy(alpha = BACK_ALPHA), NpDimens.PillShape)
+                .background(container, SmallButtonShape)
                 .npClickable(interaction, Role.Button, onClick)
                 .height(BackHeight)
                 .padding(start = if (icon != null) 6.dp else 10.dp, end = 10.dp),
@@ -92,11 +94,14 @@ fun NpSmallButton(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            Icon(icon, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(12.dp))
+            Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(12.dp))
         }
-        Text(text = text, style = MaterialTheme.typography.labelMedium, color = colors.textSecondary, maxLines = 1)
+        Text(text = text, style = MaterialTheme.typography.labelMedium, color = content, maxLines = 1)
     }
 }
 
 private const val BACK_ALPHA = 0.08f
 private val BackHeight = 26.dp
+
+/** 26 dp tall: 8 dp keeps it in the family of the 12 dp, 40 dp tall buttons. */
+private val SmallButtonShape = RoundedCornerShape(8.dp)

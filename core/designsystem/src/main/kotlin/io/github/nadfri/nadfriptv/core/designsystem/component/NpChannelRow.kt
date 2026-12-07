@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -26,14 +27,15 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import io.github.nadfri.nadfriptv.core.designsystem.focus.choiceColors
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npClickable
-import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRing
+import io.github.nadfri.nadfriptv.core.designsystem.theme.NpColors
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 
 /**
  * One channel in the live list. Full-width rows do not scale (they would overflow the column):
- * focus = lighter background + ring.
+ * the focus fills the row, with the accent when it is also the channel playing (see [choiceColors]).
  *
  * @param program the programme on air, with its [progress] in 0..1.
  * @param playing true for the channel currently in the preview.
@@ -56,18 +58,14 @@ fun NpChannelRow(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val colors = NpTheme.colors
-    val container =
-        when {
-            focused -> colors.surface2
-            playing -> colors.accentContainer
-            else -> colors.background.copy(alpha = 0f)
-        }
+    val (container, content) = colors.choiceColors(focused, playing, colors.textPrimary)
+    // Unfocused, only the number and the tint tell the playing channel; the texts keep their colours.
+    val ink = if (focused) RowInk(content) else RowInk.resting(colors, playing)
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
                 .height(NpDimens.ChannelRowHeight)
-                .npFocusRing(focused, NpDimens.MediumShape, colors.accent)
                 .background(container, NpDimens.MediumShape)
                 .npClickable(interaction, Role.Button, onClick, onLongClick)
                 .padding(horizontal = NpDimens.SpaceM),
@@ -77,17 +75,18 @@ fun NpChannelRow(
         Text(
             text = number.orEmpty(),
             style = MaterialTheme.typography.labelMedium,
-            color = if (playing) colors.accent else colors.textTertiary,
+            color = ink.number,
             modifier = Modifier.width(24.dp),
         )
         Box(
             Modifier
                 .size(40.dp, 28.dp)
                 .clip(NpDimens.SmallShape)
-                .background(if (focused) colors.surface1 else colors.surface2),
+                // Always dark: channel logos are drawn for dark backgrounds, white ones vanish on a light fill.
+                .background(colors.surface2),
             content = logo,
         )
-        ChannelTexts(name, favorite, program, progress, Modifier.weight(1f))
+        ChannelTexts(name, favorite, program, progress, ink, Modifier.weight(1f))
     }
 }
 
@@ -97,6 +96,7 @@ private fun ChannelTexts(
     favorite: Boolean,
     program: String?,
     progress: Float?,
+    ink: RowInk,
     modifier: Modifier = Modifier,
 ) {
     val colors = NpTheme.colors
@@ -108,7 +108,7 @@ private fun ChannelTexts(
             Text(
                 name,
                 style = MaterialTheme.typography.titleSmall,
-                color = colors.textPrimary,
+                color = ink.title,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
@@ -126,15 +126,48 @@ private fun ChannelTexts(
             Text(
                 program,
                 style = MaterialTheme.typography.bodySmall,
-                color = colors.textSecondary,
+                color = ink.detail,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
         if (progress != null) {
-            Box(Modifier.fillMaxWidth().height(2.dp).background(colors.surface2)) {
-                Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).height(2.dp).background(colors.accent))
+            Box(Modifier.fillMaxWidth().height(2.dp).background(ink.well)) {
+                Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).height(2.dp).background(ink.progress))
             }
         }
     }
 }
+
+/** Colours inside a channel row: on a focused fill they all derive from its content colour. */
+private class RowInk(
+    val title: Color,
+    val detail: Color,
+    val number: Color,
+    val well: Color,
+    val progress: Color,
+) {
+    constructor(content: Color) : this(
+        title = content,
+        detail = content.copy(alpha = FOCUSED_DETAIL_ALPHA),
+        number = content.copy(alpha = FOCUSED_DETAIL_ALPHA),
+        well = content.copy(alpha = FOCUSED_WELL_ALPHA),
+        progress = content,
+    )
+
+    companion object {
+        fun resting(
+            colors: NpColors,
+            playing: Boolean,
+        ) = RowInk(
+            title = colors.textPrimary,
+            detail = colors.textSecondary,
+            number = if (playing) colors.accent else colors.textTertiary,
+            well = colors.surface2,
+            progress = colors.accent,
+        )
+    }
+}
+
+private const val FOCUSED_DETAIL_ALPHA = 0.72f
+private const val FOCUSED_WELL_ALPHA = 0.14f

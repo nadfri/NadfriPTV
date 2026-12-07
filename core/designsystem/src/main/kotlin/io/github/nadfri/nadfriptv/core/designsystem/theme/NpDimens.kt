@@ -16,8 +16,8 @@ object NpDimens {
     val SpaceXl = 24.dp
     val SpaceXxl = 32.dp
 
-    val FocusRingWidth = 2.dp
-    val FocusRingGap = 2.dp
+    /** The ring marks focused pictures only (posters, stills); controls show focus by their fill. */
+    val FocusRingWidth = 3.dp
 
     /** Room kept around lists and grids for the ring and the scale of a focused item at their edge. */
     val FocusRoom = 12.dp
@@ -39,8 +39,24 @@ object NpDimens {
     val NavItemHeight = 32.dp
     val IconSize = 16.dp
 
-    val SmallShape = RoundedCornerShape(6.dp)
-    val MediumShape = RoundedCornerShape(9.dp)
-    val LargeShape = RoundedCornerShape(12.dp)
+    val SmallRadius = 6.dp
+    val MediumRadius = 9.dp
+    val LargeRadius = 12.dp
+    val SmallShape = RoundedCornerShape(SmallRadius)
+    val MediumShape = RoundedCornerShape(MediumRadius)
+    val LargeShape = RoundedCornerShape(LargeRadius)
+
+    /** Buttons, icon buttons and the player bar: a rounded rectangle, not a pill. */
+    val ControlShape = RoundedCornerShape(12.dp)
+
+    /** Tabs: the outer radius is the inner one plus the 4 dp padding, so the corners stay parallel. */
+    val TabsShape = RoundedCornerShape(14.dp)
+    val TabShape = RoundedCornerShape(10.dp)
+
+    /** Posters and stills, and the radius their focus ring follows. */
+    val CardRadius = LargeRadius
+    val CardShape = LargeShape
+
+    /** Small badges on posters and the switch track only. */
     val PillShape = RoundedCornerShape(percent = 50)
 }

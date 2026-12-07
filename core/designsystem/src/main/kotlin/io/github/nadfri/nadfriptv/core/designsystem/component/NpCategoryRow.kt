@@ -27,8 +27,8 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import io.github.nadfri.nadfriptv.core.designsystem.focus.choiceColors
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npClickable
-import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRing
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 
@@ -53,19 +53,12 @@ fun NpCategoryRow(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val colors = NpTheme.colors
-    val container =
-        when {
-            focused -> colors.surface2
-            selected -> colors.accentContainer
-            else -> colors.background.copy(alpha = 0f)
-        }
-    val content = if (selected) colors.accent else colors.textSecondary
+    val (container, content) = colors.choiceColors(focused, selected, colors.textSecondary)
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
                 .height(NpDimens.RowHeight)
-                .npFocusRing(focused, NpDimens.MediumShape, colors.accent)
                 .background(container, NpDimens.MediumShape)
                 .semantics { this.selected = selected }
                 .npClickable(interaction, Role.Tab, onClick)
@@ -73,8 +66,8 @@ fun NpCategoryRow(
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceS),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Name(name, if (focused) colors.textPrimary else content, focused, dot, favorite, Modifier.weight(1f))
-        if (count != null) Count(count, selected, countPill)
+        Name(name, content, focused, dot, favorite, Modifier.weight(1f))
+        if (count != null) Count(count, selected, countPill, content.takeIf { focused })
     }
 }
 
@@ -83,12 +76,14 @@ private fun Count(
     count: String,
     selected: Boolean,
     pill: Boolean,
+    /** The row's content colour while it is focused: the plain count follows its fill. */
+    focusedContent: Color?,
 ) {
     val colors = NpTheme.colors
     if (pill) {
         CountPill(count, selected)
     } else {
-        val tint = if (selected) colors.accent else colors.textTertiary
+        val tint = focusedContent ?: if (selected) colors.accent else colors.textTertiary
         Text(count, style = MaterialTheme.typography.bodySmall, color = tint)
     }
 }

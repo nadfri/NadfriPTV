@@ -19,7 +19,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.media3.common.Player
@@ -36,6 +35,7 @@ import io.github.nadfri.nadfriptv.feature.player.ui.PlayerControls
 import io.github.nadfri.nadfriptv.feature.player.ui.PlayerLoader
 import io.github.nadfri.nadfriptv.feature.player.ui.ProblemMessage
 import io.github.nadfri.nadfriptv.feature.player.ui.ResumeWindow
+import io.github.nadfri.nadfriptv.feature.player.ui.SubtitleText
 import io.github.nadfri.nadfriptv.feature.player.ui.VideoFrame
 import java.util.concurrent.TimeUnit
 
@@ -130,7 +130,7 @@ private fun AwayMessage() {
     }
 }
 
-/** Subtitles drawn by the app, at the chosen size, raised above the controls when they show. */
+/** Subtitles drawn by the app, outlined with no box, at the chosen size, raised above the controls when they show. */
 @Composable
 private fun Subtitles(state: PlayerUiState) {
     if (state.subtitleText.isBlank()) return
@@ -149,12 +149,6 @@ private fun Subtitles(state: PlayerUiState) {
             NpDimens.SafeVertical * 2
         }
     Box(Modifier.fillMaxSize().padding(bottom = bottom, start = 96.dp, end = 96.dp), Alignment.BottomCenter) {
-        Text(
-            state.subtitleText,
-            style = MaterialTheme.typography.bodyLarge.copy(fontSize = size, lineHeight = size * 1.25f),
-            color = Color.White,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.background(Color.Black.copy(alpha = 0.6f)).padding(horizontal = 8.dp, vertical = 2.dp),
-        )
+        SubtitleText(state.subtitleText, size)
     }
 }

@@ -73,7 +73,8 @@ fun NpCard(
                 .width(format.width)
                 .zIndex(if (focused) 1f else 0f)
                 .npClickable(interaction, Role.Button, onClick),
-        verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceS),
+        // 12 dp: the 3 dp ring still leaves the title 9 dp of air.
+        verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceM),
     ) {
         PosterBox(focused, format, PosterDecor(badge, newEpisodes, rating, qualities, tags, progress, favorite), poster)
         CardTexts(title = title, subtitle = subtitle)
@@ -92,8 +93,8 @@ private fun PosterBox(
         modifier =
             Modifier
                 .size(format.width, format.height)
-                .npFocusRing(focused, NpDimens.MediumShape, colors.accent)
-                .clip(NpDimens.MediumShape)
+                .npFocusRing(focused, NpDimens.CardRadius, colors.accent)
+                .clip(NpDimens.CardShape)
                 .background(colors.surface2),
     ) {
         poster()

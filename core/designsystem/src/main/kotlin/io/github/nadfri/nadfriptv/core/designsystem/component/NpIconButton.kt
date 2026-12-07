@@ -20,17 +20,16 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import io.github.nadfri.nadfriptv.core.designsystem.focus.controlColors
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npClickable
-import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRing
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 
 /**
- * Round button of the player bar: an icon, and an optional short [value] beside it (« 5.1 »,
+ * Square-ish button of the player bar: an icon, and an optional short [value] beside it (« 5.1 »,
  * « 1,25× », « FHD »). [contentDescription] is what TalkBack says.
  */
 @Composable
@@ -47,14 +46,16 @@ fun NpIconButton(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val colors = NpTheme.colors
-    val container = if (style == NpButtonStyle.Primary) colors.accent else colors.surface2
-    val content = if (style == NpButtonStyle.Primary) colors.onAccent else colors.textPrimary
+    val (container, content) =
+        colors.controlColors(
+            focused,
+            container = if (style == NpButtonStyle.Primary) colors.accent else colors.surface2,
+            content = if (style == NpButtonStyle.Primary) colors.onAccent else colors.textPrimary,
+        )
     Row(
         modifier =
             modifier
-                .zIndex(if (focused) 1f else 0f)
-                .npFocusRing(focused, NpDimens.PillShape, colors.accent)
-                .background(container, NpDimens.PillShape)
+                .background(container, NpDimens.ControlShape)
                 .npClickable(interaction, Role.Button, onClick)
                 .semantics { this.contentDescription = contentDescription }
                 .height(NpDimens.ButtonHeight)

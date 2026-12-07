@@ -22,8 +22,8 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import io.github.nadfri.nadfriptv.core.designsystem.focus.controlColors
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npClickable
-import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRing
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 
@@ -41,13 +41,14 @@ fun NpRadioRow(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val colors = NpTheme.colors
-    val container = if (focused || selected) colors.surface2 else colors.background.copy(alpha = 0f)
+    val resting = if (selected) colors.surface2 else colors.background.copy(alpha = 0f)
+    val (container, content) = colors.controlColors(focused, resting, colors.textPrimary)
+    val detail = if (focused) content.copy(alpha = DETAIL_ALPHA) else colors.textTertiary
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
                 .heightIn(min = NpDimens.RowHeight)
-                .npFocusRing(focused, NpDimens.MediumShape, colors.accent)
                 .background(container, NpDimens.MediumShape)
                 .semantics { this.selected = selected }
                 .npClickable(interaction, Role.RadioButton, onSelect)
@@ -57,13 +58,20 @@ fun NpRadioRow(
     ) {
         leading?.invoke()
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Text(label, style = MaterialTheme.typography.titleSmall, color = colors.textPrimary)
+            Text(label, style = MaterialTheme.typography.titleSmall, color = content)
             if (description != null) {
-                Text(description, style = MaterialTheme.typography.bodySmall, color = colors.textTertiary)
+                Text(description, style = MaterialTheme.typography.bodySmall, color = detail)
             }
         }
         if (selected) {
-            Icon(NpIcons.Check, contentDescription = null, tint = colors.accent, modifier = Modifier.size(15.dp))
+            Icon(
+                NpIcons.Check,
+                contentDescription = null,
+                tint = if (focused) content else colors.accent,
+                modifier = Modifier.size(15.dp),
+            )
         }
     }
 }
+
+private const val DETAIL_ALPHA = 0.72f

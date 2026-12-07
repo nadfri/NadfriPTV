@@ -28,8 +28,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import io.github.nadfri.nadfriptv.core.designsystem.focus.controlColors
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npClickable
-import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRing
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 
@@ -37,6 +37,7 @@ private val TrackWidth = 44.dp
 private val TrackHeight = 24.dp
 private val KnobSize = 18.dp
 private val KnobPadding = 3.dp
+private const val DETAIL_ALPHA = 0.72f
 
 /** A setting that is on or off. The whole row takes the focus, OK toggles it. */
 @Composable
@@ -50,19 +51,13 @@ fun NpSwitch(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val colors = NpTheme.colors
-    val knobOffset =
-        animateDpAsState(
-            targetValue = if (checked) TrackWidth - KnobSize - KnobPadding else KnobPadding,
-            animationSpec = if (NpTheme.motion.reduced) snap() else tween(),
-            label = "npSwitchKnob",
-        )
+    val (container, content) = colors.controlColors(focused, colors.surface1, colors.textPrimary)
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
                 .heightIn(min = NpDimens.RowHeight + 8.dp)
-                .npFocusRing(focused, NpDimens.MediumShape, colors.accent)
-                .background(if (focused) colors.surface2 else colors.surface1, NpDimens.MediumShape)
+                .background(container, NpDimens.MediumShape)
                 .semantics { toggleableState = ToggleableState(checked) }
                 .npClickable(interaction, Role.Switch, onClick = { onCheckedChange(!checked) })
                 .padding(horizontal = NpDimens.SpaceM, vertical = NpDimens.SpaceS),
@@ -70,9 +65,10 @@ fun NpSwitch(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Text(label, style = MaterialTheme.typography.titleSmall, color = colors.textPrimary)
+            Text(label, style = MaterialTheme.typography.titleSmall, color = content)
             if (description != null) {
-                Text(description, style = MaterialTheme.typography.bodySmall, color = colors.textTertiary)
+                val detail = if (focused) content.copy(alpha = DETAIL_ALPHA) else colors.textTertiary
+                Text(description, style = MaterialTheme.typography.bodySmall, color = detail)
             }
         }
         SwitchTrack(checked)
