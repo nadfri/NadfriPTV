@@ -1,5 +1,8 @@
 package io.github.nadfri.nadfriptv.feature.home
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -188,20 +191,22 @@ class HomeScreenTest {
     }
 
     @Test
-    fun updateLineShowsTheSyncAndHidesTheButtonWhileItRuns() {
+    fun `the update line shows the sync, the button keeps the focus while it runs and asks only once`() {
         var updates = 0
-        show(HomeUiState(loading = false, lastSyncAt = null, now = NOW), onUpdate = { updates++ })
+        var state by mutableStateOf(HomeUiState(loading = false, lastSyncAt = null, now = NOW))
+        compose.setContent {
+            NpTheme { HomeScreen(state, { updates++ }, {}, { _, _ -> }, onSeeAll = { _, _ -> }) }
+        }
         compose.onNodeWithText("Pas encore mis à jour").assertExists()
+        compose.onNodeWithText("Aucun film", substring = true).assertExists()
         compose.onNodeWithText("Mettre à jour").performKeyInputOk()
         assertThat(updates).isEqualTo(1)
-        compose.onNodeWithText("Aucun film", substring = true).assertExists()
-    }
 
-    @Test
-    fun updatingHidesTheButton() {
-        show(HomeUiState(loading = false, now = NOW, updating = true))
+        state = state.copy(updating = true)
         compose.onNodeWithText("Mise à jour en cours…").assertExists()
-        compose.onNodeWithText("Mettre à jour").assertDoesNotExist()
+        compose.onNodeWithText("Mettre à jour").assertIsFocused()
+        press(Key.DirectionCenter)
+        assertThat(updates).isEqualTo(1)
     }
 
     private fun SemanticsNodeInteraction.performKeyInputOk() {

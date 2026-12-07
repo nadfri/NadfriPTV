@@ -60,9 +60,12 @@ internal fun UpdateLine(
             style = MaterialTheme.typography.bodyMedium,
             color = if (state.updateFailed) NpTheme.colors.live else NpTheme.colors.textTertiary,
         )
-        if (!state.updating) {
-            NpButton(stringResource(R.string.home_update_now), onUpdateNow, icon = NpIcons.Refresh)
-        }
+        // Kept while updating, OK then does nothing: removed, it took the focus away to the rail.
+        NpButton(
+            stringResource(R.string.home_update_now),
+            onClick = { if (!state.updating) onUpdateNow() },
+            icon = NpIcons.Refresh,
+        )
     }
 }
 
