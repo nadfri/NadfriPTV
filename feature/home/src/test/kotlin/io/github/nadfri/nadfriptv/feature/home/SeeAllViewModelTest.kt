@@ -9,6 +9,7 @@ import io.github.nadfri.nadfriptv.core.testing.MainDispatcherRule
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeBrowseRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeFavoritesRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeNewEpisodesRepository
+import io.github.nadfri.nadfriptv.core.testing.repository.FakeNewTitlesRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeVodRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -30,12 +31,14 @@ class SeeAllViewModelTest {
     private fun viewModel(ranking: TitleRanking) =
         SeeAllViewModel(
             ranking,
+            ContentType.MOVIE,
             browse,
             vod,
             favorites,
             AppDispatchers(main.dispatcher, main.dispatcher),
             FakeNewEpisodesRepository(),
-        ) { 0L }
+            FakeNewTitlesRepository(),
+        )
 
     @Test
     fun `nothing is read before a playlist is active`() =

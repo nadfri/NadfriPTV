@@ -32,6 +32,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.npRailFocus
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpRatingFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.TitleRanking
 import io.github.nadfri.nadfriptv.core.ui.durationText
 import io.github.nadfri.nadfriptv.core.ui.newEpisodesText
@@ -175,27 +176,24 @@ internal fun NewEpisodesRow(
 
 @Composable
 internal fun PosterRow(
-    ranking: TitleRanking,
-    cards: List<PosterCard>,
+    row: TitleRow,
     actions: HomeCardActions,
     focus: FocusRequester?,
 ) {
     val ratings = rememberNpRatingFormat()
-    val series = stringResource(R.string.home_series)
-    Section(stringResource(ranking.title)) {
-        cards.forEachIndexed { index, card ->
+    Section(stringResource(row.title)) {
+        row.cards.forEachIndexed { index, card ->
             NpCard(
                 title = card.title,
                 onClick = { actions.onOpen(card.target) },
                 modifier = Modifier.firstFocus(focus, index).npBackdropSource(actions.backdrop, card.posterUrl),
-                subtitle = series.takeIf { card.target is HomeTarget.Series },
                 badge = newTitleText(card.isNew),
                 newEpisodes = newEpisodesText(card.newEpisodes),
                 rating = card.rating?.let(ratings::format),
                 poster = { NpRemoteImage(card.posterUrl, NpDimens.PosterWidth, NpDimens.PosterHeight) },
             )
         }
-        NpMoreCard(stringResource(R.string.home_see_all), onClick = { actions.onSeeAll(ranking) })
+        NpMoreCard(stringResource(R.string.home_see_all), onClick = { actions.onSeeAll(row.ranking, row.type) })
     }
 }
 
@@ -215,3 +213,19 @@ private fun Section(
 }
 
 private val HeroTextWidth = 420.dp
+
+/** The name of a row of titles: the kind of title is in it, since each row has only one. */
+private val TitleRow.title
+    get() =
+        when (ranking) {
+            TitleRanking.NEWEST ->
+                if (type ==
+                    ContentType.SERIES
+                ) {
+                    R.string.home_newest_series
+                } else {
+                    R.string.home_newest_movies
+                }
+            TitleRanking.TOP_RATED ->
+                if (type == ContentType.SERIES) R.string.home_top_rated_series else R.string.home_top_rated_movies
+        }

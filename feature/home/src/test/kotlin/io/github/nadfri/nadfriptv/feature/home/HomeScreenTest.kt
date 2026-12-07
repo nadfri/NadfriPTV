@@ -17,6 +17,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.NpNavItem
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpNavigationScaffold
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
+import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.TitleRanking
 import org.junit.Rule
 import org.junit.Test
@@ -42,12 +43,15 @@ class HomeScreenTest {
 
     private fun poster(id: Long, rating: Float? = null) = PosterCard(HomeTarget.Movie(id), "Film $id", null, rating)
 
+    private fun movies(ranking: TitleRanking, vararg cards: PosterCard) =
+        TitleRow(ranking, ContentType.MOVIE, cards.toList())
+
     private fun show(
         state: HomeUiState,
         onPlay: (HomeTarget, Boolean) -> Unit = { _, _ -> },
         onOpen: (HomeTarget) -> Unit = {},
         onUpdate: () -> Unit = {},
-        onSeeAll: (TitleRanking) -> Unit = {},
+        onSeeAll: (TitleRanking, ContentType) -> Unit = { _, _ -> },
     ) {
         compose.setContent { NpTheme { HomeScreen(state, onUpdate, onOpen, onPlay, onSeeAll = onSeeAll) } }
     }
@@ -65,7 +69,7 @@ class HomeScreenTest {
                 lastSyncAt = NOW - 3 * 3_600_000L,
                 now = NOW,
                 resume = listOf(hero),
-                newest = listOf(poster(1), poster(2, rating = 7.44f)),
+                titleRows = listOf(movies(TitleRanking.NEWEST, poster(1), poster(2, rating = 7.44f))),
             ),
             onPlay = { target, fromStart -> played = target to fromStart },
             onOpen = { opened = it },
@@ -107,7 +111,12 @@ class HomeScreenTest {
         var opened: HomeTarget? = null
         val news = NewEpisodesCard(8, "Les Veilleurs", null, 7.9f, NewEpisodesBadge.NewSeason(3), 3, 1)
         show(
-            HomeUiState(loading = false, now = NOW, newEpisodes = listOf(news), newest = listOf(poster(1))),
+            HomeUiState(
+                loading = false,
+                now = NOW,
+                newEpisodes = listOf(news),
+                titleRows = listOf(movies(TitleRanking.NEWEST, poster(1))),
+            ),
             onOpen = { opened = it },
         )
 
@@ -144,23 +153,38 @@ class HomeScreenTest {
 
     @Test
     fun withoutHistoryTheFirstNewTitleHasTheFocus() {
-        show(HomeUiState(loading = false, now = NOW, newest = listOf(poster(1)), topRated = listOf(poster(2, 9f))))
+        val series =
+            TitleRow(
+                TitleRanking.NEWEST,
+                ContentType.SERIES,
+                listOf(PosterCard(HomeTarget.Series(5), "Série 5", null, null)),
+            )
+        show(
+            HomeUiState(
+                loading = false,
+                now = NOW,
+                titleRows = listOf(series, movies(TitleRanking.TOP_RATED, poster(2, 9f))),
+            ),
+        )
 
-        compose.onNodeWithText("Film 1").assertIsFocused()
-        compose.onNodeWithText("Nouveautés").assertExists()
-        compose.onNodeWithText("Les mieux notés").assertExists()
+        compose.onNodeWithText("Série 5").assertIsFocused()
+        compose.onNodeWithText("Nouvelles séries").assertExists()
+        compose.onNodeWithText("Films les mieux notés").assertExists()
     }
 
     @Test
     fun voirToutEndsTheRowOfTitlesAndOpensItsRanking() {
-        val asked = mutableListOf<TitleRanking>()
-        show(HomeUiState(loading = false, now = NOW, topRated = listOf(poster(2, 9f))), onSeeAll = { asked += it })
+        val asked = mutableListOf<Pair<TitleRanking, ContentType>>()
+        show(
+            HomeUiState(loading = false, now = NOW, titleRows = listOf(movies(TitleRanking.TOP_RATED, poster(2, 9f)))),
+            onSeeAll = { ranking, type -> asked += ranking to type },
+        )
 
         press(Key.DirectionRight)
         compose.onNodeWithText("Voir tout").assertIsFocused()
         press(Key.DirectionCenter)
 
-        assertThat(asked).containsExactly(TitleRanking.TOP_RATED)
+        assertThat(asked).containsExactly(TitleRanking.TOP_RATED to ContentType.MOVIE)
     }
 
     @Test

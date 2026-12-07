@@ -95,23 +95,27 @@ private fun EntryProviderScope<NavKey>.mainEntries(open: (NavKey) -> Unit) {
     entry<HomeRoute> {
         HomeScreenRoute(
             onOpen = { open(it.sheet()) },
-            onPlay = { target, fromStart -> open(target.player(fromStart)) },
-            onSeeAll = { open(SeeAllRoute(it)) },
+            onPlay = { target, fromStart -> target.playStack(fromStart).forEach(open) },
+            onSeeAll = { ranking, type -> open(SeeAllRoute(ranking, type)) },
         )
     }
     entry<SeeAllRoute> { route ->
-        SeeAllScreenRoute(route.ranking, onOpen = { type, id -> open(sheetOf(type, id)) })
+        SeeAllScreenRoute(route.ranking, route.type, onOpen = { type, id -> open(sheetOf(type, id)) })
     }
     entry<GuideRoute> { GuideScreenRoute(onPlay = { open(channelPlayer(it)) }) }
     entry<ComingSoonRoute> { route -> ComingSoonScreen(route.place) }
 }
 
-/** What « Reprendre » plays on Home: a series card without episode opens its sheet instead. */
-private fun HomeTarget.player(fromStart: Boolean): NavKey =
+/**
+ * What « Reprendre » opens on Home: the player over the title's sheet, so Back leaves the player for the
+ * sheet (another episode, the seasons) and then Home. A series card without episode opens its sheet only.
+ */
+internal fun HomeTarget.playStack(fromStart: Boolean): List<NavKey> =
     when (this) {
-        is HomeTarget.Movie -> PlayerRoute(PlayKind.MOVIE, id, start = startOf(fromStart))
-        is HomeTarget.Episode -> PlayerRoute(PlayKind.EPISODE, episodeId, seriesId, startOf(fromStart))
-        is HomeTarget.Series -> SeriesSheetRoute(id)
+        is HomeTarget.Movie -> listOf(sheet(), PlayerRoute(PlayKind.MOVIE, id, start = startOf(fromStart)))
+        is HomeTarget.Episode ->
+            listOf(sheet(), PlayerRoute(PlayKind.EPISODE, episodeId, seriesId, startOf(fromStart)))
+        is HomeTarget.Series -> listOf(sheet())
     }
 
 /** The sheet a Home card leads to: an episode opens its series. */

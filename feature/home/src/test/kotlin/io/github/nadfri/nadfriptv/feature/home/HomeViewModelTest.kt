@@ -19,9 +19,11 @@ import io.github.nadfri.nadfriptv.core.model.Playlist
 import io.github.nadfri.nadfriptv.core.model.PlaylistKind
 import io.github.nadfri.nadfriptv.core.model.Series
 import io.github.nadfri.nadfriptv.core.model.StreamLocator
+import io.github.nadfri.nadfriptv.core.model.TitleRanking
 import io.github.nadfri.nadfriptv.core.model.UserPreferences
 import io.github.nadfri.nadfriptv.core.testing.MainDispatcherRule
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeNewEpisodesRepository
+import io.github.nadfri.nadfriptv.core.testing.repository.FakeNewTitlesRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -37,8 +39,9 @@ class HomeViewModelTest {
     private val browse = FakeBrowse()
     private val sync = FakeSync()
     private val newEpisodes = FakeNewEpisodesRepository()
+    private val newTitles = FakeNewTitlesRepository()
 
-    private fun viewModel() = HomeViewModel(browse, sync, newEpisodes) { NOW }
+    private fun viewModel() = HomeViewModel(browse, sync, newEpisodes, newTitles) { NOW }
 
     private fun movie(id: Long, rating: Float? = null) =
         Movie(id, 3, "Film $id", null, "http://example.test/$id.jpg", rating, null, id, StreamLocator.Direct("x"))
@@ -88,10 +91,44 @@ class HomeViewModelTest {
                 assertThat(hero.episode).isEqualTo(EpisodeLabel(2, 4, "Brume"))
                 assertThat(hero.remainingMs).isEqualTo(1_080_000)
                 assertThat(hero.progress).isWithin(0.001f).of(0.64f)
-                assertThat(state.newest.map { it.target }).containsExactly(HomeTarget.Movie(2), HomeTarget.Movie(1))
-                assertThat(state.topRated.single().rating).isEqualTo(8.5f)
+                assertThat(state.cards(TitleRanking.NEWEST, ContentType.MOVIE).map { it.target })
+                    .containsExactly(HomeTarget.Movie(2), HomeTarget.Movie(1))
+                assertThat(state.cards(TitleRanking.TOP_RATED, ContentType.MOVIE).single().rating).isEqualTo(8.5f)
             }
             assertThat(browse.homeRequests).containsExactly(3L to ROW_SIZE)
+        }
+
+    @Test
+    fun `series rows come before film rows, new then best rated, each with one kind of title`() =
+        runTest {
+            browse.session.value = BrowseSession(salon, UserPreferences(activePlaylistId = 3))
+            val series = Series(7, 3, "Atlas", null, null, 8.9f, null, 5)
+            browse.home.value =
+                HomeContent(
+                    newMovies = listOf(movie(1)),
+                    newSeries = listOf(series),
+                    topMovies = listOf(movie(1, rating = 8.5f)),
+                    topSeries = listOf(series),
+                )
+
+            viewModel().uiState.test {
+                skipItems(1)
+                val rows = awaitItem().titleRows
+                assertThat(rows.map { it.ranking to it.type })
+                    .containsExactly(
+                        TitleRanking.NEWEST to ContentType.SERIES,
+                        TitleRanking.TOP_RATED to ContentType.SERIES,
+                        TitleRanking.NEWEST to ContentType.MOVIE,
+                        TitleRanking.TOP_RATED to ContentType.MOVIE,
+                    ).inOrder()
+                assertThat(
+                    rows
+                        .take(2)
+                        .flatMap { it.cards }
+                        .map { it.target }
+                        .toSet(),
+                ).containsExactly(HomeTarget.Series(7))
+            }
         }
 
     @Test
@@ -140,7 +177,7 @@ class HomeViewModelTest {
         }
 
     @Test
-    fun `Home series posters show catalogue freshness or confirmed episode news, never both`() =
+    fun `Nouveau marks what the last updates brought, episode news the followed series, never both`() =
         runTest {
             browse.session.value = BrowseSession(salon, UserPreferences(activePlaylistId = 3))
             val fresh = Series(7, 3, "Atlas", null, null, 7.9f, null, NOW - 1)
@@ -152,6 +189,9 @@ class HomeViewModelTest {
                     topSeries = listOf(followed),
                     newMovies = listOf(movie(8)),
                 )
+            // Both appeared in an update, the provider's dates do not matter; film 8 too, with the id of a series.
+            newTitles.series.value = setOf(fresh.id, followed.id)
+            newTitles.movies.value = setOf(8)
             newEpisodes.followed.value = setOf(followed.id)
             newEpisodes.series.value = listOf(followed)
             newEpisodes.bySeries.value = mapOf(followed.id to NewEpisodes(setOf(season), setOf(1, 2), NOW))
@@ -159,10 +199,13 @@ class HomeViewModelTest {
             viewModel().uiState.test {
                 skipItems(1)
                 val state = awaitItem()
-                assertThat(state.newest.filter { it.isNew }.map { it.target }).containsExactly(HomeTarget.Series(7))
-                assertThat(state.newest.filter { it.newEpisodes != null }.map { it.target })
+                val newest = state.cards(TitleRanking.NEWEST, ContentType.SERIES)
+                assertThat(newest.filter { it.isNew }.map { it.target }).containsExactly(HomeTarget.Series(7))
+                assertThat(newest.filter { it.newEpisodes != null }.map { it.target })
                     .containsExactly(HomeTarget.Series(8))
-                assertThat(state.topRated.single().newEpisodes).isEqualTo(NewEpisodesBadge.NewSeason(3))
+                assertThat(state.cards(TitleRanking.TOP_RATED, ContentType.SERIES).single().newEpisodes)
+                    .isEqualTo(NewEpisodesBadge.NewSeason(3))
+                assertThat(state.cards(TitleRanking.NEWEST, ContentType.MOVIE).single().isNew).isTrue()
             }
         }
 
@@ -195,4 +238,7 @@ class HomeViewModelTest {
     private companion object {
         const val NOW = 10_000_000L
     }
+
+    private fun HomeUiState.cards(ranking: TitleRanking, type: ContentType) =
+        titleRows.single { it.ranking == ranking && it.type == type }.cards
 }
