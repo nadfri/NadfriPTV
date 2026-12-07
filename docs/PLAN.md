@@ -114,6 +114,20 @@ Retouches ouvertes (essais sur la Wanbo), par priorité proposée :
 - [ ] Mise en page adaptative (tailles de fenêtre), navigation tactile, mêmes modules `core`
 - [ ] Maquette téléphone à faire avant de coder
 
+## Étape 13 — Distribution hors Play Store (`step-13-distribution`, plus tard)
+
+Diffusion par un lien sur un site dédié et par des stores alternatifs (Amazon Appstore, Aptoide, Uptodown ;
+F-Droid ou GitHub Releases + Obtainium si le code devient public).
+
+- [ ] Version `release` : signature par une clé lue hors du dépôt (`local.properties` ou variables d'environnement),
+      clé et mot de passe sauvegardés à part ; R8 et réduction des ressources ; numérotation des versions ;
+      `profileinstaller` pour que le Baseline Profile s'applique aussi à un APK installé à la main
+- [ ] Mise à jour dans l'app : lecture d'un `version.json` statique sur le site, rien n'est envoyé sur
+      l'utilisateur, désactivable dans les réglages ; proposer le téléchargement de la nouvelle version
+- [ ] Une variante (flavor) par store si l'un d'eux interdit la mise à jour intégrée (Amazon)
+- [ ] Site : HTTPS, empreinte SHA-256 de chaque APK, guide d'installation sur TV (sources inconnues,
+      code court pour l'app Downloader)
+
 ---
 
 ## Journal des décisions
