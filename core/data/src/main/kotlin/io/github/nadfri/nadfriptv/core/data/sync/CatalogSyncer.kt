@@ -1,10 +1,12 @@
 package io.github.nadfri.nadfriptv.core.data.sync
 
 import io.github.nadfri.nadfriptv.core.common.Clock
+import io.github.nadfri.nadfriptv.core.database.dao.NewTitleDao
 import io.github.nadfri.nadfriptv.core.database.dao.PlaylistDao
 import io.github.nadfri.nadfriptv.core.database.dao.SeriesDao
 import io.github.nadfri.nadfriptv.core.datastore.CredentialStore
 import io.github.nadfri.nadfriptv.core.datastore.UserPreferencesDataSource
+import io.github.nadfri.nadfriptv.core.domain.title.NewTitle
 import io.github.nadfri.nadfriptv.core.model.PlaylistConnection
 import io.github.nadfri.nadfriptv.core.network.CatalogException
 import io.github.nadfri.nadfriptv.core.network.m3u.M3uClient
@@ -39,6 +41,7 @@ class CatalogSyncer
         private val clock: Clock,
         private val newEpisodes: NewEpisodesTracker,
         private val preferences: UserPreferencesDataSource,
+        private val newTitles: NewTitleDao,
     ) {
         private val lock = Mutex()
 
@@ -53,7 +56,10 @@ class CatalogSyncer
                     is PlaylistConnection.M3uUrl -> m3u.sync(playlistId, m3uClient.download(connection.url), listener)
                     is PlaylistConnection.M3uFile -> syncFile(playlistId, connection, listener)
                 }
-            playlists.setLastSync(playlistId, clock.now())
+            val now = clock.now()
+            playlists.setLastSync(playlistId, now)
+            // « Nouveau » lasts a week; what is older goes now, not one by one as posters are read.
+            newTitles.deleteBefore(now - NewTitle.WINDOW_MS)
             return report
         }
 

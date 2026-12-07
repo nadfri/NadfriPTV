@@ -12,20 +12,24 @@ data class GridMarks(
     val favoriteIds: Set<Long> = emptySet(),
     val seasonCounts: Map<Long, Int> = emptyMap(),
     val progress: Map<Long, Float> = emptyMap(),
-    val seriesBadges: SeriesPosterBadges = SeriesPosterBadges(),
+    val badges: TitleBadges = TitleBadges(),
 )
 
-internal fun VodGridUiState.marks() = GridMarks(favoriteIds, seasonCounts, progress, seriesBadges)
+internal fun VodGridUiState.marks() = GridMarks(favoriteIds, seasonCounts, progress, badges)
 
-/** A provider timestamp is only a freshness hint; followed series use confirmed episode news instead. */
+/**
+ * The news a poster tells: « Nouveau » for a title the last updates brought ([newIds]), or, on a followed
+ * series, its new episodes. Never both: a followed series speaks through its episodes.
+ */
 @Immutable
-data class SeriesPosterBadges(
+data class TitleBadges(
+    private val newIds: Set<Long> = emptySet(),
     private val followed: Set<Long> = emptySet(),
     private val episodes: Map<Long, NewEpisodesBadge> = emptyMap(),
 ) {
     fun episodesFor(id: Long): NewEpisodesBadge? = episodes[id].takeIf { id in followed }
 
-    fun showNew(id: Long, recent: Boolean): Boolean = recent && id !in followed
+    fun isNew(id: Long): Boolean = id in newIds && id !in followed
 }
 
 @Composable

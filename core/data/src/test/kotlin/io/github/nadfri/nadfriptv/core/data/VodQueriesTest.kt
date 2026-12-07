@@ -9,6 +9,7 @@ import io.github.nadfri.nadfriptv.core.database.entity.PlaybackPositionEntity
 import io.github.nadfri.nadfriptv.core.database.entity.SeriesEntity
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.PlaylistConnection
+import io.github.nadfri.nadfriptv.core.model.TitleKind
 import io.github.nadfri.nadfriptv.core.model.VodSort
 import io.github.nadfri.nadfriptv.core.testing.testDispatchers
 import kotlinx.coroutines.flow.first
@@ -211,7 +212,7 @@ class VodQueriesTest {
                     .asSnapshot()
                     .map { it.name },
             ).containsExactly("Série préférée")
-            assertThat(data.favorites.favoriteTitleCount(id, ContentType.MOVIE).first()).isEqualTo(1)
+            assertThat(data.favorites.favoriteTitleCount(id, TitleKind.MOVIE).first()).isEqualTo(1)
         }
 
     @Test

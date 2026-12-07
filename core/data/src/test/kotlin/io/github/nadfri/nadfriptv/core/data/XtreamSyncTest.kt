@@ -1,10 +1,12 @@
 package io.github.nadfri.nadfriptv.core.data
 
 import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.data.repository.NewTitleIds
 import io.github.nadfri.nadfriptv.core.data.sync.SyncCounts
 import io.github.nadfri.nadfriptv.core.domain.episodes.EpisodeKey
 import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodes
 import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
+import io.github.nadfri.nadfriptv.core.domain.title.NewTitle
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.PlaylistConnection
 import io.github.nadfri.nadfriptv.core.network.CatalogException
@@ -117,6 +119,34 @@ class XtreamSyncTest {
             ).containsExactly("Télé Nouvelle")
             assertThat(data.catalog.search(playlistId, "arrivee", 5).channels).hasSize(1)
             assertThat(data.catalog.search(playlistId, "chaine 2", 5).channels).isEmpty()
+        }
+
+    @Test
+    fun `Nouveau is what an update brings, never the first load, and lasts a week`() =
+        runTest {
+            val (data, playlistId) = setUp(movies = 2, series = 1)
+            data.syncer.sync(playlistId)
+            assertThat(data.newTitles.all(playlistId).first()).isEqualTo(NewTitleIds())
+
+            data.answer("get_vod_streams", CatalogGenerator.xtreamMovies(3))
+            data.answer("get_series", CatalogGenerator.xtreamSeries(2))
+            data.now += 1_000
+            data.syncer.sync(playlistId)
+
+            val fresh = data.newTitles.all(playlistId).first()
+            assertThat(fresh.movies).hasSize(1)
+            assertThat(fresh.series).hasSize(1)
+            val added =
+                data.database
+                    .movieDao()
+                    .syncKeys(playlistId)
+                    .single { it.remoteId == "2" }
+                    .id
+            assertThat(fresh.movies).containsExactly(added)
+
+            data.now += NewTitle.WINDOW_MS + 1
+            data.syncer.sync(playlistId)
+            assertThat(data.newTitles.all(playlistId).first()).isEqualTo(NewTitleIds())
         }
 
     @Test

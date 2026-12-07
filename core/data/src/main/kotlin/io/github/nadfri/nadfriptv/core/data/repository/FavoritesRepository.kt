@@ -10,6 +10,7 @@ import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.HistoryEntry
 import io.github.nadfri.nadfriptv.core.model.Movie
 import io.github.nadfri.nadfriptv.core.model.Series
+import io.github.nadfri.nadfriptv.core.model.TitleKind
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -40,7 +41,7 @@ interface FavoritesRepository {
 
     fun favoriteSeries(playlistId: Long): Flow<PagingData<Series>>
 
-    fun favoriteTitleCount(playlistId: Long, type: ContentType): Flow<Int>
+    fun favoriteTitleCount(playlistId: Long, kind: TitleKind): Flow<Int>
 
     /** The ids of the kept titles or channels of one [type], for the hearts on posters and rows. */
     fun favoriteIds(playlistId: Long, type: ContentType): Flow<Set<Long>>
@@ -88,10 +89,9 @@ internal class RoomFavoritesRepository
         override fun favoriteSeries(playlistId: Long) =
             vodPages { favorites.pageSeries(playlistId) }.map { page -> page.map { it.toModel() } }
 
-        override fun favoriteTitleCount(playlistId: Long, type: ContentType) =
-            when (type) {
-                ContentType.MOVIE -> favorites.observeMovieCount(playlistId)
-                ContentType.SERIES -> favorites.observeSeriesCount(playlistId)
-                ContentType.LIVE -> error("Live channels are not in the movie and series grids")
+        override fun favoriteTitleCount(playlistId: Long, kind: TitleKind) =
+            when (kind) {
+                TitleKind.MOVIE -> favorites.observeMovieCount(playlistId)
+                TitleKind.SERIES -> favorites.observeSeriesCount(playlistId)
             }
     }

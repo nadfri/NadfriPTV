@@ -96,9 +96,12 @@ class VodGridScreenTest {
     @Test
     fun `a poster wears its quality, a language other than French, its seasons and « Nouveau »`() {
         val own = "FR"
-        val loaded = PosterItem(1, "Station Kepler", null, 8.1f, 2022, listOf("4K"), language = "IT", isNew = true)
+        val loaded = PosterItem(1, "Station Kepler", null, 8.1f, 2022, listOf("4K"), language = "IT")
         val ownLanguage = PosterItem(2, "Le Phare", null, null, 2018, language = own)
-        show(listOf(loaded, ownLanguage), uiState = state.copy(seasonCounts = mapOf(1L to 3)))
+        show(
+            listOf(loaded, ownLanguage),
+            uiState = state.copy(seasonCounts = mapOf(1L to 3), badges = TitleBadges(newIds = setOf(1L))),
+        )
 
         listOf("4K", "IT", "3 saisons", "Nouveau").forEach { compose.onNodeWithText(it).assertExists() }
         compose.onNodeWithText(own).assertDoesNotExist()
@@ -106,9 +109,9 @@ class VodGridScreenTest {
 
     @Test
     fun `a followed series shows the existing season badge instead of Nouveau`() {
-        val updated = PosterItem(1, "Le Phare", null, null, null, isNew = true)
-        val badges = SeriesPosterBadges(setOf(1L), mapOf(1L to NewEpisodesBadge.NewSeason(3)))
-        show(listOf(updated), uiState = state.copy(seriesBadges = badges))
+        val updated = PosterItem(1, "Le Phare", null, null, null)
+        val badges = TitleBadges(setOf(1L), setOf(1L), mapOf(1L to NewEpisodesBadge.NewSeason(3)))
+        show(listOf(updated), uiState = state.copy(badges = badges))
 
         compose.onNodeWithText("Saison 3 disponible").assertIsDisplayed()
         compose.onNodeWithText("Nouveau").assertDoesNotExist()

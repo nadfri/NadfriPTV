@@ -8,15 +8,15 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.map
 import io.github.nadfri.nadfriptv.core.common.AppDispatchers
-import io.github.nadfri.nadfriptv.core.common.Clock
 import io.github.nadfri.nadfriptv.core.data.repository.BrowseRepository
 import io.github.nadfri.nadfriptv.core.data.repository.BrowseSession
 import io.github.nadfri.nadfriptv.core.data.repository.FavoritesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.NewEpisodesRepository
+import io.github.nadfri.nadfriptv.core.data.repository.NewTitlesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.VodRepository
 import io.github.nadfri.nadfriptv.core.domain.browse.MergedCategory
 import io.github.nadfri.nadfriptv.core.domain.browse.VodSelection
-import io.github.nadfri.nadfriptv.core.model.ContentType
+import io.github.nadfri.nadfriptv.core.model.TitleKind
 import io.github.nadfri.nadfriptv.core.model.VodSort
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -42,14 +42,15 @@ import kotlinx.coroutines.launch
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 abstract class VodGridViewModel(
-    private val type: ContentType,
+    private val kind: TitleKind,
     private val browse: BrowseRepository,
     private val vod: VodRepository,
     private val favorites: FavoritesRepository,
     dispatchers: AppDispatchers,
-    private val clock: Clock,
+    newTitles: NewTitlesRepository,
     newEpisodes: NewEpisodesRepository? = null,
 ) : ViewModel() {
+    private val type = kind.contentType
     private val selectedKey = MutableStateFlow<String?>(null)
 
     private val selection: Flow<Selection?> =
@@ -59,7 +60,7 @@ abstract class VodGridViewModel(
                 val id = session.playlist.id
                 VodSelection
                     .of(vod.categories(id, type), vod.categorySettings(id, type), selectedKey)
-                    .map { Selection(id, session.sortOf(type), it) }
+                    .map { Selection(id, session.sortOf(kind), it) }
             }.distinctUntilChanged()
             .flatMapLatest { selected ->
                 if (selected == null || selected.vod.selected != VodSelection.Newest) {
@@ -70,7 +71,7 @@ abstract class VodGridViewModel(
             }.flowOn(dispatchers.default)
             .shareIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), 1)
 
-    private val marks = posterMarks(type, browse, vod, favorites, newEpisodes).flowOn(dispatchers.default)
+    private val marks = posterMarks(type, browse, vod, favorites, newTitles, newEpisodes).flowOn(dispatchers.default)
 
     val uiState: StateFlow<VodGridUiState> =
         selection
@@ -81,7 +82,7 @@ abstract class VodGridViewModel(
                     favoriteIds = marks.favoriteIds,
                     seasonCounts = marks.seasonCounts,
                     progress = marks.progress,
-                    seriesBadges = marks.seriesBadges,
+                    badges = marks.badges,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), VodGridUiState())
 
@@ -139,36 +140,28 @@ abstract class VodGridViewModel(
         val favoritePlaylist = selection?.favoritePlaylist
         return when {
             selection?.newest != null -> flowOf(selection.newest.size)
-            favoritePlaylist != null -> favorites.favoriteTitleCount(favoritePlaylist, type)
+            favoritePlaylist != null -> favorites.favoriteTitleCount(favoritePlaylist, kind)
             query != null -> vod.count(query.playlistId, type, query.categoryRemoteIds)
             else -> flowOf(0)
         }
     }
 
     private fun newestPosters(playlistId: Long): Flow<List<PosterItem>> =
-        when (type) {
-            ContentType.MOVIE ->
+        when (kind) {
+            TitleKind.MOVIE ->
                 browse.newestMovies(playlistId, NEWEST_LIMIT).map { titles ->
-                    val now = clock.now()
-                    titles.map { it.toPoster(now) }
+                    titles.map { it.toPoster() }
                 }
-            ContentType.SERIES ->
+            TitleKind.SERIES ->
                 browse.newestSeries(playlistId, NEWEST_LIMIT).map { titles ->
-                    val now = clock.now()
-                    titles.map { it.toPoster(now) }
+                    titles.map { it.toPoster() }
                 }
-            ContentType.LIVE -> error("Live channels are not in the movie and series grids")
         }
 
     private fun favoritePages(playlistId: Long): Flow<PagingData<PosterItem>> =
-        when (type) {
-            ContentType.MOVIE ->
-                favorites.favoriteMovies(playlistId).map { page ->
-                    val now = clock.now()
-                    page.map { it.toPoster(now) }
-                }
-            ContentType.SERIES -> favorites.favoriteSeries(playlistId).map { page -> page.map { it.toPoster() } }
-            ContentType.LIVE -> error("Live channels are not in the movie and series grids")
+        when (kind) {
+            TitleKind.MOVIE -> favorites.favoriteMovies(playlistId).map { page -> page.map { it.toPoster() } }
+            TitleKind.SERIES -> favorites.favoriteSeries(playlistId).map { page -> page.map { it.toPoster() } }
         }
 
     private fun Selection?.toUiState(count: Int) =
@@ -187,8 +180,11 @@ abstract class VodGridViewModel(
             loading = false,
         )
 
-    private fun BrowseSession.sortOf(type: ContentType) =
-        if (type == ContentType.SERIES) preferences.seriesSort else preferences.movieSort
+    private fun BrowseSession.sortOf(kind: TitleKind) =
+        when (kind) {
+            TitleKind.MOVIE -> preferences.movieSort
+            TitleKind.SERIES -> preferences.seriesSort
+        }
 
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L

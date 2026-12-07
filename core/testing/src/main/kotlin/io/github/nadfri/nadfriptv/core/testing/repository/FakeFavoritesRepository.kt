@@ -5,6 +5,7 @@ import io.github.nadfri.nadfriptv.core.data.repository.Favorites
 import io.github.nadfri.nadfriptv.core.data.repository.FavoritesRepository
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.HistoryEntry
+import io.github.nadfri.nadfriptv.core.model.TitleKind
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -32,12 +33,11 @@ class FakeFavoritesRepository : FavoritesRepository {
     override fun favoriteSeries(playlistId: Long) =
         favorites.map { kept -> PagingData.from(kept.series.filter { it.playlistId == playlistId }) }
 
-    override fun favoriteTitleCount(playlistId: Long, type: ContentType) =
+    override fun favoriteTitleCount(playlistId: Long, kind: TitleKind) =
         favorites.map { kept ->
-            when (type) {
-                ContentType.MOVIE -> kept.movies.count { it.playlistId == playlistId }
-                ContentType.SERIES -> kept.series.count { it.playlistId == playlistId }
-                ContentType.LIVE -> error("Live channels are not in the movie and series grids")
+            when (kind) {
+                TitleKind.MOVIE -> kept.movies.count { it.playlistId == playlistId }
+                TitleKind.SERIES -> kept.series.count { it.playlistId == playlistId }
             }
         }
 

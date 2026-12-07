@@ -53,5 +53,8 @@ object DatabaseModule {
     fun newEpisodesDao(database: CatalogDatabase) = database.newEpisodesDao()
 
     @Provides
+    fun newTitleDao(database: CatalogDatabase) = database.newTitleDao()
+
+    @Provides
     fun epgDao(database: CatalogDatabase) = database.epgDao()
 }

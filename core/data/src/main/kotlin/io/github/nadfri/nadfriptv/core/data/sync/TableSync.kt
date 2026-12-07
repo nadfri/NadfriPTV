@@ -18,6 +18,8 @@ internal class TableSync<R : Any, E>(
     private val remoteId: (R) -> String,
     /** Builds the row; id 0 for a new one. */
     private val toEntity: (item: R, id: Long) -> E,
+    /** Told the ids of the rows added, in the same transaction (« Nouveau » on films and series). */
+    private val onInserted: suspend (ids: List<Long>) -> Unit = {},
 ) {
     private lateinit var differ: CatalogDiffer
     private var counts = SyncCounts()
@@ -37,6 +39,7 @@ internal class TableSync<R : Any, E>(
         transactions.inTransaction {
             val newIds = dao.insertAll(diff.inserts.map { toEntity(it, 0) })
             differ.recordInserted(diff.inserts.map(remoteId), newIds)
+            if (newIds.isNotEmpty()) onInserted(newIds)
             dao.updateAll(diff.updates.map { (id, item) -> toEntity(item, id) })
             val updatedIds = diff.updates.map { it.first }
             if (search != null && !differ.isFirstImport) {

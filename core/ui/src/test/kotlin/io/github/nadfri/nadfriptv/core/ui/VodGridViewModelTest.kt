@@ -14,12 +14,14 @@ import io.github.nadfri.nadfriptv.core.domain.episodes.EpisodeKey
 import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodes
 import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
 import io.github.nadfri.nadfriptv.core.model.ContentType
+import io.github.nadfri.nadfriptv.core.model.TitleKind
 import io.github.nadfri.nadfriptv.core.model.UserPreferences
 import io.github.nadfri.nadfriptv.core.model.VodSort
 import io.github.nadfri.nadfriptv.core.testing.MainDispatcherRule
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeBrowseRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeFavoritesRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeNewEpisodesRepository
+import io.github.nadfri.nadfriptv.core.testing.repository.FakeNewTitlesRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeVodRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.TestTitles
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -67,7 +69,7 @@ class VodGridViewModelTest {
         private val vod: FakeVodRepository,
         favorites: FakeFavoritesRepository,
         dispatchers: AppDispatchers,
-    ) : VodGridViewModel(ContentType.MOVIE, browse, vod, favorites, dispatchers, { 0L }) {
+    ) : VodGridViewModel(TitleKind.MOVIE, browse, vod, favorites, dispatchers, FakeNewTitlesRepository()) {
         /** Where the pages were read: Paging reads and maps each page there too. */
         val readOn = mutableListOf<ContinuationInterceptor?>()
 
@@ -156,7 +158,7 @@ class VodGridViewModelTest {
         }
 
     @Test
-    fun `the last favorite disappears without leaving the series category`() =
+    fun `the last favorite disappears without leaving Favoris, which then says it is empty`() =
         runTest {
             browse.signIn()
             val kept = TestTitles.series(7, "Le Phare")
@@ -169,28 +171,33 @@ class VodGridViewModelTest {
             model.uiState.test {
                 assertThat(awaitUntil { it.count == 1 }.selectedCategory).isEqualTo(MergedCategory.Favorites.key)
                 favorites.favorites.value = favorites.favorites.value.copy(series = emptyList())
-                assertThat(awaitUntil { it.count == 0 }.selectedCategory).isEqualTo(MergedCategory.Favorites.key)
+                val empty = awaitUntil { it.count == 0 }
+                assertThat(empty.selectedCategory).isEqualTo(MergedCategory.Favorites.key)
+                assertThat(empty.favoritesSelected).isTrue()
             }
             runCurrent()
             assertThat(model.posters.take(1).asSnapshot()).isEmpty()
         }
 
     @Test
-    fun `news badges follow the series without reloading its provider category`() =
+    fun `Nouveau marks what an update brought, new episodes the followed series, without reloading the grid`() =
         runTest {
             browse.signIn()
             vod.categories.value += TestTitles.category(ContentType.SERIES, "30", "Drame", 0)
             val fresh = TestTitles.series(7, "Le Phare", "30").copy(lastModifiedAt = 100L)
             val followed = fresh.copy(id = 8, name = "Terrain vague")
-            val undated = fresh.copy(id = 9, name = "La Rive", lastModifiedAt = null)
-            vod.series.value = listOf(fresh, followed, undated)
+            // Updated by the provider this week, but already there at the last load: not new.
+            val touched = fresh.copy(id = 9, name = "La Rive")
+            vod.series.value = listOf(fresh, followed, touched)
+            val brought = FakeNewTitlesRepository().apply { series.value = setOf(fresh.id, followed.id) }
             val episode = EpisodeKey(season = 2, number = 1)
             val news =
                 FakeNewEpisodesRepository().apply {
                     this.followed.value = setOf(followed.id)
                     bySeries.value = mapOf(followed.id to NewEpisodes(setOf(episode), setOf(1), detectedAt = 90L))
                 }
-            val model = SeriesGrid(browse, vod, favorites, AppDispatchers(main.dispatcher, main.dispatcher), news)
+            val model =
+                SeriesGrid(browse, vod, favorites, AppDispatchers(main.dispatcher, main.dispatcher), news, brought)
             val posters = model.posters.take(1).asSnapshot()
 
             model.uiState.test {
@@ -199,13 +206,12 @@ class VodGridViewModelTest {
                 assertThat(shown.categories.map { it.key })
                     .containsExactly(VodSelection.Newest.key, MergedCategory.Favorites.key, shown.selectedCategory)
                     .inOrder()
-                assertThat(posters.filter { shown.seriesBadges.showNew(it.id, it.isNew) }.map { it.id })
-                    .containsExactly(fresh.id)
-                assertThat(shown.seriesBadges.episodesFor(followed.id)).isEqualTo(NewEpisodesBadge.NewSeason(2))
+                assertThat(posters.filter { shown.badges.isNew(it.id) }.map { it.id }).containsExactly(fresh.id)
+                assertThat(shown.badges.episodesFor(followed.id)).isEqualTo(NewEpisodesBadge.NewSeason(2))
 
                 news.launched(followed.id, episode)
-                val watched = awaitUntil { it.seriesBadges.episodesFor(followed.id) == null }
-                assertThat(watched.seriesBadges.showNew(followed.id, recent = true)).isFalse()
+                val watched = awaitUntil { it.badges.episodesFor(followed.id) == null }
+                assertThat(watched.badges.isNew(followed.id)).isFalse()
                 assertThat(watched.selectedCategory).isEqualTo(shown.selectedCategory)
                 assertThat(vod.pageRequests).hasSize(1)
             }
@@ -284,11 +290,10 @@ class VodGridViewModelTest {
         favorites: FakeFavoritesRepository,
         dispatchers: AppDispatchers,
         news: FakeNewEpisodesRepository = FakeNewEpisodesRepository(),
-    ) : VodGridViewModel(ContentType.SERIES, browse, vod, favorites, dispatchers, { 100L }, news) {
+        fresh: FakeNewTitlesRepository = FakeNewTitlesRepository(),
+    ) : VodGridViewModel(TitleKind.SERIES, browse, vod, favorites, dispatchers, fresh, news) {
         override fun pages(query: Query): Flow<PagingData<PosterItem>> =
-            vod.series(query.playlistId, query.categoryRemoteIds, query.sort).map { page ->
-                page.map { it.toPoster(100L) }
-            }
+            vod.series(query.playlistId, query.categoryRemoteIds, query.sort).map { page -> page.map { it.toPoster() } }
     }
 
     @Test

@@ -16,12 +16,14 @@ import io.github.nadfri.nadfriptv.core.data.repository.CheckedPlaylistConnector
 import io.github.nadfri.nadfriptv.core.data.repository.DefaultPlayerRepository
 import io.github.nadfri.nadfriptv.core.data.repository.FavoritesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.NewEpisodesRepository
+import io.github.nadfri.nadfriptv.core.data.repository.NewTitlesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.PlayerRepository
 import io.github.nadfri.nadfriptv.core.data.repository.PlaylistConnector
 import io.github.nadfri.nadfriptv.core.data.repository.PlaylistRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomBrowseRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomFavoritesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomNewEpisodesRepository
+import io.github.nadfri.nadfriptv.core.data.repository.RoomNewTitlesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomPlaylistRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomTitleRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomVodRepository
@@ -100,7 +102,15 @@ internal interface DataBindings {
 
     @Binds
     fun player(impl: DefaultPlayerRepository): PlayerRepository
+}
 
+/** What changed in the catalogue since the user last looked: new episodes, new titles. */
+@Module
+@InstallIn(SingletonComponent::class)
+internal interface CatalogNewsBindings {
     @Binds
     fun newEpisodes(impl: RoomNewEpisodesRepository): NewEpisodesRepository
+
+    @Binds
+    fun newTitles(impl: RoomNewTitlesRepository): NewTitlesRepository
 }
