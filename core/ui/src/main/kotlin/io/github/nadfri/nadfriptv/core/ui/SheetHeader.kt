@@ -9,6 +9,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -22,6 +27,8 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpSmallButton
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpTextDialog
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpRatingFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
@@ -154,20 +161,33 @@ private fun Badge(text: String) {
     )
 }
 
-/** The plot, at a reading width (the mockup stops it at 450 dp). */
+/**
+ * The plot, at a reading width. Only when [maxLines] still cut it, « Voir plus » opens it in full in a
+ * dialog titled [title].
+ */
 @Composable
 fun SheetPlot(
     plot: String,
     maxLines: Int,
+    title: String,
 ) {
-    Text(
-        plot,
-        style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 13.sp * PLOT_LINE_HEIGHT),
-        color = NpTheme.colors.textSecondary,
-        maxLines = maxLines,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.widthIn(max = PlotWidth),
-    )
+    var cut by remember(plot, maxLines) { mutableStateOf(false) }
+    var open by rememberSaveable { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs)) {
+        Text(
+            plot,
+            style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 13.sp * PLOT_LINE_HEIGHT),
+            color = NpTheme.colors.textSecondary,
+            maxLines = maxLines,
+            overflow = TextOverflow.Ellipsis,
+            onTextLayout = { cut = it.hasVisualOverflow },
+            modifier = Modifier.widthIn(max = PlotWidth),
+        )
+        if (cut) NpSmallButton(stringResource(R.string.sheet_plot_more), { open = true })
+    }
+    if (open) {
+        NpTextDialog(title, plot, stringResource(R.string.sheet_plot_close), onDismiss = { open = false })
+    }
 }
 
 /** « Réalisation » and « Avec » side by side, the label above the names. */
@@ -194,5 +214,5 @@ private const val TITLE_LINE_HEIGHT = 1.0f
 private const val PLOT_LINE_HEIGHT = 1.5f
 private val BadgeHeight = 20.dp
 private val BadgeShape = NpDimens.SmallShape
-private val PlotWidth = 450.dp
+private val PlotWidth = 640.dp
 private val CreditWidth = 300.dp

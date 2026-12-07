@@ -126,7 +126,7 @@ private fun Identity(state: MovieSheetUiState) {
             state.badges,
         )
     }
-    state.plot?.let { SheetPlot(it, PLOT_LINES) }
+    state.plot?.let { SheetPlot(it, PLOT_LINES, state.title) }
 }
 
 @Composable

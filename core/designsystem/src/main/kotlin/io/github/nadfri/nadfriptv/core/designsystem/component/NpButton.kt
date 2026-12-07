@@ -69,6 +69,15 @@ fun NpBackButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+) = NpSmallButton(text, onClick, modifier, NpIcons.Back)
+
+/** A small quiet pill (« Retour », « Voir plus »): a side action that must not compete with the buttons. */
+@Composable
+fun NpSmallButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -82,11 +91,13 @@ fun NpBackButton(
                 .background(colors.textPrimary.copy(alpha = BACK_ALPHA), NpDimens.PillShape)
                 .npClickable(interaction, Role.Button, onClick)
                 .height(BackHeight)
-                .padding(start = 6.dp, end = 10.dp),
+                .padding(start = if (icon != null) 6.dp else 10.dp, end = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(NpIcons.Back, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(12.dp))
+        if (icon != null) {
+            Icon(icon, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(12.dp))
+        }
         Text(text = text, style = MaterialTheme.typography.labelMedium, color = colors.textSecondary, maxLines = 1)
     }
 }
