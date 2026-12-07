@@ -74,6 +74,14 @@ class PlayerScreenTest {
     }
 
     @Test
+    fun `a subtitle line is shown and announced once despite its outline`() {
+        show(episode.copy(hasStarted = true, subtitleText = "Où est passé le bateau ?"))
+
+        compose.onAllNodesWithText("Où est passé le bateau ?").assertCountEquals(1)
+        compose.onNodeWithText("Où est passé le bateau ?").assertIsDisplayed()
+    }
+
+    @Test
     fun `a short playback stall does not flash a loader but a longer one does`() {
         var state by mutableStateOf(episode.copy(hasStarted = true))
         compose.setContent { NpTheme { PlayerScreen(state, {}, player = null) } }
