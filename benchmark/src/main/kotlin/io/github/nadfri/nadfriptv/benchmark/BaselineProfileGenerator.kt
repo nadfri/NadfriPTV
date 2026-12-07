@@ -11,8 +11,8 @@ import org.junit.runner.RunWith
 
 /**
  * Records the code run at start-up and on the main screens (Home and its rows, Films, Séries and their sheets,
- * TV en direct, Guide TV), so it ships compiled ahead of time. Needs Android 13+ (API 33) or a
- * rooted device; see docs/PLAN.md for the command.
+ * TV en direct with its preview and full screen, Guide TV), so it ships compiled ahead of time.
+ * Needs Android 13+ (API 33) or a rooted device; see docs/PLAN.md for the command.
  */
 @RunWith(AndroidJUnit4::class)
 class BaselineProfileGenerator {
@@ -53,6 +53,7 @@ class BaselineProfileGenerator {
             // Séries → TV en direct, three tabs up, then the guide.
             pickInRail(SERIES_TO_LIVE)
             waitForText("Thème 0")
+            previewThenFullScreen()
             repeat(SCROLL_STEPS) { device.pressDPadDown() }
             openGuideFromLive()
             repeat(SCROLL_STEPS) { device.pressDPadDown() }
@@ -79,7 +80,32 @@ class BaselineProfileGenerator {
         device.pressDPadRight()
     }
 
+    /**
+     * OK on a channel starts its preview in Direct, OK again opens it full screen, ▲ zaps, Back returns to
+     * the list. A stream the emulator cannot decode stays a preview: the full screen is skipped then.
+     */
+    private fun MacrobenchmarkScope.previewThenFullScreen() {
+        val focusedChannel = By.focused(true).hasDescendant(By.textStartsWith("Chaîne "))
+        device.pressDPadCenter()
+        Thread.sleep(PLAY_WAIT_MS)
+        device.pressDPadCenter()
+        Thread.sleep(PLAY_WAIT_MS)
+        if (device.hasObject(focusedChannel)) return
+        device.pressDPadUp()
+        Thread.sleep(PLAY_WAIT_MS)
+        // The first Back may only close the controls the zap brought up.
+        repeat(BACKS_TO_LIVE) {
+            if (!device.hasObject(focusedChannel)) {
+                device.pressBack()
+                device.waitForIdle()
+            }
+        }
+        check(device.wait(Until.hasObject(focusedChannel), FOCUS_WAIT_MS)) { "Never back to the channel list" }
+    }
+
     private companion object {
+        const val PLAY_WAIT_MS = 3_000L
+        const val BACKS_TO_LIVE = 3
         const val SCROLL_STEPS = 15
         const val MAX_RUNS = 4
         const val STABLE_RUNS = 2

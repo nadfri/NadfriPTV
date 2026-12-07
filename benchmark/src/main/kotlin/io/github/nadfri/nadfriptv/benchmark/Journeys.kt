@@ -22,7 +22,7 @@ fun MacrobenchmarkScope.waitForText(text: String) {
  * Home, by its header (« Mis à jour il y a 22 h »): on a playlist already watched, « Continuer » and
  * « Nouveaux épisodes » push « Nouveautés » off the screen, where the remote cannot see it.
  */
-private val HOME = By.text(Pattern.compile("Mis à jour .*|Nouveautés.*"))
+private val HOME = By.text(Pattern.compile("Mis à jour .*|Nouvelles séries|Nouveaux films"))
 
 fun MacrobenchmarkScope.waitForHome() {
     check(device.wait(Until.hasObject(HOME), WAIT_MS)) { "Home never appeared" }
