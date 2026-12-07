@@ -29,7 +29,6 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
@@ -88,10 +87,11 @@ fun VodGridScreen(
         Row(
             Modifier
                 .fillMaxSize()
-                .padding(start = NpDimens.SpaceXl, end = NpDimens.SpaceXl, top = NpDimens.SafeVertical),
+                .padding(start = NpDimens.SpaceS, end = NpDimens.SpaceXl, top = NpDimens.SafeVertical),
             horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl),
         ) {
-            CategoryColumn(state, texts.title, actions.onSelectCategory, Modifier.width(CategoryWidth).fillMaxHeight())
+            val categories = Modifier.width(NpDimens.CategoryColumnWidth).fillMaxHeight()
+            CategoryColumn(state, texts.title, actions.onSelectCategory, categories)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL)) {
                 val showSort = state.selectedCategory.builtInLabel() == null
                 Header(state, texts.heading, actions.onSelectSort, focus.sort.takeIf { showSort })
@@ -299,4 +299,3 @@ private fun String?.builtInLabel(): String? =
 
 /** The only quality drawn in the accent: the others read as plainly as the rating. */
 private val HIGHLIGHTED_QUALITY = ProviderTitle.label(Quality.UHD)
-private val CategoryWidth = 160.dp
