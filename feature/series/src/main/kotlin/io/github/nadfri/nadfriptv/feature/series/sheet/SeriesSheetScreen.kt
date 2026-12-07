@@ -38,6 +38,7 @@ import io.github.nadfri.nadfriptv.core.ui.FavoriteButton
 import io.github.nadfri.nadfriptv.core.ui.SheetBackButton
 import io.github.nadfri.nadfriptv.core.ui.SheetCredits
 import io.github.nadfri.nadfriptv.core.ui.SheetCreditsPlaceholder
+import io.github.nadfri.nadfriptv.core.ui.SheetDetailsColumn
 import io.github.nadfri.nadfriptv.core.ui.SheetFacts
 import io.github.nadfri.nadfriptv.core.ui.SheetKind
 import io.github.nadfri.nadfriptv.core.ui.SheetPlot
@@ -100,7 +101,7 @@ fun SeriesSheetScreen(
 
 @Composable
 private fun Identity(state: SeriesSheetUiState) {
-    Column(verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceS)) {
+    SheetDetailsColumn(NpDimens.SpaceS) {
         SheetKind(listOfNotNull(stringResource(R.string.series_sheet_kind), state.genre).joinToString(" · "))
         SheetTitle(state.title, large = false)
         val seasons =

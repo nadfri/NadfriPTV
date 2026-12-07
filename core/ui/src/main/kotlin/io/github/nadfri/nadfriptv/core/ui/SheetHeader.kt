@@ -1,9 +1,12 @@
 package io.github.nadfri.nadfriptv.core.ui
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,6 +26,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -197,6 +201,19 @@ fun SheetCredits(credits: List<Pair<String, String>>) {
 }
 
 /**
+ * The part of a sheet the provider fills late (plot, credits): when it grows or shrinks, the buttons
+ * under it slide instead of jumping (at once when animations are reduced).
+ */
+@Composable
+fun SheetDetailsColumn(
+    spacing: Dp,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val resize = if (NpTheme.motion.reduced) Modifier else Modifier.animateContentSize(tween(RESIZE_MS))
+    Column(resize, verticalArrangement = Arrangement.spacedBy(spacing), content = content)
+}
+
+/**
  * Holds the place of the plot while the provider's sheet is on its way (first opening): grey bars of the
  * plot's exact line height, so the buttons below do not move when the text comes.
  */
@@ -243,6 +260,7 @@ private fun PlaceholderLine(
     )
 }
 
+private const val RESIZE_MS = 200
 private const val LAST_LINE_FRACTION = 0.6f
 private const val CREDIT_LABEL_FRACTION = 0.3f
 private const val BAR_HEIGHT_FRACTION = 0.6f
