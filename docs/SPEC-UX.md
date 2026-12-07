@@ -60,7 +60,7 @@ Plus : couleur d'accent personnalisée, mode contraste élevé, animations rédu
 | 12 | Choisir le lecteur | `ChoixLecteur.dc.html` | Interne, VLC, MX Player, autres ; « toujours utiliser » |
 | 13 | Recherche | `Recherche.dc.html` | Clavier système Android (AZERTY) + micro |
 | 13b | Recherche vocale | `RechercheVocale.dc.html` | Écoute en cours, transcription |
-| 14 | Ma liste | `MaListe.dc.html` | Favoris + historique, filtre Nouveautés |
+| 14 | Ma liste | `MaListe.dc.html` | Favoris + historique, onglet « Nouveaux épisodes » (s’il y a du neuf) |
 | 15 | Paramètres — langue et mise à jour | `ParamGeneral.dc.html` | Voir § 7 |
 | 16 | Paramètres — lecteurs | `Parametres.dc.html` | Lecteur par défaut, ajouter un lecteur externe |
 | 17 | Paramètres — catégories | `ParamCategories.dc.html` | Renommer, masquer, réordonner, qualité préférée |
@@ -113,7 +113,7 @@ Une série est suivie si elle est en favoris ou si un de ses épisodes a déjà 
 - Barre : épisode précédent, −30 s, lecture/pause, +30 s, épisode suivant ; puis piste audio (drapeau),
   sous-titres (drapeau), vitesse, qualité, format d'image (icône seule), « Lire avec… ».
   **Audio avant sous-titres.**
-- Épisode suivant automatique : carte avec compte à rebours de 10 s pendant le générique.
+- Épisode suivant automatique : carte avec compte à rebours de 10 s sur les 10 dernières secondes (aucun repère de générique chez les fournisseurs).
 - Reprise : fenêtre « Reprendre à 34:12 / Depuis le début », lancement automatique au bout de 6 s.
 - Vitesse (0,5× à 2×) mémorisée par série et par film, d'une session à l'autre.
 - Format d'image : Ajuster, Remplir, Zoom, 16:9, 4:3.

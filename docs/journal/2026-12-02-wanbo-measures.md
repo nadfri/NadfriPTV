@@ -1,9 +1,0 @@
-Décision : mesures sur la Wanbo (dernière version, build `benchmarkRelease`). Changement de catégorie de Films : image la plus longue 340 ms (01/12) → 149 ms avec les cartes réutilisées (#61), → 132 ms avec le nouveau Baseline Profile (autant que l'app entièrement compilée, 133 ms). Le parcours d'enregistrement du profil change maintenant 4 fois de catégorie dans Films et Séries : sans cela, une nouvelle grille tournait en partie non compilée. Aucun service d'accessibilité actif sur la box (piste écartée).
-
-Décision : 4K sur la Wanbo : le firmware charge la configuration vidéo `mt5873_2K` (`ro.media.xml_variant.codecs`, `ro.boot.vendor.resolution = ui1080p_mm2k`), décodeur HEVC déclaré à 1920 × 1088. Forcé par ExoPlayer sur un épisode 4K HDR10 (HEVC Main 10, 3840 × 1744, niveau 5.0), le décodeur s'ouvre puis le pilote refuse (`vdec_decode() - unsupported`, erreur fatale). Les autres lecteurs de la box échouent pareil, et aucune vraie 4K ne passe d'après les essais du propriétaire. Pas corrigeable dans l'app : une option « forcer le décodage matériel » ne servirait à rien.
-
-Décision : le bouton « Lire avec… » des contrôles du lecteur affichait « Défaut » ; il affiche « ExoPlayer », comme la liste des lecteurs.
-
-Décision : parcours de mesure remis à jour : Accueil reconnu à son en-tête « Mis à jour… » (sur une vraie playlist, « Nouveautés » est hors de l'écran), fiche reconnue à son bouton « Retour » (« Lecteur : » n'existe plus), retour au rail par ◀ depuis la grille (Retour d'une fiche revient sur la carte). Sur un appareil qui porte une vraie playlist, lancer les mesures avec `adb shell am instrument`, jamais par Gradle qui peut désinstaller l'app.
-
-Reste + : sur un appareil qui ne sait pas décoder un format (4K HDR10 sur la Wanbo), proposer la version FHD ou HD du même titre au lieu d'une erreur (avec le regroupement des qualités ; propositions de design d'abord).
