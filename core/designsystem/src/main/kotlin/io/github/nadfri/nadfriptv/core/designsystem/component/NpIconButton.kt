@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import io.github.nadfri.nadfriptv.core.designsystem.focus.buttonFill
 import io.github.nadfri.nadfriptv.core.designsystem.focus.controlColors
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npClickable
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
@@ -39,7 +40,6 @@ fun NpIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     value: String? = null,
-    style: NpButtonStyle = NpButtonStyle.Secondary,
     /** Colour of the icon alone, when it carries a meaning (the pink heart of a favourite). */
     iconTint: Color? = null,
 ) {
@@ -47,11 +47,7 @@ fun NpIconButton(
     val focused by interaction.collectIsFocusedAsState()
     val colors = NpTheme.colors
     val (container, content) =
-        colors.controlColors(
-            focused,
-            container = if (style == NpButtonStyle.Primary) colors.accent else colors.surface2,
-            content = if (style == NpButtonStyle.Primary) colors.onAccent else colors.textPrimary,
-        )
+        colors.controlColors(focused, colors.buttonFill, colors.textPrimary)
     Row(
         modifier =
             modifier

@@ -81,7 +81,7 @@ private fun Count(
 ) {
     val colors = NpTheme.colors
     if (pill) {
-        CountPill(count, selected)
+        CountPill(count, selected, focusedContent)
     } else {
         val tint = focusedContent ?: if (selected) colors.accent else colors.textTertiary
         Text(count, style = MaterialTheme.typography.bodySmall, color = tint)
@@ -92,16 +92,24 @@ private fun Count(
 private fun CountPill(
     count: String,
     selected: Boolean,
+    /** On a focused row the pill takes the row's content colour, so it never melts into an accent fill. */
+    focusedContent: Color?,
 ) {
     val colors = NpTheme.colors
+    val (fill, text) =
+        when {
+            focusedContent != null -> focusedContent.copy(alpha = FOCUSED_PILL_ALPHA) to focusedContent
+            selected -> colors.accent to colors.onAccent
+            else -> colors.surface2 to colors.textSecondary
+        }
     Text(
         count,
         style = MaterialTheme.typography.labelMedium,
-        color = if (selected) colors.onAccent else colors.textSecondary,
+        color = text,
         maxLines = 1,
         modifier =
             Modifier
-                .background(if (selected) colors.accent else colors.surface2, NpDimens.PillShape)
+                .background(fill, NpDimens.PillShape)
                 .padding(horizontal = NpDimens.SpaceS, vertical = 1.dp),
     )
 }
@@ -155,3 +163,5 @@ private fun Dot(description: String) {
 }
 
 private val DotSize = 8.dp
+
+private const val FOCUSED_PILL_ALPHA = 0.16f

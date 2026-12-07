@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpButton
-import io.github.nadfri.nadfriptv.core.designsystem.component.NpButtonStyle
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpCard
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpProgressBar
@@ -178,7 +177,6 @@ private fun Actions(
             stringResource(if (resumable) R.string.movie_sheet_resume else R.string.movie_sheet_play),
             onClick = { actions.onPlay(false) },
             modifier = Modifier.focusRequester(playFocus),
-            style = NpButtonStyle.Primary,
             icon = NpIcons.Play,
         )
         if (resumable) NpButton(stringResource(R.string.movie_sheet_from_start), onClick = { actions.onPlay(true) })

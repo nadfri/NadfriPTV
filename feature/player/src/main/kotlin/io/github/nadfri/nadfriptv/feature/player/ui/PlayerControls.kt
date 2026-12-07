@@ -32,7 +32,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import io.github.nadfri.nadfriptv.core.designsystem.component.NpButtonStyle
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIconButton
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpPill
@@ -180,7 +179,6 @@ private fun TransportButtons(state: PlayerUiState, onEvent: (PlayerEvent) -> Uni
         contentDescription = stringResource(if (state.playing) R.string.player_pause else R.string.player_play),
         onClick = { onEvent(PlayerEvent.TogglePlay) },
         modifier = Modifier.focusRequester(playFocus),
-        style = NpButtonStyle.Primary,
     )
     if (!state.live) {
         NpIconButton(
