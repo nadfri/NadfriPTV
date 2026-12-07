@@ -68,15 +68,15 @@ class BaselineProfileGenerator {
         val focusedPoster = By.focused(true).hasDescendant(By.textStartsWith(poster))
         check(device.wait(Until.hasObject(focusedPoster), FOCUS_WAIT_MS)) { "No focused poster in $provider" }
         device.pressDPadLeft()
-        repeat(UP_TO_NEWEST) { device.pressDPadUp() }
-        device.pressDPadCenter()
-        waitForText("NOUVEAUTÉS ·")
-        device.pressDPadDown()
+        // ◀ from the first poster lands on Nouveautés, in line with it; Favoris and Vus récemment are above.
+        repeat(UP_TO_FAVORITES) { device.pressDPadUp() }
         device.pressDPadCenter()
         waitForText("FAVORIS ·")
-        device.pressDPadDown()
-        device.pressDPadCenter()
-        waitForText("$provider ·")
+        for (category in listOf("VUS RÉCEMMENT ·", "NOUVEAUTÉS ·", "$provider ·")) {
+            device.pressDPadDown()
+            device.pressDPadCenter()
+            waitForText(category)
+        }
         device.pressDPadRight()
     }
 
@@ -111,7 +111,7 @@ class BaselineProfileGenerator {
         const val STABLE_RUNS = 2
         const val SHEET_STEPS = 3
         const val CATEGORY_CHANGES = 4
-        const val UP_TO_NEWEST = 2
+        const val UP_TO_FAVORITES = 2
         const val FOCUS_WAIT_MS = 10_000L
         const val HOME_ROWS = 6
         const val HOME_STEPS = 6
