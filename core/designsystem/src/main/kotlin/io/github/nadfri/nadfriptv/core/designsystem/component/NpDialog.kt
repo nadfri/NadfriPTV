@@ -5,8 +5,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -54,5 +57,44 @@ fun NpConfirmDialog(
     LaunchedEffect(Unit) { safe.requestFocus() }
 }
 
+/**
+ * A long text to read in full (a plot cut on a sheet), with a single « Fermer » that holds the focus;
+ * Back closes too. Taller than the screen, the text scrolls under the title.
+ */
+@Composable
+fun NpTextDialog(
+    title: String,
+    text: String,
+    closeText: String,
+    onDismiss: () -> Unit,
+) {
+    val close = remember { FocusRequester() }
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        val colors = NpTheme.colors
+        Column(
+            Modifier
+                .widthIn(max = TextDialogWidth)
+                .heightIn(max = TextDialogMaxHeight)
+                .background(colors.surface1, NpDimens.LargeShape)
+                .border(1.dp, colors.textPrimary.copy(alpha = BORDER_ALPHA), NpDimens.LargeShape)
+                .padding(NpDimens.SpaceXl),
+            verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL),
+        ) {
+            Text(title, style = MaterialTheme.typography.titleLarge, color = colors.textPrimary)
+            Text(
+                text,
+                style = MaterialTheme.typography.bodyLarge,
+                color = colors.textSecondary,
+                modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+            )
+            NpButton(closeText, onDismiss, Modifier.focusRequester(close), style = NpButtonStyle.Primary)
+        }
+        // Inside the dialog: its window takes the focus after the sheet's button that opened it.
+        LaunchedEffect(Unit) { close.requestFocus() }
+    }
+}
+
 private const val BORDER_ALPHA = 0.1f
+private val TextDialogWidth = 640.dp
+private val TextDialogMaxHeight = 440.dp
 private val DialogMinWidth = 280.dp

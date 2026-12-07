@@ -43,4 +43,6 @@
         <item quantity="one">Saison %1$d + %2$d épisode</item>
         <item quantity="other">Saison %1$d + %2$d épisodes</item>
     </plurals>
+    <string name="sheet_plot_more">Voir plus</string>
+    <string name="sheet_plot_close">Fermer</string>
 </resources>

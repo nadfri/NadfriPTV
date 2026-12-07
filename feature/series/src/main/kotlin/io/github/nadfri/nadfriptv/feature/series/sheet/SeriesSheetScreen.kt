@@ -111,7 +111,7 @@ private fun Identity(state: SeriesSheetUiState) {
                 pluralStringResource(R.plurals.series_sheet_episodes, it, it)
             }
         SheetFacts(listOfNotNull(state.year?.toString(), seasons), state.rating, state.badges, episodes)
-        state.plot?.let { SheetPlot(it, PLOT_LINES) }
+        state.plot?.let { SheetPlot(it, PLOT_LINES, state.title) }
         SheetCredits(
             listOfNotNull(
                 state.director?.let { stringResource(R.string.series_sheet_director) to it },
@@ -197,5 +197,5 @@ internal fun seasonName(number: Int): String =
         stringResource(R.string.series_sheet_season, number)
     }
 
-private const val PLOT_LINES = 2
+private const val PLOT_LINES = 4
 private val SeasonWidth = 140.dp
