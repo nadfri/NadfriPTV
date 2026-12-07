@@ -32,7 +32,7 @@ object NpDimens {
     val PosterWidth = 120.dp
 
     /** Category column of live TV, the guide, films and series: most names fit on one line. */
-    val CategoryColumnWidth = 200.dp
+    val CategoryColumnWidth = 190.dp
     val PosterHeight = 180.dp
     val WideCardWidth = 208.dp
     val WideCardHeight = 117.dp
