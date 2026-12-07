@@ -5,12 +5,18 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -190,6 +196,56 @@ fun SheetCredits(credits: List<Pair<String, String>>) {
     }
 }
 
+/**
+ * Holds the place of the plot while the provider's sheet is on its way (first opening): grey bars of the
+ * plot's exact line height, so the buttons below do not move when the text comes.
+ */
+@Composable
+fun SheetPlotPlaceholder(lines: Int) {
+    val style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 13.sp * PLOT_LINE_HEIGHT)
+    Column(Modifier.widthIn(max = PlotWidth).fillMaxWidth().clearAndSetSemantics {}) {
+        repeat(lines) { line -> PlaceholderLine(style, if (line == lines - 1) LAST_LINE_FRACTION else 1f) }
+    }
+}
+
+/** Same for « Réalisation » / « Avec »: a label and a line of names. */
+@Composable
+fun SheetCreditsPlaceholder() {
+    Column(
+        Modifier.width(CreditWidth).clearAndSetSemantics {},
+        verticalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        PlaceholderLine(MaterialTheme.typography.labelMedium, CREDIT_LABEL_FRACTION)
+        PlaceholderLine(MaterialTheme.typography.bodySmall, 1f)
+    }
+}
+
+/** A blank line of [style] (so exactly its height) with a rounded bar drawn in its middle. */
+@Composable
+private fun PlaceholderLine(
+    style: TextStyle,
+    fraction: Float,
+) {
+    val color = NpTheme.colors.surface2
+    Text(
+        " ",
+        style = style,
+        modifier =
+            Modifier.fillMaxWidth(fraction).drawBehind {
+                val bar = size.height * BAR_HEIGHT_FRACTION
+                drawRoundRect(
+                    color,
+                    topLeft = Offset(0f, (size.height - bar) / 2),
+                    size = Size(size.width, bar),
+                    cornerRadius = CornerRadius(bar / 2),
+                )
+            },
+    )
+}
+
+private const val LAST_LINE_FRACTION = 0.6f
+private const val CREDIT_LABEL_FRACTION = 0.3f
+private const val BAR_HEIGHT_FRACTION = 0.6f
 private const val TITLE_LINE_HEIGHT = 1.0f
 private const val PLOT_LINE_HEIGHT = 1.5f
 private val BadgeHeight = 20.dp

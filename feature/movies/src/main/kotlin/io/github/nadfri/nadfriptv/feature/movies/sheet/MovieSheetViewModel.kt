@@ -66,15 +66,15 @@ class MovieSheetViewModel
          * asked once per movie. Null when there is neither, and the kept one stays when the provider
          * cannot be reached.
          */
-        private val details: Flow<MovieDetails?> =
+        private val details: Flow<Refresh> =
             movie.distinctUntilChangedBy { it?.id }.flatMapLatest { movie ->
                 if (movie == null) {
-                    flowOf(null)
+                    flowOf(Refresh(loading = false, details = null))
                 } else {
                     flow {
                         val saved = titles.savedMovieDetails(movie.id)
-                        emit(saved)
-                        emit(loadDetails(movie) ?: saved)
+                        emit(Refresh(loading = true, details = saved))
+                        emit(Refresh(loading = false, details = loadDetails(movie) ?: saved))
                     }
                 }
             }
@@ -91,8 +91,9 @@ class MovieSheetViewModel
                 titles.position(ContentType.MOVIE, movieId),
                 favorites.isFavorite(ContentType.MOVIE, movieId),
                 similar,
-                ::movieSheetOf,
-            ).combine(
+            ) { movie, refresh, position, favorite, similar ->
+                movieSheetOf(movie, refresh.details, refresh.loading, position, favorite, similar)
+            }.combine(
                 picker.state,
             ) { sheet, picking ->
                 sheet.copy(
@@ -112,6 +113,9 @@ class MovieSheetViewModel
                 favorites.setFavorite(movie.playlistId, ContentType.MOVIE, movieId, !uiState.value.favorite)
             }
         }
+
+        /** The provider's sheet, and whether it is still being asked for. */
+        private data class Refresh(val loading: Boolean, val details: MovieDetails?)
 
         private suspend fun loadDetails(movie: Movie): MovieDetails? =
             try {

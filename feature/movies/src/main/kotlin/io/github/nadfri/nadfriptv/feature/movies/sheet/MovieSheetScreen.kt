@@ -36,9 +36,11 @@ import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.ui.FavoriteButton
 import io.github.nadfri.nadfriptv.core.ui.SheetBackButton
 import io.github.nadfri.nadfriptv.core.ui.SheetCredits
+import io.github.nadfri.nadfriptv.core.ui.SheetCreditsPlaceholder
 import io.github.nadfri.nadfriptv.core.ui.SheetFacts
 import io.github.nadfri.nadfriptv.core.ui.SheetKind
 import io.github.nadfri.nadfriptv.core.ui.SheetPlot
+import io.github.nadfri.nadfriptv.core.ui.SheetPlotPlaceholder
 import io.github.nadfri.nadfriptv.core.ui.SheetTitle
 import io.github.nadfri.nadfriptv.core.ui.clockText
 import io.github.nadfri.nadfriptv.core.ui.durationText
@@ -126,11 +128,15 @@ private fun Identity(state: MovieSheetUiState) {
             state.badges,
         )
     }
-    state.plot?.let { SheetPlot(it, PLOT_LINES) }
+    when {
+        state.plot != null -> SheetPlot(state.plot, PLOT_LINES)
+        state.detailsLoading -> SheetPlotPlaceholder(PLOT_LINES)
+    }
 }
 
 @Composable
 private fun Credits(state: MovieSheetUiState) {
+    if (state.detailsLoading) SheetCreditsPlaceholder()
     SheetCredits(
         listOfNotNull(
             state.director?.let { stringResource(R.string.movie_sheet_director) to it },

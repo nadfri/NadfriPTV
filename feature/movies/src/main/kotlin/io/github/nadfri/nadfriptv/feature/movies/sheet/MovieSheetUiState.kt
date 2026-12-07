@@ -22,6 +22,8 @@ data class MovieResume(val positionMs: Long, val durationMs: Long) {
 @Immutable
 data class MovieSheetUiState(
     val loading: Boolean = true,
+    /** First opening: the provider's summary is on its way, its place is held so nothing jumps. */
+    val detailsLoading: Boolean = false,
     /** The provider removed the movie since the grid was shown. */
     val missing: Boolean = false,
     val title: String = "",
@@ -50,6 +52,7 @@ private const val SECOND_MS = 1_000L
 internal fun movieSheetOf(
     movie: Movie?,
     details: MovieDetails?,
+    detailsLoading: Boolean,
     position: PlaybackPosition?,
     favorite: Boolean,
     similar: List<Movie>,
@@ -60,6 +63,7 @@ internal fun movieSheetOf(
     val name = ProviderTitle.parse(movie.name, movie.year)
     return MovieSheetUiState(
         loading = false,
+        detailsLoading = detailsLoading && details == null,
         title = name.title,
         year = name.year,
         badges = name.badges,
