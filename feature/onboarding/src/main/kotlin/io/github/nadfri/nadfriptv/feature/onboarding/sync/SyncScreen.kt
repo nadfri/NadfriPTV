@@ -27,7 +27,6 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.nadfri.nadfriptv.core.data.sync.TypeProgress
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpButton
-import io.github.nadfri.nadfriptv.core.designsystem.component.NpButtonStyle
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpProgressBar
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpNumberFormat
@@ -203,7 +202,6 @@ private fun FooterButton(
     NpButton(
         stringResource(text),
         onClick = onClick,
-        style = NpButtonStyle.Primary,
         icon = icon,
         modifier = Modifier.focusRequester(focus),
     )

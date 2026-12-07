@@ -10,7 +10,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.nadfri.nadfriptv.R
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpButton
-import io.github.nadfri.nadfriptv.core.designsystem.component.NpButtonStyle
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpCard
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpChannelRow
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
@@ -78,7 +77,6 @@ private fun ButtonsAndPills() {
             NpButton(
                 text = stringResource(R.string.catalog_play),
                 onClick = {},
-                style = NpButtonStyle.Primary,
                 icon = NpIcons.Play,
             )
             NpButton(stringResource(R.string.catalog_my_list), onClick = {}, icon = NpIcons.Heart)

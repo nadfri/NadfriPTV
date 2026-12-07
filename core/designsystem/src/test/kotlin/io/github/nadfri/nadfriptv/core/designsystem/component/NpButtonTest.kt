@@ -24,7 +24,7 @@ class NpButtonTest {
         compose.setContent {
             NpTheme {
                 Row {
-                    NpButton(text = "Lire", onClick = { clicks += "Lire" }, style = NpButtonStyle.Primary)
+                    NpButton(text = "Lire", onClick = { clicks += "Lire" })
                     NpButton(text = "Ma liste", onClick = { clicks += "Ma liste" })
                 }
             }

@@ -52,3 +52,9 @@ fun NpColors.choiceColors(
  * purpose: amber against white is only 1.6 but the change of hue is plain to see.
  */
 private const val MIN_FOCUS_CONTRAST = 1.15f
+
+/** Resting fill of every button: the text colour at low opacity, so the backdrop shows through. */
+val NpColors.buttonFill: Color
+    get() = textPrimary.copy(alpha = BUTTON_FILL_ALPHA)
+
+private const val BUTTON_FILL_ALPHA = 0.10f

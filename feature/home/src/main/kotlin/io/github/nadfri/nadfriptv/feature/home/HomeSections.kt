@@ -21,7 +21,6 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpButton
-import io.github.nadfri.nadfriptv.core.designsystem.component.NpButtonStyle
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpCard
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpMoreCard
@@ -80,7 +79,6 @@ internal fun ResumeHero(
                     modifier =
                         (if (focus != null) Modifier.focusRequester(focus) else Modifier)
                             .focusProperties { if (rail != null) left = rail },
-                    style = NpButtonStyle.Primary,
                     icon = NpIcons.Play,
                 )
                 NpButton(stringResource(R.string.home_from_start), onClick = { onPlay(card.target, true) })

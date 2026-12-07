@@ -27,7 +27,6 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpButton
-import io.github.nadfri.nadfriptv.core.designsystem.component.NpButtonStyle
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
@@ -59,7 +58,6 @@ internal fun ResumeWindow(
             stringResource(label, clockText(resume.positionMs)),
             { onEvent(PlayerEvent.ResumeHere) },
             Modifier.adjustWithArrows(onEvent).focusRequester(focus),
-            style = NpButtonStyle.Primary,
             icon = NpIcons.Play,
         )
         if (!resume.estimated) {
@@ -132,7 +130,6 @@ internal fun NextUpCard(nextUp: NextUpUi, onEvent: (PlayerEvent) -> Unit, modifi
                     stringResource(R.string.player_next_up_now),
                     { onEvent(PlayerEvent.NextUpNow) },
                     Modifier.focusRequester(focus),
-                    style = NpButtonStyle.Primary,
                 )
                 NpButton(stringResource(R.string.player_cancel), { onEvent(PlayerEvent.NextUpCancel) })
             }
@@ -157,7 +154,6 @@ internal fun ProblemMessage(
                 stringResource(R.string.player_retry),
                 { onEvent(PlayerEvent.Retry) },
                 Modifier.focusRequester(focus),
-                style = NpButtonStyle.Primary,
             )
             if (problem in streamProblems) {
                 NpButton(stringResource(R.string.player_open_with), { onEvent(PlayerEvent.OpenChooser) })

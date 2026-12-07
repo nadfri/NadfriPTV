@@ -30,7 +30,7 @@ https://claude.ai/artifact/Cfmr5SAorVZKBkwWzZc8nN). En cas de doute entre la maq
 | Fond | `#0A0C10` |
 | Surface 1 / 2 | `#12151C` / `#1A1E27` |
 | Texte / secondaire / tertiaire | `#F2F4F8` / `#A9B0BE` / `#7C8494` |
-| Accent (focus, actions) | `#FFB547` |
+| Accent (sélection) | `#FFB547` |
 | Direct | `#FF5D52` |
 | Titres | Space Grotesk 600 |
 | Texte | Inter 400–700 |

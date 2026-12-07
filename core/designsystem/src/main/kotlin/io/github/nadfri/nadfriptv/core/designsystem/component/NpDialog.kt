@@ -49,7 +49,7 @@ fun NpConfirmDialog(
         ) {
             Text(title, style = MaterialTheme.typography.titleLarge, color = colors.textPrimary)
             Row(horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM)) {
-                NpButton(dismissText, onDismiss, Modifier.focusRequester(safe), style = NpButtonStyle.Primary)
+                NpButton(dismissText, onDismiss, Modifier.focusRequester(safe))
                 NpButton(confirmText, onConfirm)
             }
         }
@@ -87,7 +87,7 @@ fun NpTextDialog(
                 color = colors.textSecondary,
                 modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
             )
-            NpButton(closeText, onDismiss, Modifier.focusRequester(close), style = NpButtonStyle.Primary)
+            NpButton(closeText, onDismiss, Modifier.focusRequester(close))
         }
         // Inside the dialog: its window takes the focus after the sheet's button that opened it.
         LaunchedEffect(Unit) { close.requestFocus() }

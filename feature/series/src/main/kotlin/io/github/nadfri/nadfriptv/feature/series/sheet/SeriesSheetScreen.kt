@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
@@ -24,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpButton
-import io.github.nadfri.nadfriptv.core.designsystem.component.NpButtonStyle
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpCategoryRow
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpPill
@@ -141,8 +141,8 @@ private fun Actions(
             NpButton(
                 playLabel(play),
                 onClick = { actions.onPlay(play.episodeId, PlayStart.RESUME) },
-                modifier = Modifier.focusRequester(playFocus),
-                style = NpButtonStyle.Primary,
+                // As wide as the seasons column below it, so the two line up.
+                modifier = Modifier.focusRequester(playFocus).widthIn(min = SeasonWidth),
                 icon = NpIcons.Play,
             )
         }

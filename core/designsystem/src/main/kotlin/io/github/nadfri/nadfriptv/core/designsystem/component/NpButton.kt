@@ -20,31 +20,28 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import io.github.nadfri.nadfriptv.core.designsystem.focus.buttonFill
 import io.github.nadfri.nadfriptv.core.designsystem.focus.controlColors
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npClickable
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 
-enum class NpButtonStyle { Primary, Secondary }
-
-/** Button. Primary = filled with the accent (one per screen), Secondary = neutral. */
+/**
+ * Button: a translucent grey fill over whatever is behind it (backdrop, video, dialog), the same for every
+ * action, so the accent only ever marks a selection (a season, a tab, the channel playing).
+ */
 @Composable
 fun NpButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    style: NpButtonStyle = NpButtonStyle.Secondary,
     icon: ImageVector? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val colors = NpTheme.colors
     val (container, content) =
-        colors.controlColors(
-            focused,
-            container = if (style == NpButtonStyle.Primary) colors.accent else colors.surface2,
-            content = if (style == NpButtonStyle.Primary) colors.onAccent else colors.textPrimary,
-        )
+        colors.controlColors(focused, colors.buttonFill, colors.textPrimary)
     Row(
         modifier =
             modifier
@@ -52,7 +49,7 @@ fun NpButton(
                 .npClickable(interaction, Role.Button, onClick)
                 .height(NpDimens.ButtonHeight)
                 .padding(horizontal = NpDimens.SpaceXl),
-        horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceS),
+        horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceS, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
