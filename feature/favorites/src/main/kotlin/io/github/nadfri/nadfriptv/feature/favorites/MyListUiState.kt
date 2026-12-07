@@ -45,6 +45,8 @@ data class HistoryItem(
     val imageUrl: String?,
     val progress: Float?,
     val resumeAtMs: Long?,
+    /** What is left to watch, or null when the provider gave no duration. */
+    val remainingMs: Long?,
     val watched: Boolean,
 )
 
@@ -142,6 +144,7 @@ private fun HistoryEntry.toItem(): HistoryItem {
     val progress = ResumeRules.progress(position)
     val resumeAt = ResumeRules.resumeAt(position)
     val watched = ResumeRules.isWatched(position)
+    val remaining = resumeAt?.takeIf { position.durationMs > it }?.let { position.durationMs - it }
     return when (this) {
         is HistoryEntry.MovieEntry ->
             HistoryItem(
@@ -151,6 +154,7 @@ private fun HistoryEntry.toItem(): HistoryItem {
                 movie.posterUrl,
                 progress,
                 resumeAt,
+                remaining,
                 watched,
             )
         is HistoryEntry.EpisodeEntry ->
@@ -161,6 +165,7 @@ private fun HistoryEntry.toItem(): HistoryItem {
                 series.posterUrl,
                 progress,
                 resumeAt,
+                remaining,
                 watched,
             )
     }

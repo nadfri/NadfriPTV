@@ -71,6 +71,7 @@ class MyListViewModelTest {
                 assertThat(episode.episode).isEqualTo(2 to 4)
                 assertThat(episode.watched).isTrue()
                 assertThat(film.resumeAtMs).isEqualTo(600_000L)
+                assertThat(film.remainingMs).isEqualTo(5_400_000L)
             }
         }
 
