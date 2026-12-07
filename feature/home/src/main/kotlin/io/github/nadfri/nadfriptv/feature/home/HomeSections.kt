@@ -45,6 +45,7 @@ internal fun UpdateLine(
 ) {
     val text =
         when {
+            state.waitingForNetwork -> stringResource(R.string.home_waiting_network)
             state.updating -> stringResource(R.string.home_updating)
             state.updateFailed -> stringResource(R.string.home_update_failed)
             state.lastSyncAt == null -> stringResource(R.string.home_never_updated)
