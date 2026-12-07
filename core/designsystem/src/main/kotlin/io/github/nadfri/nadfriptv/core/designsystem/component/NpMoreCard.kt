@@ -29,13 +29,16 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npClickable
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRing
+import io.github.nadfri.nadfriptv.core.designsystem.theme.LocalNpPosterHeight
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+import io.github.nadfri.nadfriptv.core.designsystem.theme.npPosterWidth
 
 /**
  * The last card of a row that goes on elsewhere (« Voir tout »), poster-sized: the [posters] of the next
  * titles piled up in a fan, then [label] and a [caption] such as « 128 films ». Without posters, an arrow
  * stands in for the pile. The ring alone marks the focus, as on a poster; the label turns to the accent.
+ * As high as the screen's posters ([LocalNpPosterHeight]).
  */
 @Composable
 fun NpMoreCard(
@@ -48,10 +51,11 @@ fun NpMoreCard(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val colors = NpTheme.colors
+    val height = LocalNpPosterHeight.current
     Column(
         modifier =
             modifier
-                .size(NpDimens.PosterWidth, NpDimens.PosterHeight)
+                .size(npPosterWidth(height), height)
                 .zIndex(if (focused) 1f else 0f)
                 .npClickable(interaction, Role.Button, onClick)
                 .npFocusRing(focused, NpDimens.CardRadius, colors.accent)

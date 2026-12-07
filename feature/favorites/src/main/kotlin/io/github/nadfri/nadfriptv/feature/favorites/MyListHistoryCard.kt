@@ -1,6 +1,7 @@
 package io.github.nadfri.nadfriptv.feature.favorites
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpCard
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpRemoteImage
@@ -16,12 +17,14 @@ import io.github.nadfri.nadfriptv.core.ui.durationText
 internal fun HistoryCard(
     item: HistoryItem,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val episode =
         item.episode?.let { (season, number) -> stringResource(R.string.my_list_episode_badge, season, number) }
     NpCard(
         title = item.title,
         onClick = onClick,
+        modifier = modifier,
         subtitle = historyState(item),
         badge = episode,
         progress = item.progress,

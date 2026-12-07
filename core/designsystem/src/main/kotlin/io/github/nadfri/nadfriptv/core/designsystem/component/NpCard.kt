@@ -21,8 +21,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
@@ -33,6 +31,8 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npClickable
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRing
+import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpLineHeight
+import io.github.nadfri.nadfriptv.core.designsystem.theme.LocalNpPosterHeight
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 
@@ -49,7 +49,8 @@ import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
  * @param tags short facts at the bottom left of the poster: a language, « 3 saisons ».
  * @param favorite a pink heart bottom right: the user keeps this title in Favoris.
  * @param format [NpCardFormat.Wide] (16:9) for « Continuer à regarder », posters elsewhere.
- * @param posterHeight a smaller or larger poster in the same shape, for a grid that fits whole rows.
+ * @param posterHeight a smaller poster in the same shape, so that rows fit the screen whole; by default the
+ *   screen's [LocalNpPosterHeight].
  * @param poster the image slot (Coil arrives in plan step 7); empty = neutral surface.
  */
 @Composable
@@ -66,7 +67,7 @@ fun NpCard(
     tags: List<String> = emptyList(),
     favorite: Boolean = false,
     format: NpCardFormat = NpCardFormat.Poster,
-    posterHeight: Dp = format.height,
+    posterHeight: Dp = if (format == NpCardFormat.Poster) LocalNpPosterHeight.current else format.height,
     poster: @Composable BoxScope.() -> Unit = {},
 ) {
     val posterWidth = format.width * (posterHeight / format.height)
@@ -163,15 +164,10 @@ fun NpFavoriteMark(modifier: Modifier = Modifier) {
  */
 @Composable
 fun rememberNpCardTextsHeight(): Int {
-    val measurer = rememberTextMeasurer(cacheSize = 2)
-    val typography = MaterialTheme.typography
-    val density = LocalDensity.current
-    return remember(measurer, typography, density) {
-        val line = { style: TextStyle -> measurer.measure("Ag", style, maxLines = 1).size.height }
-        with(density) {
-            (PosterToTexts + TitleToSubtitle).roundToPx() + line(typography.titleSmall) + line(typography.bodySmall)
-        }
-    }
+    val title = rememberNpLineHeight(MaterialTheme.typography.titleSmall)
+    val subtitle = rememberNpLineHeight(MaterialTheme.typography.bodySmall)
+    val gaps = with(LocalDensity.current) { (PosterToTexts + TitleToSubtitle).roundToPx() }
+    return gaps + title + subtitle
 }
 
 // 12 dp: the 3 dp ring still leaves the title 9 dp of air.

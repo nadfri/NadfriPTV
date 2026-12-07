@@ -31,8 +31,10 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.npBackdropSource
 import io.github.nadfri.nadfriptv.core.designsystem.component.npRailFocus
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpNumberFormat
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpRatingFormat
+import io.github.nadfri.nadfriptv.core.designsystem.theme.LocalNpPosterHeight
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+import io.github.nadfri.nadfriptv.core.designsystem.theme.npPosterWidth
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.TitleRanking
 import io.github.nadfri.nadfriptv.core.ui.durationText
@@ -89,9 +91,10 @@ internal fun ResumeHero(
 
 @Composable
 private fun Poster(url: String?, badge: String?) {
+    val height = LocalNpPosterHeight.current
     Box(
         Modifier
-            .size(NpDimens.PosterWidth, NpDimens.PosterHeight)
+            .size(npPosterWidth(height), height)
             .background(NpTheme.colors.surface2, NpDimens.CardShape)
             .clip(NpDimens.CardShape),
     ) {
@@ -190,7 +193,7 @@ private fun Section(
     hint: String? = null,
     cards: @Composable () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceM)) {
+    Column(verticalArrangement = Arrangement.spacedBy(SectionTitleGap)) {
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM)) {
             Text(title, style = MaterialTheme.typography.headlineMedium, color = NpTheme.colors.textPrimary)
             hint?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = NpTheme.colors.textTertiary) }

@@ -1,13 +1,16 @@
-# Grilles d'affiches : rangées entières seulement
+# Cartes jamais coupées : grilles, Accueil et Favoris
 
-**Décision.** Les grilles Films, Séries et « Voir tout » ne montrent jamais une demi-carte. La grille prend la
-hauteur exacte d'un nombre entier de rangées (2 au moins) et défile d'une rangée entière à chaque ▲ ▼. Quand deux
-rangées complètes ne tiennent pas (cas de l'écran 960 × 540 dp), les affiches rétrécissent un peu, en gardant
-leur format 2:3 (environ 165 dp au lieu de 180 dp de haut).
+**Décision.** Aucun écran de cartes ne montre une demi-carte en bas (ou en haut) de l'écran.
 
-**Comment.** `WholeRows.fit` (calcul pur, testé) donne le nombre de rangées, la hauteur des cartes et celle de
-la grille ; `NpCard` prend un `posterHeight` ; la grille utilise `NpScrollOnlyIfHidden` avec pour seule marge sa
-place de focus, pour que chaque défilement tombe pile sur une rangée.
+- **Films, Séries, « Voir tout »** : la grille prend la hauteur exacte d'un nombre entier de rangées (2 au moins)
+  et défile d'une rangée entière à chaque ▲ ▼ (`WholeRows`, `PosterGrid`).
+- **Accueil et Favoris** (sections de hauteurs différentes) : un élément coupé par le haut ou le bas de la zone
+  visible n'est pas dessiné, et le focus fait défiler juste assez pour montrer la section entière, titre
+  compris (`npWholeItem`, `NpNoFocusScroll`). L'en-tête de Favoris (titre, onglets) reste fixe au-dessus.
+- **Taille des affiches** : chaque écran réduit un peu ses affiches (format 2:3 gardé, `LocalNpPosterHeight`)
+  pour que deux rangées tiennent entières sur 960 × 540 dp : environ 165 dp de haut dans les grilles, 154 dp
+  sur l'accueil, au lieu de 180 dp.
+- **Accueil** : il s'ouvre sur la première rangée ; la ligne « Mis à jour… / Mettre à jour » est juste
+  au-dessus, à un ▲. Elle et deux rangées ne tenaient pas ensemble.
 
-**Reste.** L'accueil (rangées de cartes dans une `LazyColumn`) et Favoris montrent encore des cartes coupées en
-bas de l'écran.
+**Reste.** Recherche et la rangée « Dans la même veine » des fiches ne suivent pas encore cette règle.

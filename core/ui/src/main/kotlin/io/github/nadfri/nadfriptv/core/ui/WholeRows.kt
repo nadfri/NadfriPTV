@@ -8,7 +8,7 @@ import androidx.compose.runtime.Immutable
  * than [MIN_ROWS] rows would fit at their full size; they never grow past it.
  */
 @Immutable
-internal data class WholeRows(
+data class WholeRows(
     val rows: Int,
     val cardPx: Int,
     val posterPx: Int,
@@ -17,7 +17,7 @@ internal data class WholeRows(
     companion object {
         /**
          * @param availablePx height the grid may take.
-         * @param textsPx height of a card under its poster.
+         * @param textsPx height of a row besides its poster: the card's texts, and a title above when there is one.
          * @param spacingPx space between two rows.
          * @param posterPx full height of a poster.
          */
