@@ -1,6 +1,7 @@
 package io.github.nadfri.nadfriptv.core.designsystem.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -33,7 +34,8 @@ import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 
 /**
  * One entry of a category column (live, guide, films, series). The selected one is tinted with the
- * accent; the focused one gets the ring. Rows never scale: they fill the column.
+ * accent; the focused one gets the ring. Rows never scale: they fill the column. A name too long for
+ * one line ends with « … », and scrolls in full while focused (unless animations are reduced).
  */
 @Composable
 fun NpCategoryRow(
@@ -71,7 +73,7 @@ fun NpCategoryRow(
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceS),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Name(name, if (focused) colors.textPrimary else content, dot, favorite, Modifier.weight(1f))
+        Name(name, if (focused) colors.textPrimary else content, focused, dot, favorite, Modifier.weight(1f))
         if (count != null) Count(count, selected, countPill)
     }
 }
@@ -113,6 +115,7 @@ private fun CountPill(
 private fun Name(
     name: String,
     color: Color,
+    focused: Boolean,
     dot: String?,
     favorite: Boolean,
     modifier: Modifier,
@@ -122,13 +125,17 @@ private fun Name(
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceS),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val scrolls = focused && !NpTheme.motion.reduced
         Text(
             text = name,
             style = MaterialTheme.typography.titleSmall,
             color = color,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
+            overflow = if (scrolls) TextOverflow.Clip else TextOverflow.Ellipsis,
+            modifier =
+                Modifier
+                    .weight(1f, fill = false)
+                    .then(if (scrolls) Modifier.basicMarquee(iterations = Int.MAX_VALUE) else Modifier),
         )
         if (favorite) {
             Icon(

@@ -2,6 +2,7 @@ package io.github.nadfri.nadfriptv.feature.live
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -54,10 +55,10 @@ fun LiveScreen(
     Row(
         modifier
             .fillMaxSize()
-            .padding(horizontal = NpDimens.SpaceXl, vertical = NpDimens.SafeVertical),
+            .padding(ScreenPadding),
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl),
     ) {
-        CategoryColumn(state, onSelectCategory, Modifier.width(CategoryWidth).fillMaxHeight())
+        CategoryColumn(state, onSelectCategory, Modifier.width(NpDimens.CategoryColumnWidth).fillMaxHeight())
         ChannelColumn(
             state,
             ChannelActions(onFocusChannel, onPlay, onToggleFavorite, video?.channelId),
@@ -192,7 +193,6 @@ private fun EmptyChannels(state: LiveUiState) {
     Text(stringResource(empty), style = MaterialTheme.typography.bodyLarge, color = NpTheme.colors.textTertiary)
 }
 
-private val CategoryWidth = 160.dp
 private val ChannelWidth = 320.dp
 private val LogoWidth = 40.dp
 private val LogoHeight = 28.dp
@@ -204,3 +204,12 @@ private fun LiveCategory.label(): String =
         isRecent -> stringResource(R.string.live_recent)
         else -> name
     }
+
+/** Little room on the left, next to the rail: the category column takes it. */
+private val ScreenPadding =
+    PaddingValues(
+        start = NpDimens.SpaceS,
+        end = NpDimens.SpaceXl,
+        top = NpDimens.SafeVertical,
+        bottom = NpDimens.SafeVertical,
+    )

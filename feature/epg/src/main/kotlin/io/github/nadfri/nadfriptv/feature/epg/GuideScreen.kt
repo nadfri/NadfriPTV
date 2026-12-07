@@ -2,6 +2,7 @@ package io.github.nadfri.nadfriptv.feature.epg
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -59,11 +60,11 @@ fun GuideScreen(
     Row(
         modifier
             .fillMaxSize()
-            .padding(horizontal = NpDimens.SpaceXl, vertical = NpDimens.SafeVertical),
+            .padding(ScreenPadding),
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl),
     ) {
         Column(
-            Modifier.width(CategoryWidth).fillMaxHeight(),
+            Modifier.width(NpDimens.CategoryColumnWidth).fillMaxHeight(),
             verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL),
         ) {
             Text(
@@ -169,5 +170,13 @@ private fun DayTabs(
     }
 }
 
-private val CategoryWidth = 160.dp
 private val DetailsHeight = 84.dp
+
+/** Little room on the left, next to the rail: the category column takes it. */
+private val ScreenPadding =
+    PaddingValues(
+        start = NpDimens.SpaceS,
+        end = NpDimens.SpaceXl,
+        top = NpDimens.SafeVertical,
+        bottom = NpDimens.SafeVertical,
+    )
