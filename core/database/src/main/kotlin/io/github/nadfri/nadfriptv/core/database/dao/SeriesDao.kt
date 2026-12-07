@@ -95,6 +95,14 @@ interface SeriesDao : CatalogTableDao<SeriesEntity>, SearchIndexDao {
     )
     fun pageAllTopRated(playlistId: Long): PagingSource<Int, SeriesEntity>
 
+    /** How many titles [pageAllNewest] lists: the count on the « Voir tout » card of Home. */
+    @Query("SELECT COUNT(*) FROM series WHERE playlistId = :playlistId")
+    fun observeTotal(playlistId: Long): Flow<Int>
+
+    /** How many titles [pageAllTopRated] lists. */
+    @Query("SELECT COUNT(*) FROM series WHERE playlistId = :playlistId AND rating > 0")
+    fun observeRatedTotal(playlistId: Long): Flow<Int>
+
     @Query("SELECT COUNT(*) FROM series WHERE playlistId = :playlistId AND categoryRemoteId IN (:categoryRemoteIds)")
     fun observeCount(playlistId: Long, categoryRemoteIds: List<String>): Flow<Int>
 

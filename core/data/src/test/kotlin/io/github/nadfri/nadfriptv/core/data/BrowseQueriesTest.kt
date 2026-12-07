@@ -1,6 +1,7 @@
 package io.github.nadfri.nadfriptv.core.data
 
 import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.data.repository.SeeAllCounts
 import io.github.nadfri.nadfriptv.core.database.entity.EpgProgramEntity
 import io.github.nadfri.nadfriptv.core.database.entity.EpisodeEntity
 import io.github.nadfri.nadfriptv.core.database.entity.MovieEntity
@@ -205,11 +206,13 @@ class BrowseQueriesTest {
 
             val home = data.browse.home(id, rowSize = 1).first()
 
-            assertThat(home.newMovies.map { it.name }).containsExactly("Nouveau")
+            // A few beyond the row: the next posters, piled on its « Voir tout » card.
+            assertThat(home.newMovies.map { it.name }).containsExactly("Nouveau", "Ancien").inOrder()
             // The best rated are read beyond one row: Home draws its row of the day among them.
             assertThat(home.topMovies.map { it.name }).containsExactly("Nouveau", "Ancien").inOrder()
             assertThat(home.newSeries.map { it.name }).containsExactly("Série")
             assertThat(home.topSeries.map { it.name }).containsExactly("Série")
             assertThat(home.history).isEmpty()
+            assertThat(home.seeAll).isEqualTo(SeeAllCounts(movies = 2, ratedMovies = 2, series = 1, ratedSeries = 1))
         }
 }

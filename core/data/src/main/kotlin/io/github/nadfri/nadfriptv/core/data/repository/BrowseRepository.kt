@@ -30,6 +30,16 @@ data class HomeContent(
     /** The best rated, up to [HomeRows.TOP_POOL]: Home draws its row of the day among them. */
     val topMovies: List<Movie> = emptyList(),
     val topSeries: List<Series> = emptyList(),
+    /** How many titles each « Voir tout » lists, for its card. */
+    val seeAll: SeeAllCounts = SeeAllCounts(),
+)
+
+/** How many titles each « Voir tout » of Home lists: every film or series, or only the rated ones. */
+data class SeeAllCounts(
+    val movies: Int = 0,
+    val ratedMovies: Int = 0,
+    val series: Int = 0,
+    val ratedSeries: Int = 0,
 )
 
 /**
@@ -69,6 +79,7 @@ internal class RoomBrowseRepository
         private val categorySettings: CategorySettingsDataSource,
         private val playlists: PlaylistRepository,
         private val catalog: CatalogRepository,
+        private val seeAll: SeeAllCounter,
         private val history: WatchHistoryRepository,
         private val guide: GuideRepository,
     ) : BrowseRepository {
@@ -80,13 +91,14 @@ internal class RoomBrowseRepository
         override fun home(playlistId: Long, rowSize: Int): Flow<HomeContent> =
             combine(
                 history.recent(playlistId),
-                newestMovies(playlistId, rowSize),
-                newestSeries(playlistId, rowSize),
+                // A few more than the row: the pile of its « Voir tout » card.
+                newestMovies(playlistId, rowSize + HomeRows.PEEK),
+                newestSeries(playlistId, rowSize + HomeRows.PEEK),
                 // The pool « Les mieux notés » draws from each day, not just one row.
                 catalog.topRatedMovies(playlistId, HomeRows.TOP_POOL),
                 catalog.topRatedSeries(playlistId, HomeRows.TOP_POOL),
                 ::HomeContent,
-            )
+            ).combine(seeAll.counts(playlistId)) { content, counts -> content.copy(seeAll = counts) }
 
         override fun newestMovies(playlistId: Long, limit: Int) = catalog.recentlyAddedMovies(playlistId, limit)
 

@@ -21,6 +21,7 @@ import io.github.nadfri.nadfriptv.core.data.repository.RoomNewTitlesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomPlaylistRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomTitleRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomVodRepository
+import io.github.nadfri.nadfriptv.core.data.repository.SeeAllCounter
 import io.github.nadfri.nadfriptv.core.data.repository.TitleRepository
 import io.github.nadfri.nadfriptv.core.data.repository.VodRepository
 import io.github.nadfri.nadfriptv.core.data.repository.WatchHistoryRepository
@@ -154,6 +155,7 @@ class DataFixture(scope: CoroutineScope, folder: File, dispatchers: AppDispatche
             categorySettings,
             playlists,
             catalog,
+            SeeAllCounter(database.movieDao(), database.seriesDao()),
             history,
             GuideRepository(database.epgDao()),
         )

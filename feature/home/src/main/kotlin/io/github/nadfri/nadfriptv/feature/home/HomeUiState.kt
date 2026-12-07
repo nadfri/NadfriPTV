@@ -89,9 +89,18 @@ data class HomeUiState(
         get() = !loading && resume.isEmpty() && newEpisodes.isEmpty() && titleRows.isEmpty()
 }
 
-/** A Home row of one kind of title in one [ranking]: « Nouvelles séries », « Films les mieux notés »… */
+/**
+ * A Home row of one kind of title in one [ranking]: « Nouvelles séries », « Films les mieux notés »…
+ * Its « Voir tout » card piles the posters of the [next] titles and says how many the full list holds.
+ */
 @Immutable
-data class TitleRow(val ranking: TitleRanking, val type: ContentType, val cards: List<PosterCard>) {
+data class TitleRow(
+    val ranking: TitleRanking,
+    val type: ContentType,
+    val cards: List<PosterCard>,
+    val next: List<String?> = emptyList(),
+    val total: Int = 0,
+) {
     val key: String get() = "${type.name}-${ranking.name}"
 }
 
@@ -112,23 +121,44 @@ internal fun HomeContent.toCards(
     val movieBadges = TitleBadges(newTitles.movies)
     val day = localDay(now)
 
-    fun row(ranking: TitleRanking, type: ContentType, titles: List<Title>): TitleRow {
+    fun row(
+        ranking: TitleRanking,
+        type: ContentType,
+        titles: List<Title>,
+        ranked: List<Title>,
+        total: Int,
+    ): TitleRow {
         val badges = if (type == ContentType.SERIES) seriesBadges else movieBadges
-        return TitleRow(ranking, type, titles.map { it.toPosterCard(badges) })
+        val next = HomeRows.next(titles, ranked).map { it.posterUrl }
+        return TitleRow(ranking, type, titles.map { it.toPosterCard(badges) }, next, total)
     }
+    val newSeriesRanked = HomeRows.newest(emptyList(), newSeries, ROW_SIZE + HomeRows.PEEK)
+    val newMoviesRanked = HomeRows.newest(newMovies, emptyList(), ROW_SIZE + HomeRows.PEEK)
+    val topSeriesRanked = HomeRows.topRated(emptyList(), topSeries, HomeRows.TOP_POOL)
+    val topMoviesRanked = HomeRows.topRated(topMovies, emptyList(), HomeRows.TOP_POOL)
     val rows =
         listOf(
-            row(TitleRanking.NEWEST, ContentType.SERIES, HomeRows.newest(emptyList(), newSeries, ROW_SIZE)),
+            row(
+                TitleRanking.NEWEST,
+                ContentType.SERIES,
+                newSeriesRanked.take(ROW_SIZE),
+                newSeriesRanked,
+                seeAll.series,
+            ),
             row(
                 TitleRanking.TOP_RATED,
                 ContentType.SERIES,
                 HomeRows.topRatedOfTheDay(emptyList(), topSeries, ROW_SIZE, day),
+                topSeriesRanked,
+                seeAll.ratedSeries,
             ),
-            row(TitleRanking.NEWEST, ContentType.MOVIE, HomeRows.newest(newMovies, emptyList(), ROW_SIZE)),
+            row(TitleRanking.NEWEST, ContentType.MOVIE, newMoviesRanked.take(ROW_SIZE), newMoviesRanked, seeAll.movies),
             row(
                 TitleRanking.TOP_RATED,
                 ContentType.MOVIE,
                 HomeRows.topRatedOfTheDay(topMovies, emptyList(), ROW_SIZE, day),
+                topMoviesRanked,
+                seeAll.ratedMovies,
             ),
         ).filter { it.cards.isNotEmpty() }
     return HomeRows.resume(history, RESUME_SIZE).mapNotNull { it.toResumeCard(newEpisodes) } to rows

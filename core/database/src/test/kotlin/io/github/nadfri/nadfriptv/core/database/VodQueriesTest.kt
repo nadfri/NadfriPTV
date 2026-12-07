@@ -175,6 +175,20 @@ class VodQueriesTest {
             assertThat(names(database.movieDao().pageAllTopRated(playlistId)))
                 .containsExactly("Autre catégorie", "avant", "Zénith")
                 .inOrder()
+            // What the « Voir tout » cards of Home count: the same lists, in full.
+            assertThat(database.movieDao().observeTotal(playlistId).first()).isEqualTo(4)
+            assertThat(database.movieDao().observeRatedTotal(playlistId).first()).isEqualTo(3)
+        }
+
+    @Test
+    fun `every series at once is counted, and the rated ones`() =
+        runTest {
+            database.seriesDao().insertAll(
+                listOf(series("1").copy(rating = 8f), series("2").copy(rating = 0f), series("3").copy(rating = null)),
+            )
+
+            assertThat(database.seriesDao().observeTotal(playlistId).first()).isEqualTo(3)
+            assertThat(database.seriesDao().observeRatedTotal(playlistId).first()).isEqualTo(1)
         }
 
     @Test
