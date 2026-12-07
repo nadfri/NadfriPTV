@@ -29,7 +29,8 @@ class MyListScreenTest {
             favorites = listOf(FavoriteItem(MyListTarget.Series(2), "Les Veilleurs", null, 8.1f)),
             history =
                 listOf(
-                    HistoryItem(MyListTarget.Movie(1), "Ligne de fuite", null, null, 0.1f, 600_000, watched = false),
+                    HistoryItem(MyListTarget.Movie(1), "Ligne de fuite", null, null, 0.1f, 600_000, 1_200_000, false),
+                    HistoryItem(MyListTarget.Series(3), "Atlas", 2 to 7, null, 0.5f, 300_000, null, false),
                 ),
         )
 
@@ -89,9 +90,11 @@ class MyListScreenTest {
     }
 
     @Test
-    fun `the history says where the user stopped`() {
+    fun `the history shows the episode on the poster and what is left under it`() {
         show(state)
-        compose.onNodeWithText("Film · Arrêté à 10:00").assertIsDisplayed()
+        compose.onNodeWithText("Reste 20 min").assertIsDisplayed()
+        compose.onNodeWithText("S2 · É7").assertIsDisplayed()
+        compose.onNodeWithText("Arrêté à 5:00").assertIsDisplayed()
     }
 
     @Test

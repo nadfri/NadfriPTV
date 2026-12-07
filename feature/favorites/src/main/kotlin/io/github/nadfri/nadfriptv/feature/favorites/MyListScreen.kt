@@ -36,8 +36,8 @@ data class MyListActions(
 )
 
 /**
- * Favoris (SPEC-UX screen 14), without state: the filter tabs, the favourites as posters, then
- * the history, all in one vertical grid (nothing scrolls sideways).
+ * Favoris (SPEC-UX screen 14), without state: the filter tabs, then the favourites and the history
+ * as posters, all in one vertical grid (nothing scrolls sideways).
  */
 @Composable
 fun MyListScreen(
@@ -128,13 +128,8 @@ private fun LazyGridScope.history(
     if (state.history.isEmpty() && !state.loading) {
         fullLine("history-empty") { Hint(stringResource(R.string.my_list_history_empty)) }
     }
-    items(
-        state.history,
-        key = { "history-${it.target}" },
-        span = { GridItemSpan(maxLineSpan) },
-        contentType = { "history" },
-    ) { item ->
-        HistoryRow(item, onClick = { onOpen(item.target) })
+    items(state.history, key = { "history-${it.target}" }, contentType = { "history" }) { item ->
+        HistoryCard(item, onClick = { onOpen(item.target) })
     }
 }
 
