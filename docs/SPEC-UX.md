@@ -93,9 +93,11 @@ Une série est suivie si elle est en favoris ou si un de ses épisodes a déjà 
 
 - Dans la galerie du Direct, OK lance la chaîne dans l'aperçu. Un deuxième OK sur la même chaîne
   passe en plein écran sans rouvrir le flux ; Retour retrouve l'aperçu. Le focus seul ne change pas de flux.
-- Si une chaîne ne donne ni image ni lecture audio après 10 s à partir de l'ouverture du flux,
+  L'aperçu se joue toujours dans le lecteur intégré ; le plein écran s'ouvre dans le lecteur choisi avec
+  « Toujours utiliser ce lecteur » s'il y en a un (VLC désentrelace les chaînes en 1080i), comme depuis le Guide.
+- Si une chaîne ne joue toujours pas 20 s après l'ouverture du flux,
   le lecteur affiche une erreur permettant de réessayer au lieu de rester sur le chargement.
-- À l’ouverture d’un flux, **NadfriPTV** est centré sur fond sombre, suivi d’un anneau animé autour
+- À l’ouverture d’un flux, **NadfriPTV** est centré sur fond noir uni (pas de dégradé : redessiné à chaque image de l’anneau), suivi d’un anneau animé autour
   d’une icône Lecture fixe. Pas de texte de chargement à l’écran. Si la lecture s’interrompt,
   la version compacte apparaît après 300 ms et laisse la vidéo visible. L’indicateur ne prend
   pas le focus et reste fixe en mode « Animations réduites ».
