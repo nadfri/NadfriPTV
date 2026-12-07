@@ -31,6 +31,8 @@ data class PosterItem(
 @Immutable
 data class VodGridUiState(
     val categories: List<GridCategory> = emptyList(),
+    /** No title of this kind in the playlist: « Nouveautés » and « Favoris » are listed all the same. */
+    val catalogEmpty: Boolean = true,
     val selectedCategory: String? = null,
     val selectedName: String? = null,
     /** Titles in the selected category, for « Thriller · 412 films ». */

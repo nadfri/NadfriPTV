@@ -14,6 +14,9 @@ data class VodSelection(
     val categories: List<MergedCategory> = emptyList(),
     val selected: MergedCategory? = null,
 ) {
+    /** The provider sent no category: the playlist has no title of this kind at all. */
+    val catalogEmpty: Boolean get() = categories.all { it in BuiltIn }
+
     companion object {
         val Newest = MergedCategory(key = "@newest", name = "", remoteIds = emptyList())
         private val BuiltIn = listOf(Newest, MergedCategory.Favorites)

@@ -151,4 +151,20 @@ class LiveScreenTest {
         }
         compose.onNodeWithText("Aucune chaîne dans cette playlist.").assertExists()
     }
+
+    @Test
+    fun anEmptyPlaylistSaysSoEvenWithTheFavorisCategory() {
+        val favoris = LiveCategory("favoris", "", isFavorites = true)
+        compose.setContent {
+            NpTheme {
+                LiveScreen(
+                    LiveUiState(loading = false, categories = listOf(favoris), selectedCategory = favoris.key),
+                    onSelectCategory = {},
+                    onFocusChannel = {},
+                    onPlay = {},
+                )
+            }
+        }
+        compose.onNodeWithText("Aucune chaîne dans cette playlist.").assertExists()
+    }
 }

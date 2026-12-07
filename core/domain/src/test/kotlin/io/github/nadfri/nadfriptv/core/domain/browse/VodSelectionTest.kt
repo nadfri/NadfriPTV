@@ -57,4 +57,14 @@ class VodSelectionTest {
 
             assertThat(state.selected?.name).isEqualTo("Films d'action")
         }
+
+    @Test
+    fun `without provider categories the catalog is empty though Nouveautes and Favoris are listed`() =
+        runTest {
+            val empty = VodSelection.of(flowOf(emptyList()), flowOf(CategorySettings()), MutableStateFlow(null)).first()
+
+            assertThat(empty.categories).hasSize(2)
+            assertThat(empty.catalogEmpty).isTrue()
+            assertThat(selection().first().catalogEmpty).isFalse()
+        }
 }

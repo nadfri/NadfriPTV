@@ -29,7 +29,7 @@ fun MoviesRoute(
         state.selectedCategoryLabel()?.let {
             pluralStringResource(R.plurals.movies_heading, state.count, it, numbers.format(state.count))
         }
-    val empty = if (state.categories.isEmpty()) R.string.movies_empty else R.string.movies_empty_category
+    val empty = if (state.catalogEmpty) R.string.movies_empty else R.string.movies_empty_category
     val actions =
         remember(viewModel, onOpen) {
             VodGridActions(viewModel::onSelectCategory, viewModel::onSelectSort, onOpen)

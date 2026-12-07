@@ -179,6 +179,7 @@ abstract class VodGridViewModel(
                     ?.categories
                     .orEmpty()
                     .map { GridCategory(it.key, it.name) },
+            catalogEmpty = this?.vod?.catalogEmpty ?: true,
             selectedCategory = this?.vod?.selected?.key,
             selectedName = this?.vod?.selected?.name,
             count = count,

@@ -155,8 +155,9 @@ private class ChannelActions(
 private fun EmptyChannels(state: LiveUiState) {
     val empty =
         when {
+            // Favoris is listed even without any channel: an empty playlist says so first.
+            state.categories.all { it.isFavorites } -> R.string.live_empty
             state.selected?.isFavorites == true -> R.string.live_empty_favorites
-            state.categories.isEmpty() -> R.string.live_empty
             else -> R.string.live_empty_category
         }
     Text(stringResource(empty), style = MaterialTheme.typography.bodyLarge, color = NpTheme.colors.textTertiary)
