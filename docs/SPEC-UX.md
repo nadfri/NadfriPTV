@@ -6,9 +6,9 @@ https://claude.ai/artifact/Cfmr5SAorVZKBkwWzZc8nN). En cas de doute entre la maq
 
 ## 1. Règles générales
 
-- **Un seul élément focalisé à la fois**, toujours visible : échelle ~1,06 + anneau de 2 dp à la couleur d'accent,
-  décalé de 2 dp. Le zoom s'applique à la carte entière (affiche + titre) pour ne jamais recouvrir le texte voisin ;
-  l'anneau entoure seulement l'affiche.
+- **Un seul élément focalisé à la fois**, toujours visible : anneau de 2 dp à la couleur d'accent, décalé de 2 dp,
+  **sans zoom** (il cassait l'alignement des grilles et des boutons). Sur une carte, l'anneau entoure seulement
+  l'affiche.
 - **Aucun défilement horizontal**, sauf la grille horaire du guide TV. Pas de rangées « carrousel ».
 - Navigation 100 % D-pad : OK = valider, Retour = revenir / fermer, flèches = déplacer le focus. Le focus revient
   là où il était quand on revient sur un écran.

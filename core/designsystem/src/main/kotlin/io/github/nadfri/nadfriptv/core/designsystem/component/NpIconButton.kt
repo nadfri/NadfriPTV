@@ -24,10 +24,8 @@ import androidx.compose.ui.zIndex
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import io.github.nadfri.nadfriptv.core.designsystem.focus.animateFocusScale
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npClickable
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRing
-import io.github.nadfri.nadfriptv.core.designsystem.focus.scaleFrom
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 
@@ -55,7 +53,6 @@ fun NpIconButton(
         modifier =
             modifier
                 .zIndex(if (focused) 1f else 0f)
-                .scaleFrom(animateFocusScale(focused))
                 .npFocusRing(focused, NpDimens.PillShape, colors.accent)
                 .background(container, NpDimens.PillShape)
                 .npClickable(interaction, Role.Button, onClick)

@@ -15,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -24,10 +23,8 @@ import androidx.compose.ui.zIndex
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import io.github.nadfri.nadfriptv.core.designsystem.focus.animateFocusScale
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npClickable
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRing
-import io.github.nadfri.nadfriptv.core.designsystem.focus.scaleFrom
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 
@@ -51,7 +48,6 @@ fun NpMoreCard(
                 .size(NpDimens.PosterWidth, NpDimens.PosterHeight)
                 .zIndex(if (focused) 1f else 0f)
                 .npClickable(interaction, Role.Button, onClick)
-                .scaleFrom(animateFocusScale(focused, NpDimens.CARD_FOCUS_SCALE), BottomCenter)
                 .npFocusRing(focused, NpDimens.MediumShape, colors.accent)
                 .background(colors.surface1, NpDimens.MediumShape)
                 .drawWithCache {
@@ -79,7 +75,6 @@ fun NpMoreCard(
     }
 }
 
-private val BottomCenter = TransformOrigin(0.5f, 1f)
 private val DashWidth = 1.5.dp
 
 // The corner of [NpDimens.MediumShape], for the dashes to follow it.

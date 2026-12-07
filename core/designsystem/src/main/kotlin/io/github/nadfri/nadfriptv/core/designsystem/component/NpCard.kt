@@ -18,7 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -29,10 +28,8 @@ import androidx.compose.ui.zIndex
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import io.github.nadfri.nadfriptv.core.designsystem.focus.animateFocusScale
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npClickable
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRing
-import io.github.nadfri.nadfriptv.core.designsystem.focus.scaleFrom
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 
@@ -95,7 +92,6 @@ private fun PosterBox(
         modifier =
             Modifier
                 .size(format.width, format.height)
-                .scaleFrom(animateFocusScale(focused, NpDimens.CARD_FOCUS_SCALE), BottomCenter)
                 .npFocusRing(focused, NpDimens.MediumShape, colors.accent)
                 .clip(NpDimens.MediumShape)
                 .background(colors.surface2),
@@ -116,8 +112,6 @@ private fun PosterBox(
         decor.progress?.let { ProgressBar(it, Modifier.align(Alignment.BottomStart)) }
     }
 }
-
-private val BottomCenter = TransformOrigin(0.5f, 1f)
 
 /** Shape of a card: a 2:3 poster (films, series) or a 16:9 still (« Continuer à regarder »). */
 enum class NpCardFormat(val width: Dp, val height: Dp) {
