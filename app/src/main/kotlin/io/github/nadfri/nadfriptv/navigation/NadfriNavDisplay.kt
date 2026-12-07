@@ -34,12 +34,13 @@ fun NadfriNavDisplay(
 ) {
     val backStack = rememberNavBackStack(start)
     val activity = LocalActivity.current
-    val openTab: (MainTab) -> Unit = { tab -> backStack.replaceWith(tab.backStack) }
+    val tabReset = TabReset.remember()
+    val openTab: (MainTab) -> Unit = { tab -> tabReset.open(backStack, tab) }
     var askExit by rememberSaveable { mutableStateOf(false) }
     // Back on the last screen would close the app: ask first.
     BackHandler(enabled = backStack.size == 1 && !askExit) { askExit = true }
     // One rail for every main screen, kept while the screens change under it.
-    MainShell(backStack, openTab, modifier) { Screens(backStack, openTab) { askExit = true } }
+    MainShell(backStack, openTab, modifier) { Screens(backStack, openTab, tabReset) { askExit = true } }
     if (askExit) ExitConfirmation(onExit = { activity?.finish() }, onStay = { askExit = false })
 }
 
@@ -47,6 +48,7 @@ fun NadfriNavDisplay(
 private fun Screens(
     backStack: NavBackStack<NavKey>,
     openTab: (MainTab) -> Unit,
+    tabReset: TabReset,
     askExit: () -> Unit,
 ) {
     val gallery = remember { GalleryOwner() }
@@ -72,6 +74,7 @@ private fun Screens(
             listOf(
                 rememberSaveableStateHolderNavEntryDecorator(),
                 rememberViewModelStoreNavEntryDecorator(),
+                remember(tabReset) { tabReset.decorator() },
                 sheetOver,
             ),
         sceneStrategies = listOf(SheetOver.strategy()),
@@ -133,7 +136,7 @@ private fun sheetOf(
 ): NavKey = if (type == ContentType.SERIES) SeriesSheetRoute(id) else MovieSheetRoute(id)
 
 /** Replaces the whole stack: Back then follows [routes], never a screen left behind. */
-private fun NavBackStack<NavKey>.replaceWith(routes: List<NavKey>) {
+internal fun MutableList<NavKey>.replaceWith(routes: List<NavKey>) {
     clear()
     addAll(routes)
 }
