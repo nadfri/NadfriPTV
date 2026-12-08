@@ -132,6 +132,6 @@ class MovieSheetViewModel
 
         private companion object {
             const val STOP_TIMEOUT_MS = 5_000L
-            const val SIMILAR_COUNT = 5
+            const val SIMILAR_COUNT = SIMILAR_COLUMNS
         }
     }

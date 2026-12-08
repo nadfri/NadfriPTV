@@ -24,3 +24,20 @@ class WholeItemScrollTest {
         assertThat(wholeItemScroll(start = 200, end = 1300, visibleEnd = 900)).isEqualTo(200)
     }
 }
+
+class HiddenWhenCutTest {
+    @Test
+    fun `a row inside the safe area is drawn`() {
+        assertThat(isCut(top = 100f, bottom = 900f, height = 1080f, inset = 54f)).isFalse()
+    }
+
+    @Test
+    fun `a row past the bottom safe area is hidden`() {
+        assertThat(isCut(top = 700f, bottom = 1100f, height = 1080f, inset = 54f)).isTrue()
+    }
+
+    @Test
+    fun `a row scrolled under the top safe area is hidden`() {
+        assertThat(isCut(top = 20f, bottom = 400f, height = 1080f, inset = 54f)).isTrue()
+    }
+}

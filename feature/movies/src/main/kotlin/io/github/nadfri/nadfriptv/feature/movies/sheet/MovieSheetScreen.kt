@@ -2,6 +2,7 @@ package io.github.nadfri.nadfriptv.feature.movies.sheet
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,24 +26,21 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpButton
-import io.github.nadfri.nadfriptv.core.designsystem.component.NpCard
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpProgressBar
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpRemoteImage
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpSheetBackdrop
-import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpRatingFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.ui.FavoriteButton
-import io.github.nadfri.nadfriptv.core.ui.SheetBackButton
 import io.github.nadfri.nadfriptv.core.ui.SheetCredits
 import io.github.nadfri.nadfriptv.core.ui.SheetCreditsPlaceholder
 import io.github.nadfri.nadfriptv.core.ui.SheetDetailsColumn
 import io.github.nadfri.nadfriptv.core.ui.SheetFacts
-import io.github.nadfri.nadfriptv.core.ui.SheetKind
 import io.github.nadfri.nadfriptv.core.ui.SheetPlot
 import io.github.nadfri.nadfriptv.core.ui.SheetPlotPlaceholder
 import io.github.nadfri.nadfriptv.core.ui.SheetTitle
+import io.github.nadfri.nadfriptv.core.ui.SheetTopLine
 import io.github.nadfri.nadfriptv.core.ui.clockText
 import io.github.nadfri.nadfriptv.core.ui.durationText
 import io.github.nadfri.nadfriptv.core.ui.player.PlayerPickerActions
@@ -81,7 +79,10 @@ fun MovieSheetScreen(
     LaunchedEffect(ready) { if (ready) playFocus.requestFocus() }
 }
 
-/** Everything but the pinned « Retour »: it scrolls down when « Dans la même veine » takes the focus. */
+/**
+ * The whole page, which scrolls down only: what the movie is and its buttons, then « Dans la même
+ * veine » in the room left on screen.
+ */
 @Composable
 private fun Page(
     state: MovieSheetUiState,
@@ -90,15 +91,36 @@ private fun Page(
 ) {
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(scroll)
-            .padding(horizontal = NpDimens.SafeHorizontal, vertical = NpDimens.SafeVertical),
-        verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl),
-    ) {
-        // Back on « Retour », the page returns to its very top, as it opened.
-        SheetBackButton(Modifier.onFocusChanged { if (it.isFocused) scope.launch { scroll.animateScrollTo(0) } })
+    val ready = !state.loading && !state.missing
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        FillBelow(
+            viewport = maxHeight - NpDimens.SafeVertical * 2,
+            spacing = NpDimens.SpaceL,
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(scroll)
+                    .padding(horizontal = NpDimens.SafeHorizontal, vertical = NpDimens.SafeVertical),
+            top = {
+                // Back on « Retour », the page returns to its very top, as it opened.
+                val back = Modifier.onFocusChanged { if (it.isFocused) scope.launch { scroll.animateScrollTo(0) } }
+                Top(state, actions, playFocus, back)
+            },
+            below = { height, width -> if (ready) Similar(state.similar, actions.onOpenMovie, height, width) },
+        )
+    }
+}
+
+@Composable
+private fun Top(
+    state: MovieSheetUiState,
+    actions: MovieSheetActions,
+    playFocus: FocusRequester,
+    backModifier: Modifier,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceM)) {
+        val known = !state.loading && !state.missing
+        SheetTopLine(if (known) movieKind(state) else null, backModifier)
         if (state.missing) {
             Text(stringResource(R.string.movie_sheet_missing), style = MaterialTheme.typography.bodyLarge)
             return@Column
@@ -107,23 +129,22 @@ private fun Page(
         if (state.loading) return@Column
         Row(horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceM)) {
-                SheetDetailsColumn(NpDimens.SpaceM) {
-                    Identity(state)
-                    Credits(state)
-                }
+                SheetDetailsColumn(NpDimens.SpaceS) { Identity(state) }
                 state.resume?.let { Stopped(it) }
                 Actions(state, actions, playFocus)
             }
             NpRemoteImage(state.posterUrl, PosterWidth, PosterHeight, Modifier.clip(NpDimens.CardShape))
         }
-        Similar(state, actions.onOpenMovie)
     }
 }
 
 @Composable
+private fun movieKind(state: MovieSheetUiState): String =
+    listOfNotNull(stringResource(R.string.movie_sheet_kind), state.genre).joinToString(" · ")
+
+@Composable
 private fun Identity(state: MovieSheetUiState) {
     Column(verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceS)) {
-        SheetKind(listOfNotNull(stringResource(R.string.movie_sheet_kind), state.genre).joinToString(" · "))
         SheetTitle(state.title, large = true)
         SheetFacts(
             listOfNotNull(state.year?.toString(), state.durationMs?.let { durationText(it) }),
@@ -132,8 +153,12 @@ private fun Identity(state: MovieSheetUiState) {
         )
     }
     when {
-        state.plot != null -> SheetPlot(state.plot, PLOT_LINES, state.title)
-        state.detailsLoading -> SheetPlotPlaceholder(PLOT_LINES)
+        state.plot != null -> SheetPlot(state.plot, PLOT_LINES, state.title) { Credits(state) }
+        state.detailsLoading -> {
+            SheetPlotPlaceholder(PLOT_LINES)
+            Credits(state)
+        }
+        else -> Credits(state)
     }
 }
 
@@ -188,35 +213,7 @@ private fun Actions(
     }
 }
 
-@Composable
-private fun Similar(
-    state: MovieSheetUiState,
-    onOpen: (Long) -> Unit,
-) {
-    if (state.similar.isEmpty()) return
-    val ratings = rememberNpRatingFormat()
-    Column(verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceM)) {
-        Text(
-            stringResource(R.string.movie_sheet_similar),
-            style = MaterialTheme.typography.headlineSmall,
-            color = NpTheme.colors.textPrimary,
-        )
-        // Five at most: they fit the width, nothing scrolls sideways.
-        Row(horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceL)) {
-            state.similar.forEach { poster ->
-                NpCard(
-                    title = poster.title,
-                    onClick = { onOpen(poster.id) },
-                    subtitle = poster.year?.toString(),
-                    rating = poster.rating?.let(ratings::format),
-                    poster = { NpRemoteImage(poster.posterUrl, NpDimens.PosterWidth, NpDimens.PosterHeight) },
-                )
-            }
-        }
-    }
-}
-
-private const val PLOT_LINES = 4
+private const val PLOT_LINES = 3
 private val PosterWidth = 150.dp
 private val PosterHeight = 225.dp
 private val ProgressWidth = 180.dp

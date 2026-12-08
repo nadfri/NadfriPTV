@@ -35,15 +35,14 @@ import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpNumberFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.model.PlayStart
 import io.github.nadfri.nadfriptv.core.ui.FavoriteButton
-import io.github.nadfri.nadfriptv.core.ui.SheetBackButton
 import io.github.nadfri.nadfriptv.core.ui.SheetCredits
 import io.github.nadfri.nadfriptv.core.ui.SheetCreditsPlaceholder
 import io.github.nadfri.nadfriptv.core.ui.SheetDetailsColumn
 import io.github.nadfri.nadfriptv.core.ui.SheetFacts
-import io.github.nadfri.nadfriptv.core.ui.SheetKind
 import io.github.nadfri.nadfriptv.core.ui.SheetPlot
 import io.github.nadfri.nadfriptv.core.ui.SheetPlotPlaceholder
 import io.github.nadfri.nadfriptv.core.ui.SheetTitle
+import io.github.nadfri.nadfriptv.core.ui.SheetTopLine
 import io.github.nadfri.nadfriptv.core.ui.newEpisodesText
 import io.github.nadfri.nadfriptv.core.ui.player.PlayerPickerActions
 import io.github.nadfri.nadfriptv.core.ui.player.PlayerPickerButton
@@ -78,7 +77,7 @@ fun SeriesSheetScreen(
                 .padding(horizontal = NpDimens.SafeHorizontal, vertical = NpDimens.SafeVertical),
             verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL),
         ) {
-            SheetBackButton()
+            SheetTopLine(if (state.loading || state.missing) null else seriesKind(state))
             if (state.missing) {
                 Text(stringResource(R.string.series_sheet_missing), style = MaterialTheme.typography.bodyLarge)
                 return@Column
@@ -102,7 +101,6 @@ fun SeriesSheetScreen(
 @Composable
 private fun Identity(state: SeriesSheetUiState) {
     SheetDetailsColumn(NpDimens.SpaceS) {
-        SheetKind(listOfNotNull(stringResource(R.string.series_sheet_kind), state.genre).joinToString(" · "))
         SheetTitle(state.title, large = false)
         val seasons =
             state.seasons.size.takeIf { it > 0 }?.let {
@@ -115,17 +113,29 @@ private fun Identity(state: SeriesSheetUiState) {
             }
         SheetFacts(listOfNotNull(state.year?.toString(), seasons), state.rating, state.badges, episodes)
         when {
-            state.plot != null -> SheetPlot(state.plot, PLOT_LINES, state.title)
-            state.detailsLoading -> SheetPlotPlaceholder(PLOT_LINES)
+            state.plot != null -> SheetPlot(state.plot, PLOT_LINES, state.title) { Credits(state) }
+            state.detailsLoading -> {
+                SheetPlotPlaceholder(PLOT_LINES)
+                Credits(state)
+            }
+            else -> Credits(state)
         }
-        if (state.detailsLoading) SheetCreditsPlaceholder()
-        SheetCredits(
-            listOfNotNull(
-                state.director?.let { stringResource(R.string.series_sheet_director) to it },
-                state.cast?.let { stringResource(R.string.series_sheet_cast) to it },
-            ),
-        )
     }
+}
+
+@Composable
+private fun seriesKind(state: SeriesSheetUiState): String =
+    listOfNotNull(stringResource(R.string.series_sheet_kind), state.genre).joinToString(" · ")
+
+@Composable
+private fun Credits(state: SeriesSheetUiState) {
+    if (state.detailsLoading) SheetCreditsPlaceholder()
+    SheetCredits(
+        listOfNotNull(
+            state.director?.let { stringResource(R.string.series_sheet_director) to it },
+            state.cast?.let { stringResource(R.string.series_sheet_cast) to it },
+        ),
+    )
 }
 
 @Composable
@@ -204,5 +214,5 @@ internal fun seasonName(number: Int): String =
         stringResource(R.string.series_sheet_season, number)
     }
 
-private const val PLOT_LINES = 4
+private const val PLOT_LINES = 3
 private val SeasonWidth = 140.dp
