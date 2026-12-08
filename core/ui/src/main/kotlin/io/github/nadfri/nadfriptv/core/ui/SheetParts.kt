@@ -37,15 +37,15 @@ fun FavoriteButton(
 
 /**
  * The first line of a sheet: « Retour », then [kind] (« FILM · ACTION ») once the title is known. Side
- * by side, they leave the height of a line to the rest of the sheet.
+ * by side, they leave the height of a line to the rest of the sheet. [modifier] goes to « Retour ».
  */
 @Composable
 fun SheetTopLine(
     kind: String?,
-    backModifier: Modifier = Modifier,
+    modifier: Modifier = Modifier,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceL), verticalAlignment = Alignment.CenterVertically) {
-        SheetBackButton(backModifier)
+        SheetBackButton(modifier)
         kind?.let { SheetKind(it) }
     }
 }

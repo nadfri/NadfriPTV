@@ -111,16 +111,17 @@ private fun Page(
     }
 }
 
+/** What the movie is and its buttons; [modifier] goes to « Retour ». */
 @Composable
 private fun Top(
     state: MovieSheetUiState,
     actions: MovieSheetActions,
     playFocus: FocusRequester,
-    backModifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceM)) {
         val known = !state.loading && !state.missing
-        SheetTopLine(if (known) movieKind(state) else null, backModifier)
+        SheetTopLine(if (known) movieKind(state) else null, modifier)
         if (state.missing) {
             Text(stringResource(R.string.movie_sheet_missing), style = MaterialTheme.typography.bodyLarge)
             return@Column
