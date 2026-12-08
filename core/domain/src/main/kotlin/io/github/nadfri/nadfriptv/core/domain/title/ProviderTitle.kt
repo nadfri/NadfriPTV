@@ -13,6 +13,8 @@ data class TitleParts(
     val language: String? = null,
     /** Quality announced by the name, or null. */
     val quality: Quality? = null,
+    /** The name announces HEVC (a format, kept apart from [quality]). */
+    val hevc: Boolean = false,
 )
 
 /**
@@ -45,7 +47,7 @@ object ProviderTitle {
         }
         val tag = (language ?: parsed.language)?.uppercase()
         val badges = listOfNotNull(tag, parsed.quality?.let(::label))
-        return TitleParts(rest.trim().ifEmpty { name.trim() }, year, badges, tag, parsed.quality)
+        return TitleParts(rest.trim().ifEmpty { name.trim() }, year, badges, tag, parsed.quality, parsed.hevc)
     }
 
     /**

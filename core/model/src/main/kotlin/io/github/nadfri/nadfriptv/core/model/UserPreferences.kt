@@ -22,6 +22,14 @@ data class UserPreferences(
     /** Sort of the Films grid, remembered from one visit to the next. */
     val movieSort: VodSort = VodSort.NEWEST,
     val seriesSort: VodSort = VodSort.NEWEST,
+    /**
+     * Languages the search shows (see `CategoryLanguage`), « Sans langue » included as
+     * [NO_LANGUAGE]; null until the user changes them: the interface language and « Sans langue ».
+     */
+    val searchLanguages: Set<String>? = null,
 )
+
+/** « Sans langue » among [UserPreferences.searchLanguages]: a category whose name tells no language. */
+const val NO_LANGUAGE = "_"
 
 enum class UpdateFrequency { ON_START, DAILY, EVERY_3_DAYS, WEEKLY, MANUAL }
