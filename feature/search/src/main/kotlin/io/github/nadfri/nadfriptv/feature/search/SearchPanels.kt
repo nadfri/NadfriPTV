@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -46,13 +47,15 @@ private fun BoxScope.LanguagePanel(
     val numbers = rememberNpNumberFormat()
     NpSidePanel(stringResource(R.string.search_languages_title)) {
         state.languages.forEachIndexed { index, option ->
-            NpCheckRow(
-                label = languageName(option.code),
-                checked = option.checked,
-                onToggle = { actions.onToggleLanguage(option.code) },
-                modifier = if (index == 0) Modifier.focusRequester(first) else Modifier,
-                count = numbers.format(option.count),
-            )
+            key(option.code) {
+                NpCheckRow(
+                    label = languageName(option.code),
+                    checked = option.checked,
+                    onToggle = { actions.onToggleLanguage(option.code) },
+                    modifier = if (index == 0) Modifier.focusRequester(first) else Modifier,
+                    count = numbers.format(option.count),
+                )
+            }
         }
     }
 }

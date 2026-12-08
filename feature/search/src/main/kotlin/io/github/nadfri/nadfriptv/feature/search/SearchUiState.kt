@@ -76,10 +76,19 @@ internal fun SearchHit.toItem(): SearchItem {
     )
 }
 
-/** The languages of the results, then those kept that the results lack (so they can still be unchecked). */
-internal fun SearchFacets.optionsOf(chosen: Set<String>): List<LanguageOption> {
+/**
+ * The languages of the results, then those kept or [listed] that the results lack (so they can still be
+ * unchecked, and a row just unchecked stays in its place).
+ */
+internal fun SearchFacets.optionsOf(
+    chosen: Set<String>,
+    listed: Set<String> = emptySet(),
+): List<LanguageOption> {
     val present = languages.map { (code, count) -> LanguageOption(code, count, code in chosen) }
-    val absent = (chosen - languages.map { it.first }.toSet()).sorted().map { LanguageOption(it, 0, checked = true) }
+    val absent =
+        (chosen + listed - languages.map { it.first }.toSet())
+            .sorted()
+            .map { LanguageOption(it, 0, checked = it in chosen) }
     return present + absent
 }
 

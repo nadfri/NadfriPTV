@@ -25,9 +25,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -43,6 +47,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.focus.npClickable
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npControlFill
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+import kotlinx.coroutines.launch
 
 /**
  * A filter that opens its panel (« Langues : Français ▾ »). Tinted with the accent while it narrows
@@ -150,6 +155,9 @@ fun BoxScope.NpSidePanel(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = NpTheme.colors
+    val panel = remember { FocusRequester() }
+    val scope = rememberCoroutineScope()
+    val held = remember { booleanArrayOf(false) }
     Box(Modifier.matchParentSize().background(colors.background.copy(alpha = SCRIM_ALPHA)))
     Column(
         modifier
@@ -158,6 +166,12 @@ fun BoxScope.NpSidePanel(
             .fillMaxHeight()
             .background(colors.surface1)
             .border(1.dp, colors.textPrimary.copy(alpha = 0.1f))
+            .focusRequester(panel)
+            // A row gone with the focus (its list changed) must not leave it to the screen behind.
+            .onFocusChanged {
+                if (held[0] && !it.hasFocus) scope.launch { runCatching { panel.requestFocus() } }
+                held[0] = it.hasFocus
+            }
             // The arrows never leave the panel for the screen behind it.
             .focusProperties { onExit = { cancelFocusChange() } }
             .focusGroup()

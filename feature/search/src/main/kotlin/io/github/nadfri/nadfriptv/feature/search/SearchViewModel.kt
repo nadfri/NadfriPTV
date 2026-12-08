@@ -113,7 +113,7 @@ class SearchViewModel
                     tab = choices.tab,
                     tabCounts = facets.tabCounts,
                     results = facets.shown.map { it.toItem() },
-                    languages = facets.optionsOf(languages),
+                    languages = facets.optionsOf(languages, choices.listedLanguages),
                     chosenLanguages = languages,
                     allLanguages = choices.allLanguages,
                     otherLanguages = facets.otherLanguages.takeUnless { choices.allLanguages } ?: 0,
@@ -135,9 +135,13 @@ class SearchViewModel
 
         fun onSelectTab(tab: SearchTab) = choices.update { it.copy(tab = tab) }
 
-        fun onOpenPanel(panel: SearchPanel) = choices.update { it.copy(panel = panel) }
+        /** The languages listed stay while their panel is open: a row never vanishes under the focus. */
+        fun onOpenPanel(panel: SearchPanel) {
+            val listed = uiState.value.languages.mapTo(mutableSetOf()) { it.code }
+            choices.update { it.copy(panel = panel, listedLanguages = listed) }
+        }
 
-        fun onClosePanel() = choices.update { it.copy(panel = null) }
+        fun onClosePanel() = choices.update { it.copy(panel = null, listedLanguages = emptySet()) }
 
         /** Checks or unchecks a language; the choice is kept for the next searches. */
         fun onToggleLanguage(code: String) {
@@ -191,6 +195,8 @@ class SearchViewModel
             val languages: Set<String>? = null,
             val allLanguages: Boolean = false,
             val panel: SearchPanel? = null,
+            /** Languages listed when the panel opened, kept there even unchecked and without results. */
+            val listedLanguages: Set<String> = emptySet(),
         )
 
         private data class SearchContext(

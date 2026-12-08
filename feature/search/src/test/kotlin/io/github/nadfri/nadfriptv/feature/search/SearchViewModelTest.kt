@@ -126,6 +126,31 @@ class SearchViewModelTest {
         }
 
     @Test
+    fun `a language unchecked keeps its row while the panel is open, even without results`() =
+        runTest(main.dispatcher) {
+            // Bug seen on the TV: unchecking « Sans langue » (0) removed the focused row, the focus fell behind.
+            val model = typed("avatar", SearchTab.MOVIES)
+            model.onOpenPanel(SearchPanel.LANGUAGES)
+            advanceUntilIdle()
+
+            model.onToggleLanguage(NO_LANGUAGE)
+            advanceUntilIdle()
+
+            assertThat(model.uiState.value.languages)
+                .containsExactly(
+                    LanguageOption("fr", 2, checked = true),
+                    LanguageOption("ar", 1, checked = false),
+                    LanguageOption(NO_LANGUAGE, 0, checked = false),
+                ).inOrder()
+            model.onClosePanel()
+            advanceUntilIdle()
+            assertThat(
+                model.uiState.value.languages
+                    .map { it.code },
+            ).containsExactly("fr", "ar")
+        }
+
+    @Test
     fun `with nothing in the languages kept, the others are counted and shown on demand, the choice unchanged`() =
         runTest(main.dispatcher) {
             search.matches.value = listOf(match(SearchKind.MOVIE, 3, "AR ❖ Avatar", "2"))
