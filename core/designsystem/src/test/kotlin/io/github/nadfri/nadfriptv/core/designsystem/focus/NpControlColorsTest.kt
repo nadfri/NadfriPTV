@@ -20,12 +20,36 @@ class NpControlColorsTest {
     }
 
     @Test
-    fun aFocusedControlFillsWithTheTextColour() {
-        val primary = amber.controlColors(focused = true, amber.accent, amber.onAccent)
-        val secondary = amber.controlColors(focused = true, amber.surface2, amber.textPrimary)
+    fun aFocusedControlFillsWithTheAccent() {
+        val button = amber.controlColors(focused = true, amber.buttonFill, amber.textPrimary)
+        val row = amber.controlColors(focused = true, amber.surface2, amber.textPrimary)
 
-        assertThat(primary).isEqualTo(NpControlColors(amber.textPrimary, amber.background))
-        assertThat(secondary).isEqualTo(NpControlColors(amber.textPrimary, amber.background))
+        assertThat(button).isEqualTo(NpControlColors(amber.accent, amber.onAccent))
+        assertThat(row).isEqualTo(NpControlColors(amber.accent, amber.onAccent))
+    }
+
+    @Test
+    fun onlyAFocusedSelectionGetsARing() {
+        val focused = amber.choiceColors(focused = true, selected = false, amber.textSecondary)
+        val both = amber.choiceColors(focused = true, selected = true, amber.textSecondary)
+
+        assertThat(focused.outline.alpha).isEqualTo(0f)
+        assertThat(both.outline).isEqualTo(amber.choiceOutline)
+    }
+
+    @Test
+    fun theRingStandsOutFromTheAccentInEveryTheme() {
+        NpThemeId.entries.forEach { theme ->
+            listOf(false, true).forEach { highContrast ->
+                val colors = npColors(NpThemeSettings(theme = theme, highContrast = highContrast))
+
+                val both = colors.choiceColors(focused = true, selected = true, colors.textSecondary)
+
+                assertWithMessage("$theme, high contrast $highContrast")
+                    .that(contrastRatio(both.outline, both.container))
+                    .isAtLeast(1.3f)
+            }
+        }
     }
 
     @Test
@@ -59,8 +83,8 @@ class NpControlColorsTest {
         val both = amber.choiceColors(focused = true, selected = true, amber.textSecondary)
 
         assertThat(selected).isEqualTo(NpControlColors(amber.accentContainer, amber.accent))
-        assertThat(focused).isEqualTo(NpControlColors(amber.textPrimary, amber.background))
-        assertThat(both).isEqualTo(NpControlColors(amber.accent, amber.onAccent))
+        assertThat(focused).isEqualTo(NpControlColors(amber.accent, amber.onAccent))
+        assertThat(both).isEqualTo(NpControlColors(amber.accent, amber.onAccent, amber.choiceOutline))
     }
 
     @Test

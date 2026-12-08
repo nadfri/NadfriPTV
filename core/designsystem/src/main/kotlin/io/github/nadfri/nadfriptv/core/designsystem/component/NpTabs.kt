@@ -23,6 +23,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.nadfri.nadfriptv.core.designsystem.focus.choiceColors
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npClickable
+import io.github.nadfri.nadfriptv.core.designsystem.focus.npControlFill
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 
@@ -63,12 +64,13 @@ private fun NpTab(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val colors = NpTheme.colors
-    val (container, content) = colors.choiceColors(focused, selected, colors.textSecondary)
+    val choice = colors.choiceColors(focused, selected, colors.textSecondary)
+    val content = choice.content
     Box(
         modifier =
             Modifier
                 .then(if (focus != null) Modifier.focusRequester(focus) else Modifier)
-                .background(container, NpDimens.TabShape)
+                .npControlFill(choice, NpDimens.TabShape)
                 .semantics { this.selected = selected }
                 .npClickable(interaction, Role.Tab, onClick)
                 .height(TabHeight)

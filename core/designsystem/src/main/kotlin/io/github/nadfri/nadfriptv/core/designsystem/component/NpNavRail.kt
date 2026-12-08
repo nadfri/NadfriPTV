@@ -36,7 +36,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
@@ -53,7 +52,9 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import io.github.nadfri.nadfriptv.core.designsystem.focus.choiceColors
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npClickable
+import io.github.nadfri.nadfriptv.core.designsystem.focus.npControlFill
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 
@@ -232,14 +233,16 @@ private fun RailItem(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val (container, content) = itemColors(focused, selected)
+    val colors = NpTheme.colors
+    val choice = colors.choiceColors(focused, selected, colors.textSecondary)
+    val content = choice.content
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
                 .height(NpDimens.NavItemHeight)
                 .clip(NpDimens.MediumShape)
-                .background(container)
+                .npControlFill(choice, NpDimens.MediumShape)
                 .semantics {
                     this.selected = selected
                     contentDescription = item.label
@@ -257,15 +260,5 @@ private fun RailItem(
             softWrap = false,
             modifier = Unclipped.graphicsLayer { alpha = labelAlpha() },
         )
-    }
-}
-
-@Composable
-private fun itemColors(focused: Boolean, selected: Boolean): Pair<Color, Color> {
-    val colors = NpTheme.colors
-    return when {
-        focused -> colors.accent to colors.onAccent
-        selected -> colors.accentContainer to colors.accent
-        else -> Color.Transparent to colors.textSecondary
     }
 }
