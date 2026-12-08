@@ -111,6 +111,29 @@ class NpFormControlsTest {
     }
 
     @Test
+    fun emptyingTheValueFromOutsideEmptiesTheField() {
+        // Bug seen on the emulator: Back on the search page emptied the query, the field kept « stitch »,
+        // its first value « » being taken for an echo of what it had reported.
+        var value by mutableStateOf("")
+        compose.setContent {
+            NpTheme {
+                NpTextField(
+                    value = value,
+                    onValueChange = { value = it },
+                    label = "Recherche",
+                )
+            }
+        }
+        val field = compose.onNode(hasSetTextAction())
+
+        field.performTextInput("stitch")
+        compose.waitForIdle()
+        value = ""
+
+        field.assertTextEquals("")
+    }
+
+    @Test
     fun aLateEchoOfAnOlderValueNeverErasesWhatWasTyped() {
         // Bug seen on the emulator: typing fast, the parent's echo of "1" arrived after "10" was typed,
         // and the field went back to "1". Here the parent applies the echo late on purpose.

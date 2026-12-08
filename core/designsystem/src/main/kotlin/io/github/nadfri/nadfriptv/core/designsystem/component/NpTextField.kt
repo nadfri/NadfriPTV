@@ -127,7 +127,8 @@ private fun keyboardOptionsOf(
  * The field's own state, kept in step with [value]. Texts this field reported itself come back
  * from the parent later, sometimes after the user typed more: such an echo must never replace the
  * text. Only a value from elsewhere does. The initial value counts as reported, so a key typed
- * before the first frame is never wiped by it.
+ * before the first frame is never wiped by it. Each echo is forgotten once back, so the parent can
+ * set an earlier text again (Back emptying the search field).
  */
 @Composable
 private fun rememberSyncedState(
@@ -138,7 +139,11 @@ private fun rememberSyncedState(
     val latestOnChange by rememberUpdatedState(onValueChange)
     val reported = remember { ArrayDeque<String>().apply { add(value) } }
     LaunchedEffect(value) {
-        if (value !in reported && value != state.text.toString()) {
+        val echo = reported.indexOf(value)
+        if (echo >= 0) {
+            // An echo: it and the older ones skipped by the parent will not come back.
+            repeat(echo + 1) { reported.removeFirst() }
+        } else if (value != state.text.toString()) {
             reported.clear()
             state.setTextAndPlaceCursorAtEnd(value)
         }
