@@ -28,24 +28,29 @@ internal fun BoxScope.SearchPanels(
     state: SearchUiState,
     actions: SearchActions,
 ) {
-    val panel = state.panel ?: return
-    BackHandler(onBack = actions.onClosePanel)
+    // The last panel opened stays drawn while it slides out.
+    val last = remember { arrayOfNulls<SearchPanel>(1) }
+    state.panel?.let { last[0] = it }
+    val panel = last[0] ?: return
+    val open = state.panel != null
+    BackHandler(enabled = open, onBack = actions.onClosePanel)
     val first = remember { FocusRequester() }
     when (panel) {
-        SearchPanel.LANGUAGES -> LanguagePanel(state, actions, first)
-        SearchPanel.QUALITIES -> QualityPanel(state, actions, first)
+        SearchPanel.LANGUAGES -> LanguagePanel(open, state, actions, first)
+        SearchPanel.QUALITIES -> QualityPanel(open, state, actions, first)
     }
-    LaunchedEffect(panel) { first.requestFocus() }
+    LaunchedEffect(state.panel) { if (state.panel != null) first.requestFocus() }
 }
 
 @Composable
 private fun BoxScope.LanguagePanel(
+    open: Boolean,
     state: SearchUiState,
     actions: SearchActions,
     first: FocusRequester,
 ) {
     val numbers = rememberNpNumberFormat()
-    NpSidePanel(stringResource(R.string.search_languages_title)) {
+    NpSidePanel(open, stringResource(R.string.search_languages_title)) {
         state.languages.forEachIndexed { index, option ->
             key(option.code) {
                 NpCheckRow(
@@ -62,12 +67,13 @@ private fun BoxScope.LanguagePanel(
 
 @Composable
 private fun BoxScope.QualityPanel(
+    open: Boolean,
     state: SearchUiState,
     actions: SearchActions,
     first: FocusRequester,
 ) {
     val numbers = rememberNpNumberFormat()
-    NpSidePanel(stringResource(R.string.search_quality_title)) {
+    NpSidePanel(open, stringResource(R.string.search_quality_title)) {
         Row(
             Modifier.padding(bottom = NpDimens.SpaceS),
             horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceS),

@@ -31,7 +31,7 @@ class NpSidePanelTest {
             NpTheme {
                 Box(Modifier.fillMaxSize()) {
                     NpSmallButton("Derrière", onClick = {})
-                    NpSidePanel("Langues") {
+                    NpSidePanel(visible = true, title = "Langues") {
                         rows.forEach { row -> key(row) { NpCheckRow(row, checked = false, onToggle = {}) } }
                     }
                 }

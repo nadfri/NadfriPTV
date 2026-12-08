@@ -1,5 +1,13 @@
 package io.github.nadfri.nadfriptv.core.designsystem.component
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
@@ -26,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -37,6 +46,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
@@ -145,23 +155,51 @@ private fun CheckBox(checked: Boolean, fill: Color, outline: Color) {
 }
 
 /**
- * A panel along the right edge, over the screen (the filters of the search). The focus stays in it, as in
- * the settings of the player; the screen closes it on Back.
+ * A panel along the right edge, over the screen (the filters of the search). It slides in from the edge
+ * while the screen dims, and back out (at once with « animations réduites »). The focus stays in it, as
+ * in the settings of the player; the screen closes it on Back. While it slides out it lets the focus go.
  */
 @Composable
 fun BoxScope.NpSidePanel(
+    visible: Boolean,
     title: String,
     modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val reduced = NpTheme.motion.reduced
+    val fade = tween<Float>(PANEL_MS)
+    val slide = tween<IntOffset>(PANEL_MS)
+    AnimatedVisibility(
+        visible,
+        Modifier.matchParentSize(),
+        enter = if (reduced) EnterTransition.None else fadeIn(fade),
+        exit = if (reduced) ExitTransition.None else fadeOut(fade),
+    ) {
+        Box(Modifier.fillMaxSize().background(NpTheme.colors.background.copy(alpha = SCRIM_ALPHA)))
+    }
+    AnimatedVisibility(
+        visible,
+        modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+        enter = if (reduced) EnterTransition.None else slideInHorizontally(slide) { it } + fadeIn(fade),
+        exit = if (reduced) ExitTransition.None else slideOutHorizontally(slide) { it } + fadeOut(fade),
+    ) {
+        SidePanelColumn(visible, title, content)
+    }
+}
+
+@Composable
+private fun SidePanelColumn(
+    visible: Boolean,
+    title: String,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = NpTheme.colors
     val panel = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
     val held = remember { booleanArrayOf(false) }
-    Box(Modifier.matchParentSize().background(colors.background.copy(alpha = SCRIM_ALPHA)))
+    val open by rememberUpdatedState(visible)
     Column(
-        modifier
-            .align(Alignment.CenterEnd)
+        Modifier
             .width(PanelWidth)
             .fillMaxHeight()
             .background(colors.surface1)
@@ -169,12 +207,14 @@ fun BoxScope.NpSidePanel(
             .focusRequester(panel)
             // A row gone with the focus (its list changed) must not leave it to the screen behind.
             .onFocusChanged {
-                if (held[0] && !it.hasFocus) scope.launch { runCatching { panel.requestFocus() } }
+                if (open && held[0] && !it.hasFocus) scope.launch { runCatching { panel.requestFocus() } }
                 held[0] = it.hasFocus
             }
-            // The arrows never leave the panel for the screen behind it.
-            .focusProperties { onExit = { cancelFocusChange() } }
-            .focusGroup()
+            // Open, the arrows never leave the panel for the screen behind it; closing, nothing comes in.
+            .focusProperties {
+                onExit = { if (open) cancelFocusChange() }
+                onEnter = { if (!open) cancelFocusChange() }
+            }.focusGroup()
             .padding(horizontal = NpDimens.SpaceL, vertical = NpDimens.SafeVertical),
         verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceM),
     ) {
@@ -193,3 +233,6 @@ private val CheckShape = RoundedCornerShape(4.dp)
 private val PanelWidth = 320.dp
 private const val UNCHECKED_ALPHA = 0.5f
 private const val SCRIM_ALPHA = 0.6f
+
+/** Short: the panel is there to be used, not watched (and the old boxes draw slowly). */
+private const val PANEL_MS = 200
