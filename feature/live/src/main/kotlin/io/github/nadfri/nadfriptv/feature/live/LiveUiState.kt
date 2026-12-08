@@ -1,9 +1,9 @@
 package io.github.nadfri.nadfriptv.feature.live
 
 import androidx.compose.runtime.Immutable
+import io.github.nadfri.nadfriptv.core.domain.browse.BrowseCategory
 import io.github.nadfri.nadfriptv.core.domain.browse.ChannelChoice
 import io.github.nadfri.nadfriptv.core.domain.browse.LiveSelection
-import io.github.nadfri.nadfriptv.core.domain.browse.MergedCategory
 import io.github.nadfri.nadfriptv.core.domain.guide.NowNext
 import io.github.nadfri.nadfriptv.core.model.EpgProgram
 import io.github.nadfri.nadfriptv.core.model.Quality
@@ -30,7 +30,7 @@ data class ProgramInfo(val title: String, val startAt: Long, val endAt: Long, va
 @Immutable
 data class LiveChannel(
     val key: String,
-    /** The variant to play, in the preferred quality. */
+    /** The provider channel this row plays. */
     val channelId: Long,
     val name: String,
     val number: Int?,
@@ -73,7 +73,7 @@ internal fun liveUiStateOf(
         loading = catalog.loading,
         categories =
             catalog.categories.map {
-                LiveCategory(it.key, it.name, it == MergedCategory.Favorites, it == MergedCategory.Recent)
+                LiveCategory(it.key, it.name, it == BrowseCategory.Favorites, it == BrowseCategory.Recent)
             },
         selectedCategory = catalog.selected?.key,
         channels = channels,

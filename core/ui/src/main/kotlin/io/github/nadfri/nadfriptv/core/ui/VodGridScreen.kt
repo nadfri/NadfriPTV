@@ -31,7 +31,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoom
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoomPadding
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
-import io.github.nadfri.nadfriptv.core.domain.browse.MergedCategory
+import io.github.nadfri.nadfriptv.core.domain.browse.BrowseCategory
 import io.github.nadfri.nadfriptv.core.domain.browse.VodSelection
 import io.github.nadfri.nadfriptv.core.model.VodSort
 
@@ -120,7 +120,7 @@ private fun CategoryColumn(
                     category.key.builtInLabel() ?: category.name,
                     selected = category.key == state.selectedCategory,
                     onClick = { onSelect(category.key) },
-                    favorite = category.key == MergedCategory.Favorites.key,
+                    favorite = category.key == BrowseCategory.Favorites.key,
                 )
             }
         }
@@ -170,7 +170,7 @@ fun VodGridUiState.selectedCategoryLabel(): String? = selectedCategory.builtInLa
 private fun String?.builtInLabel(): String? =
     when (this) {
         VodSelection.Newest.key -> stringResource(R.string.vod_category_newest)
-        MergedCategory.Favorites.key -> stringResource(R.string.vod_category_favorites)
-        MergedCategory.Recent.key -> stringResource(R.string.vod_category_recent)
+        BrowseCategory.Favorites.key -> stringResource(R.string.vod_category_favorites)
+        BrowseCategory.Recent.key -> stringResource(R.string.vod_category_recent)
         else -> null
     }

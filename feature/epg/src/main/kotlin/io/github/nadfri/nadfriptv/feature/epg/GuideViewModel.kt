@@ -55,7 +55,6 @@ class GuideViewModel
                         browse.liveCategories(id),
                         browse.liveCategorySettings(id),
                         selectedKey,
-                        session.preferences.preferredQuality,
                     ) { remoteIds -> browse.channels(id, remoteIds) }
                 }.shareIn(viewModelScope, SharingStarted.WhileSubscribed(), 1)
 

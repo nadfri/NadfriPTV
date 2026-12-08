@@ -1,7 +1,7 @@
 package io.github.nadfri.nadfriptv.core.ui
 
 import androidx.compose.runtime.Immutable
-import io.github.nadfri.nadfriptv.core.domain.browse.MergedCategory
+import io.github.nadfri.nadfriptv.core.domain.browse.BrowseCategory
 import io.github.nadfri.nadfriptv.core.domain.title.ProviderTitle
 import io.github.nadfri.nadfriptv.core.model.Movie
 import io.github.nadfri.nadfriptv.core.model.Series
@@ -46,10 +46,10 @@ data class VodGridUiState(
     val badges: TitleBadges = TitleBadges(),
 ) {
     /** Favoris is open: empty, it says « no favourite » rather than « nothing in this category ». */
-    val favoritesSelected: Boolean get() = selectedCategory == MergedCategory.Favorites.key
+    val favoritesSelected: Boolean get() = selectedCategory == BrowseCategory.Favorites.key
 
     /** Vus récemment is open: empty, it says « nothing watched yet ». */
-    val recentSelected: Boolean get() = selectedCategory == MergedCategory.Recent.key
+    val recentSelected: Boolean get() = selectedCategory == BrowseCategory.Recent.key
 }
 
 fun Movie.toPoster() = poster(id, name, posterUrl, rating, year)

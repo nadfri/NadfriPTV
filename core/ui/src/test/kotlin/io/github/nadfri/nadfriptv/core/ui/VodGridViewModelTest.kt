@@ -8,7 +8,7 @@ import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.common.AppDispatchers
 import io.github.nadfri.nadfriptv.core.data.repository.Favorites
-import io.github.nadfri.nadfriptv.core.domain.browse.MergedCategory
+import io.github.nadfri.nadfriptv.core.domain.browse.BrowseCategory
 import io.github.nadfri.nadfriptv.core.domain.browse.VodSelection
 import io.github.nadfri.nadfriptv.core.domain.episodes.EpisodeKey
 import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodes
@@ -98,7 +98,7 @@ class VodGridViewModelTest {
         }
 
     @Test
-    fun `merged categories, the first one selected with its count, posters of every variant`() =
+    fun `provider categories as sent, Nouveautes selected first, a category read with its count`() =
         runTest {
             browse.signIn()
             val model = viewModel()
@@ -107,18 +107,22 @@ class VodGridViewModelTest {
                 val state = awaitLoaded()
 
                 assertThat(state.categories.map { it.key }.take(3))
-                    .containsExactly(MergedCategory.Favorites.key, MergedCategory.Recent.key, VodSelection.Newest.key)
+                    .containsExactly(BrowseCategory.Favorites.key, BrowseCategory.Recent.key, VodSelection.Newest.key)
                     .inOrder()
-                assertThat(state.categories.drop(3).map { it.name }).containsExactly("Action", "Thriller").inOrder()
-                assertThat(state.selectedName).isEqualTo("Action")
-                assertThat(state.count).isEqualTo(2)
+                assertThat(
+                    state.categories.drop(3).map { it.name },
+                ).containsExactly("Action HD", "Action 4K", "Thriller").inOrder()
+                assertThat(state.selectedCategory).isEqualTo(VodSelection.Newest.key)
                 assertThat(state.sort).isEqualTo(VodSort.NEWEST)
+
+                model.onSelectCategory("10")
+                assertThat(awaitUntil { it.selectedName == "Action HD" }.count).isEqualTo(1)
             }
             backgroundScope.launch { model.posters.collect {} }
             runCurrent()
             assertThat(
                 vod.pageRequests.single(),
-            ).isEqualTo(Triple(ContentType.MOVIE, listOf("10", "11"), VodSort.NEWEST))
+            ).isEqualTo(Triple(ContentType.MOVIE, listOf("10"), VodSort.NEWEST))
         }
 
     @Test
@@ -165,12 +169,12 @@ class VodGridViewModelTest {
             browse.recentMovies.value = listOf(third, first)
             val model = viewModel()
 
-            model.onSelectCategory(MergedCategory.Recent.key)
+            model.onSelectCategory(BrowseCategory.Recent.key)
 
             val posters = model.posters.take(1).asSnapshot()
             assertThat(posters.map { it.id }).containsExactly(third.id, first.id).inOrder()
             model.uiState.test {
-                val shown = awaitUntil { it.selectedCategory == MergedCategory.Recent.key && it.count == 2 }
+                val shown = awaitUntil { it.selectedCategory == BrowseCategory.Recent.key && it.count == 2 }
                 assertThat(shown.recentSelected).isTrue()
                 browse.recentMovies.value = emptyList()
                 assertThat(awaitUntil { it.count == 0 }.recentSelected).isTrue()
@@ -185,15 +189,15 @@ class VodGridViewModelTest {
             val kept = TestTitles.series(7, "Le Phare")
             favorites.favorites.value = Favorites(movies = listOf(vod.movies.value.first()), series = listOf(kept))
             val model = SeriesGrid(browse, vod, favorites, AppDispatchers(main.dispatcher, main.dispatcher))
-            model.onSelectCategory(MergedCategory.Favorites.key)
+            model.onSelectCategory(BrowseCategory.Favorites.key)
 
             val posters = model.posters.take(1).asSnapshot()
             assertThat(posters.map { it.title }).containsExactly("Le Phare")
             model.uiState.test {
-                assertThat(awaitUntil { it.count == 1 }.selectedCategory).isEqualTo(MergedCategory.Favorites.key)
+                assertThat(awaitUntil { it.count == 1 }.selectedCategory).isEqualTo(BrowseCategory.Favorites.key)
                 favorites.favorites.value = favorites.favorites.value.copy(series = emptyList())
                 val empty = awaitUntil { it.count == 0 }
-                assertThat(empty.selectedCategory).isEqualTo(MergedCategory.Favorites.key)
+                assertThat(empty.selectedCategory).isEqualTo(BrowseCategory.Favorites.key)
                 assertThat(empty.favoritesSelected).isTrue()
             }
             runCurrent()
@@ -219,6 +223,7 @@ class VodGridViewModelTest {
                 }
             val model =
                 SeriesGrid(browse, vod, favorites, AppDispatchers(main.dispatcher, main.dispatcher), news, brought)
+            model.onSelectCategory("30")
             val posters = model.posters.take(1).asSnapshot()
 
             model.uiState.test {
@@ -226,8 +231,8 @@ class VodGridViewModelTest {
                 assertThat(shown.selectedName).isEqualTo("Drame")
                 assertThat(shown.categories.map { it.key })
                     .containsExactly(
-                        MergedCategory.Favorites.key,
-                        MergedCategory.Recent.key,
+                        BrowseCategory.Favorites.key,
+                        BrowseCategory.Recent.key,
                         VodSelection.Newest.key,
                         shown.selectedCategory,
                     ).inOrder()
@@ -248,6 +253,7 @@ class VodGridViewModelTest {
             browse.signIn()
             val background = UnconfinedTestDispatcher(testScheduler, name = "default")
             val model = viewModel(AppDispatchers(io = background, default = background))
+            model.onSelectCategory("10")
 
             backgroundScope.launch { model.posters.collect {} }
             runCurrent()
@@ -261,6 +267,7 @@ class VodGridViewModelTest {
         runTest {
             browse.signIn(preferences = UserPreferences(movieSort = VodSort.ALPHABETICAL))
             val model = viewModel()
+            model.onSelectCategory("10")
 
             model.uiState.test {
                 assertThat(awaitLoaded().sort).isEqualTo(VodSort.ALPHABETICAL)

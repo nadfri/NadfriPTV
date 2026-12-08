@@ -61,7 +61,7 @@ internal fun playerUiState(model: PlayerModel, engine: EngineSnapshot, appLangua
         speed = state.speed,
         audio = audioOptions(state, appLanguage),
         subtitles = subtitleOptions(state, appLanguage),
-        qualities = qualityOptions(playable, state),
+        qualities = qualityOptions(state),
         display = engine.display,
         videoWidth = state.videoWidth,
         videoHeight = state.videoHeight,
@@ -116,21 +116,15 @@ private fun subtitleOptions(state: PlayerState, appLanguage: String): List<Track
     return tracks + TrackOption(null, null, null, selected = state.selectedSubtitleId == null)
 }
 
-/** Live channels offer their quality variants; other streams their video tracks, after « Auto ». */
-private fun qualityOptions(playable: Playable?, state: PlayerState): List<QualityOption> =
-    when {
-        playable != null && playable.variants.size > 1 ->
-            playable.variants
-                .sortedByDescending { it.second?.ordinal ?: -1 }
-                .map { (id, quality) ->
-                    QualityOption(QualityKey.Variant(id), null, quality, selected = id == playable.contentId)
-                }
-        state.videoTracks.size < 2 -> emptyList()
-        else ->
-            listOf(QualityOption(QualityKey.Auto, null, null, selected = state.selectedVideoId == null)) +
-                state.videoTracks.sortedByDescending { it.height }.map {
-                    QualityOption(QualityKey.Track(it.id), it.height, null, selected = it.id == state.selectedVideoId)
-                }
+/** The stream's video tracks, after « Auto », when it has more than one. */
+private fun qualityOptions(state: PlayerState): List<QualityOption> =
+    if (state.videoTracks.size < 2) {
+        emptyList()
+    } else {
+        listOf(QualityOption(QualityKey.Auto, null, selected = state.selectedVideoId == null)) +
+            state.videoTracks.sortedByDescending { it.height }.map {
+                QualityOption(QualityKey.Track(it.id), it.height, selected = it.id == state.selectedVideoId)
+            }
     }
 
 private fun PlayerError.toProblem() =

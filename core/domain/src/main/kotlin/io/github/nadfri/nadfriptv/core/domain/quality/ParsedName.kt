@@ -1,11 +1,10 @@
 package io.github.nadfri.nadfriptv.core.domain.quality
 
-import io.github.nadfri.nadfriptv.core.common.normalizedForMatching
 import io.github.nadfri.nadfriptv.core.model.Quality
 
 /**
- * A channel or category name split into what the user should see and what identifies it.
- * "FR | TF1 FHD" and "FR: TF1 HD" share [groupKey] and both show as "TF1".
+ * A provider name split into its text without markers and the quality and language it announces:
+ * "FR | TF1 FHD" shows as "TF1", in FHD, in French.
  */
 data class ParsedName(
     /** Name without quality, codec or language markers. */
@@ -14,8 +13,6 @@ data class ParsedName(
     val quality: Quality?,
     /** Language tag found in the name (`fr`, `uk`…), lower case, or null. */
     val language: String?,
-    /** Identity used to merge variants: normalised name + language, so FR and UK versions stay apart. */
-    val groupKey: String,
 )
 
 /**
@@ -69,7 +66,6 @@ object NameParser {
         }
         rest = rest.replace(codecTokens, " ").replace(emptyBrackets, " ")
         val display = rest.replace(spaces, " ").trim(*edgeSeparators).ifEmpty { name.trim() }
-        val key = listOfNotNull(language, display.normalizedForMatching()).joinToString("|")
-        return ParsedName(display, quality, language, key)
+        return ParsedName(display, quality, language)
     }
 }

@@ -9,7 +9,7 @@ import io.github.nadfri.nadfriptv.core.model.Quality
 import io.github.nadfri.nadfriptv.core.model.StreamLocator
 import org.junit.Test
 
-/** SPEC-UX § 8 on the live screen: variants merged, user's arrangement applied, preferred quality picked. */
+/** SPEC-UX § 8 on the live screen: every provider category and channel on its own, user's arrangement applied. */
 class LiveBrowsingTest {
     private fun category(
         remoteId: String,
@@ -20,15 +20,15 @@ class LiveBrowsingTest {
         Channel(id, 1, name, null, null, "1", null, StreamLocator.Direct("http://example.test/$id.ts"))
 
     @Test
-    fun `spec 8 - quality variants of a category are one entry holding all their ids`() {
-        val merged =
+    fun `quality variants of a category stay separate entries, named as the provider names them`() {
+        val categories =
             LiveBrowsing.categories(
                 listOf(category("1", "Sport HD"), category("2", "Info"), category("3", "Sport FHD")),
                 CategorySettings(),
             )
 
-        assertThat(merged.map { it.name }).containsExactly("Sport", "Info").inOrder()
-        assertThat(merged.first().remoteIds).containsExactly("1", "3")
+        assertThat(categories.map { it.name }).containsExactly("Sport HD", "Info", "Sport FHD").inOrder()
+        assertThat(categories.map { it.remoteIds }).containsExactly(listOf("1"), listOf("2"), listOf("3")).inOrder()
     }
 
     @Test
@@ -48,22 +48,19 @@ class LiveBrowsingTest {
     }
 
     @Test
-    fun `spec 8 - one row per channel, playing the preferred quality or the best one`() {
+    fun `one row per provider channel, with the quality its name announces`() {
         val rows =
             LiveBrowsing.channels(
                 listOf(
                     channel(1, "Stade 1 HD"),
                     channel(2, "Stade 1 FHD"),
-                    channel(3, "Arena SD"),
-                    channel(4, "Arena HD"),
+                    channel(3, "TF1 HEVC"),
+                    channel(4, "Arena"),
                 ),
-                preferred = Quality.FHD,
             )
 
-        assertThat(rows.map { it.name }).containsExactly("Stade 1", "Arena").inOrder()
-        assertThat(rows[0].channel.id).isEqualTo(2)
-        assertThat(rows[1].channel.id).isEqualTo(4)
-        assertThat(rows[0].qualities).containsExactly(Quality.HD, Quality.FHD).inOrder()
-        assertThat(rows.map { it.quality }).containsExactly(Quality.FHD, Quality.HD).inOrder()
+        assertThat(rows.map { it.name }).containsExactly("Stade 1 HD", "Stade 1 FHD", "TF1 HEVC", "Arena").inOrder()
+        assertThat(rows.map { it.channel.id }).containsExactly(1L, 2L, 3L, 4L).inOrder()
+        assertThat(rows.map { it.quality }).containsExactly(Quality.HD, Quality.FHD, null, null).inOrder()
     }
 }

@@ -6,7 +6,6 @@ import io.github.nadfri.nadfriptv.core.domain.playback.ResumeRules
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.MovieDetails
 import io.github.nadfri.nadfriptv.core.model.PlayStart
-import io.github.nadfri.nadfriptv.core.model.Quality
 import io.github.nadfri.nadfriptv.core.player.PlayerError
 import io.github.nadfri.nadfriptv.core.player.PlayerStatus
 import io.github.nadfri.nadfriptv.core.testing.MainDispatcherRule
@@ -39,14 +38,13 @@ class PlayerViewModelOverlaysTest {
     }
 
     @Test
-    fun `a channel plays its preferred quality and zaps through its merged category`() =
+    fun `a channel zaps through its own provider category only`() =
         runTest {
-            val viewModel = open(PlayRequest.Channel(11))
+            val viewModel = open(PlayRequest.Channel(10))
             val state = viewModel.uiState.value
             assertThat(state.title).isEqualTo("Canal Un")
             assertThat(state.live).isTrue()
-            assertThat(state.qualities.map { it.quality }).containsExactly(Quality.FHD, Quality.HD).inOrder()
-            assertThat(state.qualities.single { it.selected }.key).isEqualTo(QualityKey.Variant(11))
+            assertThat(state.qualities).isEmpty()
 
             viewModel.onEvent(PlayerEvent.Skip(1))
             runCurrent()
@@ -65,19 +63,19 @@ class PlayerViewModelOverlaysTest {
     @Test
     fun `each channel watched is noted for Vus recemment, with no position to resume`() =
         runTest {
-            val viewModel = open(PlayRequest.Channel(11))
+            val viewModel = open(PlayRequest.Channel(10))
             fixture.now = 5_000
             viewModel.onEvent(PlayerEvent.Skip(1))
             runCurrent()
 
             val noted = fixture.repository.saved.filter { it.contentType == ContentType.LIVE }
-            assertThat(noted.map { it.contentId }).containsExactly(11L, 20L).inOrder()
+            assertThat(noted.map { it.contentId }).containsExactly(10L, 20L).inOrder()
             assertThat(noted.last().updatedAt).isEqualTo(5_000)
             assertThat(noted.map { it.positionMs to it.durationMs }.toSet()).containsExactly(0L to 0L)
         }
 
     @Test
-    fun `browsing leaves the live stream playing until a different merged channel is chosen`() =
+    fun `browsing leaves the live stream playing until a different channel is chosen`() =
         runTest {
             val viewModel = open(PlayRequest.Channel(20))
             fixture.playing(durationMs = 0, positionMs = 0)
@@ -110,29 +108,8 @@ class PlayerViewModelOverlaysTest {
             viewModel.onEvent(PlayerEvent.SelectChannel(panel.options.first().channelId))
             runCurrent()
             assertThat(engine.opened.map { it.url })
-                .containsExactly("http://stream.test/live/20", "http://stream.test/live/11")
+                .containsExactly("http://stream.test/live/20", "http://stream.test/live/10")
                 .inOrder()
-            assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.None)
-        }
-
-    @Test
-    fun `another quality of a channel is another stream`() =
-        runTest {
-            val viewModel = open(PlayRequest.Channel(11))
-            viewModel.onEvent(PlayerEvent.KeyPressed)
-            viewModel.onEvent(PlayerEvent.OpenSettings(SettingsSection.QUALITY))
-            viewModel.onEvent(PlayerEvent.SelectQuality(QualityKey.Variant(10)))
-            runCurrent()
-            assertThat(engine.opened.last().url).isEqualTo("http://stream.test/live/10")
-            // Only « watched » notes: live TV keeps no position to resume.
-            assertThat(
-                fixture.repository.saved
-                    .map { it.positionMs }
-                    .toSet(),
-            ).containsExactly(0L)
-            assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.Controls)
-
-            advanceTimeBy(5_001)
             assertThat(viewModel.uiState.value.overlay).isEqualTo(PlayerOverlay.None)
         }
 

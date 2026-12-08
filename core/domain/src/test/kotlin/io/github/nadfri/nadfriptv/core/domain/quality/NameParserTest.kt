@@ -67,13 +67,4 @@ class NameParserTest {
     fun `a name made only of markers keeps its original text`() {
         assertThat(display("HD")).isEqualTo("HD")
     }
-
-    @Test
-    fun `spec 8 - variants share one key, other languages do not`() {
-        val keys = listOf("FR | TF1 FHD", "FR: TF1 HD", "fr: tf1 sd".uppercase()).map { NameParser.parse(it).groupKey }
-
-        assertThat(keys.toSet()).hasSize(1)
-        assertThat(NameParser.parse("UK: TF1 HD").groupKey).isNotEqualTo(keys.first())
-        assertThat(NameParser.parse("Télé Matin HD").groupKey).isEqualTo(NameParser.parse("tele matin").groupKey)
-    }
 }

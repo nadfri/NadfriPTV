@@ -58,11 +58,11 @@ class LiveViewModelTest {
             val model = viewModel()
             model.uiState.test {
                 expectMostRecentItemAfterLoading()
-                model.onToggleFavorite(2)
+                model.onToggleFavorite(1)
                 assertThat(awaitItem().channels.first().favorite).isTrue()
-                assertThat(favorites.marked.value).containsExactly(ContentType.LIVE to 2L)
+                assertThat(favorites.marked.value).containsExactly(ContentType.LIVE to 1L)
 
-                model.onToggleFavorite(2)
+                model.onToggleFavorite(1)
                 assertThat(awaitItem().channels.first().favorite).isFalse()
             }
         }
@@ -94,24 +94,26 @@ class LiveViewModelTest {
 
                 model.onSelectCategory(first.categories[1].key)
                 val recent = awaitUntil { it.selected?.isRecent == true && it.channels.isNotEmpty() }
-                assertThat(recent.channels.map { it.name }).containsExactly("Info 24", "Stade 1").inOrder()
+                assertThat(recent.channels.map { it.name }).containsExactly("Info 24", "Stade 1 HD").inOrder()
                 cancelAndIgnoreRemainingEvents()
             }
         }
 
     @Test
-    fun `merged categories, the first one selected, channels in the preferred quality with now and next`() =
+    fun `provider categories as sent, the first one selected, its own channels with now and next`() =
         runTest {
             viewModel().uiState.test {
                 val state = expectMostRecentItemAfterLoading()
 
                 val providerCategories = state.categories.filterNot { it.isBuiltIn }
-                assertThat(providerCategories.map { it.name }).containsExactly("Sport", "Info").inOrder()
-                assertThat(state.selectedName).isEqualTo("Sport")
-                assertThat(state.channels.map { it.name }).containsExactly("Stade 1", "Arena").inOrder()
+                assertThat(
+                    providerCategories.map { it.name },
+                ).containsExactly("Sport HD", "Sport FHD", "Info").inOrder()
+                assertThat(state.selectedName).isEqualTo("Sport HD")
+                assertThat(state.channels.map { it.name }).containsExactly("Stade 1 HD", "Arena HD").inOrder()
                 val stade = state.channels.first()
-                assertThat(stade.channelId).isEqualTo(2)
-                assertThat(stade.quality).isEqualTo(Quality.FHD)
+                assertThat(stade.channelId).isEqualTo(1)
+                assertThat(stade.quality).isEqualTo(Quality.HD)
                 assertThat(stade.current?.title).isEqualTo("Demi-finale")
                 assertThat(stade.next?.title).isEqualTo("Le Débrief")
                 assertThat(stade.progress).isWithin(0.01f).of(0.25f)
@@ -128,7 +130,7 @@ class LiveViewModelTest {
             viewModel.uiState.test {
                 val sport = expectMostRecentItemAfterLoading()
                 viewModel.onFocusChannel(sport.channels[1].key)
-                assertThat(awaitItem().preview?.name).isEqualTo("Arena")
+                assertThat(awaitItem().preview?.name).isEqualTo("Arena HD")
 
                 viewModel.onSelectCategory(sport.categories.last().key)
                 val info = awaitUntil { it.selectedName == "Info" }
@@ -157,8 +159,8 @@ class LiveViewModelTest {
             viewModel.uiState.test {
                 val sport = expectMostRecentItemAfterLoading()
                 browse.settings.value = CategorySettings(hidden = setOf(requireNotNull(sport.selectedCategory)))
-                val state = awaitUntil { it.categories.none { category -> category.name == "Sport" } }
-                assertThat(state.selectedName).isEqualTo("Info")
+                val state = awaitUntil { it.categories.none { category -> category.name == "Sport HD" } }
+                assertThat(state.selectedName).isEqualTo("Sport FHD")
                 cancelAndIgnoreRemainingEvents()
             }
         }

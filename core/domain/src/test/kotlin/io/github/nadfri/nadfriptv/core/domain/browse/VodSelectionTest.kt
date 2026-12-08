@@ -24,16 +24,18 @@ class VodSelectionTest {
         VodSelection.of(categories, flowOf(settings), MutableStateFlow(key))
 
     @Test
-    fun `quality variants make one category and the first one is selected`() =
+    fun `quality variants stay separate categories and Nouveautés is selected by default`() =
         runTest {
             val state = selection().first()
 
-            assertThat(state.categories.drop(3).map { it.name }).containsExactly("Action", "Thriller").inOrder()
-            assertThat(state.selected?.remoteIds).containsExactly("10", "11")
+            assertThat(
+                state.categories.drop(3).map { it.name },
+            ).containsExactly("Action HD", "Action 4K", "Thriller").inOrder()
+            assertThat(state.selected).isEqualTo(VodSelection.Newest)
         }
 
     @Test
-    fun `the chosen category stays selected, a hidden one is skipped`() =
+    fun `the chosen category stays selected, a hidden one falls back to Nouveautés`() =
         runTest {
             val first = selection().first()
             val thriller = first.categories.last().key
@@ -41,7 +43,7 @@ class VodSelectionTest {
             assertThat(selection(key = thriller).first().selected?.name).isEqualTo("Thriller")
 
             val hidden = selection(CategorySettings(hidden = setOf(thriller)), key = thriller).first()
-            assertThat(hidden.selected?.name).isEqualTo("Action")
+            assertThat(hidden.selected).isEqualTo(VodSelection.Newest)
         }
 
     @Test
@@ -50,7 +52,7 @@ class VodSelectionTest {
             val key =
                 selection()
                     .first()
-                    .selected!!
+                    .categories[3]
                     .key
 
             val state = selection(CategorySettings(renamed = mapOf(key to "Films d'action")), key = key).first()
@@ -64,7 +66,7 @@ class VodSelectionTest {
             val state = selection().first()
 
             assertThat(state.categories.take(3))
-                .containsExactly(MergedCategory.Favorites, MergedCategory.Recent, VodSelection.Newest)
+                .containsExactly(BrowseCategory.Favorites, BrowseCategory.Recent, VodSelection.Newest)
                 .inOrder()
         }
 

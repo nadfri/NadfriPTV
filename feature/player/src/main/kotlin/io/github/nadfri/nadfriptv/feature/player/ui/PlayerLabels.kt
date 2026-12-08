@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import io.github.nadfri.nadfriptv.core.domain.playback.DefaultTracks
 import io.github.nadfri.nadfriptv.core.model.AspectFormat
-import io.github.nadfri.nadfriptv.core.model.Quality
 import io.github.nadfri.nadfriptv.core.model.SubtitleSize
 import io.github.nadfri.nadfriptv.feature.player.EpisodeLabel
 import io.github.nadfri.nadfriptv.feature.player.QualityKey
@@ -55,12 +54,9 @@ internal fun speedText(speed: Float, languageTag: String): String =
 internal fun qualityText(option: QualityOption): String =
     when {
         option.key == QualityKey.Auto -> stringResource(R.string.player_quality_auto)
-        option.quality != null -> qualityName(option.quality)
         option.height != null -> stringResource(R.string.player_quality_height, option.height)
         else -> stringResource(R.string.player_quality_auto)
     }
-
-internal fun qualityName(quality: Quality) = if (quality == Quality.UHD) "4K" else quality.name
 
 @Composable
 internal fun aspectText(aspect: AspectFormat) =

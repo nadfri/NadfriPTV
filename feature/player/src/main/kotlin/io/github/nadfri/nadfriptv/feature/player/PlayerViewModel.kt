@@ -126,7 +126,7 @@ class PlayerViewModel
                 // A choice in the settings bubble: applied, and the bubble closes on the controls.
                 else -> {
                     if (model.value.overlay is PlayerOverlay.Settings) timers.backToControls()
-                    viewModelScope.launch { PlayerSettingsActions.apply(event, session, repository, ::open) }
+                    viewModelScope.launch { PlayerSettingsActions.apply(event, session, repository) }
                 }
             }
         }

@@ -50,7 +50,7 @@ Plus : couleur d'accent personnalisée, mode contraste élevé, animations rédu
 | 01 | Connexion | `Connexion.dc.html` | Xtream (serveur, utilisateur, mot de passe), lien M3U, fichier local |
 | 02 | Synchronisation | `Synchronisation.dc.html` | Progression par type (chaînes, films, séries, guide) |
 | 03 | Accueil | `Accueil.dc.html` | Reprendre, nouveaux épisodes, ajouts récents ; tri par dernier accès ; bouton mettre à jour |
-| 04 | TV en direct | `Live.dc.html` | Catégories à gauche (qualités fusionnées), liste des chaînes, aperçu + programme |
+| 04 | TV en direct | `Live.dc.html` | Catégories à gauche, liste des chaînes, aperçu + programme |
 | 05 | Guide TV | `Guide.dc.html` | Grille horaire ◀ ▶ (exception au défilement horizontal) |
 | 06 | Films | `Films.dc.html` | Catégories à gauche, grille d'affiches verticale |
 | 07 | Fiche film | `FicheFilm.dc.html` | Lire / Reprendre, Ma liste, Lire avec…, résumé, distribution |
@@ -109,7 +109,7 @@ Une série est suivie si elle est en favoris ou si un de ses épisodes a déjà 
   (« +10 s » à droite). Le texte flotte sur un voile sombre qui se fond dans l'image depuis le bord
   concerné. L'indicateur disparaît seul et les commandes restent masquées.
   Quand on passe à l'épisode suivant ou précédent, les commandes se ferment sans attendre.
-- En direct, le bouton « Chaînes » ouvre une liste verticale de la catégorie fusionnée, avec le focus sur la
+- En direct, le bouton « Chaînes » ouvre une liste verticale de la catégorie regardée, avec le focus sur la
   chaîne en cours. La vidéo continue pendant la navigation (▲ ▼). OK choisit la chaîne et ferme la liste ;
   Retour ferme la liste sans changer de flux.
 - Barre : épisode précédent, −30 s, lecture/pause, +30 s, épisode suivant ; puis piste audio (drapeau),
@@ -152,11 +152,13 @@ Une série est suivie si elle est en favoris ou si un de ses épisodes a déjà 
 
 ## 8. Catégories et qualités
 
-- Les variantes de qualité d'une même catégorie ou chaîne (SD, HD, FHD, 4K, HEVC…) sont fusionnées en une seule entrée.
-- Paramètre « qualité préférée » ; à la lecture, on prend la préférée, sinon la meilleure disponible ;
-  le choix reste modifiable dans Réglages › Qualité.
+- Chaque catégorie et chaque chaîne du fournisseur est une entrée à part, sous son nom d'origine : « Sport HD » et
+  « Sport FHD », « TF1 SD », « TF1 FHD » et « TF1 HEVC » ne sont plus fusionnés (décision du 2026-12-08). Le zapping
+  reste dans la catégorie regardée ; Réglages › Qualité ne propose que les pistes vidéo du flux.
+- Qualité préférée et regroupement éventuel : à revoir à l'étape 10 (paramètres des catégories).
 - Catégories : renommer, masquer, réordonner (Live, Films et Séries séparément).
-- **TV › Direct** : « Favoris » reste en tête, même sans chaîne favorite. Le Guide TV est inchangé.
+- **TV › Direct** : « Favoris » reste en tête, même sans chaîne favorite, et s'ouvre par défaut s'il en a une. Films et
+  Séries s'ouvrent sur « Nouveautés ». Le Guide TV est inchangé.
 
 ## 9. Notes, nouveautés et tri (films et séries)
 

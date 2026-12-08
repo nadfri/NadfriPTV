@@ -45,7 +45,7 @@ class CatalogRepository
         fun recentlyAddedMovies(playlistId: Long, limit: Int): Flow<List<Movie>> =
             movies.observeRecentlyAdded(playlistId, limit).map { list -> list.map { it.toModel() } }
 
-        /** Channels of several categories at once: the quality variants of one category shown as one. */
+        /** Channels of several categories at once, in list order. */
         fun channels(playlistId: Long, categoryRemoteIds: List<String>): Flow<List<Channel>> =
             channels.observeByCategories(playlistId, categoryRemoteIds).map { list -> list.map { it.toModel() } }
 
