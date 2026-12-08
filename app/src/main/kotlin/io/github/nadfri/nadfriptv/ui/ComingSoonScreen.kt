@@ -40,6 +40,5 @@ internal fun ComingSoonScreen(
 
 private fun Upcoming.title(): Int =
     when (this) {
-        Upcoming.SEARCH -> R.string.tab_search
         Upcoming.SETTINGS -> R.string.tab_settings
     }

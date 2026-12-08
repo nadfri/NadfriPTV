@@ -2,6 +2,7 @@ package io.github.nadfri.nadfriptv.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,6 +15,7 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import io.github.nadfri.nadfriptv.core.model.SearchTab
 import io.github.nadfri.nadfriptv.feature.live.LiveVideoPreview
 import io.github.nadfri.nadfriptv.feature.player.GalleryPlayerRoute
 import io.github.nadfri.nadfriptv.feature.player.GalleryPreview
@@ -38,9 +40,14 @@ internal fun EntryProviderScope<NavKey>.galleryEntries(backStack: NavBackStack<N
             gallery.owner = owner
             onDispose { if (gallery.owner === owner) gallery.owner = null }
         }
-        LiveGallery(rememberGalleryPlayer(owner), visible = backStack.lastOrNull() == LiveRoute) { channelId ->
-            backStack.add(LivePlayerRoute(channelId))
-        }
+        val top = backStack.lastOrNull()
+        LiveGallery(
+            rememberGalleryPlayer(owner),
+            visible = top == LiveRoute,
+            searching = top is SearchRoute,
+            onFullscreen = { channelId -> backStack.add(LivePlayerRoute(channelId)) },
+            onSearch = { backStack.add(SearchRoute(SearchTab.CHANNELS)) },
+        )
     }
     entry<LivePlayerRoute>(metadata = SheetOver.metadata) { route ->
         // Direct is always under its full screen, built first; a restored stack waits one frame for it.
@@ -52,11 +59,19 @@ internal fun EntryProviderScope<NavKey>.galleryEntries(backStack: NavBackStack<N
 }
 
 @Composable
-private fun LiveGallery(player: PlayerViewModel, visible: Boolean, onFullscreen: (Long) -> Unit) {
+private fun LiveGallery(
+    player: PlayerViewModel,
+    visible: Boolean,
+    searching: Boolean,
+    onFullscreen: (Long) -> Unit,
+    onSearch: () -> Unit,
+) {
     val state by player.uiState.collectAsStateWithLifecycle()
     DisposableEffect(player) {
         onDispose { player.onEvent(PlayerEvent.ClosePreview) }
     }
+    // The search covers Direct, which stays built under it: its preview must not play on, unseen.
+    LaunchedEffect(searching) { if (searching) player.onEvent(PlayerEvent.ClosePreview) }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
         if (visible) player.onEvent(PlayerEvent.ClosePreview)
     }
@@ -77,5 +92,6 @@ private fun LiveGallery(player: PlayerViewModel, visible: Boolean, onFullscreen:
         },
         video = video,
         onLeaveCategory = { player.onEvent(PlayerEvent.ClosePreview) },
+        onSearch = onSearch,
     )
 }

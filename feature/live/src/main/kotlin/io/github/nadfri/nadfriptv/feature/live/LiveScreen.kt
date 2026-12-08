@@ -30,6 +30,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpCategoryRow
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpChannelRow
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpRemoteImage
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoom
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoomPadding
@@ -50,6 +51,7 @@ fun LiveScreen(
     modifier: Modifier = Modifier,
     onToggleFavorite: (channelId: Long) -> Unit = {},
     video: LiveVideoPreview? = null,
+    onSearch: (() -> Unit)? = null,
 ) {
     val firstChannel = remember { FocusRequester() }
     Row(
@@ -58,7 +60,7 @@ fun LiveScreen(
             .padding(ScreenPadding),
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl),
     ) {
-        CategoryColumn(state, onSelectCategory, Modifier.width(NpDimens.CategoryColumnWidth).fillMaxHeight())
+        CategoryColumn(state, onSelectCategory, onSearch, Modifier.width(NpDimens.CategoryColumnWidth).fillMaxHeight())
         ChannelColumn(
             state,
             ChannelActions(onFocusChannel, onPlay, onToggleFavorite, video?.channelId),
@@ -79,6 +81,7 @@ fun LiveScreen(
 private fun CategoryColumn(
     state: LiveUiState,
     onSelect: (String) -> Unit,
+    onSearch: (() -> Unit)?,
     modifier: Modifier,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL)) {
@@ -92,6 +95,16 @@ private fun CategoryColumn(
             contentPadding = npFocusRoomPadding(),
             verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
         ) {
+            onSearch?.let { search ->
+                item(key = SEARCH_ROW, contentType = SEARCH_ROW) {
+                    NpCategoryRow(
+                        stringResource(R.string.live_search),
+                        selected = false,
+                        onClick = search,
+                        icon = NpIcons.Search,
+                    )
+                }
+            }
             items(state.categories, key = { it.key }, contentType = { "category" }) { category ->
                 NpCategoryRow(
                     category.label(),
@@ -213,3 +226,5 @@ private val ScreenPadding =
         top = NpDimens.SafeVertical,
         bottom = NpDimens.SafeVertical,
     )
+
+private const val SEARCH_ROW = "search"

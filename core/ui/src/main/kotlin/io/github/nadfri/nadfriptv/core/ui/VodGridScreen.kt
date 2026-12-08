@@ -25,6 +25,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpCategoryRow
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpFocusBackdrop
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpTabs
 import io.github.nadfri.nadfriptv.core.designsystem.component.rememberNpBackdropState
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoom
@@ -47,6 +48,8 @@ data class VodGridActions(
     val onSelectCategory: (String) -> Unit = {},
     val onSelectSort: (VodSort) -> Unit = {},
     val onOpen: (id: Long) -> Unit = {},
+    /** « Rechercher » at the top of the categories; null shows no such row. */
+    val onSearch: (() -> Unit)? = null,
 )
 
 /**
@@ -72,7 +75,7 @@ fun VodGridScreen(
             horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl),
         ) {
             val categories = Modifier.width(NpDimens.CategoryColumnWidth).fillMaxHeight()
-            CategoryColumn(state, texts.title, actions.onSelectCategory, categories)
+            CategoryColumn(state, texts.title, actions, categories)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL)) {
                 val showSort = state.selectedCategory.builtInLabel() == null
                 Header(state, texts.heading, actions.onSelectSort, focus.sort.takeIf { showSort })
@@ -105,7 +108,7 @@ fun VodGridScreen(
 private fun CategoryColumn(
     state: VodGridUiState,
     title: String,
-    onSelect: (String) -> Unit,
+    actions: VodGridActions,
     modifier: Modifier,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL)) {
@@ -115,11 +118,21 @@ private fun CategoryColumn(
             contentPadding = npFocusRoomPadding(bottom = NpDimens.SafeVertical),
             verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
         ) {
+            actions.onSearch?.let { search ->
+                item(key = SEARCH_ROW, contentType = SEARCH_ROW) {
+                    NpCategoryRow(
+                        stringResource(R.string.vod_search),
+                        selected = false,
+                        onClick = search,
+                        icon = NpIcons.Search,
+                    )
+                }
+            }
             items(state.categories, key = { it.key }, contentType = { "category" }) { category ->
                 NpCategoryRow(
                     category.key.builtInLabel() ?: category.name,
                     selected = category.key == state.selectedCategory,
-                    onClick = { onSelect(category.key) },
+                    onClick = { actions.onSelectCategory(category.key) },
                     favorite = category.key == BrowseCategory.Favorites.key,
                 )
             }
@@ -162,6 +175,8 @@ private fun VodSort.label() =
     }
 
 private const val COLUMNS = 5
+
+private const val SEARCH_ROW = "search"
 
 @Composable
 fun VodGridUiState.selectedCategoryLabel(): String? = selectedCategory.builtInLabel() ?: selectedName

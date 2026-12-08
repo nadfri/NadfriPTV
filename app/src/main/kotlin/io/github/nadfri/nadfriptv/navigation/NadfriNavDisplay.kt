@@ -61,6 +61,7 @@ private fun Screens(
                 mainEntries(backStack::add)
                 galleryEntries(backStack, gallery)
                 vodEntries(backStack::add)
+                searchEntries(backStack::add)
                 playerEntries(close = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) })
             }
         }

@@ -2,6 +2,7 @@ package io.github.nadfri.nadfriptv.navigation
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import io.github.nadfri.nadfriptv.core.model.SearchTab
 import io.github.nadfri.nadfriptv.feature.favorites.MyListTarget
 import io.github.nadfri.nadfriptv.feature.favorites.MyListRoute as MyListScreenRoute
 import io.github.nadfri.nadfriptv.feature.movies.MoviesRoute as MoviesScreenRoute
@@ -11,8 +12,12 @@ import io.github.nadfri.nadfriptv.feature.series.sheet.SeriesSheetRoute as Serie
 
 /** Films, Séries and Favoris (shown with the rail); the sheets they open, full screen over them. */
 internal fun EntryProviderScope<NavKey>.vodEntries(open: (NavKey) -> Unit) {
-    entry<MoviesRoute> { MoviesScreenRoute(onOpen = { open(MovieSheetRoute(it)) }) }
-    entry<SeriesRoute> { SeriesScreenRoute(onOpen = { open(SeriesSheetRoute(it)) }) }
+    entry<MoviesRoute> {
+        MoviesScreenRoute(onOpen = { open(MovieSheetRoute(it)) }, onSearch = { open(SearchRoute(SearchTab.MOVIES)) })
+    }
+    entry<SeriesRoute> {
+        SeriesScreenRoute(onOpen = { open(SeriesSheetRoute(it)) }, onSearch = { open(SearchRoute(SearchTab.SERIES)) })
+    }
     entry<MyListRoute> {
         MyListScreenRoute(
             onOpen = { target ->

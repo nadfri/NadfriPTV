@@ -56,6 +56,7 @@ dependencies {
     implementation(projects.feature.movies)
     implementation(projects.feature.series)
     implementation(projects.feature.favorites)
+    implementation(projects.feature.search)
     implementation(projects.feature.player)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
