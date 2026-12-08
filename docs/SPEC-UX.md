@@ -62,7 +62,7 @@ Plus : couleur d'accent personnalisée, mode contraste élevé, animations rédu
 | 12 | Choisir le lecteur | `ChoixLecteur.dc.html` | Interne, VLC, MX Player, autres ; « toujours utiliser » |
 | 13 | Recherche | `Recherche.dc.html` | Clavier système Android (AZERTY) + micro |
 | 13b | Recherche vocale | `RechercheVocale.dc.html` | Écoute en cours, transcription |
-| 14 | Ma liste | `MaListe.dc.html` | Favoris + historique, onglet « Nouveaux épisodes » (s’il y a du neuf) |
+| 14 | Ma liste | `MaListe.dc.html` | Favoris + historique ; les séries gardées avec du neuf en tête des favoris |
 | 15 | Paramètres — langue et mise à jour | `ParamGeneral.dc.html` | Voir § 7 |
 | 16 | Paramètres — lecteurs | `Parametres.dc.html` | Lecteur par défaut, ajouter un lecteur externe |
 | 17 | Paramètres — catégories | `ParamCategories.dc.html` | Renommer, masquer, réordonner, qualité préférée |

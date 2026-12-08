@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
@@ -24,27 +26,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRestorer
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpCard
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpMoreBelow
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpRemoteImage
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpTabs
-import io.github.nadfri.nadfriptv.core.designsystem.component.rememberNpCardTextsHeight
 import io.github.nadfri.nadfriptv.core.designsystem.focus.NpNoFocusScroll
 import io.github.nadfri.nadfriptv.core.designsystem.focus.NpWholeItems
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npWholeItem
 import io.github.nadfri.nadfriptv.core.designsystem.focus.rememberNpWholeItems
-import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpLineHeight
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpNumberFormat
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpRatingFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.LocalNpPosterHeight
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
-import io.github.nadfri.nadfriptv.core.ui.WholeRows
 import io.github.nadfri.nadfriptv.core.ui.newEpisodesText
 
 @Immutable
@@ -75,51 +72,30 @@ fun MyListScreen(
         val grid = rememberLazyGridState()
         val whole = rememberNpWholeItems(grid)
         BoxWithConstraints(Modifier.weight(1f)) {
+            val size = rememberMyListSize(constraints)
             CompositionLocalProvider(
-                LocalNpPosterHeight provides rememberMyListPosterHeight(constraints),
+                LocalNpPosterHeight provides size.posterHeight,
                 // Focus scrolls the grid by whole rows (npWholeItem), never to the middle of one.
                 LocalBringIntoViewSpec provides NpNoFocusScroll,
             ) {
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(COLUMNS),
                     state = grid,
-                    modifier = Modifier.fillMaxSize().focusRestorer(),
+                    // As wide as its cards: the columns line up with Home's.
+                    modifier = Modifier.width(size.gridWidth).fillMaxHeight().focusRestorer(),
                     contentPadding = PaddingValues(top = NpDimens.FocusRoom, bottom = NpDimens.SafeVertical),
                     verticalArrangement = Arrangement.spacedBy(RowSpacing),
-                    horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM),
+                    horizontalArrangement = Arrangement.spacedBy(CardGap),
                 ) {
                     val items = WholeGridItems(this, whole)
                     items.favorites(state, actions.onOpen)
-                    if (state.filter != MyListFilter.NEW_EPISODES) items.history(state, actions.onOpen)
+                    items.history(state, actions.onOpen)
                 }
             }
+            NpMoreBelow(grid, Modifier.align(Alignment.BottomCenter))
         }
     }
     LaunchedEffect(state.loading) { if (!state.loading) filterFocus.requestFocus() }
-}
-
-/**
- * Posters just small enough for a section title and two rows of cards to fit under the tabs whole;
- * full size when they fit already.
- */
-@Composable
-private fun rememberMyListPosterHeight(constraints: Constraints): Dp {
-    val density = LocalDensity.current
-    val texts = rememberNpCardTextsHeight()
-    val title = rememberNpLineHeight(MaterialTheme.typography.headlineSmall)
-    return remember(constraints.maxHeight, texts, title, density) {
-        with(density) {
-            val spacing = RowSpacing.roundToPx()
-            val available =
-                if (constraints.hasBoundedHeight) {
-                    val paddings = (NpDimens.FocusRoom + NpDimens.SafeVertical).roundToPx()
-                    constraints.maxHeight - paddings - title - spacing
-                } else {
-                    Int.MAX_VALUE / 2
-                }
-            WholeRows.fit(available, texts, spacing, NpDimens.PosterHeight.roundToPx()).posterPx.toDp()
-        }
-    }
 }
 
 @Composable
@@ -137,21 +113,16 @@ private fun Header(
             style = MaterialTheme.typography.headlineLarge,
             color = NpTheme.colors.textPrimary,
         )
-        val filters = MyListFilter.entries.filter { it != MyListFilter.NEW_EPISODES || state.newEpisodesCount > 0 }
-        val numbers = rememberNpNumberFormat()
-        val labels = filters.map { filterLabel(it, numbers.format(state.newEpisodesCount)) }
+        val filters = MyListFilter.entries
+        val labels = filters.map { filterLabel(it) }
         NpTabs(labels, filters.indexOf(state.filter), { onSelect(filters[it]) }, selectedFocus = focus)
     }
 }
 
 @Composable
-private fun filterLabel(
-    filter: MyListFilter,
-    count: String,
-): String =
+private fun filterLabel(filter: MyListFilter): String =
     when (filter) {
         MyListFilter.ALL -> stringResource(R.string.my_list_filter_all)
-        MyListFilter.NEW_EPISODES -> stringResource(R.string.my_list_filter_new_episodes, count)
         MyListFilter.CHANNELS -> stringResource(R.string.my_list_filter_channels)
         MyListFilter.MOVIES -> stringResource(R.string.my_list_filter_movies)
         MyListFilter.SERIES -> stringResource(R.string.my_list_filter_series)
@@ -161,10 +132,11 @@ private fun WholeGridItems.favorites(
     state: MyListUiState,
     onOpen: (MyListTarget) -> Unit,
 ) {
-    val news = state.filter == MyListFilter.NEW_EPISODES
-    val title = if (news) R.string.my_list_new_episodes else R.string.my_list_favorites
-    fullLine("favorites-title") { SectionTitle(stringResource(title), state.favorites.size) }
-    if (state.favorites.isEmpty() && !state.loading) {
+    val hint = state.favorites.isEmpty() && !state.loading
+    fullLine("favorites-title", hasContent = hint || state.favorites.isNotEmpty()) {
+        SectionTitle(stringResource(R.string.my_list_favorites), state.favorites.size)
+    }
+    if (hint) {
         fullLine("favorites-empty") { Hint(stringResource(R.string.my_list_favorites_empty)) }
     }
     cards(state.favorites, key = { "fav-${it.target}" }, contentType = "favorite") { item, modifier ->
@@ -187,8 +159,11 @@ private fun WholeGridItems.history(
     state: MyListUiState,
     onOpen: (MyListTarget) -> Unit,
 ) {
-    fullLine("history-title") { SectionTitle(stringResource(R.string.my_list_history), null) }
-    if (state.history.isEmpty() && !state.loading) {
+    val hint = state.history.isEmpty() && !state.loading
+    fullLine("history-title", hasContent = hint || state.history.isNotEmpty()) {
+        SectionTitle(stringResource(R.string.my_list_history), state.history.size)
+    }
+    if (hint) {
         fullLine("history-empty") { Hint(stringResource(R.string.my_list_history_empty)) }
     }
     cards(state.history, key = { "history-${it.target}" }, contentType = "history") { item, modifier ->
@@ -221,7 +196,7 @@ private fun Hint(text: String) {
 
 /**
  * Adds the items of the grid in order, each one seen only whole (see `npWholeItem`): the first row
- * of a section is shown with the title above it.
+ * of a section is shown with the title above it, and a title only with what follows it, never alone.
  */
 private class WholeGridItems(
     private val scope: LazyGridScope,
@@ -230,14 +205,17 @@ private class WholeGridItems(
     private var count = 0
     private var title = 0
 
+    /** A line of its own; [hasContent]: a title with a hint or cards under it, shown with them. */
     fun fullLine(
         key: String,
+        hasContent: Boolean = false,
         content: @Composable () -> Unit,
     ) {
         val index = count++
         if (key.endsWith("-title")) title = index
+        val shownWith = if (hasContent) index + 1 else index
         scope.item(key = key, span = { GridItemSpan(maxLineSpan) }, contentType = key) {
-            Box(Modifier.npWholeItem(whole, index)) { content() }
+            Box(Modifier.npWholeItem(whole, index, shownWith = shownWith)) { content() }
         }
     }
 
@@ -264,8 +242,3 @@ internal fun kindOf(target: MyListTarget): Int =
         is MyListTarget.Series -> R.string.my_list_kind_series
         is MyListTarget.Channel -> R.string.my_list_kind_channel
     }
-
-/** Five posters a row beside the rail. */
-private const val COLUMNS = 5
-
-private val RowSpacing = NpDimens.SpaceL
