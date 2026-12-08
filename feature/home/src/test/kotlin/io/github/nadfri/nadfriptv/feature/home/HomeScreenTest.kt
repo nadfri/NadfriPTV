@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
@@ -21,6 +22,7 @@ import io.github.nadfri.nadfriptv.core.data.sync.SyncError
 import io.github.nadfri.nadfriptv.core.data.sync.SyncNews
 import io.github.nadfri.nadfriptv.core.data.sync.SyncProgress
 import io.github.nadfri.nadfriptv.core.data.sync.TypeProgress
+import io.github.nadfri.nadfriptv.core.designsystem.component.NP_MORE_BELOW_TAG
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpIcons
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpNavItem
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpNavigationScaffold
@@ -95,10 +97,10 @@ class HomeScreenTest {
         press(Key.DirectionCenter)
         assertThat(played).isEqualTo(HomeTarget.Episode(7, 70) to false)
 
-        // Down goes to the card right under the button, the second one (the poster takes the left).
+        // Down goes to the row below, under the last thing watched.
         press(Key.DirectionDown)
         press(Key.DirectionCenter)
-        assertThat(opened).isEqualTo(HomeTarget.Movie(2))
+        assertThat(opened).isEqualTo(HomeTarget.Movie(1))
     }
 
     @Test
@@ -264,6 +266,22 @@ class HomeScreenTest {
         compose.onNodeWithText("Cet abonnement a expiré. Contactez votre fournisseur.").assertExists()
         compose.onNodeWithText("Réessayer").performKeyInputOk()
         assertThat(updates).isEqualTo(1)
+    }
+
+    @Test
+    fun `a small arrow says that rows remain below the screen, not when all of Home fits`() {
+        var state by mutableStateOf(HomeUiState(loading = false, now = NOW))
+        compose.setContent { NpTheme { HomeScreen(state, {}, {}, { _, _ -> }) } }
+        compose.onNodeWithTag(NP_MORE_BELOW_TAG).assertDoesNotExist()
+
+        state =
+            state.copy(
+                titleRows =
+                    TitleRanking.entries.flatMap { ranking ->
+                        ContentType.entries.map { type -> TitleRow(ranking, type, listOf(poster(1), poster(2))) }
+                    },
+            )
+        compose.onNodeWithTag(NP_MORE_BELOW_TAG).assertExists()
     }
 
     private fun SemanticsNodeInteraction.performKeyInputOk() {

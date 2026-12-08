@@ -4,6 +4,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+import io.github.nadfri.nadfriptv.core.ui.PosterItem
 import io.github.nadfri.nadfriptv.core.ui.player.PlayerPickerActions
 import org.junit.Rule
 import org.junit.Test
@@ -97,6 +99,26 @@ class MovieSheetScreenTest {
         show(state)
         compose.onNodeWithText("Bande-annonce").assertDoesNotExist()
         compose.onNodeWithText("Retour").assertIsDisplayed()
+    }
+
+    @Test
+    fun `« Retour » and what the film is share the first line`() {
+        show(state)
+        val back = compose.onNodeWithText("Retour").getUnclippedBoundsInRoot()
+        val kind = compose.onNodeWithText("FILM · THRILLER").getUnclippedBoundsInRoot()
+        assertThat(kind.top).isLessThan(back.bottom)
+        assertThat(kind.bottom).isGreaterThan(back.top)
+    }
+
+    @Test
+    fun `seven similar films sit under the buttons, Down from Lecture reaches the first`() {
+        val opened = mutableListOf<Long>()
+        val similar = (1L..SIMILAR_COLUMNS).map { PosterItem(it, "Voisin $it", null, null, 2024) }
+        show(state.copy(similar = similar), MovieSheetActions(onOpenMovie = { opened += it }))
+        compose.onNodeWithText("Voisin 7").assertExists()
+        press(Key.DirectionDown)
+        press(Key.DirectionCenter)
+        assertThat(opened).containsExactly(1L)
     }
 
     @Test

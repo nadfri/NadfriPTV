@@ -8,4 +8,5 @@ dependencies {
     implementation(projects.core.data)
     implementation(projects.core.common)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+    testImplementation(libs.paging.testing)
 }

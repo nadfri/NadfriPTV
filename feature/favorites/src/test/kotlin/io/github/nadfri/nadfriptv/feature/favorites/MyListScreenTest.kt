@@ -5,11 +5,13 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.designsystem.component.NP_MORE_BELOW_TAG
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
 import org.junit.Rule
@@ -54,30 +56,27 @@ class MyListScreenTest {
     }
 
     @Test
-    fun `the « Nouveaux épisodes » tab shows only while there is something new`() {
-        val filters = mutableListOf<MyListFilter>()
-        show(state.copy(newEpisodesCount = 3), MyListActions(onSelectFilter = { filters += it }))
-        compose.onNodeWithText("Nouveaux épisodes · 3").assertIsDisplayed()
-        press(Key.DirectionRight)
-        press(Key.DirectionCenter)
-        assertThat(filters).containsExactly(MyListFilter.NEW_EPISODES)
+    fun `a series with news shows its pill and the episode to watch, above the history`() {
+        val news =
+            FavoriteItem(MyListTarget.Series(2), "Les Veilleurs", null, 8.1f, NewEpisodesBadge.NewSeason(3), 3 to 1)
+        show(state.copy(favorites = listOf(news)))
+        compose.onNodeWithText("Saison 3 disponible", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Série · S3 É1", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Nouveaux épisodes", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Historique").assertIsDisplayed()
     }
 
     @Test
-    fun `a series with news shows its pill and the episode to watch`() {
-        val news =
-            FavoriteItem(MyListTarget.Series(2), "Les Veilleurs", null, 8.1f, NewEpisodesBadge.NewSeason(3), 3 to 1)
-        show(
-            MyListUiState(
-                loading = false,
-                filter = MyListFilter.NEW_EPISODES,
-                newEpisodesCount = 1,
-                favorites = listOf(news),
-            ),
-        )
-        compose.onNodeWithText("Saison 3 disponible", useUnmergedTree = true).assertExists()
-        compose.onNodeWithText("Série · S3 É1", useUnmergedTree = true).assertExists()
-        compose.onNodeWithText("Historique").assertDoesNotExist()
+    fun `an arrow says the history waits below many favourites, and leaves when all fits`() {
+        val many = (1L..21L).map { FavoriteItem(MyListTarget.Movie(it), "Film $it", null, null) }
+        show(state.copy(favorites = many))
+        compose.onNodeWithTag(NP_MORE_BELOW_TAG).assertExists()
+    }
+
+    @Test
+    fun `no arrow when everything fits`() {
+        show(state)
+        compose.onNodeWithTag(NP_MORE_BELOW_TAG).assertDoesNotExist()
     }
 
     @Test
@@ -95,6 +94,14 @@ class MyListScreenTest {
         compose.onNodeWithText("Reste 20 min").assertIsDisplayed()
         compose.onNodeWithText("S2 · É7").assertIsDisplayed()
         compose.onNodeWithText("Arrêté à 5:00").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the page says what it holds and each section counts its titles`() {
+        show(state)
+        compose.onNodeWithText("Favoris et historique").assertIsDisplayed()
+        compose.onNodeWithText("· 1").assertIsDisplayed()
+        compose.onNodeWithText("· 2").assertIsDisplayed()
     }
 
     @Test

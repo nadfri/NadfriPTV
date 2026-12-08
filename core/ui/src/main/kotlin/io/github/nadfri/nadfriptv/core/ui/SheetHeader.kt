@@ -3,8 +3,10 @@ package io.github.nadfri.nadfriptv.core.ui
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -22,7 +24,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -53,28 +58,57 @@ fun SheetKind(text: String) {
     )
 }
 
-/** The title in large type: 48 sp for a movie, 38 sp for a series, which keeps room for its episodes. */
+/**
+ * The title in large type, 42 sp for a movie and 38 sp for a series (which keeps room for its
+ * episodes), on one line. A longer title takes a smaller size, then two lines at that size: the room it
+ * leaves goes to what is below.
+ */
 @Composable
 fun SheetTitle(
     title: String,
     large: Boolean,
 ) {
-    val size = if (large) 48.sp else 38.sp
-    Text(
-        title,
-        style =
-            TextStyle(
-                fontFamily = SpaceGrotesk,
-                fontWeight = FontWeight.Bold,
-                fontSize = size,
-                lineHeight = size * TITLE_LINE_HEIGHT,
-                letterSpacing = (-0.035).em,
-            ),
-        color = NpTheme.colors.textPrimary,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-    )
+    val steps = if (large) MovieTitleSteps else SeriesTitleSteps
+    BoxWithConstraints {
+        val measurer = rememberTextMeasurer()
+        val width = constraints.maxWidth
+        val step =
+            remember(title, steps, width, measurer) {
+                steps.firstOrNull { step ->
+                    val fit = Constraints(maxWidth = width)
+                    !measurer
+                        .measure(
+                            title,
+                            titleStyle(step.size),
+                            maxLines = step.lines,
+                            constraints = fit,
+                        ).hasVisualOverflow
+                } ?: steps.last()
+            }
+        Text(
+            title,
+            style = titleStyle(step.size),
+            color = NpTheme.colors.textPrimary,
+            maxLines = step.lines,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
 }
+
+private fun titleStyle(size: TextUnit) =
+    TextStyle(
+        fontFamily = SpaceGrotesk,
+        fontWeight = FontWeight.Bold,
+        fontSize = size,
+        lineHeight = size * TITLE_LINE_HEIGHT,
+        letterSpacing = (-0.035).em,
+    )
+
+/** One way to set a title: a size and how many lines it may take. */
+private data class TitleStep(val size: TextUnit, val lines: Int)
+
+private val MovieTitleSteps = listOf(TitleStep(42.sp, 1), TitleStep(34.sp, 1), TitleStep(34.sp, 2))
+private val SeriesTitleSteps = listOf(TitleStep(38.sp, 1), TitleStep(30.sp, 1), TitleStep(30.sp, 2))
 
 /**
  * « 2025 · 2 h 04 · 24 épisodes   [7,4/10] [FR] [4K] »: the facts as plain text between dots, the
@@ -173,18 +207,19 @@ private fun Badge(text: String) {
 }
 
 /**
- * The plot, at a reading width. Only when [maxLines] still cut it, « Voir plus » opens it in full in a
- * dialog titled [title].
+ * The plot, at a reading width, then [beside] (the credits) on one line with « Voir plus », which only
+ * shows when [maxLines] cut the plot and opens it in full in a dialog titled [title].
  */
 @Composable
 fun SheetPlot(
     plot: String,
     maxLines: Int,
     title: String,
+    beside: @Composable RowScope.() -> Unit = {},
 ) {
     var cut by remember(plot, maxLines) { mutableStateOf(false) }
     var open by rememberSaveable { mutableStateOf(false) }
-    Column(verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs)) {
+    Column(verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceS)) {
         Text(
             plot,
             style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 13.sp * PLOT_LINE_HEIGHT),
@@ -194,7 +229,10 @@ fun SheetPlot(
             onTextLayout = { cut = it.hasVisualOverflow },
             modifier = Modifier.widthIn(max = PlotWidth),
         )
-        if (cut) NpSmallButton(stringResource(R.string.sheet_plot_more), { open = true })
+        Row(horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl), verticalAlignment = Alignment.Bottom) {
+            beside()
+            if (cut) NpSmallButton(stringResource(R.string.sheet_plot_more), { open = true })
+        }
     }
     if (open) {
         NpTextDialog(title, plot, stringResource(R.string.sheet_plot_close), onDismiss = { open = false })

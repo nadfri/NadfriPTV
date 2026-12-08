@@ -14,6 +14,7 @@ import io.github.nadfri.nadfriptv.core.data.repository.FavoritesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.NewEpisodesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.NewTitlesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.VodRepository
+import io.github.nadfri.nadfriptv.core.domain.browse.HomeRows
 import io.github.nadfri.nadfriptv.core.domain.browse.MergedCategory
 import io.github.nadfri.nadfriptv.core.domain.browse.VodSelection
 import io.github.nadfri.nadfriptv.core.model.Movie
@@ -153,7 +154,7 @@ abstract class VodGridViewModel(
     /** Nouveautés or Vus récemment as one short list; null for the other categories. */
     private fun listedPosters(playlistId: Long, category: MergedCategory?): Flow<List<PosterItem>>? =
         when (category) {
-            VodSelection.Newest -> titles(browse::newestMovies, browse::newestSeries, playlistId, NEWEST_LIMIT)
+            VodSelection.Newest -> titles(browse::newestMovies, browse::newestSeries, playlistId, HomeRows.NEWEST_LIMIT)
             MergedCategory.Recent -> titles(browse::recentMovies, browse::recentSeries, playlistId, RECENT_LIMIT)
             else -> null
         }
@@ -199,7 +200,6 @@ abstract class VodGridViewModel(
 
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L
-        const val NEWEST_LIMIT = 40
         const val RECENT_LIMIT = 40
 
         val BuiltIn = setOf(MergedCategory.Favorites, MergedCategory.Recent, VodSelection.Newest)

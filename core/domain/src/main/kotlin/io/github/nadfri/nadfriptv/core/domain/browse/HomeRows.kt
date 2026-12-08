@@ -83,6 +83,12 @@ object HomeRows {
     fun next(row: List<Title>, ranked: List<Title>, count: Int = PEEK): List<Title> =
         ranked.filterNot { it in row }.take(count)
 
+    /**
+     * How many titles « Nouveautés » lists: the category of Films and Séries, and the « Voir tout » of
+     * Home's rows of new titles. Not the whole catalogue: past them, the titles are no longer new.
+     */
+    const val NEWEST_LIMIT = 40
+
     /** How many posters the « Voir tout » card piles up. */
     const val PEEK = 3
 

@@ -120,13 +120,15 @@ fun rememberNpWholeItems(state: LazyGridState): NpWholeItems {
 /**
  * The item at [index] of a list of [items]: hidden while cut, shown whole with the item at [top] when
  * it, or anything in it, takes the focus. The check runs when drawing: scrolling recomposes nothing.
+ * A title passes its cards as [shownWith]: it is hidden too while they are, never seen alone.
  */
 fun Modifier.npWholeItem(
     items: NpWholeItems,
     index: Int,
     top: Int = index,
+    shownWith: Int = index,
 ): Modifier =
-    graphicsLayer { alpha = if (items.isCut(index)) 0f else 1f }
+    graphicsLayer { alpha = if (items.isCut(index) || items.isCut(shownWith)) 0f else 1f }
         .onFocusChanged { if (it.hasFocus) items.show(index, top) }
 
 /** For a list that scrolls with [npWholeItem]: focus alone never scrolls it. */

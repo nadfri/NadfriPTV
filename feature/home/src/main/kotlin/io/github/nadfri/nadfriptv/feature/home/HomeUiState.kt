@@ -99,11 +99,17 @@ data class TitleRow(
     val key: String get() = "${type.name}-${ranking.name}"
 }
 
-/** Cards per row: five posters fill the width left by the open rail, so no row ever scrolls sideways. */
-internal const val ROW_SIZE = 5
+/** Cards per row: with « Voir tout », [COLUMNS] posters fill the width, so no row ever scrolls sideways. */
+internal const val ROW_SIZE = 6
 
-/** The hero, then one full row. */
-internal const val RESUME_SIZE = ROW_SIZE + 1
+/** Columns of cards on Home: a row of titles and its « Voir tout ». */
+internal const val COLUMNS = ROW_SIZE + 1
+
+/** The width of the last thing watched, in columns: its poster, its text and its two buttons. */
+internal const val HERO_COLUMNS = 4
+
+/** The last thing watched, then the others started on the columns left beside it. */
+internal const val RESUME_SIZE = 1 + COLUMNS - HERO_COLUMNS
 
 /** Home's cards: « Continuer à regarder », then the [TitleRow]s. « Les mieux notés » changes at local midnight. */
 internal fun HomeContent.toCards(
@@ -125,7 +131,9 @@ internal fun HomeContent.toCards(
     ): TitleRow {
         val badges = if (type == ContentType.SERIES) seriesBadges else movieBadges
         val next = HomeRows.next(titles, ranked).map { it.posterUrl }
-        return TitleRow(ranking, type, titles.map { it.toPosterCard(badges) }, next, total)
+        // « Voir tout » of new titles lists only the newest ones, not the whole catalogue.
+        val listed = if (ranking == TitleRanking.NEWEST) minOf(total, HomeRows.NEWEST_LIMIT) else total
+        return TitleRow(ranking, type, titles.map { it.toPosterCard(badges) }, next, listed)
     }
     val newSeriesRanked = HomeRows.newest(emptyList(), newSeries, ROW_SIZE + HomeRows.PEEK)
     val newMoviesRanked = HomeRows.newest(newMovies, emptyList(), ROW_SIZE + HomeRows.PEEK)

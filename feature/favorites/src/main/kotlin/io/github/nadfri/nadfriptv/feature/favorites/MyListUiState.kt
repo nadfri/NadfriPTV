@@ -9,8 +9,8 @@ import io.github.nadfri.nadfriptv.core.domain.playback.ResumeRules
 import io.github.nadfri.nadfriptv.core.domain.title.ProviderTitle
 import io.github.nadfri.nadfriptv.core.model.HistoryEntry
 
-/** The filter tabs of Favoris, in their order on screen; [NEW_EPISODES] only while there is something new. */
-enum class MyListFilter { ALL, NEW_EPISODES, CHANNELS, MOVIES, SERIES }
+/** The filter tabs of Favoris, in their order on screen: always the same, by kind of title. */
+enum class MyListFilter { ALL, CHANNELS, MOVIES, SERIES }
 
 /** Where a line of Favoris leads. */
 @Immutable
@@ -31,7 +31,7 @@ data class FavoriteItem(
     val rating: Float?,
     /** What came out since, for a kept series (SPEC-UX § 4). */
     val newEpisodes: NewEpisodesBadge? = null,
-    /** The first new episode (season, number), shown under the title in « Nouveaux épisodes ». */
+    /** The first new episode (season, number) of a kept series, shown under its title. */
     val next: Pair<Int, Int>? = null,
 )
 
@@ -50,13 +50,14 @@ data class HistoryItem(
     val watched: Boolean,
 )
 
-/** Favoris (SPEC-UX screen 14): favourites, then the history, filtered by type. */
+/**
+ * Favoris (SPEC-UX screen 14): favourites, the series with something new first, then the history,
+ * filtered by type.
+ */
 @Immutable
 data class MyListUiState(
     val loading: Boolean = true,
     val filter: MyListFilter = MyListFilter.ALL,
-    /** Followed series with something new: the « Nouveaux épisodes · 3 » tab shows when there is one. */
-    val newEpisodesCount: Int = 0,
     val favorites: List<FavoriteItem> = emptyList(),
     val history: List<HistoryItem> = emptyList(),
 )
@@ -66,29 +67,14 @@ internal const val HISTORY_SIZE = 30
 internal fun myListOf(
     favorites: Favorites,
     history: List<HistoryEntry>,
-    chosen: MyListFilter,
+    filter: MyListFilter,
     news: List<SeriesNews> = emptyList(),
 ): MyListUiState {
-    // The tab leaves once its last series was launched: back to everything.
-    val filter = if (chosen == MyListFilter.NEW_EPISODES && news.isEmpty()) MyListFilter.ALL else chosen
-    if (filter == MyListFilter.NEW_EPISODES) {
-        return MyListUiState(
-            loading = false,
-            filter = filter,
-            newEpisodesCount = news.size,
-            favorites =
-                news.map {
-                    it.toItem()
-                },
-        )
-    }
     val wanted = { type: MyListFilter -> filter == MyListFilter.ALL || filter == type }
-    val newEpisodes = news.associate { it.series.id to it.newEpisodes.badge }
     return MyListUiState(
         loading = false,
         filter = filter,
-        newEpisodesCount = news.size,
-        favorites = kept(favorites, wanted, newEpisodes),
+        favorites = kept(favorites, wanted, news.associateBy { it.series.id }),
         history = played(history, wanted),
     )
 }
@@ -96,13 +82,15 @@ internal fun myListOf(
 private fun kept(
     favorites: Favorites,
     wanted: (MyListFilter) -> Boolean,
-    newEpisodes: Map<Long, NewEpisodesBadge>,
+    news: Map<Long, SeriesNews>,
 ): List<FavoriteItem> =
     buildList {
         if (wanted(MyListFilter.SERIES)) {
-            favorites.series.forEach {
-                val target = MyListTarget.Series(it.id)
-                add(FavoriteItem(target, ProviderTitle.card(it.name), it.posterUrl, it.rating, newEpisodes[it.id]))
+            // The series with something new first, in the order they are listed: what to watch next.
+            val (fresh, others) = favorites.series.partition { it.id in news }
+            fresh.sortedBy { series -> news.keys.indexOf(series.id) }.forEach { add(news.getValue(it.id).toItem()) }
+            others.forEach {
+                add(FavoriteItem(MyListTarget.Series(it.id), ProviderTitle.card(it.name), it.posterUrl, it.rating))
             }
         }
         if (wanted(MyListFilter.MOVIES)) {

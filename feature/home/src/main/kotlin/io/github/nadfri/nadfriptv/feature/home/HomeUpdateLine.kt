@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -27,17 +29,19 @@ import io.github.nadfri.nadfriptv.core.ui.message
 import io.github.nadfri.nadfriptv.core.ui.syncNewsText
 
 /**
- * The update line at the top of Home: each step of a running update with what it has read, what the
- * last update brought, or why it failed; the button beside it starts one, or tries again.
+ * The update line at the top of Home, on the right of the first row's title: each step of a running
+ * update with what it has read, what the last update brought, or why it failed; the button beside it
+ * starts one, or tries again.
  */
 @Composable
 internal fun UpdateLine(
     update: UpdateState,
     now: Long,
     onUpdateNow: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
-        Modifier.fillMaxWidth(),
+        modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceL, Alignment.End),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -125,3 +129,30 @@ private fun buttonLabel(update: UpdateState): Int =
 private const val STEP_SEPARATOR = " · "
 private val TextMaxWidth = 640.dp
 private val BarWidth = 240.dp
+
+/**
+ * [content] with the [updateLine] on its right: at the top of the hero, or level with the bottom of a
+ * row's title and growing upwards, so that it never makes the title taller than it is.
+ */
+@Composable
+internal fun BesideUpdateLine(
+    updateLine: @Composable (Modifier) -> Unit,
+    onTop: Boolean,
+    content: @Composable () -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl),
+        verticalAlignment = if (onTop) Alignment.Top else Alignment.Bottom,
+    ) {
+        content()
+        updateLine(Modifier.weight(1f).then(if (onTop) Modifier else Modifier.overflowUp()))
+    }
+}
+
+/** Takes no height: drawn upwards from where it is placed. */
+private fun Modifier.overflowUp(): Modifier =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+        layout(placeable.width, 0) { placeable.place(0, -placeable.height) }
+    }
