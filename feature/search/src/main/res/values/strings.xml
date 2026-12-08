@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_placeholder">Rechercher une chaîne, un film, une série</string>
+    <string name="search_voice">Recherche vocale</string>
+    <string name="search_voice_prompt">Dites un titre</string>
+    <string name="search_tab_all">Tout</string>
+    <string name="search_tab_channels">Chaînes</string>
+    <string name="search_tab_movies">Films</string>
+    <string name="search_tab_series">Séries</string>
+    <string name="search_tab_count">%1$s · %2$s</string>
+    <string name="search_kind_channel">CHAÎNE</string>
+    <string name="search_kind_movie">FILM</string>
+    <string name="search_kind_series">SÉRIE</string>
+    <string name="search_languages">Langues : %1$s</string>
+    <string name="search_languages_more">%1$s +%2$d</string>
+    <string name="search_languages_none">aucune</string>
+    <string name="search_languages_title">Langues</string>
+    <string name="search_no_language">Sans langue</string>
+    <string name="search_quality">Qualité : %1$s</string>
+    <string name="search_quality_all">Toutes</string>
+    <string name="search_quality_title">Qualité</string>
+    <string name="search_quality_all_shortcut">Toutes les qualités</string>
+    <string name="search_quality_fhd_and_up">FHD et plus</string>
+    <string name="search_hint">Tapez quelques lettres : les résultats arrivent à chaque lettre.</string>
+    <string name="search_nothing">Aucun résultat pour « %1$s ».</string>
+    <string name="search_nothing_in_tab">Aucun résultat dans cet onglet.</string>
+    <string name="search_nothing_in_language">Aucun résultat en %1$s</string>
+    <string name="search_nothing_in_languages">Aucun résultat dans les langues choisies</string>
+    <plurals name="search_other_languages">
+        <item quantity="one">%1$s dans une autre langue</item>
+        <item quantity="many">%1$s dans d\'autres langues</item>
+        <item quantity="other">%1$s dans d\'autres langues</item>
+    </plurals>
+    <string name="search_show_other_languages">Les montrer</string>
+    <string name="search_nothing_in_quality">Aucun résultat dans les qualités choisies.</string>
+</resources>
