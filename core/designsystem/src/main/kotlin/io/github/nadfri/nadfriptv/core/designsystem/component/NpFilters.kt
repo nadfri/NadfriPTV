@@ -230,7 +230,9 @@ private fun SidePanelColumn(
 private val FilterHeight = 36.dp
 private val BoxSize = 18.dp
 private val CheckShape = RoundedCornerShape(4.dp)
-private val PanelWidth = 320.dp
+
+/** About a quarter of the screen: wide enough for the quality shortcuts side by side (212 dp). */
+private val PanelWidth = 248.dp
 private const val UNCHECKED_ALPHA = 0.5f
 private const val SCRIM_ALPHA = 0.6f
 
