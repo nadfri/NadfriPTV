@@ -10,6 +10,7 @@ import io.github.nadfri.nadfriptv.core.data.sync.SyncNews
 import io.github.nadfri.nadfriptv.core.data.sync.SyncProgress
 import io.github.nadfri.nadfriptv.core.data.sync.TypeProgress
 import io.github.nadfri.nadfriptv.core.data.work.SyncStatus
+import io.github.nadfri.nadfriptv.core.domain.browse.HomeRows
 import io.github.nadfri.nadfriptv.core.domain.episodes.EpisodeKey
 import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodes
 import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
@@ -102,7 +103,7 @@ class HomeViewModelTest {
         }
 
     @Test
-    fun `the see all card piles the next posters of its row and counts the full list`() =
+    fun `the see all card piles the next posters of its row and counts the new titles it lists, not the catalogue`() =
         runTest {
             browse.session.value = BrowseSession(salon, UserPreferences(activePlaylistId = 3))
             browse.home.value =
@@ -116,14 +117,14 @@ class HomeViewModelTest {
                 val row = awaitItem().titleRows.single()
                 assertThat(
                     row.cards.map { it.target },
-                ).containsExactly(*(9L downTo 5L).map { HomeTarget.Movie(it) }.toTypedArray())
+                ).containsExactly(*(9L downTo 4L).map { HomeTarget.Movie(it) }.toTypedArray())
                 assertThat(row.next)
                     .containsExactly(
-                        "http://example.test/4.jpg",
                         "http://example.test/3.jpg",
                         "http://example.test/2.jpg",
+                        "http://example.test/1.jpg",
                     ).inOrder()
-                assertThat(row.total).isEqualTo(12_480)
+                assertThat(row.total).isEqualTo(HomeRows.NEWEST_LIMIT)
             }
         }
 

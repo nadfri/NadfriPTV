@@ -1,5 +1,6 @@
 package io.github.nadfri.nadfriptv.feature.home
 
+import androidx.paging.testing.asSnapshot
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.common.AppDispatchers
@@ -11,7 +12,9 @@ import io.github.nadfri.nadfriptv.core.testing.repository.FakeFavoritesRepositor
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeNewEpisodesRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeNewTitlesRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeVodRepository
+import io.github.nadfri.nadfriptv.core.testing.repository.TestTitles
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
@@ -83,5 +86,18 @@ class SeeAllViewModelTest {
             model.uiState.test {
                 assertThat(expectMostRecentItem().marks.favoriteIds).containsExactly(4L)
             }
+        }
+
+    @Test
+    fun `see all of the new titles lists the newest ones only, as Nouveautes does, not the whole catalogue`() =
+        runTest {
+            browse.signIn()
+            browse.movies.value = (1L..45L).map { TestTitles.movie(it, "Film $it").copy(addedAt = it) }
+            val model = viewModel(TitleRanking.NEWEST)
+
+            val posters = model.posters.take(1).asSnapshot()
+
+            assertThat(posters.map { it.id }).containsExactlyElementsIn(45L downTo 6L).inOrder()
+            assertThat(vod.allRequests).isEmpty()
         }
 }

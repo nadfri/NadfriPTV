@@ -17,6 +17,7 @@ import io.github.nadfri.nadfriptv.core.data.repository.FavoritesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.NewEpisodesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.NewTitlesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.VodRepository
+import io.github.nadfri.nadfriptv.core.domain.browse.HomeRows
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.TitleRanking
 import io.github.nadfri.nadfriptv.core.ui.PosterItem
@@ -38,8 +39,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 /**
- * « Voir tout » of a Home row: every film or series of the active playlist in the row's [ranking]
- * (« Nouveautés », « Les mieux notés »), whatever its category. It opens on the row's kind of title; the tabs switch.
+ * « Voir tout » of a Home row, whatever the category of its titles: the [HomeRows.NEWEST_LIMIT] newest
+ * films or series, as « Nouveautés » in Films and Séries, or every rated one, best first. It opens on the
+ * row's kind of title; the tabs switch.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel(assistedFactory = SeeAllViewModel.Factory::class)
@@ -87,10 +89,23 @@ class SeeAllViewModel
             playlistId: Long,
             type: ContentType,
         ): Flow<PagingData<PosterItem>> =
-            if (type == ContentType.SERIES) {
+            if (ranking == TitleRanking.NEWEST) {
+                newest(playlistId, type).map { PagingData.from(it, sourceLoadStates = AllLoaded) }
+            } else if (type == ContentType.SERIES) {
                 vod.allSeries(playlistId, ranking).map { page -> page.map { it.toPoster() } }
             } else {
                 vod.allMovies(playlistId, ranking).map { page -> page.map { it.toPoster() } }
+            }
+
+        /** A short list, read at once rather than paged. */
+        private fun newest(
+            playlistId: Long,
+            type: ContentType,
+        ): Flow<List<PosterItem>> =
+            if (type == ContentType.SERIES) {
+                browse.newestSeries(playlistId, HomeRows.NEWEST_LIMIT).map { list -> list.map { it.toPoster() } }
+            } else {
+                browse.newestMovies(playlistId, HomeRows.NEWEST_LIMIT).map { list -> list.map { it.toPoster() } }
             }
 
         @AssistedFactory
@@ -102,8 +117,9 @@ class SeeAllViewModel
             const val STOP_TIMEOUT_MS = 5_000L
             private val Complete = LoadState.NotLoading(endOfPaginationReached = true)
 
+            val AllLoaded = LoadStates(Complete, Complete, Complete)
+
             /** Nothing to page without a playlist, and saying so: the page shows « nothing here ». */
-            val NoPosters =
-                PagingData.from(emptyList<PosterItem>(), sourceLoadStates = LoadStates(Complete, Complete, Complete))
+            val NoPosters = PagingData.from(emptyList<PosterItem>(), sourceLoadStates = AllLoaded)
         }
     }

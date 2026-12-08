@@ -7,10 +7,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -18,6 +16,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -25,12 +24,13 @@ import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpBackdropState
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpFocusBackdrop
-import io.github.nadfri.nadfriptv.core.designsystem.component.npBackdropSource
+import io.github.nadfri.nadfriptv.core.designsystem.component.NpMoreBelow
 import io.github.nadfri.nadfriptv.core.designsystem.component.rememberNpBackdropState
 import io.github.nadfri.nadfriptv.core.designsystem.component.rememberNpCardTextsHeight
 import io.github.nadfri.nadfriptv.core.designsystem.focus.NpNoFocusScroll
@@ -74,68 +74,81 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxSize().focusRestorer(),
                 state = list,
                 contentPadding = PaddingValues(horizontal = NpDimens.SpaceXl, vertical = NpDimens.SafeVertical),
-                // Between a title and its cards; titles and the hero add the rest of the space between rows.
+                // Between a title and its cards; titles add the rest of the space between rows.
                 verticalArrangement = Arrangement.spacedBy(SectionTitleGap),
                 cacheWindow = HomeCacheWindow,
             ) {
-                val items = WholeHomeItems(this, whole)
-                items.add("update", "update") { UpdateLine(state.update, state.now, onUpdateNow) }
-                items.hero(state, onPlay, backdrop, firstFocus)
-                items.cardRows(
-                    state,
-                    HomeCardActions(onOpen, backdrop, onSeeAll),
-                    if (state.resume.isEmpty()) firstFocus else null,
-                )
+                val items =
+                    WholeHomeItems(
+                        this,
+                        whole,
+                    ) { modifier -> UpdateLine(state.update, state.now, onUpdateNow, modifier) }
+                items.cardRows(state, onPlay, HomeCardActions(onOpen, backdrop, onSeeAll), firstFocus)
                 if (state.isEmpty) items.add("empty", "empty") { EmptyHome() }
+                items.updateLineIfAlone()
             }
         }
+        NpMoreBelow(list, Modifier.align(Alignment.BottomCenter))
     }
-    LandsOnFirstRow(hasCard = !state.isEmpty && !state.loading, list, firstFocus)
+    LandsOnFirstRow(hasCard = !state.isEmpty && !state.loading, firstFocus)
 }
 
-/**
- * Opens on the first row, not on « Mettre à jour » (just above, one ▲ away): two rows of cards fit
- * the screen whole, the update line on top of them did not.
- */
+/** Opens on the first row; « Mettre à jour », on the right of its title, is one ▲ away. */
 @Composable
 private fun LandsOnFirstRow(
     hasCard: Boolean,
-    list: LazyListState,
     firstFocus: FocusRequester,
 ) {
     LaunchedEffect(hasCard) {
         if (!hasCard) return@LaunchedEffect
-        if (list.firstVisibleItemIndex == 0) list.scrollToItem(FIRST_CONTENT)
         firstFocus.requestFocus()
     }
 }
 
-/** Adds the items of Home in order, each one seen only whole (see `npWholeItem`). */
+/**
+ * Adds the items of Home in order, each one seen only whole (see `npWholeItem`). The first one
+ * carries the [updateLine] on its right: a line of its own, it kept the second row of cards out.
+ */
 private class WholeHomeItems(
     private val scope: LazyListScope,
     private val whole: NpWholeItems,
+    private val updateLine: @Composable (Modifier) -> Unit,
 ) {
     private var count = 0
 
     fun add(
         key: String,
         contentType: String,
+        updateOnTop: Boolean = false,
+        shownWith: Int? = null,
         content: @Composable () -> Unit,
     ) {
         val index = count++
+        // The first item carries « Mettre à jour »: never hidden with the cards below it.
+        val with = shownWith?.takeIf { index > 0 } ?: index
         scope.item(key = key, contentType = contentType) {
-            Box(Modifier.npWholeItem(whole, index)) { content() }
+            Box(Modifier.npWholeItem(whole, index, shownWith = with)) {
+                if (index == 0) BesideUpdateLine(updateLine, updateOnTop, content) else content()
+            }
         }
     }
 
-    /** A row of cards under its title: the cards are shown whole with their title. */
+    /** While nothing else is on Home yet (loading), the update line alone. */
+    fun updateLineIfAlone() {
+        if (count == 0) add("update", "update", updateOnTop = true) { }
+    }
+
+    /**
+     * A row of cards under its title: the cards are shown whole with their title, and the title only
+     * with its cards; below them, the ▼ of `MoreBelow` says that Home goes on.
+     */
     fun addSection(
         key: String,
         title: @Composable () -> Unit,
         cards: @Composable () -> Unit,
     ) {
         val top = count
-        add("$key-title", "title", title)
+        add("$key-title", "title", shownWith = top + 1, content = title)
         val index = count++
         scope.item(key = key, contentType = "row") {
             Box(Modifier.npWholeItem(whole, index, top)) { cards() }
@@ -143,40 +156,22 @@ private class WholeHomeItems(
     }
 }
 
-/** The last thing watched, large, when there is one. */
-private fun WholeHomeItems.hero(
-    state: HomeUiState,
-    onPlay: (target: HomeTarget, fromStart: Boolean) -> Unit,
-    backdrop: NpBackdropState,
-    firstFocus: FocusRequester,
-) {
-    val last = state.resume.firstOrNull() ?: return
-    add("hero", "hero") {
-        ResumeHero(
-            last,
-            state.now,
-            onPlay,
-            Modifier.padding(top = SectionSpacing - SectionTitleGap).npBackdropSource(backdrop, last.posterUrl),
-            firstFocus,
-        )
-    }
-}
-
+/** The rows of cards; the focus lands on the first one there is, on « Reprendre » when there is one. */
 private fun WholeHomeItems.cardRows(
     state: HomeUiState,
+    onPlay: (target: HomeTarget, fromStart: Boolean) -> Unit,
     actions: HomeCardActions,
-    firstFocus: FocusRequester?,
+    focus: FocusRequester,
 ) {
-    val rest = state.resume.drop(1)
-    if (rest.isNotEmpty()) {
+    if (state.resume.isNotEmpty()) {
         addSection("resume", {
             SectionTitle(
                 stringResource(R.string.home_continue_watching),
                 stringResource(R.string.home_continue_watching_hint),
             )
-        }) { ResumeRow(rest, actions) }
+        }) { ContinueRow(state.resume, state.now, onPlay, actions, focus) }
     }
-    // With nothing to resume, the focus lands on the first row there is.
+    val firstFocus = focus.takeIf { state.resume.isEmpty() }
     val newsFocus = firstFocus?.takeIf { state.newEpisodes.isNotEmpty() }
     if (state.newEpisodes.isNotEmpty()) {
         addSection("new-episodes", {
@@ -199,7 +194,7 @@ private fun rememberHomePosterHeight(constraints: Constraints): Dp {
     val density = LocalDensity.current
     val texts = rememberNpCardTextsHeight()
     val title = rememberNpLineHeight(MaterialTheme.typography.headlineMedium)
-    return remember(constraints.maxHeight, texts, title, density) {
+    return remember(constraints.maxWidth, constraints.maxHeight, texts, title, density) {
         with(density) {
             val poster = NpDimens.PosterHeight.roundToPx()
             val available =
@@ -217,9 +212,16 @@ private fun rememberHomePosterHeight(constraints: Constraints): Dp {
                     spacingPx = SectionSpacing.roundToPx(),
                     posterPx = poster,
                 )
-            rows.posterPx.toDp()
+            minOf(rows.posterPx.toDp(), posterHeightForColumns(constraints))
         }
     }
+}
+
+/** Posters narrow enough for [COLUMNS] cards side by side between the side margins. */
+private fun Density.posterHeightForColumns(constraints: Constraints): Dp {
+    if (!constraints.hasBoundedWidth) return NpDimens.PosterHeight
+    val width = constraints.maxWidth.toDp() - NpDimens.SpaceXl * 2 - CardGap * (COLUMNS - 1)
+    return NpDimens.PosterHeight * ((width / COLUMNS) / NpDimens.PosterWidth)
 }
 
 /** Between two rows: a row's title adds it above itself. */
@@ -227,9 +229,6 @@ internal val SectionSpacing = NpDimens.SpaceXl
 
 /** Between a row's title and its cards (see `Section`). */
 internal val SectionTitleGap = NpDimens.SpaceM
-
-/** The update line is item 0: the content starts right after it. */
-private const val FIRST_CONTENT = 1
 
 @Composable
 private fun EmptyHome() {
