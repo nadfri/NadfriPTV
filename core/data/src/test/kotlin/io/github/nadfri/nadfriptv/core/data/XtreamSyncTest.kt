@@ -61,10 +61,7 @@ class XtreamSyncTest {
             assertThat(report.news).isNull()
             assertThat(data.catalog.categories(playlistId, ContentType.LIVE).first()).hasSize(40)
             assertThat(
-                data.catalog
-                    .search(playlistId, "chaine 7", limit = 5)
-                    .channels
-                    .map { it.name },
+                data.searchChannels(playlistId, "chaine 7"),
             ).containsExactly("Chaîne 7 4K")
             assertThat(
                 data.playlists.all
@@ -114,13 +111,10 @@ class XtreamSyncTest {
 
             assertThat(report.channels).isEqualTo(SyncCounts(added = 1, updated = 1, removed = 1, unchanged = 1))
             assertThat(
-                data.catalog
-                    .search(playlistId, "tele nouv", 5)
-                    .channels
-                    .map { it.name },
+                data.searchChannels(playlistId, "tele nouv"),
             ).containsExactly("Télé Nouvelle")
-            assertThat(data.catalog.search(playlistId, "arrivee", 5).channels).hasSize(1)
-            assertThat(data.catalog.search(playlistId, "chaine 2", 5).channels).isEmpty()
+            assertThat(data.searchChannels(playlistId, "arrivee")).hasSize(1)
+            assertThat(data.searchChannels(playlistId, "chaine 2")).isEmpty()
         }
 
     @Test

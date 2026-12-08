@@ -50,6 +50,9 @@ class CatalogDatabaseTest {
             contentHash = 0,
         )
 
+    private suspend fun searchChannels(playlistId: Long, query: String, limit: Int) =
+        database.searchDao().channels(playlistId, query, start = "%", wordStart = "%", limit = limit)
+
     @Test
     fun `search ignores accents and case and matches word prefixes`() =
         runTest {
@@ -58,9 +61,9 @@ class CatalogDatabaseTest {
             val ids = dao.insertAll(listOf(channel(playlistId, "1", "Télé Matin"), channel(playlistId, "2", "Sport")))
             dao.addToSearch(ids)
 
-            val found = dao.search(playlistId, FtsQuery.from("tele mat")!!, limit = 10)
+            val found = searchChannels(playlistId, FtsQuery.from("tele mat")!!, limit = 10)
 
-            assertThat(found.map { it.remoteId }).containsExactly("1")
+            assertThat(found.map { it.name }).containsExactly("Télé Matin")
         }
 
     @Test
@@ -72,7 +75,7 @@ class CatalogDatabaseTest {
 
             dao.rebuildSearch(playlistId)
 
-            assertThat(dao.search(playlistId, "chaine*", limit = 100)).hasSize(50)
+            assertThat(searchChannels(playlistId, "chaine*", limit = 100)).hasSize(50)
         }
 
     @Test
@@ -124,7 +127,7 @@ class CatalogDatabaseTest {
 
             assertThat(database.channelDao().count(playlistId)).isEqualTo(0)
             assertThat(database.episodeDao().observeForSeries(seriesId).first()).isEmpty()
-            assertThat(database.channelDao().search(playlistId, "info*", 10)).isEmpty()
+            assertThat(searchChannels(playlistId, "info*", 10)).isEmpty()
         }
 
     private suspend fun series(playlistId: Long, remoteId: String) =

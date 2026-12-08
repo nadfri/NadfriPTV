@@ -1,6 +1,7 @@
 package io.github.nadfri.nadfriptv.core.datastore
 
 import com.google.common.truth.Truth.assertThat
+import io.github.nadfri.nadfriptv.core.model.NO_LANGUAGE
 import io.github.nadfri.nadfriptv.core.model.Quality
 import io.github.nadfri.nadfriptv.core.model.UpdateFrequency
 import io.github.nadfri.nadfriptv.core.model.UserPreferences
@@ -46,5 +47,17 @@ class UserPreferencesDataSourceTest {
             assertThat(stored.activePlaylistId).isEqualTo(3)
             assertThat(stored.movieSort).isEqualTo(VodSort.ALPHABETICAL)
             assertThat(stored.seriesSort).isEqualTo(VodSort.NEWEST)
+        }
+
+    @Test
+    fun `the search languages are kept, and cleared back to the default`() =
+        runTest {
+            val source = source()
+
+            source.update { it.copy(searchLanguages = setOf("ar", NO_LANGUAGE)) }
+            assertThat(source.preferences.first().searchLanguages).containsExactly("ar", NO_LANGUAGE)
+
+            source.update { it.copy(searchLanguages = null) }
+            assertThat(source.preferences.first().searchLanguages).isNull()
         }
 }

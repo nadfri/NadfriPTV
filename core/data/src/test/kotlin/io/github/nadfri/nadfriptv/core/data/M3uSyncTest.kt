@@ -104,7 +104,7 @@ class M3uSyncTest {
             assertThat(report.channels).isEqualTo(SyncCounts(removed = 3, unchanged = 1))
             assertThat(report.series.removed).isEqualTo(1)
             assertThat(data.catalog.categories(playlistId, ContentType.SERIES).first()).isEmpty()
-            assertThat(data.catalog.search(playlistId, "info", 5).isEmpty).isTrue()
+            assertThat(data.search.search(playlistId, "info", 5)).isEmpty()
         }
 
     @Test

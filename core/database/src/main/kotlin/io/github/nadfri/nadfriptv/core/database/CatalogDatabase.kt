@@ -16,6 +16,7 @@ import io.github.nadfri.nadfriptv.core.database.dao.NewEpisodesDao
 import io.github.nadfri.nadfriptv.core.database.dao.NewTitleDao
 import io.github.nadfri.nadfriptv.core.database.dao.PlaybackPositionDao
 import io.github.nadfri.nadfriptv.core.database.dao.PlaylistDao
+import io.github.nadfri.nadfriptv.core.database.dao.SearchDao
 import io.github.nadfri.nadfriptv.core.database.dao.SeriesDao
 import io.github.nadfri.nadfriptv.core.database.entity.CategoryEntity
 import io.github.nadfri.nadfriptv.core.database.entity.ChannelEntity
@@ -60,6 +61,7 @@ import io.github.nadfri.nadfriptv.core.database.entity.SeriesFtsEntity
         AutoMigration(from = 6, to = 7),
     ],
 )
+@Suppress("TooManyFunctions") // One DAO per group of tables, as Room wants them.
 abstract class CatalogDatabase : RoomDatabase() {
     abstract fun playlistDao(): PlaylistDao
 
@@ -82,6 +84,8 @@ abstract class CatalogDatabase : RoomDatabase() {
     abstract fun newEpisodesDao(): NewEpisodesDao
 
     abstract fun newTitleDao(): NewTitleDao
+
+    abstract fun searchDao(): SearchDao
 
     companion object {
         const val FILE_NAME = "catalog.db"

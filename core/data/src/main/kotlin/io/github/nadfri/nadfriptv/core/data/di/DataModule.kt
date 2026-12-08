@@ -25,8 +25,10 @@ import io.github.nadfri.nadfriptv.core.data.repository.RoomFavoritesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomNewEpisodesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomNewTitlesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomPlaylistRepository
+import io.github.nadfri.nadfriptv.core.data.repository.RoomSearchRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomTitleRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomVodRepository
+import io.github.nadfri.nadfriptv.core.data.repository.SearchRepository
 import io.github.nadfri.nadfriptv.core.data.repository.TitleRepository
 import io.github.nadfri.nadfriptv.core.data.repository.VodRepository
 import io.github.nadfri.nadfriptv.core.data.sync.PlaylistFileOpener
@@ -73,6 +75,7 @@ object DataModule {
 
 @Module
 @InstallIn(SingletonComponent::class)
+@Suppress("TooManyFunctions") // One binding per repository: nothing to split.
 internal interface DataBindings {
     @Binds
     fun syncController(impl: WorkManagerSyncController): CatalogSyncController
@@ -103,6 +106,9 @@ internal interface DataBindings {
 
     @Binds
     fun favorites(impl: RoomFavoritesRepository): FavoritesRepository
+
+    @Binds
+    fun search(impl: RoomSearchRepository): SearchRepository
 
     @Binds
     fun player(impl: DefaultPlayerRepository): PlayerRepository

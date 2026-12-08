@@ -1,6 +1,5 @@
 package io.github.nadfri.nadfriptv.core.data.repository
 
-import io.github.nadfri.nadfriptv.core.database.FtsQuery
 import io.github.nadfri.nadfriptv.core.database.dao.CategoryDao
 import io.github.nadfri.nadfriptv.core.database.dao.ChannelDao
 import io.github.nadfri.nadfriptv.core.database.dao.EpisodeDao
@@ -15,10 +14,6 @@ import io.github.nadfri.nadfriptv.core.model.Series
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
-
-data class SearchResults(val channels: List<Channel>, val movies: List<Movie>, val series: List<Series>) {
-    val isEmpty get() = channels.isEmpty() && movies.isEmpty() && series.isEmpty()
-}
 
 /**
  * Read side of the catalogue. Everything comes from the local database, so the screens work
@@ -64,14 +59,4 @@ class CatalogRepository
 
         fun episodes(seriesId: Long): Flow<List<Episode>> =
             episodes.observeForSeries(seriesId).map { list -> list.map { it.toModel() } }
-
-        /** Accent- and case-insensitive prefix search in names, [limit] results per type. */
-        suspend fun search(playlistId: Long, text: String, limit: Int): SearchResults {
-            val query = FtsQuery.from(text) ?: return SearchResults(emptyList(), emptyList(), emptyList())
-            return SearchResults(
-                channels = channels.search(playlistId, query, limit).map { it.toModel() },
-                movies = movies.search(playlistId, query, limit).map { it.toModel() },
-                series = series.search(playlistId, query, limit).map { it.toModel() },
-            )
-        }
     }

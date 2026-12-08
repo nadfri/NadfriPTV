@@ -57,4 +57,7 @@ object DatabaseModule {
 
     @Provides
     fun epgDao(database: CatalogDatabase) = database.epgDao()
+
+    @Provides
+    fun searchDao(database: CatalogDatabase) = database.searchDao()
 }
