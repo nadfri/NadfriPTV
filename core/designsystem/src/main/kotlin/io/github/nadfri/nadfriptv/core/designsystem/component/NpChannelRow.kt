@@ -29,6 +29,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.nadfri.nadfriptv.core.designsystem.focus.choiceColors
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npClickable
+import io.github.nadfri.nadfriptv.core.designsystem.focus.npControlFill
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpColors
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
@@ -58,7 +59,8 @@ fun NpChannelRow(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val colors = NpTheme.colors
-    val (container, content) = colors.choiceColors(focused, playing, colors.textPrimary)
+    val choice = colors.choiceColors(focused, playing, colors.textPrimary)
+    val content = choice.content
     // Unfocused, only the number and the tint tell the playing channel; the texts keep their colours.
     val ink = if (focused) RowInk(content) else RowInk.resting(colors, playing)
     Row(
@@ -66,7 +68,7 @@ fun NpChannelRow(
             modifier
                 .fillMaxWidth()
                 .height(NpDimens.ChannelRowHeight)
-                .background(container, NpDimens.MediumShape)
+                .npControlFill(choice, NpDimens.MediumShape)
                 .npClickable(interaction, Role.Button, onClick, onLongClick)
                 .padding(horizontal = NpDimens.SpaceM),
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceM),
