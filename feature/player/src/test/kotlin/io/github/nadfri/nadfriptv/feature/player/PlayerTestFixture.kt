@@ -14,7 +14,7 @@ import io.github.nadfri.nadfriptv.core.testing.repository.FakePlayerRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeTitleRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.TestTitles
 
-/** A movie, a series of three episodes and a live category with quality variants, all invented. */
+/** A movie, a series of three episodes and a live category and its FHD copy, all invented. */
 internal class PlayerTestFixture {
     var now = 1_000_000L
     val clock = Clock { now }
@@ -38,10 +38,10 @@ internal class PlayerTestFixture {
                 )
             liveChannels.value =
                 listOf(
-                    TestTitles.channel(10, "Canal Un HD", "1"),
+                    TestTitles.channel(10, "Canal Un", "1"),
                     TestTitles.channel(11, "Canal Un FHD", "2"),
-                    TestTitles.channel(20, "Canal Deux HD", "1"),
-                    TestTitles.channel(30, "Canal Trois HD", "1"),
+                    TestTitles.channel(20, "Canal Deux", "1"),
+                    TestTitles.channel(30, "Canal Trois", "1"),
                 )
         }
     val repository = FakePlayerRepository(titles).apply { channels.value = browse.liveChannels.value }

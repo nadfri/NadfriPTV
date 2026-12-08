@@ -37,7 +37,7 @@ interface ChannelDao : CatalogTableDao<ChannelEntity>, SearchIndexDao {
     )
     fun observeByCategory(playlistId: Long, categoryRemoteId: String): Flow<List<ChannelEntity>>
 
-    /** Channels of several categories (the quality variants of one category), in list order. */
+    /** Channels of several categories, in list order. */
     @Query(
         """SELECT * FROM channels WHERE playlistId = :playlistId AND categoryRemoteId IN (:categoryRemoteIds)
         ORDER BY number IS NULL, number, id""",

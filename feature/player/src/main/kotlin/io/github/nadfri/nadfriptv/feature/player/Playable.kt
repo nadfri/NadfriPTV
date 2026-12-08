@@ -3,7 +3,6 @@ package io.github.nadfri.nadfriptv.feature.player
 import io.github.nadfri.nadfriptv.core.domain.playback.SpeedScope
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.PlaybackPosition
-import io.github.nadfri.nadfriptv.core.model.Quality
 import io.github.nadfri.nadfriptv.core.model.StreamLocator
 
 /** A movie, an episode or a channel, ready to play, with what comes before and after it. */
@@ -23,8 +22,6 @@ internal data class Playable(
     val previous: PlayRequest?,
     val next: PlayRequest?,
     val nextEpisode: EpisodeLabel?,
-    /** Quality variants of a live channel (channel id, quality); empty otherwise. */
-    val variants: List<Pair<Long, Quality?>> = emptyList(),
     val channels: List<ChannelOption> = emptyList(),
 ) {
     val live: Boolean get() = type == ContentType.LIVE

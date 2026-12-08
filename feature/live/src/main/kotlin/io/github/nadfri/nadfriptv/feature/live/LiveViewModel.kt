@@ -29,8 +29,8 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * TV en direct (SPEC-UX screen 04): merged categories on the left, the channels of the selected one
- * in the preferred quality, and what the focused channel shows now and next.
+ * TV en direct (SPEC-UX screen 04): provider categories on the left, the channels of the selected one
+ * as the provider lists them, and what the focused channel shows now and next.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -55,7 +55,6 @@ class LiveViewModel
                         browse.liveCategories(id),
                         browse.liveCategorySettings(id),
                         selectedKey,
-                        session.preferences.preferredQuality,
                         favorites.favoriteChannels(id),
                         browse.recentChannels(id, RECENT_LIMIT),
                     ) { remoteIds -> browse.channels(id, remoteIds) }

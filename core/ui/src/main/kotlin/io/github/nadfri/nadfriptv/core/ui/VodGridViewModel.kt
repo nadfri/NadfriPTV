@@ -14,8 +14,8 @@ import io.github.nadfri.nadfriptv.core.data.repository.FavoritesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.NewEpisodesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.NewTitlesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.VodRepository
+import io.github.nadfri.nadfriptv.core.domain.browse.BrowseCategory
 import io.github.nadfri.nadfriptv.core.domain.browse.HomeRows
-import io.github.nadfri.nadfriptv.core.domain.browse.MergedCategory
 import io.github.nadfri.nadfriptv.core.domain.browse.VodSelection
 import io.github.nadfri.nadfriptv.core.model.Movie
 import io.github.nadfri.nadfriptv.core.model.Series
@@ -39,7 +39,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * Films or Séries grid (SPEC-UX screen 06): merged categories on the left, the titles of the selected
+ * Films or Séries grid (SPEC-UX screen 06): provider categories on the left, the titles of the selected
  * one in the remembered sort. [uiState] describes the screen; [posters] pages the titles, read from the
  * database only as the grid scrolls.
  */
@@ -132,7 +132,7 @@ abstract class VodGridViewModel(
         val vod: VodSelection,
         val listed: List<PosterItem>? = null,
     ) {
-        val favoritePlaylist get() = playlistId.takeIf { vod.selected == MergedCategory.Favorites }
+        val favoritePlaylist get() = playlistId.takeIf { vod.selected == BrowseCategory.Favorites }
 
         fun query() =
             vod.selected
@@ -152,10 +152,10 @@ abstract class VodGridViewModel(
     }
 
     /** Nouveautés or Vus récemment as one short list; null for the other categories. */
-    private fun listedPosters(playlistId: Long, category: MergedCategory?): Flow<List<PosterItem>>? =
+    private fun listedPosters(playlistId: Long, category: BrowseCategory?): Flow<List<PosterItem>>? =
         when (category) {
             VodSelection.Newest -> titles(browse::newestMovies, browse::newestSeries, playlistId, HomeRows.NEWEST_LIMIT)
-            MergedCategory.Recent -> titles(browse::recentMovies, browse::recentSeries, playlistId, RECENT_LIMIT)
+            BrowseCategory.Recent -> titles(browse::recentMovies, browse::recentSeries, playlistId, RECENT_LIMIT)
             else -> null
         }
 
@@ -202,7 +202,7 @@ abstract class VodGridViewModel(
         const val STOP_TIMEOUT_MS = 5_000L
         const val RECENT_LIMIT = 40
 
-        val BuiltIn = setOf(MergedCategory.Favorites, MergedCategory.Recent, VodSelection.Newest)
+        val BuiltIn = setOf(BrowseCategory.Favorites, BrowseCategory.Recent, VodSelection.Newest)
 
         private val Complete = LoadState.NotLoading(endOfPaginationReached = true)
         val CompleteLoadStates = LoadStates(Complete, Complete, Complete)

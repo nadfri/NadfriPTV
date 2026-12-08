@@ -32,7 +32,7 @@ import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.designsystem.component.NP_FAVORITE_TAG
 import io.github.nadfri.nadfriptv.core.designsystem.component.NP_PROGRESS_TAG
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
-import io.github.nadfri.nadfriptv.core.domain.browse.MergedCategory
+import io.github.nadfri.nadfriptv.core.domain.browse.BrowseCategory
 import io.github.nadfri.nadfriptv.core.domain.browse.VodSelection
 import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
 import io.github.nadfri.nadfriptv.core.model.VodSort
@@ -201,7 +201,7 @@ class VodGridScreenTest {
     @Test
     fun `the D pad can leave a newest poster and select Favoris without sort tabs`() {
         val newest = VodSelection.Newest
-        val favorites = MergedCategory.Favorites
+        val favorites = BrowseCategory.Favorites
         val chosen = mutableListOf<String>()
         show(
             posters(2),

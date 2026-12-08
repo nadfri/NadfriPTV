@@ -2,7 +2,6 @@ package io.github.nadfri.nadfriptv.feature.player
 
 import androidx.compose.runtime.Immutable
 import io.github.nadfri.nadfriptv.core.model.PlayerDisplay
-import io.github.nadfri.nadfriptv.core.model.Quality
 import io.github.nadfri.nadfriptv.core.player.external.ExternalPlayerApp
 
 /** Lecteur (SPEC-UX screens 09 to 12): the picture, and what is drawn over it. */
@@ -49,7 +48,7 @@ data class EpisodeLabel(val season: Int, val number: Int, val title: String)
 @Immutable
 data class NextUpUi(val episode: EpisodeLabel, val secondsLeft: Int)
 
-/** A channel in the merged category, with the stream to select. */
+/** A channel of the category being watched, with the stream to select. */
 @Immutable
 data class ChannelOption(val channelId: Long, val title: String)
 
@@ -65,15 +64,12 @@ data class TrackOption(
 )
 
 @Immutable
-data class QualityOption(val key: QualityKey, val height: Int?, val quality: Quality?, val selected: Boolean)
+data class QualityOption(val key: QualityKey, val height: Int?, val selected: Boolean)
 
 sealed interface QualityKey {
     data object Auto : QualityKey
 
     data class Track(val id: String) : QualityKey
-
-    /** Live channels: another quality variant of the same channel. */
-    data class Variant(val channelId: Long) : QualityKey
 }
 
 /** At most one window over the picture at a time. */

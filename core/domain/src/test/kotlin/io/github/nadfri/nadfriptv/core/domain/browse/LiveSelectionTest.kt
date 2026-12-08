@@ -5,7 +5,6 @@ import io.github.nadfri.nadfriptv.core.model.Category
 import io.github.nadfri.nadfriptv.core.model.CategorySettings
 import io.github.nadfri.nadfriptv.core.model.Channel
 import io.github.nadfri.nadfriptv.core.model.ContentType
-import io.github.nadfri.nadfriptv.core.model.Quality
 import io.github.nadfri.nadfriptv.core.model.StreamLocator
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,7 +45,6 @@ class LiveSelectionTest {
         categories,
         flowOf(settings),
         MutableStateFlow(key),
-        Quality.FHD,
         favorites?.let { flowOf(it) },
         recent?.let { flowOf(it) },
     ) { ids ->
@@ -55,17 +53,13 @@ class LiveSelectionTest {
     }
 
     @Test
-    fun `the first category is selected and its variants are read together`() =
+    fun `the first category is selected and only its own channels are read`() =
         runTest {
             val state = selection().first()
 
-            assertThat(state.selected?.name).isEqualTo("Sport")
-            assertThat(
-                state.channels
-                    .single()
-                    .channel.id,
-            ).isEqualTo(2)
-            assertThat(requested.single()).containsExactly("10", "11")
+            assertThat(state.selected?.name).isEqualTo("Sport HD")
+            assertThat(state.channels.map { it.channel.id }).containsExactly(1L)
+            assertThat(requested.single()).containsExactly("10")
         }
 
     @Test
@@ -85,7 +79,7 @@ class LiveSelectionTest {
                     .single()
                     .name,
             ).isEqualTo("Info 24")
-            assertThat(selection(key = "gone").first().selected?.name).isEqualTo("Sport")
+            assertThat(selection(key = "gone").first().selected?.name).isEqualTo("Sport HD")
         }
 
     @Test
@@ -110,8 +104,8 @@ class LiveSelectionTest {
         runTest {
             val state = selection(favorites = listOf(channels[2], channels[0])).first()
 
-            assertThat(state.categories.first()).isEqualTo(MergedCategory.Favorites)
-            assertThat(state.selected).isEqualTo(MergedCategory.Favorites)
+            assertThat(state.categories.first()).isEqualTo(BrowseCategory.Favorites)
+            assertThat(state.selected).isEqualTo(BrowseCategory.Favorites)
             assertThat(state.channels.map { it.channel.id }).containsExactly(3L, 1L).inOrder()
             assertThat(requested).isEmpty()
         }
@@ -119,10 +113,10 @@ class LiveSelectionTest {
     @Test
     fun `the empty Favoris category stays visible and selectable on live TV`() =
         runTest {
-            val state = selection(key = MergedCategory.Favorites.key, favorites = emptyList()).first()
+            val state = selection(key = BrowseCategory.Favorites.key, favorites = emptyList()).first()
 
-            assertThat(state.categories.first()).isEqualTo(MergedCategory.Favorites)
-            assertThat(state.selected).isEqualTo(MergedCategory.Favorites)
+            assertThat(state.categories.first()).isEqualTo(BrowseCategory.Favorites)
+            assertThat(state.selected).isEqualTo(BrowseCategory.Favorites)
             assertThat(state.channels).isEmpty()
             assertThat(requested).isEmpty()
         }
@@ -132,15 +126,15 @@ class LiveSelectionTest {
         runTest {
             val state =
                 selection(
-                    key = MergedCategory.Recent.key,
+                    key = BrowseCategory.Recent.key,
                     favorites = emptyList(),
                     recent = listOf(channels[2], channels[0]),
                 ).first()
 
             assertThat(
                 state.categories.take(2),
-            ).containsExactly(MergedCategory.Favorites, MergedCategory.Recent).inOrder()
-            assertThat(state.selected).isEqualTo(MergedCategory.Recent)
+            ).containsExactly(BrowseCategory.Favorites, BrowseCategory.Recent).inOrder()
+            assertThat(state.selected).isEqualTo(BrowseCategory.Recent)
             assertThat(state.channels.map { it.channel.id }).containsExactly(3L, 1L).inOrder()
             assertThat(requested).isEmpty()
         }
@@ -152,7 +146,7 @@ class LiveSelectionTest {
             val kept = MutableStateFlow(emptyList<Channel>())
             val settings = flowOf(CategorySettings())
             val listing =
-                LiveSelection.of(categories, settings, flowOf(null), Quality.FHD, kept) { ids ->
+                LiveSelection.of(categories, settings, flowOf(null), kept) { ids ->
                     flowOf(channels.filter { it.categoryRemoteId in ids })
                 }
             val shown = mutableListOf<String?>()
@@ -161,6 +155,6 @@ class LiveSelectionTest {
             kept.value = listOf(channels[2])
             runCurrent()
 
-            assertThat(shown).containsExactly("Sport")
+            assertThat(shown).containsExactly("Sport HD")
         }
 }

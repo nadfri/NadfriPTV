@@ -10,7 +10,6 @@ import io.github.nadfri.nadfriptv.core.domain.episodes.EpisodeKey
 import io.github.nadfri.nadfriptv.core.domain.episodes.nextEpisode
 import io.github.nadfri.nadfriptv.core.domain.episodes.previousEpisode
 import io.github.nadfri.nadfriptv.core.domain.playback.SpeedScope
-import io.github.nadfri.nadfriptv.core.domain.quality.groupQualityVariants
 import io.github.nadfri.nadfriptv.core.domain.title.ProviderTitle
 import io.github.nadfri.nadfriptv.core.model.Channel
 import io.github.nadfri.nadfriptv.core.model.ContentType
@@ -98,31 +97,25 @@ internal class PlayableLoader
             return if (refreshed) titles.episodes(seriesId).first() else emptyList()
         }
 
-        /** The channel, and the merged channel list of its category for zapping (SPEC-UX § 8). */
-        private suspend fun channel(channel: Channel): Playable? {
-            val channelId = channel.id
-            val preferred = player.preferences.first().preferredQuality
-            val groups = groupQualityVariants(zapList(channel)) { it.name }
-            val group = groups.firstOrNull { g -> g.variants.any { it.first.id == channelId } } ?: return null
+        /** The channel, and the channels of its category for zapping, as the provider lists them. */
+        private suspend fun channel(channel: Channel): Playable {
+            val list = zapList(channel)
+            val current = list.firstOrNull { it.id == channel.id } ?: channel
             return Playable(
-                request = PlayRequest.Channel(channelId),
+                request = PlayRequest.Channel(channel.id),
                 playlistId = channel.playlistId,
                 type = ContentType.LIVE,
                 contentId = channel.id,
-                title = group.displayName,
+                title = channel.name.trim(),
                 episode = null,
                 stream = channel.stream,
                 durationHintMs = 0,
                 position = null,
                 memory = null,
-                previous = LiveZapping.neighbor(groups, group, -1)?.let { PlayRequest.Channel(it.pick(preferred).id) },
-                next = LiveZapping.neighbor(groups, group, 1)?.let { PlayRequest.Channel(it.pick(preferred).id) },
+                previous = LiveZapping.neighbor(list, current, -1)?.let { PlayRequest.Channel(it.id) },
+                next = LiveZapping.neighbor(list, current, 1)?.let { PlayRequest.Channel(it.id) },
                 nextEpisode = null,
-                variants = group.variants.map { (variant, quality) -> variant.id to quality },
-                channels =
-                    groups.map {
-                        ChannelOption(if (it === group) channelId else it.pick(preferred).id, it.displayName)
-                    },
+                channels = list.map { ChannelOption(it.id, it.name.trim()) },
             )
         }
 

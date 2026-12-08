@@ -8,7 +8,6 @@ internal object PlayerSettingsActions {
         event: PlayerEvent,
         session: PlaybackSession,
         repository: PlayerRepository,
-        open: (PlayRequest) -> Unit,
     ) {
         when (event) {
             is PlayerEvent.SelectAudio -> session.selectAudio(event.id)
@@ -20,7 +19,6 @@ internal object PlayerSettingsActions {
                 when (val key = event.key) {
                     QualityKey.Auto -> session.engine.selectVideo(null)
                     is QualityKey.Track -> session.engine.selectVideo(key.id)
-                    is QualityKey.Variant -> open(PlayRequest.Channel(key.channelId))
                 }
             else -> Unit
         }
