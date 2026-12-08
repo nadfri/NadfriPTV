@@ -58,17 +58,17 @@ Séries, lecteur. Cases, critères et mesures : `docs/HISTORY.md`. Seule case la
 
 ## Étape 9 — Recherche (`step-09-search`)
 
-- [ ] 13 Recherche : clavier système Android, résultats instantanés via FTS4 (insensible aux accents), debounce 250 ms.
+- [x] 13 Recherche : clavier système Android, résultats instantanés via FTS4 (insensible aux accents), debounce 250 ms.
       Design B validé (2026-12-08) : page à part, champ en haut et micro, onglets Tout / Chaînes / Films / Séries avec
       leur nombre, une seule grille d'affiches mélangées (pastille FILM / SÉRIE / CHAÎNE), aucun défilement horizontal.
       Filtre « Qualité » à côté de « Langues » : cases des seules qualités présentes dans les résultats (SD, HD, FHD,
       4K, HEVC à part : c'est un format, pas une résolution ; le nom doit le garder au lieu de compter le titre en HD), avec leur nombre ; un titre en plusieurs qualités reste s'il en a une cochée.
-- [ ] Recherche depuis une section : ligne « Rechercher » en tête des catégories de Films, Séries et Direct ; ouvre
+- [x] Recherche depuis une section : ligne « Rechercher » en tête des catégories de Films, Séries et Direct ; ouvre
       la recherche avec l'onglet de la section déjà choisi ; Retour revient à la section, à la même place.
-- [ ] Langues du contenu : groupe de langue de chaque catégorie calculé à la synchro (code en tête du nom, région
+- [x] Langues du contenu : groupe de langue de chaque catégorie calculé à la synchro (code en tête du nom, région
       rattachée à sa langue, écriture du nom, sinon « Sans langue »), filtre « Langues » de la recherche seulement (cases
       des langues présentes dans les résultats, avec leur nombre ; langue de l'interface et « Sans langue » par défaut).
-- [ ] 13b Recherche vocale : `RecognizerIntent` / bouton micro de la télécommande
+- [x] 13b Recherche vocale : `RecognizerIntent` / bouton micro de la télécommande
 - [ ] Intégration à la recherche globale d'Android TV (optionnel)
 
 **Critères de fin** : requête FTS < 50 ms sur le jeu de 50 000 entrées ; tests de normalisation.
