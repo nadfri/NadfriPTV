@@ -11,7 +11,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpCheckRow
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpSidePanel
@@ -91,7 +90,7 @@ private fun BoxScope.QualityPanel(
 /** « Français », « Sans langue », or the provider's own code when it is no known language (« AS »). */
 @Composable
 internal fun languageName(code: String): String {
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = interfaceLocale()
     val none = stringResource(R.string.search_no_language)
     return when {
         code == NO_LANGUAGE -> none
@@ -123,7 +122,7 @@ internal fun languagesLabel(chosen: Set<String>): String {
 internal fun nothingInLanguages(chosen: Set<String>): String {
     val named = chosen.filter { it != NO_LANGUAGE }
     return if (named.size == 1) {
-        val locale = LocalConfiguration.current.locales[0]
+        val locale = interfaceLocale()
         val code = named.single()
         val name = if (code.any { it.isUpperCase() }) code else Locale.forLanguageTag(code).getDisplayLanguage(locale)
         stringResource(R.string.search_nothing_in_language, name)
@@ -140,3 +139,7 @@ internal fun qualitiesLabel(chosen: Set<SearchQuality>): String =
     } else {
         chosen.sortedBy { it.ordinal }.joinToString(", ") { it.label }
     }
+
+/** Language names are written in the language of the app, whatever the system's. */
+@Composable
+private fun interfaceLocale(): Locale = Locale.forLanguageTag(stringResource(R.string.search_interface_language))

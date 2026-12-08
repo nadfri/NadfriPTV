@@ -1,6 +1,9 @@
 package io.github.nadfri.nadfriptv.feature.search
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -123,6 +126,28 @@ class SearchScreenTest {
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
 
         assertThat(closed).isTrue()
+    }
+
+    @Test
+    fun `a closed panel gives the focus back to its button, not to the field`() {
+        var state by mutableStateOf(results)
+        compose.setContent {
+            NpTheme {
+                SearchScreen(
+                    state,
+                    SearchActions(
+                        onOpenPanel = { state = state.copy(panel = it) },
+                        onClosePanel = { state = state.copy(panel = null) },
+                    ),
+                )
+            }
+        }
+        compose.onNodeWithText("Langues : Français").performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Langues : Français").assertIsFocused()
     }
 
     @Test

@@ -26,8 +26,11 @@ fun SearchRoute(
     initialTab: SearchTab,
     onOpen: (SearchItem) -> Unit,
     modifier: Modifier = Modifier,
+    interfaceLanguage: String = stringResource(R.string.search_interface_language),
     viewModel: SearchViewModel =
-        hiltViewModel<SearchViewModel, SearchViewModel.Factory>(key = "search-$initialTab") { it.create(initialTab) },
+        hiltViewModel<SearchViewModel, SearchViewModel.Factory>(key = "search-$initialTab") {
+            it.create(initialTab, interfaceLanguage)
+        },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val voice = rememberVoiceSearch(viewModel::onQueryChange)

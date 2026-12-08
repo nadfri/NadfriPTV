@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- The language of these texts (BCP 47), its own in each translation: the search keeps it by default. -->
+    <string name="search_interface_language">fr</string>
     <string name="search_placeholder">Rechercher une chaîne, un film, une série</string>
     <string name="search_voice">Recherche vocale</string>
     <string name="search_voice_prompt">Dites un titre</string>

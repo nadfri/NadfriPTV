@@ -8,7 +8,6 @@ import io.github.nadfri.nadfriptv.core.model.NO_LANGUAGE
 import io.github.nadfri.nadfriptv.core.model.SearchKind
 import io.github.nadfri.nadfriptv.core.model.SearchMatch
 import io.github.nadfri.nadfriptv.core.model.SearchTab
-import io.github.nadfri.nadfriptv.core.model.UserPreferences
 import io.github.nadfri.nadfriptv.core.testing.MainDispatcherRule
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeBrowseRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeSearchRepository
@@ -28,7 +27,7 @@ class SearchViewModelTest {
     @get:Rule
     val main = MainDispatcherRule()
 
-    private val browse = FakeBrowseRepository().apply { signIn(preferences = UserPreferences(appLanguage = "fr")) }
+    private val browse = FakeBrowseRepository().apply { signIn() }
     private val search =
         FakeSearchRepository().apply {
             categories.value =
@@ -52,7 +51,7 @@ class SearchViewModelTest {
         SearchMatch(kind, id, name, null, rating, null, category)
 
     private fun TestScope.viewModel(tab: SearchTab = SearchTab.ALL): SearchViewModel {
-        val model = SearchViewModel(tab, browse, search, testDispatchers(testScheduler))
+        val model = SearchViewModel(tab, "fr", browse, search, testDispatchers(testScheduler))
         backgroundScope.launch { model.uiState.collect {} }
         return model
     }

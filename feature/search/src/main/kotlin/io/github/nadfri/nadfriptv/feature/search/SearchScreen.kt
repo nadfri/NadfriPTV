@@ -11,7 +11,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -69,16 +72,8 @@ fun SearchScreen(
     val field = remember { FocusRequester() }
     val firstResult = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
-    // The microphone key of the remote, when the system lets it through.
-    val voiceKey =
-        Modifier.onPreviewKeyEvent { event ->
-            val voice = actions.onVoice
-            val pressed =
-                event.type == KeyEventType.KeyDown && (event.key == Key.Search || event.key == Key.VoiceAssist)
-            if (pressed && voice != null) voice()
-            pressed && voice != null
-        }
-    Box(modifier.fillMaxSize().then(voiceKey)) {
+    val filterButtons = rememberFilterButtons(state.panel)
+    Box(modifier.fillMaxSize().voiceKey(actions.onVoice)) {
         Column(
             Modifier
                 .fillMaxSize()
@@ -89,7 +84,7 @@ fun SearchScreen(
                 keyboard?.hide()
                 if (state.results.isNotEmpty()) firstResult.requestFocus()
             }
-            FilterRow(state, actions)
+            FilterRow(state, actions, filterButtons)
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (state.results.isEmpty()) {
                     Message(state, actions)
@@ -105,6 +100,30 @@ fun SearchScreen(
         field.requestFocus()
     }
     LaunchedEffect(Unit) { field.requestFocus() }
+}
+
+/** The microphone key of the remote, when the system lets it through. */
+private fun Modifier.voiceKey(onVoice: (() -> Unit)?): Modifier =
+    onPreviewKeyEvent { event ->
+        val pressed = event.type == KeyEventType.KeyDown && (event.key == Key.Search || event.key == Key.VoiceAssist)
+        if (pressed && onVoice != null) onVoice()
+        pressed && onVoice != null
+    }
+
+/**
+ * The focus of each filter button; a closed panel gives the focus back to its button, not to the
+ * field (which would open the keyboard).
+ */
+@Composable
+private fun rememberFilterButtons(panel: SearchPanel?): Map<SearchPanel, FocusRequester> {
+    val buttons = remember { SearchPanel.entries.associateWith { FocusRequester() } }
+    var opened by remember { mutableStateOf<SearchPanel?>(null) }
+    LaunchedEffect(panel) {
+        val closed = opened
+        opened = panel
+        if (panel == null && closed != null) buttons.getValue(closed).requestFocus()
+    }
+    return buttons
 }
 
 @Composable
@@ -139,6 +158,7 @@ private fun SearchField(
 private fun FilterRow(
     state: SearchUiState,
     actions: SearchActions,
+    buttons: Map<SearchPanel, FocusRequester>,
 ) {
     val numbers = rememberNpNumberFormat()
     Row(
@@ -168,11 +188,13 @@ private fun FilterRow(
             stringResource(R.string.search_languages, languagesLabel(state.chosenLanguages)),
             active = false,
             onClick = { actions.onOpenPanel(SearchPanel.LANGUAGES) },
+            modifier = Modifier.focusRequester(buttons.getValue(SearchPanel.LANGUAGES)),
         )
         NpFilterButton(
             stringResource(R.string.search_quality, qualitiesLabel(state.chosenQualities)),
             active = state.chosenQualities.isNotEmpty(),
             onClick = { actions.onOpenPanel(SearchPanel.QUALITIES) },
+            modifier = Modifier.focusRequester(buttons.getValue(SearchPanel.QUALITIES)),
         )
     }
 }

@@ -40,7 +40,6 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -54,6 +53,8 @@ class SearchViewModel
     @AssistedInject
     constructor(
         @Assisted initialTab: SearchTab,
+        /** The language the app speaks (« fr »): kept by default, with « Sans langue ». */
+        @Assisted private val interfaceLanguage: String,
         browse: BrowseRepository,
         private val search: SearchRepository,
         dispatchers: AppDispatchers,
@@ -181,10 +182,7 @@ class SearchViewModel
 
         /** The interface language and « Sans langue », until the user picks others. */
         private fun UserPreferences?.defaultLanguages(): Set<String> =
-            this?.searchLanguages ?: setOf(interfaceLanguage(this?.appLanguage), NO_LANGUAGE)
-
-        private fun interfaceLanguage(tag: String?): String =
-            (tag?.let(Locale::forLanguageTag) ?: Locale.getDefault()).language.ifEmpty { "fr" }
+            this?.searchLanguages ?: setOf(interfaceLanguage, NO_LANGUAGE)
 
         /** What the user chose on this page. [languages] null follows the saved choice. */
         private data class Choices(
@@ -206,7 +204,7 @@ class SearchViewModel
 
         @AssistedFactory
         interface Factory {
-            fun create(initialTab: SearchTab): SearchViewModel
+            fun create(initialTab: SearchTab, interfaceLanguage: String): SearchViewModel
         }
 
         companion object {
