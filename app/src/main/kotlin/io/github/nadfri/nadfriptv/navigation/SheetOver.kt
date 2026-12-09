@@ -30,9 +30,16 @@ import androidx.navigation3.scene.SceneStrategyScope
  */
 internal object SheetOver {
     private const val KEY = "nadfri.sheetOver"
+    private const val PAGE = "nadfri.sheetOver.page"
 
     /** Metadata of an entry that opens over the previous one. */
     val metadata: Map<String, Any> = mapOf(KEY to true)
+
+    /**
+     * Metadata of a page that opens over the previous screen and stays built under the sheets it opens in
+     * turn (the search: Back from a result's sheet finds the results as they were, then the section).
+     */
+    val page: Map<String, Any> = mapOf(KEY to true, PAGE to true)
 
     fun <T : Any> strategy(): SceneStrategy<T> = Strategy()
 
@@ -42,15 +49,17 @@ internal object SheetOver {
 
     private class Strategy<T : Any> : SceneStrategy<T> {
         override fun SceneStrategyScope<T>.calculateScene(entries: List<NavEntry<T>>): Scene<T>? {
-            val sheets = entries.takeLastWhile { it.metadata[KEY] == true }
-            if (sheets.isEmpty() || sheets.size == entries.size) return null
-            return Over(sheets.last(), entries.dropLast(sheets.size), entries.dropLast(1), onBack)
+            // The sheets on top, down to the screen or the page they came from: that one stays built.
+            val sheets = entries.takeLastWhile { it.metadata[KEY] == true && it.metadata[PAGE] != true }
+            val covered = entries.dropLast(sheets.size.coerceAtLeast(1))
+            val over = entries.size >= 2 && entries.last().metadata[KEY] == true && covered.isNotEmpty()
+            return if (over) Over(entries.last(), covered, entries.dropLast(1), onBack) else null
         }
     }
 
     /**
-     * The top sheet over the screen the first sheet came from. A sheet between them (opened from a
-     * sheet) is rebuilt on Back, as before, with its own first focus. Back is handled here, as a dialog
+     * The top sheet over the screen (or page) the first sheet came from. A sheet between them (opened from
+     * a sheet) is rebuilt on Back, as before, with its own first focus. Back is handled here, as a dialog
      * does: Navigation 3 would otherwise pop down to the scene under the sheet, taking the screen with it.
      */
     private class Over<T : Any>(

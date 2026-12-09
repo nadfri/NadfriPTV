@@ -11,7 +11,7 @@ enum class MainTab(
     @param:StringRes val label: Int,
     val route: NavKey,
 ) {
-    SEARCH(R.string.tab_search, ComingSoonRoute(Upcoming.SEARCH)),
+    SEARCH(R.string.tab_search, SearchRoute()),
     HOME(R.string.tab_home, HomeRoute),
     LIVE(R.string.tab_live, LiveRoute),
     GUIDE(R.string.tab_guide, GuideRoute),
@@ -41,7 +41,12 @@ enum class MainTab(
         /** A detail page keeps the tab it was opened from, even through nested sheets. */
         fun of(backStack: List<NavKey>): MainTab? {
             val route = backStack.lastOrNull { !it.isVodSheet }
-            return if (route is SeeAllRoute) HOME else entries.firstOrNull { it.route == route }
+            return when (route) {
+                is SeeAllRoute -> HOME
+                // Opened from a section too, the search is the magnifier's page.
+                is SearchRoute -> SEARCH
+                else -> entries.firstOrNull { it.route == route }
+            }
         }
     }
 }

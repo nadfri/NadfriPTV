@@ -61,11 +61,4 @@ interface ChannelDao : CatalogTableDao<ChannelEntity>, SearchIndexDao {
 
     @Query("SELECT COUNT(*) FROM channels WHERE playlistId = :playlistId")
     suspend fun count(playlistId: Long): Int
-
-    /** [query] is an FTS expression built by [FtsQuery]. */
-    @Query(
-        """SELECT channels.* FROM channels JOIN channels_fts ON channels.id = channels_fts.rowid
-        WHERE channels_fts MATCH :query AND channels.playlistId = :playlistId ORDER BY channels.name LIMIT :limit""",
-    )
-    suspend fun search(playlistId: Long, query: String, limit: Int): List<ChannelEntity>
 }

@@ -3,6 +3,7 @@ package io.github.nadfri.nadfriptv.navigation
 import androidx.navigation3.runtime.NavKey
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.PlayStart
+import io.github.nadfri.nadfriptv.core.model.SearchTab
 import io.github.nadfri.nadfriptv.core.model.TitleRanking
 import kotlinx.serialization.Serializable
 
@@ -59,10 +60,17 @@ data class PlayerRoute(
 @Serializable
 enum class PlayKind { MOVIE, EPISODE, CHANNEL }
 
+/**
+ * Recherche, on [tab]: the rail's magnifier opens it on « Tout », the « Rechercher » row of a section on
+ * that section's tab. It opens over the screen it came from, which Back finds as it was (SheetOver).
+ */
+@Serializable
+data class SearchRoute(val tab: SearchTab = SearchTab.ALL) : NavKey
+
 /** A rail tab not built yet. */
 @Serializable
 data class ComingSoonRoute(val place: Upcoming) : NavKey
 
 /** Places still to build, with the tab that shows them ([MainTab]). */
 @Serializable
-enum class Upcoming { SEARCH, SETTINGS }
+enum class Upcoming { SETTINGS, }

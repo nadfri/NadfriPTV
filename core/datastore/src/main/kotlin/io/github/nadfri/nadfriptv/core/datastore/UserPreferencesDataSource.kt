@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import io.github.nadfri.nadfriptv.core.model.Quality
 import io.github.nadfri.nadfriptv.core.model.UpdateFrequency
 import io.github.nadfri.nadfriptv.core.model.UserPreferences
@@ -39,6 +40,7 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
             activePlaylistId = this[Keys.activePlaylistId],
             movieSort = enumOrNull<VodSort>(this[Keys.movieSort]) ?: defaults.movieSort,
             seriesSort = enumOrNull<VodSort>(this[Keys.seriesSort]) ?: defaults.seriesSort,
+            searchLanguages = this[Keys.searchLanguages],
         )
     }
 
@@ -57,6 +59,7 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         set(Keys.activePlaylistId, value.activePlaylistId)
         this[Keys.movieSort] = value.movieSort.name
         this[Keys.seriesSort] = value.seriesSort.name
+        set(Keys.searchLanguages, value.searchLanguages)
     }
 
     /** Writes [value], or removes the key when it is null. */
@@ -82,5 +85,6 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         val activePlaylistId = longPreferencesKey("active_playlist_id")
         val movieSort = stringPreferencesKey("movie_sort")
         val seriesSort = stringPreferencesKey("series_sort")
+        val searchLanguages = stringSetPreferencesKey("search_languages")
     }
 }

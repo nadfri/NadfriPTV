@@ -31,6 +31,17 @@ class NameParserTest {
     }
 
     @Test
+    fun `keeps HEVC apart from the resolution, instead of dropping it`() {
+        listOf("TF1 HEVC", "TF1 H.265", "TF1 [H265]", "Film x265 FHD").forEach {
+            assertThat(NameParser.parse(it).hevc).isTrue()
+        }
+        assertThat(NameParser.parse("TF1 HEVC").quality).isNull()
+        assertThat(NameParser.parse("Film x265 FHD").quality).isEqualTo(Quality.FHD)
+        assertThat(NameParser.parse("TF1 H264 HD").hevc).isFalse()
+        assertThat(NameParser.parse("HEVCTV").hevc).isFalse()
+    }
+
+    @Test
     fun `removes language prefixes and keeps the language apart`() {
         listOf("FR: TF1", "FR | TF1", "|FR| TF1", "[FR] TF1", "TF1 (FR)").forEach {
             val parsed = NameParser.parse(it)

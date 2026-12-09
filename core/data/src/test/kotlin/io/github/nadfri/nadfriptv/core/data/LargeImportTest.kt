@@ -56,9 +56,9 @@ class LargeImportTest {
             assertThat(first.channels.added + first.movies.added + first.series.added).isEqualTo(50_000)
             assertThat(second.channels.unchanged + second.movies.unchanged + second.series.unchanged).isEqualTo(50_000)
             assertThat(
-                data.catalog
-                    .search(playlistId, "film 1234", 5)
-                    .movies
+                data.database
+                    .searchDao()
+                    .movies(playlistId, "film* 1234* 209*", "film%", "% film%", 5)
                     .map { it.name },
             ).contains("Film n°1234 (209)")
             // Loose bounds: CI machines vary; the real budget is checked on a TV box.

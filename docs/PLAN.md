@@ -58,8 +58,17 @@ Séries, lecteur. Cases, critères et mesures : `docs/HISTORY.md`. Seule case la
 
 ## Étape 9 — Recherche (`step-09-search`)
 
-- [ ] 13 Recherche : clavier système Android, résultats instantanés via FTS4 (insensible aux accents), debounce 250 ms
-- [ ] 13b Recherche vocale : `RecognizerIntent` / bouton micro de la télécommande
+- [x] 13 Recherche : clavier système Android, résultats instantanés via FTS4 (insensible aux accents), debounce 250 ms.
+      Design B validé (2026-12-08) : page à part, champ en haut et micro, onglets Tout / Chaînes / Films / Séries avec
+      leur nombre, une seule grille d'affiches mélangées (pastille FILM / SÉRIE / CHAÎNE), aucun défilement horizontal.
+      Filtre « Qualité » à côté de « Langues » : cases des seules qualités présentes dans les résultats (SD, HD, FHD,
+      4K, HEVC à part : c'est un format, pas une résolution ; le nom doit le garder au lieu de compter le titre en HD), avec leur nombre ; un titre en plusieurs qualités reste s'il en a une cochée.
+- [x] Recherche depuis une section : ligne « Rechercher » en tête des catégories de Films, Séries et Direct ; ouvre
+      la recherche avec l'onglet de la section déjà choisi ; Retour revient à la section, à la même place.
+- [x] Langues du contenu : groupe de langue de chaque catégorie calculé à la synchro (code en tête du nom, région
+      rattachée à sa langue, écriture du nom, sinon « Sans langue »), filtre « Langues » de la recherche seulement (cases
+      des langues présentes dans les résultats, avec leur nombre ; langue de l'interface et « Sans langue » par défaut).
+- [x] 13b Recherche vocale : `RecognizerIntent` / bouton micro de la télécommande
 - [ ] Intégration à la recherche globale d'Android TV (optionnel)
 
 **Critères de fin** : requête FTS < 50 ms sur le jeu de 50 000 entrées ; tests de normalisation.
@@ -100,6 +109,16 @@ Retouches ouvertes (essais sur la Wanbo), par priorité proposée :
       pas un format (4K HDR10 sur la Wanbo), proposer la version FHD ou HD au lieu d'une erreur.
       **Propositions de design au propriétaire d'abord.**
 - [ ] Catégorie « Favoris » dans le guide TV (faite dans le Direct).
+- [ ] Écarts avec la maquette relevés le 2026-12-08 (rail, Accueil et Favoris gardent la version de l'app) :
+  - [ ] Direct : nombre de chaînes de chaque catégorie ; badge de qualité (SD, HD, FHD, 4K) dans le panneau
+        de description de la chaîne.
+  - [ ] Direct : langues audio et sous-titres. Xtream ne les annonce pas (la langue n'est que dans le nom :
+        `FR:`, `|UK|`) ; un flux peut porter plusieurs pistes audio ou des sous-titres DVB / CEA-608, déjà
+        choisis dans les réglages du lecteur. Vérifier sur de vrais flux si ça suffit avant d'ajouter quoi que ce soit.
+  - [ ] Guide TV : aperçu vidéo de la chaîne choisie (comme le Direct) et logos des chaînes (ceux du Direct).
+        Remonter aux jours passés pour les chaînes qui ont le replay : voir « Replay TV » plus haut.
+  - [ ] Films et Séries : nombre de titres de chaque catégorie.
+  - [ ] Fiches film et série : le bouton « ExoPlayer » devient « Lire avec… » (il ouvre le choix du lecteur).
 - [ ] Lecteurs externes et limite de connexions : erreurs 403 / 503, VLC qui se fermait seul (pas reproduit avec
       VLC 3.7.2). Tester VLC avec l'URL directe, ExoPlayer arrêté avant ; si ça passe, revenir à l'URL directe
       (User-Agent par l'extra `headers` de MX Player) et supprimer le relais local ou le garder en option

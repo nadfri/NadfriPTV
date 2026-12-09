@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -50,6 +51,8 @@ fun NpCategoryRow(
     /** A dot of the accent after [name], read out as this text: « Nouveaux épisodes » on a season. */
     dot: String? = null,
     favorite: Boolean = false,
+    /** Drawn before [name]: the magnifier of « Rechercher » at the top of a column. */
+    icon: ImageVector? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -68,7 +71,7 @@ fun NpCategoryRow(
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceS),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Name(name, content, focused, dot, favorite, Modifier.weight(1f))
+        Name(name, content, focused, dot, favorite, icon, Modifier.weight(1f))
         if (count != null) Count(count, selected, countPill, content.takeIf { focused })
     }
 }
@@ -123,6 +126,7 @@ private fun Name(
     focused: Boolean,
     dot: String?,
     favorite: Boolean,
+    icon: ImageVector?,
     modifier: Modifier,
 ) {
     Row(
@@ -130,6 +134,7 @@ private fun Name(
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceS),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (icon != null) Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
         val scrolls = focused && !NpTheme.motion.reduced
         Text(
             text = name,

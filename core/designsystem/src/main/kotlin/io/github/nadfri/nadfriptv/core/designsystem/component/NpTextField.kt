@@ -56,6 +56,11 @@ import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
  * keyboard, ◀ ▶ leave the field once the cursor reaches its edge, OK opens the keyboard, and the
  * keyboard's « Suivant » goes to the next field. [value] stays the source of truth: setting it
  * from outside (a pasted link filling several fields) updates the field.
+ *
+ * @param label shown above the field; empty for none (the search field says it in its placeholder).
+ * @param keyboardOnFocus opens the keyboard as soon as the field takes the focus (the search page, where
+ *   typing is all there is to do), instead of waiting for OK.
+ * @param onDone the keyboard's « OK » or « Rechercher » ([ImeAction.Done], [ImeAction.Search]).
  */
 @Composable
 fun NpTextField(
@@ -69,21 +74,24 @@ fun NpTextField(
     error: String? = null,
     imeAction: ImeAction = ImeAction.Next,
     onDone: () -> Unit = {},
+    keyboardOnFocus: Boolean = false,
 ) {
     val state = rememberSyncedState(value, onValueChange)
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     // Off until OK is pressed: ▲ ▼ then move between fields without the keyboard popping up.
-    var keyboardWanted by remember { mutableStateOf(false) }
-    LaunchedEffect(focused) { if (!focused) keyboardWanted = false }
+    var keyboardWanted by remember { mutableStateOf(keyboardOnFocus) }
+    LaunchedEffect(focused) { if (!focused) keyboardWanted = keyboardOnFocus }
     var revealed by remember { mutableStateOf(false) }
     val colors = NpTheme.colors
     Column(modifier, verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceS)) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = if (focused) colors.accent else colors.textSecondary,
-        )
+        if (label.isNotEmpty()) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = if (focused) colors.accent else colors.textSecondary,
+            )
+        }
         PasswordRow(isPassword, revealed, onToggle = { revealed = !revealed }) {
             InnerField(
                 state = state,
@@ -92,13 +100,7 @@ fun NpTextField(
                 onOpenKeyboard = { keyboardWanted = true },
                 keyboardOptions = keyboardOptionsOf(isPassword, keyboardType, imeAction, keyboardWanted),
                 onKeyboardAction = { performDefault ->
-                    if (imeAction ==
-                        ImeAction.Done
-                    ) {
-                        onDone()
-                    } else {
-                        performDefault()
-                    }
+                    if (imeAction == ImeAction.Done || imeAction == ImeAction.Search) onDone() else performDefault()
                 },
                 decorator = fieldDecorator(state, placeholder, focused, hasError = error != null),
             )
@@ -125,7 +127,8 @@ private fun keyboardOptionsOf(
  * The field's own state, kept in step with [value]. Texts this field reported itself come back
  * from the parent later, sometimes after the user typed more: such an echo must never replace the
  * text. Only a value from elsewhere does. The initial value counts as reported, so a key typed
- * before the first frame is never wiped by it.
+ * before the first frame is never wiped by it. Each echo is forgotten once back, so the parent can
+ * set an earlier text again (Back emptying the search field).
  */
 @Composable
 private fun rememberSyncedState(
@@ -136,7 +139,11 @@ private fun rememberSyncedState(
     val latestOnChange by rememberUpdatedState(onValueChange)
     val reported = remember { ArrayDeque<String>().apply { add(value) } }
     LaunchedEffect(value) {
-        if (value !in reported && value != state.text.toString()) {
+        val echo = reported.indexOf(value)
+        if (echo >= 0) {
+            // An echo: it and the older ones skipped by the parent will not come back.
+            repeat(echo + 1) { reported.removeFirst() }
+        } else if (value != state.text.toString()) {
             reported.clear()
             state.setTextAndPlaceCursorAtEnd(value)
         }

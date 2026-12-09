@@ -62,6 +62,8 @@ class BaselineProfileGenerator {
             // Home again and its rows, last: each new row is built while the list scrolls to it.
             startOnHome()
             browseHomeRows(HOME_ROWS, HOME_STEPS)
+            // The search, last: letters typed one by one, the results, then its two filters.
+            searchAndFilter()
         }
 
     private fun MacrobenchmarkScope.visitBuiltInCategories(provider: String, poster: String) {
@@ -69,13 +71,14 @@ class BaselineProfileGenerator {
         check(device.wait(Until.hasObject(focusedPoster), FOCUS_WAIT_MS)) { "No focused poster in $provider" }
         device.pressDPadLeft()
         // ◀ from the first poster lands on the category in line with it, or back on the current one: where
-        // depends on the screen height and the category left open, so ▲ is pressed until Favoris, the
-        // first category, has the focus (▲ on Favoris stays there).
+        // depends on the screen height and the category left open, so ▲ is pressed until Favoris has the
+        // focus. « Rechercher » is above it: each new focus is awaited a moment, the tree following it a
+        // little late, or a press too many would open the search.
         val focusedFavorites = By.focused(true).hasDescendant(By.textStartsWith("FAVORIS"))
-        repeat(MAX_UPS_TO_FAVORITES) {
-            if (device.hasObject(focusedFavorites)) return@repeat
+        var ups = 0
+        while (!device.wait(Until.hasObject(focusedFavorites), SETTLE_MS)) {
+            check(ups++ < MAX_UPS_TO_FAVORITES) { "Favoris never had the focus in $provider" }
             device.pressDPadUp()
-            device.waitForIdle()
         }
         device.pressDPadCenter()
         waitForText("FAVORIS ·")
@@ -119,6 +122,7 @@ class BaselineProfileGenerator {
         const val SHEET_STEPS = 3
         const val CATEGORY_CHANGES = 4
         const val MAX_UPS_TO_FAVORITES = 50
+        const val SETTLE_MS = 1_000L
         const val FOCUS_WAIT_MS = 10_000L
         const val HOME_ROWS = 6
         const val HOME_STEPS = 6

@@ -44,7 +44,9 @@ fun MacrobenchmarkScope.openTab(stepsDown: Int) {
  */
 private const val FAKE_SERVER = "127.0.0.1:8085"
 private const val FAKE_USER = "demo"
-private const val SYNC_WAIT_MS = 120_000L
+
+// 50 000 entries: about a minute, sometimes past two on a busy emulator.
+private const val SYNC_WAIT_MS = 240_000L
 
 /**
  * Starts the app on Home. A fresh install opens on Connexion: the fake playlist is then added. A

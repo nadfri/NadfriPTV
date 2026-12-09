@@ -123,12 +123,6 @@ interface SeriesDao : CatalogTableDao<SeriesEntity>, SearchIndexDao {
     @Query("SELECT COUNT(*) FROM series WHERE playlistId = :playlistId")
     suspend fun count(playlistId: Long): Int
 
-    @Query(
-        """SELECT series.* FROM series JOIN series_fts ON series.id = series_fts.rowid
-        WHERE series_fts MATCH :query AND series.playlistId = :playlistId ORDER BY series.name LIMIT :limit""",
-    )
-    suspend fun search(playlistId: Long, query: String, limit: Int): List<SeriesEntity>
-
     /** The sheet kept from the last opening, null when it was never opened. */
     @Query("SELECT * FROM series_details WHERE seriesId = :seriesId")
     suspend fun details(seriesId: Long): SeriesDetailsEntity?

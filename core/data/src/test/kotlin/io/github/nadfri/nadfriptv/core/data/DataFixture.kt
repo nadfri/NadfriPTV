@@ -19,8 +19,10 @@ import io.github.nadfri.nadfriptv.core.data.repository.RoomFavoritesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomNewEpisodesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomNewTitlesRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomPlaylistRepository
+import io.github.nadfri.nadfriptv.core.data.repository.RoomSearchRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomTitleRepository
 import io.github.nadfri.nadfriptv.core.data.repository.RoomVodRepository
+import io.github.nadfri.nadfriptv.core.data.repository.SearchRepository
 import io.github.nadfri.nadfriptv.core.data.repository.SeeAllCounter
 import io.github.nadfri.nadfriptv.core.data.repository.TitleRepository
 import io.github.nadfri.nadfriptv.core.data.repository.VodRepository
@@ -41,6 +43,7 @@ import io.github.nadfri.nadfriptv.core.datastore.CategorySettingsDataSource
 import io.github.nadfri.nadfriptv.core.datastore.CredentialStore
 import io.github.nadfri.nadfriptv.core.datastore.UserPreferencesDataSource
 import io.github.nadfri.nadfriptv.core.model.Playlist
+import io.github.nadfri.nadfriptv.core.model.SearchKind
 import io.github.nadfri.nadfriptv.core.network.m3u.M3uClient
 import io.github.nadfri.nadfriptv.core.network.xmltv.XmltvClient
 import io.github.nadfri.nadfriptv.core.network.xtream.XtreamClient
@@ -144,6 +147,13 @@ class DataFixture(scope: CoroutineScope, folder: File, dispatchers: AppDispatche
             database.episodeDao(),
             database.channelDao(),
         )
+    val search: SearchRepository =
+        RoomSearchRepository(database.searchDao(), database.categoryDao(), database.favoriteDao(), history, preferences)
+
+    /** The channels the search finds for [text]. */
+    suspend fun searchChannels(playlistId: Long, text: String): List<String> =
+        search.search(playlistId, text, limit = 5).filter { it.kind == SearchKind.CHANNEL }.map { it.name }
+
     val playback = PlaybackRepository(credentials, database.playbackPositionDao(), xtreamClient)
     private val categorySettings =
         CategorySettingsDataSource(

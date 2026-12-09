@@ -13,6 +13,8 @@ data class ParsedName(
     val quality: Quality?,
     /** Language tag found in the name (`fr`, `uk`…), lower case, or null. */
     val language: String?,
+    /** The name announces HEVC (H.265): a format, not a resolution, kept apart from [quality]. */
+    val hevc: Boolean = false,
 )
 
 /**
@@ -29,6 +31,7 @@ object NameParser {
         ).map { (quality, pattern) -> quality to marker(pattern) }
 
     private val codecTokens = marker("""HEVC|H\.?26[45]|X26[45]|AVC""")
+    private val hevcTokens = marker("""HEVC|H\.?265|X265""")
     private val leadingLanguage = Regex("""^\s*[|\[(]?\s*([A-Z]{2})\s*[|\]):]+\s*-?\s*""")
     private val pipedLanguage = Regex("""\|\s*([A-Z]{2,3})\s*\|""")
 
@@ -64,8 +67,9 @@ object NameParser {
             if (pattern.containsMatchIn(rest)) quality = maxOf(quality ?: tier, tier)
             rest = rest.replace(pattern, " ")
         }
+        val hevc = hevcTokens.containsMatchIn(rest)
         rest = rest.replace(codecTokens, " ").replace(emptyBrackets, " ")
         val display = rest.replace(spaces, " ").trim(*edgeSeparators).ifEmpty { name.trim() }
-        return ParsedName(display, quality, language)
+        return ParsedName(display, quality, language, hevc)
     }
 }

@@ -14,6 +14,8 @@ fun LiveRoute(
     viewModel: LiveViewModel = hiltViewModel(),
     video: LiveVideoPreview? = null,
     onLeaveCategory: () -> Unit = {},
+    /** « Rechercher » at the top of the categories: the search, on the channels. */
+    onSearch: (() -> Unit)? = null,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LiveScreen(
@@ -27,5 +29,6 @@ fun LiveRoute(
         modifier = modifier,
         onToggleFavorite = viewModel::onToggleFavorite,
         video = video,
+        onSearch = onSearch,
     )
 }

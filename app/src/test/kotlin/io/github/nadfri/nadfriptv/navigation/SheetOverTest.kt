@@ -38,6 +38,9 @@ class SheetOverTest {
 
     private data class Sheet(val name: String)
 
+    /** The search: a page over a screen, which stays built under the sheets it opens. */
+    private data class Page(val name: String)
+
     /** The player: it opens over the screen or sheet it came from, as the app's does. */
     private data class Player(val name: String)
 
@@ -77,6 +80,13 @@ class SheetOverTest {
                     NpButton("$label ${sheet.name}", onClick = {})
                     NpButton("Même veine ${sheet.name}", onClick = { backStack += Sheet("Autre") })
                     NpButton("Lire ${sheet.name}", onClick = { backStack += Player(sheet.name) })
+                }
+            }
+            entry<Page>(metadata = SheetOver.page) { page ->
+                Built(page.name)
+                Column {
+                    NpButton("Résultat 1", onClick = {})
+                    NpButton("Résultat 2", onClick = { backStack += Sheet("Fiche") })
                 }
             }
             entry<Player>(metadata = SheetOver.metadata) { player ->
@@ -215,5 +225,22 @@ class SheetOverTest {
 
         compose.onNodeWithText("Affiche 2").assertIsDisplayed().assertIsFocused()
         assertThat(builds["Films"]).isEqualTo(1)
+    }
+
+    @Test
+    fun `a page and its sheet keep the screen and the page built, and Back finds each with its focus`() {
+        show()
+        compose.onNodeWithText("Affiche 2").requestFocus()
+        compose.runOnIdle { backStack += Page("Recherche") }
+        compose.onNodeWithText("Résultat 2").requestFocus()
+        open("Fiche")
+
+        back()
+        compose.onNodeWithText("Résultat 2").assertIsDisplayed().assertIsFocused()
+        back()
+
+        compose.onNodeWithText("Affiche 2").assertIsDisplayed().assertIsFocused()
+        assertThat(builds["Films"]).isEqualTo(1)
+        assertThat(builds["Recherche"]).isEqualTo(1)
     }
 }

@@ -15,11 +15,15 @@ import io.github.nadfri.nadfriptv.core.ui.VodGridScreen
 import io.github.nadfri.nadfriptv.core.ui.VodGridTexts
 import io.github.nadfri.nadfriptv.core.ui.selectedCategoryLabel
 
-/** Séries of the active playlist; [onOpen] opens the sheet of a title. */
+/**
+ * Séries of the active playlist; [onOpen] opens the sheet of a title, [onSearch] the search on this section
+ * (« Rechercher » at the top of the categories).
+ */
 @Composable
 fun SeriesRoute(
     onOpen: (id: Long) -> Unit,
     modifier: Modifier = Modifier,
+    onSearch: (() -> Unit)? = null,
     viewModel: SeriesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -37,8 +41,8 @@ fun SeriesRoute(
             else -> R.string.series_empty_category
         }
     val actions =
-        remember(viewModel, onOpen) {
-            VodGridActions(viewModel::onSelectCategory, viewModel::onSelectSort, onOpen)
+        remember(viewModel, onOpen, onSearch) {
+            VodGridActions(viewModel::onSelectCategory, viewModel::onSelectSort, onOpen, onSearch)
         }
     VodGridScreen(
         state,
