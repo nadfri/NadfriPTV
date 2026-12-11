@@ -7,6 +7,7 @@ import io.github.nadfri.nadfriptv.core.domain.browse.LiveSelection
 import io.github.nadfri.nadfriptv.core.domain.guide.NowNext
 import io.github.nadfri.nadfriptv.core.model.EpgProgram
 import io.github.nadfri.nadfriptv.core.model.Quality
+import io.github.nadfri.nadfriptv.core.ui.PageUpdate
 
 /**
  * A category of the column; [isFavorites] is the kept channels and [isRecent] the ones played lately,
@@ -51,6 +52,8 @@ data class LiveUiState(
     val channels: List<LiveChannel> = emptyList(),
     /** The channel shown in the preview panel: the focused one, else the first. */
     val preview: LiveChannel? = null,
+    /** The « Mettre à jour » row: channels alone. */
+    val update: PageUpdate = PageUpdate.Idle(lastSyncAt = null, now = 0),
 ) {
     val selected: LiveCategory? get() = categories.firstOrNull { it.key == selectedCategory }
 

@@ -72,6 +72,27 @@ class XtreamSyncTest {
         }
 
     @Test
+    fun `updating the films alone leaves the channels and series as they are`() =
+        runTest {
+            val (data, playlistId) = setUp()
+            data.syncer.sync(playlistId)
+            data.answer("get_live_streams", CatalogGenerator.xtreamLiveStreams(5))
+            data.answer("get_vod_streams", CatalogGenerator.xtreamMovies(15))
+
+            val report = data.syncer.sync(playlistId, only = ContentType.MOVIE)
+
+            assertThat(report.movies).isEqualTo(SyncCounts(removed = 5, unchanged = 15))
+            assertThat(report.channels).isEqualTo(SyncCounts())
+            assertThat(report.series).isEqualTo(SyncCounts())
+            assertThat(data.searchChannels(playlistId, "chaine 7")).containsExactly("Chaîne 7 4K")
+            val playlist =
+                data.playlists.all
+                    .first()
+                    .single()
+            assertThat(playlist.typeSyncAt.keys).containsExactly(ContentType.MOVIE)
+        }
+
+    @Test
     fun `an unchanged catalogue writes nothing and keeps the row ids`() =
         runTest {
             val (data, playlistId) = setUp()

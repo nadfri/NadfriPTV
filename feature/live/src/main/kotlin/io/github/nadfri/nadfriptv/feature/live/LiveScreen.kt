@@ -36,6 +36,8 @@ import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoom
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoomPadding
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
+import io.github.nadfri.nadfriptv.core.ui.PAGE_UPDATE_ROW
+import io.github.nadfri.nadfriptv.core.ui.PageUpdateRow
 import kotlinx.coroutines.flow.first
 
 /**
@@ -52,6 +54,8 @@ fun LiveScreen(
     onToggleFavorite: (channelId: Long) -> Unit = {},
     video: LiveVideoPreview? = null,
     onSearch: (() -> Unit)? = null,
+    /** « Mettre à jour » at the top of the categories, for the channels alone; null shows no such row. */
+    onUpdate: (() -> Unit)? = null,
 ) {
     val firstChannel = remember { FocusRequester() }
     Row(
@@ -60,7 +64,11 @@ fun LiveScreen(
             .padding(ScreenPadding),
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceXl),
     ) {
-        CategoryColumn(state, onSelectCategory, onSearch, Modifier.width(NpDimens.CategoryColumnWidth).fillMaxHeight())
+        CategoryColumn(
+            state,
+            CategoryActions(onSelectCategory, onSearch, onUpdate),
+            Modifier.width(NpDimens.CategoryColumnWidth).fillMaxHeight(),
+        )
         ChannelColumn(
             state,
             ChannelActions(onFocusChannel, onPlay, onToggleFavorite, video?.channelId),
@@ -77,11 +85,17 @@ fun LiveScreen(
     }
 }
 
+/** What the category column does: pick a category, search, update the channels. */
+private class CategoryActions(
+    val onSelect: (String) -> Unit,
+    val onSearch: (() -> Unit)?,
+    val onUpdate: (() -> Unit)?,
+)
+
 @Composable
 private fun CategoryColumn(
     state: LiveUiState,
-    onSelect: (String) -> Unit,
-    onSearch: (() -> Unit)?,
+    actions: CategoryActions,
     modifier: Modifier,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceL)) {
@@ -95,7 +109,10 @@ private fun CategoryColumn(
             contentPadding = npFocusRoomPadding(),
             verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
         ) {
-            onSearch?.let { search ->
+            actions.onUpdate?.let { update ->
+                item(key = PAGE_UPDATE_ROW, contentType = PAGE_UPDATE_ROW) { PageUpdateRow(state.update, update) }
+            }
+            actions.onSearch?.let { search ->
                 item(key = SEARCH_ROW, contentType = SEARCH_ROW) {
                     NpCategoryRow(
                         stringResource(R.string.live_search),
@@ -109,8 +126,8 @@ private fun CategoryColumn(
                 NpCategoryRow(
                     category.label(),
                     selected = category.key == state.selectedCategory,
-                    onClick = { onSelect(category.key) },
-                    favorite = category.isFavorites,
+                    onClick = { actions.onSelect(category.key) },
+                    icon = category.icon(),
                 )
             }
         }
@@ -209,6 +226,14 @@ private fun EmptyChannels(state: LiveUiState) {
 private val ChannelWidth = 320.dp
 private val LogoWidth = 40.dp
 private val LogoHeight = 28.dp
+
+/** Favoris and Vus récemment wear an icon before their name, like Rechercher; provider categories none. */
+private fun LiveCategory.icon() =
+    when {
+        isFavorites -> NpIcons.Heart
+        isRecent -> NpIcons.Clock
+        else -> null
+    }
 
 @Composable
 private fun LiveCategory.label(): String =

@@ -42,7 +42,7 @@ fun MoviesRoute(
         }
     val actions =
         remember(viewModel, onOpen, onSearch) {
-            VodGridActions(viewModel::onSelectCategory, viewModel::onSelectSort, onOpen, onSearch)
+            VodGridActions(viewModel::onSelectCategory, viewModel::onSelectSort, onOpen, onSearch, viewModel::onUpdate)
         }
     VodGridScreen(
         state,

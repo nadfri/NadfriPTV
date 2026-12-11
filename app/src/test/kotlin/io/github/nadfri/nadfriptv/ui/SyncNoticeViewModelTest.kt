@@ -6,6 +6,7 @@ import io.github.nadfri.nadfriptv.core.data.sync.SyncProgress
 import io.github.nadfri.nadfriptv.core.data.work.CatalogSyncController
 import io.github.nadfri.nadfriptv.core.data.work.SyncNotice
 import io.github.nadfri.nadfriptv.core.data.work.SyncStatus
+import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.Playlist
 import io.github.nadfri.nadfriptv.core.testing.MainDispatcherRule
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeBrowseRepository
@@ -27,7 +28,7 @@ class SyncNoticeViewModelTest {
     private val status = MutableStateFlow<SyncStatus>(SyncStatus.Idle)
     private val sync =
         object : CatalogSyncController {
-            override fun syncNow(playlist: Playlist) = Unit
+            override fun syncNow(playlist: Playlist, only: ContentType?) = Unit
 
             override fun status(playlistId: Long) = status
         }

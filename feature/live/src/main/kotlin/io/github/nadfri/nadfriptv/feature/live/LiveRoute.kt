@@ -30,5 +30,6 @@ fun LiveRoute(
         onToggleFavorite = viewModel::onToggleFavorite,
         video = video,
         onSearch = onSearch,
+        onUpdate = viewModel::onUpdate,
     )
 }

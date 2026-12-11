@@ -11,6 +11,7 @@ import io.github.nadfri.nadfriptv.core.data.sync.CatalogSyncer
 import io.github.nadfri.nadfriptv.core.data.sync.MissingConnectionException
 import io.github.nadfri.nadfriptv.core.data.sync.SyncError
 import io.github.nadfri.nadfriptv.core.data.sync.SyncProgress
+import io.github.nadfri.nadfriptv.core.model.ContentType
 import java.io.IOException
 
 /**
@@ -41,15 +42,16 @@ class CatalogSyncWorker
                 ProgressThrottle(PROGRESS_INTERVAL_MS, SystemClock::elapsedRealtime) {
                     setProgress(SyncWorkData.progress(it))
                 }
+            val only = SyncWorkData.readOnly(inputData)
             return try {
                 val report =
-                    syncer.sync(playlistId) { progress ->
+                    syncer.sync(playlistId, only) { progress ->
                         last = progress
                         throttle.offer(progress)
                     }
-                // New channels may have new guide ids: the guide follows each catalogue update.
-                guide.refreshGuide(playlistId)
-                syncer.checkFollowedSeries(playlistId)
+                // New channels may have new guide ids: the guide follows each update of the channels.
+                if (only == null || only == ContentType.LIVE) guide.refreshGuide(playlistId)
+                if (only == null || only == ContentType.SERIES) syncer.checkFollowedSeries(playlistId)
                 Result.success(SyncWorkData.progress(last, news = report.news))
             } catch (e: IOException) {
                 failure(SyncError.of(e), last)

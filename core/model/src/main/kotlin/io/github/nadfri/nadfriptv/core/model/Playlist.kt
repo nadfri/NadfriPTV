@@ -9,6 +9,11 @@ data class Playlist(
     val name: String,
     val kind: PlaylistKind,
     val lastSyncAt: Long?,
-)
+    /** When the channels, films or series alone were last updated, from their own screen. */
+    val typeSyncAt: Map<ContentType, Long> = emptyMap(),
+) {
+    /** Last update that covered [type]: the whole catalogue, or that type alone. */
+    fun lastSyncOf(type: ContentType): Long? = listOfNotNull(lastSyncAt, typeSyncAt[type]).maxOrNull()
+}
 
 enum class PlaylistKind { XTREAM, M3U_URL, M3U_FILE }

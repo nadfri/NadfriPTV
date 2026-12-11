@@ -42,6 +42,7 @@ import io.github.nadfri.nadfriptv.core.datastore.AesGcmCipher
 import io.github.nadfri.nadfriptv.core.datastore.CategorySettingsDataSource
 import io.github.nadfri.nadfriptv.core.datastore.CredentialStore
 import io.github.nadfri.nadfriptv.core.datastore.UserPreferencesDataSource
+import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.Playlist
 import io.github.nadfri.nadfriptv.core.model.SearchKind
 import io.github.nadfri.nadfriptv.core.network.m3u.M3uClient
@@ -191,7 +192,7 @@ class DataFixture(scope: CoroutineScope, folder: File, dispatchers: AppDispatche
     val syncRequests = mutableListOf<Playlist>()
     private val recordingSync =
         object : CatalogSyncController {
-            override fun syncNow(playlist: Playlist) {
+            override fun syncNow(playlist: Playlist, only: ContentType?) {
                 syncRequests += playlist
             }
 

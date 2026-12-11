@@ -50,6 +50,8 @@ data class VodGridActions(
     val onOpen: (id: Long) -> Unit = {},
     /** « Rechercher » at the top of the categories; null shows no such row. */
     val onSearch: (() -> Unit)? = null,
+    /** « Mettre à jour » above it, for the films or series alone; null shows no such row. */
+    val onUpdate: (() -> Unit)? = null,
 )
 
 /**
@@ -118,6 +120,9 @@ private fun CategoryColumn(
             contentPadding = npFocusRoomPadding(bottom = NpDimens.SafeVertical),
             verticalArrangement = Arrangement.spacedBy(NpDimens.SpaceXs),
         ) {
+            actions.onUpdate?.let { update ->
+                item(key = PAGE_UPDATE_ROW, contentType = PAGE_UPDATE_ROW) { PageUpdateRow(state.update, update) }
+            }
             actions.onSearch?.let { search ->
                 item(key = SEARCH_ROW, contentType = SEARCH_ROW) {
                     NpCategoryRow(
@@ -133,7 +138,7 @@ private fun CategoryColumn(
                     category.key.builtInLabel() ?: category.name,
                     selected = category.key == state.selectedCategory,
                     onClick = { actions.onSelectCategory(category.key) },
-                    favorite = category.key == BrowseCategory.Favorites.key,
+                    icon = category.key.builtInIcon(),
                 )
             }
         }
@@ -180,6 +185,15 @@ private const val SEARCH_ROW = "search"
 
 @Composable
 fun VodGridUiState.selectedCategoryLabel(): String? = selectedCategory.builtInLabel() ?: selectedName
+
+/** Nouveautés, Favoris and Vus récemment wear an icon before their name, like Rechercher. */
+private fun String?.builtInIcon() =
+    when (this) {
+        VodSelection.Newest.key -> NpIcons.Sparkle
+        BrowseCategory.Favorites.key -> NpIcons.Heart
+        BrowseCategory.Recent.key -> NpIcons.Clock
+        else -> null
+    }
 
 @Composable
 private fun String?.builtInLabel(): String? =

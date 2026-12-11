@@ -10,6 +10,7 @@ import io.github.nadfri.nadfriptv.core.database.entity.PlaylistEntity
 import io.github.nadfri.nadfriptv.core.database.entity.SeriesEntity
 import io.github.nadfri.nadfriptv.core.model.Category
 import io.github.nadfri.nadfriptv.core.model.Channel
+import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.EpgProgram
 import io.github.nadfri.nadfriptv.core.model.Episode
 import io.github.nadfri.nadfriptv.core.model.Movie
@@ -21,7 +22,18 @@ import io.github.nadfri.nadfriptv.core.model.StreamLocator
 private fun locator(remoteId: String, streamUrl: String?, extension: String?): StreamLocator =
     streamUrl?.let(StreamLocator::Direct) ?: StreamLocator.Xtream(remoteId, extension)
 
-internal fun PlaylistEntity.toModel() = Playlist(id, name, kind, lastSyncAt)
+internal fun PlaylistEntity.toModel() =
+    Playlist(
+        id,
+        name,
+        kind,
+        lastSyncAt,
+        buildMap {
+            liveSyncAt?.let { put(ContentType.LIVE, it) }
+            movieSyncAt?.let { put(ContentType.MOVIE, it) }
+            seriesSyncAt?.let { put(ContentType.SERIES, it) }
+        },
+    )
 
 internal fun CategoryEntity.toModel() = Category(id, playlistId, type, remoteId, name, position)
 

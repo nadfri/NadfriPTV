@@ -44,6 +44,8 @@ data class VodGridUiState(
     /** How far each started film was watched (0–1), by film id, for the bar under its poster. */
     val progress: Map<Long, Float> = emptyMap(),
     val badges: TitleBadges = TitleBadges(),
+    /** The « Mettre à jour » row: films or series alone. */
+    val update: PageUpdate = PageUpdate.Idle(lastSyncAt = null, now = 0),
 ) {
     /** Favoris is open: empty, it says « no favourite » rather than « nothing in this category ». */
     val favoritesSelected: Boolean get() = selectedCategory == BrowseCategory.Favorites.key

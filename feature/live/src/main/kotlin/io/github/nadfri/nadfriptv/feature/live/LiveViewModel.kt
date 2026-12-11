@@ -8,9 +8,11 @@ import io.github.nadfri.nadfriptv.core.common.Clock
 import io.github.nadfri.nadfriptv.core.common.ticks
 import io.github.nadfri.nadfriptv.core.data.repository.BrowseRepository
 import io.github.nadfri.nadfriptv.core.data.repository.FavoritesRepository
+import io.github.nadfri.nadfriptv.core.data.work.CatalogSyncController
 import io.github.nadfri.nadfriptv.core.domain.browse.LiveSelection
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.EpgProgram
+import io.github.nadfri.nadfriptv.core.ui.PageUpdater
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,7 +43,9 @@ class LiveViewModel
         private val favorites: FavoritesRepository,
         dispatchers: AppDispatchers,
         clock: Clock,
+        sync: CatalogSyncController,
     ) : ViewModel() {
+        private val updater = PageUpdater(browse, sync, clock)
         private val selectedKey = MutableStateFlow<String?>(null)
         private val focusedKey = MutableStateFlow<String?>(null)
         private val minutes = clock.ticks(MINUTE_MS).shareIn(viewModelScope, SharingStarted.WhileSubscribed(), 1)
@@ -93,12 +97,18 @@ class LiveViewModel
             combine(catalog, programs, minutes, favoriteIds, ::liveUiStateOf).flowOn(dispatchers.default)
 
         val uiState: StateFlow<LiveUiState> =
-            combine(listing, focusedKey) { listing, focused -> listing.previewing(focused) }
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), LiveUiState())
+            combine(listing, focusedKey, updater.state(ContentType.LIVE)) { listing, focused, update ->
+                listing.previewing(focused).copy(update = update)
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), LiveUiState())
 
         fun onSelectCategory(key: String) {
             selectedKey.value = key
             focusedKey.value = null
+        }
+
+        /** « Mettre à jour »: the channels alone. */
+        fun onUpdate() {
+            viewModelScope.launch { updater.start(ContentType.LIVE) }
         }
 
         fun onFocusChannel(key: String) {

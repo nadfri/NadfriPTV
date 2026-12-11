@@ -11,5 +11,12 @@ data class PlaylistEntity(
     val name: String,
     val kind: PlaylistKind,
     val createdAt: Long,
+    /** Last update of the whole catalogue. */
     val lastSyncAt: Long? = null,
+    /** Last update of the channels alone, from TV en direct (added in version 8). */
+    val liveSyncAt: Long? = null,
+    /** Last update of the films alone, from Films. */
+    val movieSyncAt: Long? = null,
+    /** Last update of the series alone, from Séries. */
+    val seriesSyncAt: Long? = null,
 )

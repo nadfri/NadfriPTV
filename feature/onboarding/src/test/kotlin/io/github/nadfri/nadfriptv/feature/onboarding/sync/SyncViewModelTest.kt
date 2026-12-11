@@ -8,6 +8,7 @@ import io.github.nadfri.nadfriptv.core.data.sync.SyncProgress
 import io.github.nadfri.nadfriptv.core.data.sync.TypeProgress
 import io.github.nadfri.nadfriptv.core.data.work.CatalogSyncController
 import io.github.nadfri.nadfriptv.core.data.work.SyncStatus
+import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.Playlist
 import io.github.nadfri.nadfriptv.core.model.PlaylistConnection
 import io.github.nadfri.nadfriptv.core.model.PlaylistKind
@@ -42,7 +43,7 @@ class SyncViewModelTest {
         val status = MutableStateFlow(initial)
         val started = mutableListOf<Long>()
 
-        override fun syncNow(playlist: Playlist) {
+        override fun syncNow(playlist: Playlist, only: ContentType?) {
             started += playlist.id
         }
 
