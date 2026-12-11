@@ -23,7 +23,9 @@ data class PosterItem(
     val qualities: List<String> = emptyList(),
     /** « EN »: the language the provider's name announces, or null. */
     val language: String? = null,
-)
+) {
+    val marks: NameMarks get() = NameMarks(qualities, language)
+}
 
 /** Films or Séries grid (SPEC-UX screens 06): the posters themselves are paged apart. */
 @Immutable

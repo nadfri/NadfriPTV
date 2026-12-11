@@ -8,6 +8,7 @@ import io.github.nadfri.nadfriptv.core.domain.history.MyListHistory
 import io.github.nadfri.nadfriptv.core.domain.playback.ResumeRules
 import io.github.nadfri.nadfriptv.core.domain.title.ProviderTitle
 import io.github.nadfri.nadfriptv.core.model.HistoryEntry
+import io.github.nadfri.nadfriptv.core.ui.NameMarks
 
 /** The filter tabs of Favoris, in their order on screen: always the same, by kind of title. */
 enum class MyListFilter { ALL, CHANNELS, MOVIES, SERIES }
@@ -33,6 +34,8 @@ data class FavoriteItem(
     val newEpisodes: NewEpisodesBadge? = null,
     /** The first new episode (season, number) of a kept series, shown under its title. */
     val next: Pair<Int, Int>? = null,
+    /** Quality and language the provider's name announces, as on the Films and Séries grids. */
+    val marks: NameMarks = NameMarks(),
 )
 
 /** A movie or a series the user played: where they stand in it. */
@@ -48,6 +51,8 @@ data class HistoryItem(
     /** What is left to watch, or null when the provider gave no duration. */
     val remainingMs: Long?,
     val watched: Boolean,
+    val rating: Float? = null,
+    val marks: NameMarks = NameMarks(),
 )
 
 /**
@@ -90,12 +95,28 @@ private fun kept(
             val (fresh, others) = favorites.series.partition { it.id in news }
             fresh.sortedBy { series -> news.keys.indexOf(series.id) }.forEach { add(news.getValue(it.id).toItem()) }
             others.forEach {
-                add(FavoriteItem(MyListTarget.Series(it.id), ProviderTitle.card(it.name), it.posterUrl, it.rating))
+                add(
+                    FavoriteItem(
+                        MyListTarget.Series(it.id),
+                        ProviderTitle.card(it.name),
+                        it.posterUrl,
+                        it.rating,
+                        marks = NameMarks.of(it.name),
+                    ),
+                )
             }
         }
         if (wanted(MyListFilter.MOVIES)) {
             favorites.movies.forEach {
-                add(FavoriteItem(MyListTarget.Movie(it.id), ProviderTitle.card(it.name), it.posterUrl, it.rating))
+                add(
+                    FavoriteItem(
+                        MyListTarget.Movie(it.id),
+                        ProviderTitle.card(it.name),
+                        it.posterUrl,
+                        it.rating,
+                        marks = NameMarks.of(it.name),
+                    ),
+                )
             }
         }
         if (wanted(MyListFilter.CHANNELS)) {
@@ -125,6 +146,7 @@ private fun SeriesNews.toItem(): FavoriteItem {
         series.rating,
         newEpisodes.badge,
         first.season to first.number,
+        NameMarks.of(series.name),
     )
 }
 
@@ -144,6 +166,8 @@ private fun HistoryEntry.toItem(): HistoryItem {
                 resumeAt,
                 remaining,
                 watched,
+                movie.rating,
+                NameMarks.of(movie.name),
             )
         is HistoryEntry.EpisodeEntry ->
             HistoryItem(
@@ -155,6 +179,8 @@ private fun HistoryEntry.toItem(): HistoryItem {
                 resumeAt,
                 remaining,
                 watched,
+                series.rating,
+                NameMarks.of(series.name),
             )
     }
 }

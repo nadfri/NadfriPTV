@@ -30,17 +30,13 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpBackdropState
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpCard
-import io.github.nadfri.nadfriptv.core.designsystem.component.NpMark
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpRemoteImage
 import io.github.nadfri.nadfriptv.core.designsystem.component.npBackdropSource
 import io.github.nadfri.nadfriptv.core.designsystem.component.rememberNpCardTextsHeight
 import io.github.nadfri.nadfriptv.core.designsystem.focus.NpScrollOnlyIfHidden
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoom
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npFocusRoomPadding
-import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpRatingFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
-import io.github.nadfri.nadfriptv.core.domain.title.ProviderTitle
-import io.github.nadfri.nadfriptv.core.model.Quality
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -110,7 +106,7 @@ private fun GridCard(
     size: CardSize,
     modifier: Modifier,
 ) {
-    val ratings = rememberNpRatingFormat()
+    val cardMarks = rememberCardMarks(poster.rating, poster.marks, marks.seasonCounts[poster.id])
     NpCard(
         title = poster.title,
         onClick = { size.onOpen(poster.id) },
@@ -118,9 +114,9 @@ private fun GridCard(
         subtitle = poster.year?.toString(),
         badge = texts.newBadge.takeIf { marks.badges.isNew(poster.id) },
         newEpisodes = newEpisodesText(marks.badges.episodesFor(poster.id)),
-        rating = poster.rating?.let(ratings::format) ?: texts.noRating.takeIf { poster.qualities.isNotEmpty() },
-        qualities = poster.qualities.map { NpMark(it, highlighted = it == HIGHLIGHTED_QUALITY) },
-        tags = texts.tags(poster, marks.seasonCounts[poster.id]),
+        rating = cardMarks.rating,
+        qualities = cardMarks.qualities,
+        tags = cardMarks.tags,
         favorite = poster.id in marks.favoriteIds,
         progress = marks.progress[poster.id],
         posterHeight = size.poster,
@@ -207,4 +203,3 @@ internal class GridFocus(val backdrop: NpBackdropState) {
 }
 
 /** The only quality drawn in the accent: the others read as plainly as the rating. */
-private val HIGHLIGHTED_QUALITY = ProviderTitle.label(Quality.UHD)

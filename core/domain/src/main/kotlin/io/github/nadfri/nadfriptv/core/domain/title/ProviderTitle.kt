@@ -25,6 +25,12 @@ object ProviderTitle {
     /** « FR ★ », « EN ✪ », « VIP ❖ »: a tag in capitals followed by a symbol. */
     private val symbolPrefix = Regex("""^\s*([A-Z]{2,3})\s*[^\p{L}\p{N}\s]+\s*""")
 
+    /**
+     * Tags that rank a title rather than say its language. Any other tag is kept as the provider writes
+     * it, even an own code (« EAR », « TAR »): it still tells its titles apart.
+     */
+    private val notLanguages = setOf("VIP", "NEW", "TOP", "HOT", "ALL", "PPV", "XXX")
+
     /** « - 2004 », « (2004) », « [2004] » at the end; a bare « 2049 » may belong to the title. */
     private val yearSuffix = Regex("""\s*(?:[-–—:]\s*|[(\[]\s*)((?:19|20)\d{2})\s*[)\]]?\s*$""")
     private val episodeMarker = Regex("""(?i)^.*?\bS\d{1,2}\s*[ ._-]?\s*E\d{1,3}\b[\s\-–—:|.]*""")
@@ -35,7 +41,7 @@ object ProviderTitle {
         var rest = name
         var language: String? = null
         symbolPrefix.find(rest)?.let {
-            language = it.groupValues[1].takeIf { tag -> tag.length == 2 }
+            language = it.groupValues[1].takeIf { tag -> tag !in notLanguages }
             rest = rest.removeRange(it.range)
         }
         val parsed = NameParser.parse(rest)

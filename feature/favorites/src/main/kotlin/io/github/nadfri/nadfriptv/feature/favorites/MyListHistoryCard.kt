@@ -8,6 +8,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.NpRemoteImage
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.ui.clockText
 import io.github.nadfri.nadfriptv.core.ui.durationText
+import io.github.nadfri.nadfriptv.core.ui.rememberCardMarks
 
 /**
  * One title of the history, a poster like the favourites above it: the episode in a pill top left
@@ -21,6 +22,7 @@ internal fun HistoryCard(
 ) {
     val episode =
         item.episode?.let { (season, number) -> stringResource(R.string.my_list_episode_badge, season, number) }
+    val marks = rememberCardMarks(item.rating, item.marks)
     NpCard(
         title = item.title,
         onClick = onClick,
@@ -28,6 +30,9 @@ internal fun HistoryCard(
         subtitle = historyState(item),
         badge = episode,
         progress = item.progress,
+        rating = marks.rating,
+        qualities = marks.qualities,
+        tags = marks.tags,
         poster = { NpRemoteImage(item.imageUrl, NpDimens.PosterWidth, NpDimens.PosterHeight) },
     )
 }
