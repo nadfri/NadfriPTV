@@ -124,6 +124,26 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun `version 8 to 9 keeps the series sheets and gives them a trailer`() {
+        helper.createDatabase(NAME, 8).use { db ->
+            db.execSQL("INSERT INTO playlists (id, name, kind, createdAt) VALUES (1, 'Maison', 'XTREAM', 1)")
+            db.execSQL(
+                "INSERT INTO series (id, playlistId, remoteId, name, contentHash, sortName) " +
+                    "VALUES (1, 1, 's1', 'Atlas', 0, 'atlas')",
+            )
+            db.execSQL("INSERT INTO series_details (seriesId, plot) VALUES (1, 'Une carte.')")
+        }
+
+        helper.runMigrationsAndValidate(NAME, 9, true).use { db ->
+            db.query("SELECT plot, trailerYoutubeId FROM series_details").use { cursor ->
+                cursor.moveToFirst()
+                assertThat(cursor.getString(0)).isEqualTo("Une carte.")
+                assertThat(cursor.isNull(1)).isTrue()
+            }
+        }
+    }
+
     private companion object {
         const val NAME = "migration-test.db"
     }

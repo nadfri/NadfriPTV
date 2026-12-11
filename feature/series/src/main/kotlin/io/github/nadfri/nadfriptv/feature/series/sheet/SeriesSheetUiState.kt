@@ -58,6 +58,8 @@ data class SeriesSheetUiState(
     val plot: String? = null,
     val director: String? = null,
     val cast: String? = null,
+    /** The YouTube id of the trailer, when the provider knows it. */
+    val trailerId: String? = null,
     val seasons: List<SeasonItem> = emptyList(),
     val selectedSeason: Int? = null,
     val episodes: List<EpisodeItem> = emptyList(),
@@ -109,6 +111,7 @@ internal fun seriesSheetOf(input: SeriesSheetInput): SeriesSheetUiState {
         plot = details?.plot?.takeIf { it.isNotBlank() },
         director = details?.director?.takeIf { it.isNotBlank() },
         cast = details?.cast?.takeIf { it.isNotBlank() },
+        trailerId = details?.trailerYoutubeId?.takeIf { it.isNotBlank() },
         seasons = seasons,
         selectedSeason = selected,
         episodes = episodesOf(input.episodes.filter { it.season == selected }, input.positions),

@@ -53,8 +53,8 @@ Plus : couleur d'accent personnalisée, mode contraste élevé, animations rédu
 | 04 | TV en direct | `Live.dc.html` | Catégories à gauche, liste des chaînes, aperçu + programme |
 | 05 | Guide TV | `Guide.dc.html` | Grille horaire ◀ ▶ (exception au défilement horizontal) |
 | 06 | Films | `Films.dc.html` | Catégories à gauche, grille d'affiches verticale |
-| 07 | Fiche film | `FicheFilm.dc.html` | Lire / Reprendre, Ma liste, Lire avec…, résumé, distribution |
-| 08 | Fiche série | `Serie.dc.html` | Pastille « nouveau » dans la rangée des actions, onglets de saison avec point, épisodes |
+| 07 | Fiche film | `FicheFilm.dc.html` | Lire / Reprendre, Bande-annonce (si le fournisseur la donne), Ma liste, Lire avec…, résumé, distribution |
+| 08 | Fiche série | `Serie.dc.html` | Bande-annonce (si le fournisseur la donne) et pastille « nouveau » dans la rangée des actions, onglets de saison avec point, épisodes |
 | 09a | Lecteur, commandes masquées | `LecteurPlein.dc.html` | Image seule |
 | 09 | Lecteur, commandes | `Lecteur.dc.html` | Voir § 5 |
 | 10 | Réglages de lecture | `ReglagesLecture.dc.html` | Panneau latéral droit |

@@ -68,7 +68,7 @@ internal fun XtreamVodInfoBodyDto.toDetails() =
         cast = cast,
         durationSeconds = durationSecs?.toIntOrNull(),
         backdropUrl = firstLink(backdrop),
-        trailerYoutubeId = trailer,
+        trailerYoutubeId = trailer.toYoutubeId(),
         tmdbId = tmdbId,
     )
 
@@ -98,7 +98,14 @@ internal fun XtreamEpgListingDto.toProgram(fallbackChannelId: String): EpgProgra
 internal fun SeriesDetails.hasContent() = listOf(plot, genre, director, cast, backdropUrl).any { !it.isNullOrBlank() }
 
 internal fun XtreamSeriesInfoBodyDto.toDetails() =
-    SeriesDetails(plot = plot, genre = genre, director = director, cast = cast, backdropUrl = firstLink(backdrop))
+    SeriesDetails(
+        plot = plot,
+        genre = genre,
+        director = director,
+        cast = cast,
+        backdropUrl = firstLink(backdrop),
+        trailerYoutubeId = trailer.toYoutubeId(),
+    )
 
 /** Panels give one link or a list of them. */
 private fun firstLink(value: JsonElement?): String? =

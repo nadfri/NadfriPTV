@@ -108,6 +108,19 @@ class SeriesSheetViewModelTest {
         }
 
     @Test
+    fun `the sheet offers the trailer the provider knows, and none when it is blank`() =
+        runTest {
+            titles.seriesDetails = SeriesDetails("Un phare.", null, null, null, null, trailerYoutubeId = "abc123")
+            viewModel().uiState.test {
+                assertThat(expectMostRecentItem().trailerId).isEqualTo("abc123")
+            }
+            titles.seriesDetails = SeriesDetails("Un phare.", null, null, null, null, trailerYoutubeId = " ")
+            viewModel().uiState.test {
+                assertThat(expectMostRecentItem().trailerId).isNull()
+            }
+        }
+
+    @Test
     fun `the provider's tags leave the series and episode names`() =
         runTest {
             titles.series.value = listOf(TestTitles.series(1, "FR ★ Les Veilleurs [HD]", year = 2023))
