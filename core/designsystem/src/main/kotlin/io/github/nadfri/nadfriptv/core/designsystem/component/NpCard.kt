@@ -105,7 +105,9 @@ private fun PosterBox(
                 .background(colors.surface2),
     ) {
         poster()
-        decor.badge?.let { NpPill(text = it, modifier = Modifier.align(Alignment.TopStart).padding(MarkInset)) }
+        decor.badge?.let {
+            NpPill(it, Modifier.align(Alignment.TopStart).padding(MarkInset), size = NpPillSize.Compact)
+        }
         // Bottom right, a corner of its own: the heart never moves the pill or the marks.
         if (decor.favorite) NpFavoriteMark(Modifier.align(Alignment.BottomEnd).padding(MarkInset))
         PosterMarks(decor.rating, decor.qualities, decor.tags, Modifier.matchParentSize())
@@ -114,7 +116,12 @@ private fun PosterBox(
             val over = with(LocalDensity.current) { tagsRoom(decor.tags).toDp() }
             NpPill(
                 text = it,
-                modifier = Modifier.align(Alignment.BottomStart).padding(start = MarkInset, bottom = over),
+                // Inset on both sides: a long text ends short of the poster's edge, never against it.
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(start = MarkInset, end = MarkInset, bottom = over),
+                size = NpPillSize.Compact,
             )
         }
         decor.progress?.let { ProgressBar(it, Modifier.align(Alignment.BottomStart)) }

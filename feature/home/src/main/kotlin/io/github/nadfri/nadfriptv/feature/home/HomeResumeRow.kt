@@ -30,7 +30,6 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.NpProgressBar
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpRemoteImage
 import io.github.nadfri.nadfriptv.core.designsystem.component.npBackdropSource
 import io.github.nadfri.nadfriptv.core.designsystem.component.npRailFocus
-import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpRatingFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.LocalNpPosterHeight
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
@@ -38,6 +37,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.theme.npPosterWidth
 import io.github.nadfri.nadfriptv.core.ui.durationText
 import io.github.nadfri.nadfriptv.core.ui.elapsedText
 import io.github.nadfri.nadfriptv.core.ui.newEpisodesText
+import io.github.nadfri.nadfriptv.core.ui.rememberCardMarks
 
 /**
  * « Continuer à regarder »: the last thing watched, as wide as [HERO_COLUMNS] cards, then the others
@@ -51,7 +51,6 @@ internal fun ContinueRow(
     actions: HomeCardActions,
     focus: FocusRequester?,
 ) {
-    val ratings = rememberNpRatingFormat()
     SectionCards {
         val last = cards.first()
         ResumeHero(last, now, onPlay, Modifier.npBackdropSource(actions.backdrop, last.posterUrl), focus)
@@ -59,6 +58,7 @@ internal fun ContinueRow(
             val what =
                 card.episode?.let { stringResource(R.string.home_episode_short, it.season, it.number) }
                     ?: stringResource(R.string.home_movie)
+            val marks = rememberCardMarks(card.rating, card.marks)
             NpCard(
                 title = card.title,
                 onClick = { actions.onOpen(card.target) },
@@ -66,7 +66,9 @@ internal fun ContinueRow(
                 subtitle = stringResource(R.string.home_card_time_left, what, durationText(card.remainingMs)),
                 progress = card.progress,
                 newEpisodes = newEpisodesText(card.newEpisodes),
-                rating = card.rating?.takeIf { it > 0f }?.let(ratings::format),
+                rating = marks.rating,
+                qualities = marks.qualities,
+                tags = marks.tags,
                 poster = { NpRemoteImage(card.posterUrl, NpDimens.PosterWidth, NpDimens.PosterHeight) },
             )
         }

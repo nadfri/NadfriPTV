@@ -28,6 +28,7 @@ import io.github.nadfri.nadfriptv.core.model.UserPreferences
 import io.github.nadfri.nadfriptv.core.testing.MainDispatcherRule
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeNewEpisodesRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeNewTitlesRepository
+import io.github.nadfri.nadfriptv.core.ui.NameMarks
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -241,6 +242,21 @@ class HomeViewModelTest {
                 assertThat(state.cards(TitleRanking.TOP_RATED, ContentType.SERIES).single().newEpisodes)
                     .isEqualTo(NewEpisodesBadge.NewSeason(3))
                 assertThat(state.cards(TitleRanking.NEWEST, ContentType.MOVIE).single().isNew).isTrue()
+            }
+        }
+
+    @Test
+    fun `Home cards carry the quality and language of the provider's name, like the grids`() =
+        runTest {
+            browse.session.value = BrowseSession(salon, UserPreferences(activePlaylistId = 3))
+            val foreign = Series(7, 3, "EG ★ Atlas [4K]", null, null, 7.9f, null, NOW - 1)
+            browse.home.value = HomeContent(newSeries = listOf(foreign))
+
+            viewModel().uiState.test {
+                skipItems(1)
+                val card = awaitItem().cards(TitleRanking.NEWEST, ContentType.SERIES).single()
+                assertThat(card.title).isEqualTo("Atlas")
+                assertThat(card.marks).isEqualTo(NameMarks(listOf("4K"), "EG"))
             }
         }
 

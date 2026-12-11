@@ -38,11 +38,11 @@ import io.github.nadfri.nadfriptv.core.designsystem.focus.NpWholeItems
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npWholeItem
 import io.github.nadfri.nadfriptv.core.designsystem.focus.rememberNpWholeItems
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpNumberFormat
-import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpRatingFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.LocalNpPosterHeight
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.ui.newEpisodesText
+import io.github.nadfri.nadfriptv.core.ui.rememberCardMarks
 
 @Immutable
 data class MyListActions(
@@ -140,7 +140,7 @@ private fun WholeGridItems.favorites(
         fullLine("favorites-empty") { Hint(stringResource(R.string.my_list_favorites_empty)) }
     }
     cards(state.favorites, key = { "fav-${it.target}" }, contentType = "favorite") { item, modifier ->
-        val ratings = rememberNpRatingFormat()
+        val marks = rememberCardMarks(item.rating, item.marks)
         NpCard(
             title = item.title,
             onClick = { onOpen(item.target) },
@@ -149,7 +149,9 @@ private fun WholeGridItems.favorites(
                 item.next?.let { (season, number) -> stringResource(R.string.my_list_episode, season, number) }
                     ?: stringResource(kindOf(item.target)),
             newEpisodes = newEpisodesText(item.newEpisodes),
-            rating = item.rating?.takeIf { it > 0f }?.let(ratings::format),
+            rating = marks.rating,
+            qualities = marks.qualities,
+            tags = marks.tags,
             poster = { NpRemoteImage(item.imageUrl, NpDimens.PosterWidth, NpDimens.PosterHeight) },
         )
     }

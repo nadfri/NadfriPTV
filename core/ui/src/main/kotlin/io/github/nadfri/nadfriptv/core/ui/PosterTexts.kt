@@ -47,8 +47,8 @@ internal class PosterTexts(
     private val ownLanguage: String,
     private val seasons: (Int) -> String,
 ) {
-    fun tags(poster: PosterItem, seasonCount: Int?): List<String> =
-        listOfNotNull(poster.language?.takeIf { it != ownLanguage }, seasonCount?.let(seasons))
+    fun tags(language: String?, seasonCount: Int?): List<String> =
+        listOfNotNull(language?.takeIf { it != ownLanguage }, seasonCount?.let(seasons))
 }
 
 @Composable

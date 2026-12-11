@@ -16,13 +16,13 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.NpMoreCard
 import io.github.nadfri.nadfriptv.core.designsystem.component.NpRemoteImage
 import io.github.nadfri.nadfriptv.core.designsystem.component.npBackdropSource
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpNumberFormat
-import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpRatingFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.TitleRanking
 import io.github.nadfri.nadfriptv.core.ui.newEpisodesText
 import io.github.nadfri.nadfriptv.core.ui.newTitleText
+import io.github.nadfri.nadfriptv.core.ui.rememberCardMarks
 
 @Composable
 internal fun NewEpisodesRow(
@@ -30,16 +30,18 @@ internal fun NewEpisodesRow(
     actions: HomeCardActions,
     focus: FocusRequester?,
 ) {
-    val ratings = rememberNpRatingFormat()
     SectionCards {
         cards.forEachIndexed { index, card ->
+            val marks = rememberCardMarks(card.rating, card.marks)
             NpCard(
                 title = card.title,
                 onClick = { actions.onOpen(HomeTarget.Series(card.seriesId)) },
                 modifier = Modifier.firstFocus(focus, index).npBackdropSource(actions.backdrop, card.posterUrl),
                 subtitle = stringResource(R.string.home_new_episode_next, card.nextSeason, card.nextNumber),
                 newEpisodes = newEpisodesText(card.badge),
-                rating = card.rating?.let(ratings::format),
+                rating = marks.rating,
+                qualities = marks.qualities,
+                tags = marks.tags,
                 poster = { NpRemoteImage(card.posterUrl, NpDimens.PosterWidth, NpDimens.PosterHeight) },
             )
         }
@@ -52,16 +54,18 @@ internal fun PosterRow(
     actions: HomeCardActions,
     focus: FocusRequester?,
 ) {
-    val ratings = rememberNpRatingFormat()
     SectionCards {
         row.cards.forEachIndexed { index, card ->
+            val marks = rememberCardMarks(card.rating, card.marks)
             NpCard(
                 title = card.title,
                 onClick = { actions.onOpen(card.target) },
                 modifier = Modifier.firstFocus(focus, index).npBackdropSource(actions.backdrop, card.posterUrl),
                 badge = newTitleText(card.isNew),
                 newEpisodes = newEpisodesText(card.newEpisodes),
-                rating = card.rating?.let(ratings::format),
+                rating = marks.rating,
+                qualities = marks.qualities,
+                tags = marks.tags,
                 poster = { NpRemoteImage(card.posterUrl, NpDimens.PosterWidth, NpDimens.PosterHeight) },
             )
         }

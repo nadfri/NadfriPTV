@@ -13,6 +13,7 @@ import io.github.nadfri.nadfriptv.core.domain.title.ProviderTitle
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.HistoryEntry
 import io.github.nadfri.nadfriptv.core.model.TitleRanking
+import io.github.nadfri.nadfriptv.core.ui.NameMarks
 import io.github.nadfri.nadfriptv.core.ui.TitleBadges
 import java.util.TimeZone
 
@@ -40,6 +41,7 @@ data class ResumeCard(
     val watchedAt: Long,
     /** What came out since, for an episode of a followed series (SPEC-UX § 4). */
     val newEpisodes: NewEpisodesBadge? = null,
+    val marks: NameMarks = NameMarks(),
 )
 
 @Immutable
@@ -56,6 +58,7 @@ data class NewEpisodesCard(
     /** The first new episode, the one to watch: « S3 É1 à voir ». */
     val nextSeason: Int,
     val nextNumber: Int,
+    val marks: NameMarks = NameMarks(),
 )
 
 @Immutable
@@ -66,6 +69,8 @@ data class PosterCard(
     val rating: Float?,
     val newEpisodes: NewEpisodesBadge? = null,
     val isNew: Boolean = false,
+    /** Quality and language the provider's name announces, as on the Films and Séries grids. */
+    val marks: NameMarks = NameMarks(),
 )
 
 @Immutable
@@ -192,6 +197,7 @@ internal fun newEpisodesCards(
                 fresh.badge,
                 next.season,
                 next.number,
+                NameMarks.of(series.name),
             )
         }
 }
@@ -210,6 +216,7 @@ private fun HistoryEntry.toResumeCard(newEpisodes: Map<Long, NewEpisodes>): Resu
                 progress,
                 remaining,
                 position.updatedAt,
+                marks = NameMarks.of(movie.name),
             )
         is HistoryEntry.EpisodeEntry ->
             ResumeCard(
@@ -222,6 +229,7 @@ private fun HistoryEntry.toResumeCard(newEpisodes: Map<Long, NewEpisodes>): Resu
                 remaining,
                 position.updatedAt,
                 newEpisodes[series.id]?.badge,
+                NameMarks.of(series.name),
             )
     }
 }
@@ -239,5 +247,6 @@ private fun Title.toPosterCard(badges: TitleBadges): PosterCard {
         rating?.takeIf { it > 0f },
         newEpisodes = badges.episodesFor(id),
         isNew = badges.isNew(id),
+        marks = NameMarks.of(name),
     )
 }

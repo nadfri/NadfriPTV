@@ -30,6 +30,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
 import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.TitleRanking
+import io.github.nadfri.nadfriptv.core.ui.NameMarks
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -67,6 +68,23 @@ class HomeScreenTest {
         onSeeAll: (TitleRanking, ContentType) -> Unit = { _, _ -> },
     ) {
         compose.setContent { NpTheme { HomeScreen(state, onUpdate, onOpen, onPlay, onSeeAll = onSeeAll) } }
+    }
+
+    @Test
+    fun aCardWearsTheLanguageAndQualityOfItsName_notTheInterfaceLanguage() {
+        val foreign = poster(1, rating = 7.9f).copy(marks = NameMarks(listOf("4K"), "EG"))
+        val french = poster(2).copy(marks = NameMarks(language = "FR"))
+        show(
+            HomeUiState(
+                loading = false,
+                now = NOW,
+                titleRows = listOf(movies(TitleRanking.NEWEST, foreign, french)),
+            ),
+        )
+
+        compose.onNodeWithText("EG").assertExists()
+        compose.onNodeWithText("4K").assertExists()
+        compose.onNodeWithText("FR").assertDoesNotExist()
     }
 
     @OptIn(ExperimentalTestApi::class)

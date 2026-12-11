@@ -13,6 +13,7 @@ import io.github.nadfri.nadfriptv.core.testing.repository.FakeBrowseRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeFavoritesRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeNewEpisodesRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.TestTitles
+import io.github.nadfri.nadfriptv.core.ui.NameMarks
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -97,6 +98,24 @@ class MyListViewModelTest {
                         MyListTarget.Movie(1) to null,
                     ).inOrder()
                 assertThat(state.history).isNotEmpty()
+            }
+        }
+
+    @Test
+    fun `kept and played titles carry the quality and language of the provider's name, like the grids`() =
+        runTest {
+            val foreign = TestTitles.movie(1, "TR ★ Ligne de fuite [FHD]")
+            favorites.favorites.value = Favorites(movies = listOf(foreign))
+            favorites.history.value =
+                listOf(
+                    HistoryEntry.MovieEntry(foreign, TestTitles.position(ContentType.MOVIE, 1, 600_000, 6_000_000, 2)),
+                )
+
+            viewModel().uiState.test {
+                val state = expectMostRecentItem()
+                val marks = NameMarks(listOf("FHD"), "TR")
+                assertThat(state.favorites.single().marks).isEqualTo(marks)
+                assertThat(state.history.single().marks).isEqualTo(marks)
             }
         }
 

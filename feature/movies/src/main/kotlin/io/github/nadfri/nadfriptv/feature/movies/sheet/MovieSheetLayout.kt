@@ -20,12 +20,12 @@ import io.github.nadfri.nadfriptv.core.designsystem.component.NpRemoteImage
 import io.github.nadfri.nadfriptv.core.designsystem.component.rememberNpCardTextsHeight
 import io.github.nadfri.nadfriptv.core.designsystem.focus.npHiddenWhenCut
 import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpLineHeight
-import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpRatingFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.LocalNpPosterHeight
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.designsystem.theme.npPosterWidth
 import io.github.nadfri.nadfriptv.core.ui.PosterItem
+import io.github.nadfri.nadfriptv.core.ui.rememberCardMarks
 import io.github.nadfri.nadfriptv.feature.movies.R
 
 /**
@@ -80,7 +80,6 @@ internal fun Similar(
 ) {
     if (similar.isEmpty()) return
     val poster = rememberSimilarPoster(height, width)
-    val ratings = rememberNpRatingFormat()
     Column(verticalArrangement = Arrangement.spacedBy(TitleGap)) {
         Text(
             stringResource(R.string.movie_sheet_similar),
@@ -90,11 +89,14 @@ internal fun Similar(
         CompositionLocalProvider(LocalNpPosterHeight provides poster) {
             Row(Modifier.npHiddenWhenCut(), horizontalArrangement = Arrangement.spacedBy(CardGap)) {
                 similar.forEach { item ->
+                    val marks = rememberCardMarks(item.rating, item.marks)
                     NpCard(
                         title = item.title,
                         onClick = { onOpen(item.id) },
                         subtitle = item.year?.toString(),
-                        rating = item.rating?.let(ratings::format),
+                        rating = marks.rating,
+                        qualities = marks.qualities,
+                        tags = marks.tags,
                         poster = { NpRemoteImage(item.posterUrl, npPosterWidth(poster), poster) },
                     )
                 }

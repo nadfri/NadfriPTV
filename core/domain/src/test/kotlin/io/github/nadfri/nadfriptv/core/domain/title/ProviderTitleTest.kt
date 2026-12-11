@@ -33,6 +33,15 @@ class ProviderTitleTest {
     }
 
     @Test
+    fun `a three letter tag of the provider is its language, a word that is no language is not`() {
+        assertThat(ProviderTitle.parse("EAR ★ عنبر الموت").language).isEqualTo("EAR")
+        assertThat(ProviderTitle.parse("TAR ★ Muhtemel Aşk").badges).containsExactly("TAR")
+        val vip = ProviderTitle.parse("VIP ❖ Sweet Tooth")
+        assertThat(vip.title).isEqualTo("Sweet Tooth")
+        assertThat(vip.language).isNull()
+    }
+
+    @Test
     fun `a card keeps the title alone`() {
         assertThat(ProviderTitle.card("DE ★ Wir - 2019 [HD]")).isEqualTo("Wir")
         assertThat(ProviderTitle.card("Sweet Tooth")).isEqualTo("Sweet Tooth")
