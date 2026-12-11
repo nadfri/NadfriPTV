@@ -7,6 +7,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Until
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 
 /**
@@ -16,8 +17,11 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class BaselineProfileGenerator {
+    private val rule = BaselineProfileRule()
+
+    // The failure is captured inside the benchmark rule, before it cleans up.
     @get:Rule
-    val rule = BaselineProfileRule()
+    val rules: RuleChain = RuleChain.outerRule(rule).around(FailureCapture())
 
     @Test
     fun generate() =
@@ -38,20 +42,19 @@ class BaselineProfileGenerator {
             changeCategories(CATEGORY_CHANGES)
             // Down the grid: Paging loads more pages and new rows of posters are built.
             repeat(SCROLL_STEPS) { device.pressDPadDown() }
-            openSheet(stepsDown = 2)
+            openSheet("Film n°", stepsDown = 2)
             repeat(SHEET_STEPS) { device.pressDPadDown() }
             device.pressBack()
-            pickInRail(1)
+            openTab(from = "Films", to = "Séries")
             waitForText("Séries 0")
             visitBuiltInCategories("Séries 0", "Série ")
             changeCategories(CATEGORY_CHANGES)
             // Down the grid: Paging loads more pages and new rows of posters are built.
             repeat(SCROLL_STEPS) { device.pressDPadDown() }
-            openSheet(stepsDown = 2)
+            openSheet("Série ", stepsDown = 2)
             repeat(SHEET_STEPS) { device.pressDPadDown() }
             device.pressBack()
-            // Séries → TV en direct, three tabs up, then the guide.
-            pickInRail(SERIES_TO_LIVE)
+            openTab(from = "Séries", to = "TV en direct")
             waitForText("Thème 0")
             previewThenFullScreen()
             repeat(SCROLL_STEPS) { device.pressDPadDown() }
@@ -66,28 +69,27 @@ class BaselineProfileGenerator {
             searchAndFilter()
         }
 
-    private fun MacrobenchmarkScope.visitBuiltInCategories(provider: String, poster: String) {
-        val focusedPoster = By.focused(true).hasDescendant(By.textStartsWith(poster))
-        check(device.wait(Until.hasObject(focusedPoster), FOCUS_WAIT_MS)) { "No focused poster in $provider" }
-        device.pressDPadLeft()
-        // ◀ from the first poster lands on the category in line with it, or back on the current one: where
-        // depends on the screen height and the category left open, so ▲ is pressed until Favoris has the
-        // focus. « Rechercher » is above it: each new focus is awaited a moment, the tree following it a
-        // little late, or a press too many would open the search.
-        val focusedFavorites = By.focused(true).hasDescendant(By.textStartsWith("FAVORIS"))
-        var ups = 0
-        while (!device.wait(Until.hasObject(focusedFavorites), SETTLE_MS)) {
-            check(ups++ < MAX_UPS_TO_FAVORITES) { "Favoris never had the focus in $provider" }
-            device.pressDPadUp()
-        }
+    /**
+     * The built-in categories one after the other, then the first of the provider: ◀ from the first poster
+     * lands on a category (which one depends on the screen height and the category left open), ▲ up to
+     * Favoris, then ▼ and OK on each. Every press is awaited until the focus has moved, and the category is
+     * checked before OK: a press lost or one too many would open the wrong grid, or the search above.
+     */
+    private fun MacrobenchmarkScope.visitBuiltInCategories(
+        provider: String,
+        poster: String,
+    ) {
+        check(device.wait(Until.hasObject(focusedText(poster)), FOCUS_WAIT_MS)) { "No focused poster in $provider" }
+        pressAndAwaitMove { device.pressDPadLeft() }
+        pressUntilFocused(focusedLabel(FAVORITES), "$FAVORITES in $provider") { device.pressDPadUp() }
         device.pressDPadCenter()
-        waitForText("FAVORIS ·")
-        for (category in listOf("VUS RÉCEMMENT ·", "NOUVEAUTÉS ·", "$provider ·")) {
-            device.pressDPadDown()
+        waitForHeading(FAVORITES)
+        for (category in listOf("Vus récemment", "Nouveautés", provider)) {
+            pressUntilFocused(focusedLabel(category), "$category in $provider") { device.pressDPadDown() }
             device.pressDPadCenter()
-            waitForText(category)
+            waitForHeading(category)
         }
-        device.pressDPadRight()
+        pressAndAwaitMove { device.pressDPadRight() }
     }
 
     /**
@@ -121,13 +123,9 @@ class BaselineProfileGenerator {
         const val STABLE_RUNS = 2
         const val SHEET_STEPS = 3
         const val CATEGORY_CHANGES = 4
-        const val MAX_UPS_TO_FAVORITES = 50
-        const val SETTLE_MS = 1_000L
         const val FOCUS_WAIT_MS = 10_000L
         const val HOME_ROWS = 6
         const val HOME_STEPS = 6
-
-        // TV en direct is three tabs above Séries in the rail.
-        const val SERIES_TO_LIVE = -3
+        const val FAVORITES = "Favoris"
     }
 }

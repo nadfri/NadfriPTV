@@ -2,14 +2,12 @@ package io.github.nadfri.nadfriptv.benchmark
 
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.test.uiautomator.By
-import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.Until
 
 private const val FOCUS_WAIT_MS = 10_000L
 private const val RESULT_ROWS = 4
 private const val MAX_MOVES = 10
 private const val MAX_BACKS = 4
-private const val SETTLE_MS = 1_500L
 
 /** A letter at a time, as on a remote: each one searches again once the typing pauses. */
 private val TYPED = listOf("f", "i", "l", "m")
@@ -33,10 +31,7 @@ fun MacrobenchmarkScope.searchAndFilter() {
     waitForText("Films · ")
     hideKeyboard()
     moveUntilFocused("Film n°") { device.pressDPadDown() }
-    repeat(RESULT_ROWS) {
-        device.pressDPadDown()
-        device.waitForIdle()
-    }
+    repeat(RESULT_ROWS) { pressAndAwaitMove { device.pressDPadDown() } }
     moveUntilFocused("Tout · ") { device.pressDPadUp() }
     moveUntilFocused("Langues : ") { device.pressDPadRight() }
     togglePanel("Langues")
@@ -65,8 +60,8 @@ private fun MacrobenchmarkScope.leaveSearch() {
  * many ◀ depends on where the last row left the focus.
  */
 private fun MacrobenchmarkScope.openSearchFromRail() {
-    moveUntil(By.focused(true).hasDescendant(By.desc("Accueil")), "Accueil") { device.pressDPadLeft() }
-    moveUntil(By.focused(true).hasDescendant(By.desc("Recherche")), "Recherche") { device.pressDPadUp() }
+    pressUntilFocused(focusedTab("Accueil"), "Accueil", MAX_MOVES) { device.pressDPadLeft() }
+    pressUntilFocused(focusedTab("Recherche"), "Recherche", MAX_MOVES) { device.pressDPadUp() }
     device.pressDPadCenter()
     device.waitForIdle()
 }
@@ -80,22 +75,11 @@ private fun MacrobenchmarkScope.hideKeyboard() {
     }
 }
 
-/**
- * Presses [move] until the focused element shows [text]. The tree the remote's presses are checked on
- * follows the focus a little late: after each press the new focus is awaited a moment, or a press too
- * many would go past it.
- */
-private fun MacrobenchmarkScope.moveUntilFocused(text: String, move: () -> Unit) =
-    moveUntil(By.focused(true).hasDescendant(By.textStartsWith(text)), text, move)
-
-private fun MacrobenchmarkScope.moveUntil(target: BySelector, name: String, move: () -> Unit) {
-    if (device.hasObject(target)) return
-    repeat(MAX_MOVES) {
-        move()
-        if (device.wait(Until.hasObject(target), SETTLE_MS)) return
-    }
-    error("The focus never reached « $name »")
-}
+/** Presses [move] until the focused element shows [text], each press awaited until the focus has moved. */
+private fun MacrobenchmarkScope.moveUntilFocused(
+    text: String,
+    move: () -> Unit,
+) = pressUntilFocused(focusedText(text), text, MAX_MOVES, move)
 
 /** OK on a filter button opens its panel; ▼ and OK twice check and uncheck a box, Back closes the panel. */
 private fun MacrobenchmarkScope.togglePanel(title: String) {
