@@ -2,59 +2,40 @@ package io.github.nadfri.nadfriptv.benchmark
 
 import androidx.benchmark.macro.MacrobenchmarkScope
 
-/** ◀ presses from any poster of a grid to the open rail: up to 5 columns, the categories, the rail. */
-private const val RAIL_PRESSES = 7
-
 /**
- * From a grid screen, ▶ then ▼ [stepsDown] times then OK: waits for the sheet (its « Retour » button on movies
- * and series). The focus may land on the categories when the grid is not loaded yet: ▶ reaches the
- * grid either way.
+ * From a grid screen, ▶ until a poster showing [poster] has the focus (it may land on the categories when
+ * the grid is not loaded yet), then ▼ [stepsDown] times and OK: waits for the sheet (its « Retour » button on
+ * movies and series). Each press is checked against the focus.
  */
-fun MacrobenchmarkScope.openSheet(stepsDown: Int) {
-    device.waitForIdle()
-    device.pressDPadRight()
-    device.waitForIdle()
-    repeat(stepsDown) {
-        device.pressDPadDown()
-        device.waitForIdle()
-    }
+fun MacrobenchmarkScope.openSheet(
+    poster: String,
+    stepsDown: Int,
+) {
+    pressUntilFocused(focusedText(poster), poster) { device.pressDPadRight() }
+    repeat(stepsDown) { pressAndAwaitMove { device.pressDPadDown() } }
     device.pressDPadCenter()
     waitForText("Retour")
 }
 
 /**
  * From the grid of Films or Séries: ◀ to the category column, then [count] times ▼ and OK, as a viewer
- * looks through the categories; ▶ goes back to the grid.
+ * looks through the categories; ▶ goes back to the grid. Each ▼ is awaited until the focus has moved.
  */
 fun MacrobenchmarkScope.changeCategories(count: Int) {
-    device.waitForIdle()
-    device.pressDPadLeft()
-    device.waitForIdle()
+    pressAndAwaitMove { device.pressDPadLeft() }
     repeat(count) {
-        device.pressDPadDown()
+        pressAndAwaitMove { device.pressDPadDown() }
         device.pressDPadCenter()
         device.waitForIdle()
     }
-    device.pressDPadRight()
-    device.waitForIdle()
+    pressAndAwaitMove { device.pressDPadRight() }
 }
 
 /**
- * Back from a sheet lands on its card in the grid: ◀ until the rail opens on the current tab (from the
- * grid, the categories come first), then ▲ or ▼ to another one, then OK.
+ * On Home: [rows] times ▼ to the next row, then ▶ [steps] times along it, as a viewer looks for something to
+ * watch. Plain presses: the focused card stays in place while its row scrolls, so a move cannot be told
+ * from the focus, and nothing is checked after this.
  */
-fun MacrobenchmarkScope.pickInRail(steps: Int) {
-    device.waitForIdle()
-    repeat(RAIL_PRESSES) {
-        device.pressDPadLeft()
-        device.waitForIdle()
-    }
-    repeat(kotlin.math.abs(steps)) { if (steps < 0) device.pressDPadUp() else device.pressDPadDown() }
-    device.pressDPadCenter()
-    device.waitForIdle()
-}
-
-/** On Home: [rows] times ▼ to the next row, then ▶ [steps] times along it, as a viewer looks for something to watch. */
 fun MacrobenchmarkScope.browseHomeRows(
     rows: Int,
     steps: Int,
