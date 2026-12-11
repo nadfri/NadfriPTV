@@ -24,6 +24,9 @@ object NpDimens {
 
     val ButtonHeight = 40.dp
     val RowHeight = 40.dp
+
+    /** Icon before the name of a column row (Rechercher, Favoris, Mettre à jour…). */
+    val RowIconSize = 16.dp
     val ChannelRowHeight = 48.dp
     val PosterWidth = 120.dp
 

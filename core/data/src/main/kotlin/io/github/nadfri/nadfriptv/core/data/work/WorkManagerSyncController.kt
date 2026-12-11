@@ -7,6 +7,7 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.Playlist
 import io.github.nadfri.nadfriptv.core.model.PlaylistKind
 import io.github.nadfri.nadfriptv.core.model.UpdateFrequency
@@ -23,18 +24,25 @@ internal class WorkManagerSyncController
         CatalogSyncScheduler,
         GuideRefresher,
         AutomaticSyncStarter {
-        override fun syncNow(playlist: Playlist) = enqueueSync(playlist.id, playlist.needsNetwork, automatic = false)
+        override fun syncNow(playlist: Playlist, only: ContentType?) =
+            enqueueSync(playlist.id, playlist.needsNetwork, automatic = false, only)
 
         /** Retries on network errors like any scheduled work, and is tagged so its end is announced. */
         override fun startAutomatic(playlistId: Long, needsNetwork: Boolean) =
             enqueueSync(playlistId, needsNetwork, automatic = true)
 
-        private fun enqueueSync(playlistId: Long, needsNetwork: Boolean, automatic: Boolean) {
+        private fun enqueueSync(
+            playlistId: Long,
+            needsNetwork: Boolean,
+            automatic: Boolean,
+            only: ContentType? = null,
+        ) {
             val request =
                 OneTimeWorkRequestBuilder<CatalogSyncWorker>()
-                    .setInputData(SyncWorkData.input(playlistId, background = automatic))
+                    .setInputData(SyncWorkData.input(playlistId, background = automatic, only))
                     .setConstraints(constraints(needsNetwork))
                     .apply { if (automatic) addTag(SyncWorkData.TAG_AUTOMATIC) }
+                    .apply { only?.let { addTag(SyncWorkData.onlyTag(it)) } }
                     .build()
             workManager.enqueueUniqueWork(oneTimeName(playlistId), ExistingWorkPolicy.KEEP, request)
         }

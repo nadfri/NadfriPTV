@@ -50,8 +50,10 @@ fun NpCategoryRow(
     countPill: Boolean = false,
     /** A dot of the accent after [name], read out as this text: « Nouveaux épisodes » on a season. */
     dot: String? = null,
-    favorite: Boolean = false,
-    /** Drawn before [name]: the magnifier of « Rechercher » at the top of a column. */
+    /**
+     * Drawn before [name], the same size for every row: the magnifier of « Rechercher », the heart of
+     * Favoris, the clock of Vus récemment.
+     */
     icon: ImageVector? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -71,7 +73,7 @@ fun NpCategoryRow(
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceS),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Name(name, content, focused, dot, favorite, icon, Modifier.weight(1f))
+        Name(name, content, focused, dot, icon, Modifier.weight(1f))
         if (count != null) Count(count, selected, countPill, content.takeIf { focused })
     }
 }
@@ -125,7 +127,6 @@ private fun Name(
     color: Color,
     focused: Boolean,
     dot: String?,
-    favorite: Boolean,
     icon: ImageVector?,
     modifier: Modifier,
 ) {
@@ -134,7 +135,11 @@ private fun Name(
         horizontalArrangement = Arrangement.spacedBy(NpDimens.SpaceS),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
+        if (icon !=
+            null
+        ) {
+            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(NpDimens.RowIconSize))
+        }
         val scrolls = focused && !NpTheme.motion.reduced
         Text(
             text = name,
@@ -147,14 +152,6 @@ private fun Name(
                     .weight(1f, fill = false)
                     .then(if (scrolls) Modifier.basicMarquee(iterations = Int.MAX_VALUE) else Modifier),
         )
-        if (favorite) {
-            Icon(
-                NpIcons.HeartFilled,
-                contentDescription = null,
-                tint = color,
-                modifier = Modifier.size(14.dp),
-            )
-        }
         if (dot != null) Dot(dot)
     }
 }

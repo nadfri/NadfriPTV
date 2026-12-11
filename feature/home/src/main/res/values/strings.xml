@@ -38,10 +38,6 @@
     <string name="home_top_rated_movies">Films les mieux notés</string>
     <string name="home_empty">Aucun film ni aucune série dans cette playlist pour l\'instant. Les chaînes sont dans TV en direct.</string>
 
-    <string name="time_just_now">à l\'instant</string>
-    <string name="time_minutes_ago">il y a %1$d min</string>
-    <string name="time_hours_ago">il y a %1$d h</string>
-    <string name="time_days_ago">il y a %1$d j</string>
     <plurals name="home_see_all_movies">
         <item quantity="one">%s film</item>
         <item quantity="many">%s de films</item>

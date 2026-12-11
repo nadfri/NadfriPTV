@@ -51,6 +51,7 @@ abstract class VodGridViewModel(
     private val favorites: FavoritesRepository,
     dispatchers: AppDispatchers,
     newTitles: NewTitlesRepository,
+    private val updater: PageUpdater,
     newEpisodes: NewEpisodesRepository? = null,
 ) : ViewModel() {
     private val type = kind.contentType
@@ -88,7 +89,8 @@ abstract class VodGridViewModel(
                     progress = marks.progress,
                     badges = marks.badges,
                 )
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), VodGridUiState())
+            }.combine(updater.state(type)) { state, update -> state.copy(update = update) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), VodGridUiState())
 
     val posters: Flow<PagingData<PosterItem>> =
         selection
@@ -116,6 +118,11 @@ abstract class VodGridViewModel(
 
     fun onSelectCategory(key: String) {
         selectedKey.value = key
+    }
+
+    /** « Mettre à jour »: the films or the series alone. */
+    fun onUpdate() {
+        viewModelScope.launch { updater.start(type) }
     }
 
     fun onSelectSort(sort: VodSort) {

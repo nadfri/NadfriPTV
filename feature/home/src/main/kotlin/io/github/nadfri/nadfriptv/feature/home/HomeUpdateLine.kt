@@ -25,6 +25,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.text.rememberNpNumberFormat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.model.ContentType
+import io.github.nadfri.nadfriptv.core.ui.elapsedText
 import io.github.nadfri.nadfriptv.core.ui.message
 import io.github.nadfri.nadfriptv.core.ui.syncNewsText
 
@@ -81,7 +82,7 @@ private fun headline(
 ): String =
     when (update) {
         UpdateState.WaitingForNetwork -> stringResource(R.string.home_waiting_network)
-        is UpdateState.Running -> stepsText(update.progress)
+        is UpdateState.Running -> stepsText(update.progress, update.only)
         is UpdateState.Failed -> stringResource(R.string.home_update_failed)
         is UpdateState.Idle ->
             when {
@@ -97,11 +98,12 @@ private fun headline(
             }
     }
 
-/** « Chaînes ✓ 1 240 · Films 3 120… · Séries en attente ». */
+/** « Chaînes ✓ 1 240 · Films 3 120… · Séries en attente »; « Films 3 120… » when [only] films are updated. */
 @Composable
-private fun stepsText(progress: SyncProgress): String {
+private fun stepsText(progress: SyncProgress, only: ContentType?): String {
     val format = rememberNpNumberFormat()
     return ContentType.entries
+        .filter { only == null || it == only }
         .map { type ->
             val name = stringResource(type.stepName())
             when (val step = progress[type]) {

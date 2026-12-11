@@ -14,9 +14,12 @@ import io.github.nadfri.nadfriptv.core.model.PlaylistKind
 import io.github.nadfri.nadfriptv.core.model.Quality
 import io.github.nadfri.nadfriptv.core.model.UserPreferences
 import io.github.nadfri.nadfriptv.core.testing.MainDispatcherRule
+import io.github.nadfri.nadfriptv.core.testing.repository.FakeCatalogSyncController
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeFavoritesRepository
 import io.github.nadfri.nadfriptv.feature.live.FakeLiveBrowse.Companion.category
 import io.github.nadfri.nadfriptv.feature.live.FakeLiveBrowse.Companion.channel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
@@ -50,7 +53,24 @@ class LiveViewModelTest {
 
     private val favorites = FakeFavoritesRepository()
 
-    private fun viewModel() = LiveViewModel(browse, favorites, AppDispatchers(main.dispatcher, main.dispatcher)) { NOW }
+    private val sync = FakeCatalogSyncController()
+
+    private fun viewModel() =
+        LiveViewModel(browse, favorites, AppDispatchers(main.dispatcher, main.dispatcher), { NOW }, sync)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `Mettre a jour updates the channels alone`() =
+        runTest {
+            val model = viewModel()
+            model.uiState.test {
+                expectMostRecentItemAfterLoading()
+                model.onUpdate()
+                runCurrent()
+                assertThat(sync.started.single().second).isEqualTo(ContentType.LIVE)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
 
     @Test
     fun `holding OK on a channel keeps it, holding it again takes it out`() =

@@ -19,36 +19,30 @@ internal class XtreamCatalogSync
     ) {
         /**
          * Channels first, then movies, then series, one after the other: live TV becomes usable within
-         * seconds, and an old TV box never decodes three large lists at once.
+         * seconds, and an old TV box never decodes three large lists at once. [only] updates that type
+         * alone (« Mettre à jour » of its own screen) and leaves the others as they are.
          */
         suspend fun sync(
             playlistId: Long,
             connection: PlaylistConnection.Xtream,
             listener: SyncProgressListener = SyncProgressListener.None,
+            only: ContentType? = null,
         ): SyncReport {
             val startedAt = System.nanoTime()
             client.authenticate(connection)
             val progress = ProgressTracker(listener)
             val channels =
-                syncType(
-                    playlistId,
-                    connection,
-                    ContentType.LIVE,
-                    tables.channels(playlistId),
-                    progress,
-                    client::liveStreams,
-                )
+                syncIf(only, ContentType.LIVE) {
+                    syncType(playlistId, connection, it, tables.channels(playlistId), progress, client::liveStreams)
+                }
             val movies =
-                syncType(playlistId, connection, ContentType.MOVIE, tables.movies(playlistId), progress, client::movies)
+                syncIf(only, ContentType.MOVIE) {
+                    syncType(playlistId, connection, it, tables.movies(playlistId), progress, client::movies)
+                }
             val series =
-                syncType(
-                    playlistId,
-                    connection,
-                    ContentType.SERIES,
-                    tables.series(playlistId),
-                    progress,
-                    client::series,
-                )
+                syncIf(only, ContentType.SERIES) {
+                    syncType(playlistId, connection, it, tables.series(playlistId), progress, client::series)
+                }
             return SyncReport(channels, movies, series, durationMs = elapsedMs(startedAt))
         }
 
@@ -93,6 +87,13 @@ internal class XtreamCatalogSync
             return counts
         }
     }
+
+/** [block] for [type], unless [only] names another type: then nothing is read and nothing changes. */
+private inline fun syncIf(
+    only: ContentType?,
+    type: ContentType,
+    block: (ContentType) -> SyncCounts,
+): SyncCounts = if (only == null || only == type) block(type) else SyncCounts()
 
 internal fun elapsedMs(startedAtNanos: Long) = (System.nanoTime() - startedAtNanos) / NANOS_PER_MILLI
 

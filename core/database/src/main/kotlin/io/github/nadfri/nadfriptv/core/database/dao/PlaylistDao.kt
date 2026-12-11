@@ -21,6 +21,15 @@ interface PlaylistDao {
     @Query("UPDATE playlists SET lastSyncAt = :syncedAt WHERE id = :id")
     suspend fun setLastSync(id: Long, syncedAt: Long)
 
+    @Query("UPDATE playlists SET liveSyncAt = :syncedAt WHERE id = :id")
+    suspend fun setLiveSync(id: Long, syncedAt: Long)
+
+    @Query("UPDATE playlists SET movieSyncAt = :syncedAt WHERE id = :id")
+    suspend fun setMovieSync(id: Long, syncedAt: Long)
+
+    @Query("UPDATE playlists SET seriesSyncAt = :syncedAt WHERE id = :id")
+    suspend fun setSeriesSync(id: Long, syncedAt: Long)
+
     /** Deletes the playlist and its catalogue (cascade), search rows included. */
     @Transaction
     suspend fun delete(id: Long) {

@@ -36,6 +36,7 @@ import io.github.nadfri.nadfriptv.core.designsystem.theme.NpDimens
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.designsystem.theme.npPosterWidth
 import io.github.nadfri.nadfriptv.core.ui.durationText
+import io.github.nadfri.nadfriptv.core.ui.elapsedText
 import io.github.nadfri.nadfriptv.core.ui.newEpisodesText
 
 /**

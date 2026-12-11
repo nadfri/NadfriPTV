@@ -71,9 +71,10 @@ class BaselineProfileGenerator {
 
     /**
      * The built-in categories one after the other, then the first of the provider: ◀ from the first poster
-     * lands on a category (which one depends on the screen height and the category left open), ▲ up to
-     * Favoris, then ▼ and OK on each. Every press is awaited until the focus has moved, and the category is
-     * checked before OK: a press lost or one too many would open the wrong grid, or the search above.
+     * lands on a category (which one depends on the screen height and the category left open), then the
+     * focus is walked to each one in turn and OK pressed. The walk knows the column's order: a press counted
+     * twice on a slow device, which skips a row, is undone by a press the other way instead of running into
+     * the top of the column.
      */
     private fun MacrobenchmarkScope.visitBuiltInCategories(
         provider: String,
@@ -81,11 +82,9 @@ class BaselineProfileGenerator {
     ) {
         check(device.wait(Until.hasObject(focusedText(poster)), FOCUS_WAIT_MS)) { "No focused poster in $provider" }
         pressAndAwaitMove { device.pressDPadLeft() }
-        pressUntilFocused(focusedLabel(FAVORITES), "$FAVORITES in $provider") { device.pressDPadUp() }
-        device.pressDPadCenter()
-        waitForHeading(FAVORITES)
-        for (category in listOf("Vus récemment", "Nouveautés", provider)) {
-            pressUntilFocused(focusedLabel(category), "$category in $provider") { device.pressDPadDown() }
+        val column = COLUMN_TOP + provider
+        for (category in column.drop(COLUMN_TOP.indexOf(FAVORITES))) {
+            focusInColumn(column, category)
             device.pressDPadCenter()
             waitForHeading(category)
         }
@@ -127,5 +126,8 @@ class BaselineProfileGenerator {
         const val HOME_ROWS = 6
         const val HOME_STEPS = 6
         const val FAVORITES = "Favoris"
+
+        /** The top of every category column, in order, before the provider's categories. */
+        val COLUMN_TOP = listOf("Mettre à jour", "Rechercher", FAVORITES, "Vus récemment", "Nouveautés")
     }
 }

@@ -19,6 +19,10 @@ internal object SyncWorkData {
 
     /** Tag of a one-time sync the app started on its own: its end is announced (SPEC-UX § 7). */
     const val TAG_AUTOMATIC = "automatic"
+
+    /** The one type a sync updates, as input and as a tag (« only:MOVIE ») its watchers can read. */
+    const val KEY_ONLY = "only"
+    private const val TAG_ONLY_PREFIX = "only:"
     private const val KEY_ERROR = "error"
     private const val KEY_NEW_MOVIES = "new_movies"
     private const val KEY_NEW_SERIES = "new_series"
@@ -26,12 +30,19 @@ internal object SyncWorkData {
     private const val RUNNING = 1
     private const val DONE = 2
 
-    fun input(playlistId: Long, background: Boolean): Data =
+    fun input(playlistId: Long, background: Boolean, only: ContentType? = null): Data =
         Data
             .Builder()
             .putLong(KEY_PLAYLIST_ID, playlistId)
             .putBoolean(KEY_BACKGROUND, background)
+            .apply { only?.let { putString(KEY_ONLY, it.name) } }
             .build()
+
+    fun readOnly(data: Data): ContentType? = ContentType.entries.firstOrNull { it.name == data.getString(KEY_ONLY) }
+
+    fun onlyTag(type: ContentType) = TAG_ONLY_PREFIX + type.name
+
+    private fun readOnly(tags: Set<String>): ContentType? = ContentType.entries.firstOrNull { onlyTag(it) in tags }
 
     fun trigger(playlistId: Long, needsNetwork: Boolean): Data =
         Data
@@ -88,14 +99,15 @@ internal object SyncWorkData {
 
     fun status(info: WorkInfo?): SyncStatus {
         val automatic = info != null && TAG_AUTOMATIC in info.tags
+        val only = info?.let { readOnly(it.tags) }
         return when (info?.state) {
             null, WorkInfo.State.CANCELLED -> SyncStatus.Idle
             WorkInfo.State.ENQUEUED, WorkInfo.State.BLOCKED -> SyncStatus.Queued
-            WorkInfo.State.RUNNING -> SyncStatus.Running(readProgress(info.progress))
+            WorkInfo.State.RUNNING -> SyncStatus.Running(readProgress(info.progress), only)
             WorkInfo.State.SUCCEEDED ->
                 SyncStatus.Succeeded(readProgress(info.outputData), readNews(info.outputData), automatic)
             WorkInfo.State.FAILED ->
-                SyncStatus.Failed(readError(info.outputData), readProgress(info.outputData), automatic)
+                SyncStatus.Failed(readError(info.outputData), readProgress(info.outputData), automatic, only)
         }
     }
 }

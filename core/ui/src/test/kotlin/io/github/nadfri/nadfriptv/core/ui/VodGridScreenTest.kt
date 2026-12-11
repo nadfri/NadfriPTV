@@ -217,9 +217,9 @@ class VodGridScreenTest {
 
         press(Key.DirectionLeft)
         press(Key.DirectionUp)
-        compose.onNodeWithText("NOUVEAUTÉS").assertIsFocused()
+        compose.onNodeWithText("Nouveautés").assertIsFocused()
         press(Key.DirectionDown)
-        compose.onNodeWithText("FAVORIS").assertIsFocused()
+        compose.onNodeWithText("Favoris").assertIsFocused()
         press(Key.DirectionCenter)
 
         assertThat(chosen).containsExactly(favorites.key)

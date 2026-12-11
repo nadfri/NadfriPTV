@@ -7,6 +7,7 @@ import io.github.nadfri.nadfriptv.core.data.work.CatalogSyncController
 import io.github.nadfri.nadfriptv.core.data.work.SyncStatus
 import io.github.nadfri.nadfriptv.core.model.CategorySettings
 import io.github.nadfri.nadfriptv.core.model.Channel
+import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.Movie
 import io.github.nadfri.nadfriptv.core.model.Playlist
 import io.github.nadfri.nadfriptv.core.model.Series
@@ -50,7 +51,7 @@ internal class FakeSync : CatalogSyncController {
     val status = MutableStateFlow<SyncStatus>(SyncStatus.Idle)
     val started = mutableListOf<Playlist>()
 
-    override fun syncNow(playlist: Playlist) {
+    override fun syncNow(playlist: Playlist, only: ContentType?) {
         started += playlist
     }
 

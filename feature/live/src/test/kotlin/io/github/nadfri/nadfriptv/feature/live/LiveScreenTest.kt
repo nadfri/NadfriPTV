@@ -136,8 +136,8 @@ class LiveScreenTest {
             }
         }
 
-        compose.onNodeWithText("FAVORIS", useUnmergedTree = true).assertExists()
-        compose.onNodeWithText("FAVORIS · 1 chaîne").assertExists()
+        compose.onNodeWithText("Favoris", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Favoris · 1 chaîne").assertExists()
         compose.onNodeWithText("Sport").assertExists()
     }
 

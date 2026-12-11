@@ -175,10 +175,14 @@ Décidé avec le propriétaire le 2026-11-30.
   Chaque rangée finit par une carte « Voir tout » de la taille d'une affiche : les affiches des trois titres
   suivants posées en éventail, puis « Voir tout » et le nombre de titres de la liste complète (« 128 films »).
   Au focus, seul l'anneau la marque et le libellé passe à la couleur d'accent ; l'éventail ne bouge pas.
-- **Films et Séries** : « NOUVEAUTÉS », puis « FAVORIS », précèdent les catégories du fournisseur.
-  « NOUVEAUTÉS » affiche jusqu'à 40 titres selon le même ordre que l'Accueil. « FAVORIS » montre les titres
+- **Films et Séries** : « Nouveautés », puis « Favoris », précèdent les catégories du fournisseur.
+  « Nouveautés » affiche jusqu'à 40 titres selon le même ordre que l'Accueil. « Favoris » montre les titres
   favoris de la section sur la playlist active, du favori le plus récemment ajouté au plus ancien.
-  Dans les colonnes de TV en direct, Films et Séries, un cœur suit le libellé « FAVORIS » et reprend sa couleur.
+- **Colonne des catégories** (TV en direct, Films, Séries) : en tête, « Mettre à jour » puis « Rechercher », puis
+  les entrées de l'app et enfin les catégories du fournisseur. Les entrées de l'app sont en minuscules, avec une
+  icône devant, toutes de la même taille : actualiser, loupe, cœur (Favoris), horloge (Vus récemment), étoile
+  (Nouveautés). « Mettre à jour » ne met à jour que le type de l'écran ; avec le focus, il devient vert translucide,
+  sans bordure, pour ne pas se lire comme une catégorie. L'état s'affiche à droite (« il y a 2 h », « 8 412 », « échec »).
 - **Tri** des grilles Films et Séries : **Plus récents** (par défaut), **Mieux notés**, **A → Z**.
   Les éléments sans date ou sans note passent en fin de liste. Le tri des catégories du fournisseur
   est mémorisé et ne s'applique pas à « Nouveautés » ni à « Favoris ».

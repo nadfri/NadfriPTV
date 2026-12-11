@@ -1,4 +1,4 @@
-package io.github.nadfri.nadfriptv.feature.home
+package io.github.nadfri.nadfriptv.core.ui
 
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test

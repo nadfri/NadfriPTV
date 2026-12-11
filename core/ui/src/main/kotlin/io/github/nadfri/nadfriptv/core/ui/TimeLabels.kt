@@ -1,10 +1,10 @@
-package io.github.nadfri.nadfriptv.feature.home
+package io.github.nadfri.nadfriptv.core.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 
 /** How long ago something happened, in the largest whole unit (« il y a 3 h »). */
-internal sealed interface Elapsed {
+sealed interface Elapsed {
     data object JustNow : Elapsed
 
     data class Minutes(val value: Int) : Elapsed
@@ -27,7 +27,7 @@ internal sealed interface Elapsed {
 }
 
 @Composable
-internal fun elapsedText(then: Long, now: Long): String =
+fun elapsedText(then: Long, now: Long): String =
     when (val elapsed = Elapsed.between(then, now)) {
         Elapsed.JustNow -> stringResource(R.string.time_just_now)
         is Elapsed.Minutes -> stringResource(R.string.time_minutes_ago, elapsed.value)

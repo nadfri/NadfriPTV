@@ -7,6 +7,7 @@ import io.github.nadfri.nadfriptv.core.database.dao.SeriesDao
 import io.github.nadfri.nadfriptv.core.datastore.CredentialStore
 import io.github.nadfri.nadfriptv.core.datastore.UserPreferencesDataSource
 import io.github.nadfri.nadfriptv.core.domain.title.NewTitle
+import io.github.nadfri.nadfriptv.core.model.ContentType
 import io.github.nadfri.nadfriptv.core.model.PlaylistConnection
 import io.github.nadfri.nadfriptv.core.network.CatalogException
 import io.github.nadfri.nadfriptv.core.network.m3u.M3uClient
@@ -45,20 +46,37 @@ class CatalogSyncer
     ) {
         private val lock = Mutex()
 
-        /** Two syncs never run at once (a scheduled one and a manual one): the second waits. */
-        suspend fun sync(playlistId: Long, listener: SyncProgressListener = SyncProgressListener.None): SyncReport =
-            lock.withLock { syncUnlocked(playlistId, listener) }
+        /**
+         * Two syncs never run at once (a scheduled one and a manual one): the second waits. [only] updates
+         * that type alone, from its own screen; an M3U playlist is one file, so it is read whole all the same.
+         */
+        suspend fun sync(
+            playlistId: Long,
+            only: ContentType? = null,
+            listener: SyncProgressListener = SyncProgressListener.None,
+        ): SyncReport = lock.withLock { syncUnlocked(playlistId, only, listener) }
 
-        private suspend fun syncUnlocked(playlistId: Long, listener: SyncProgressListener): SyncReport {
+        private suspend fun syncUnlocked(
+            playlistId: Long,
+            only: ContentType?,
+            listener: SyncProgressListener,
+        ): SyncReport {
             val firstLoad = playlists.get(playlistId)?.lastSyncAt == null
+            val connection = credentials.get(playlistId) ?: throw MissingConnectionException()
             val report =
-                when (val connection = credentials.get(playlistId) ?: throw MissingConnectionException()) {
-                    is PlaylistConnection.Xtream -> xtream.sync(playlistId, connection, listener)
+                when (connection) {
+                    is PlaylistConnection.Xtream -> xtream.sync(playlistId, connection, listener, only)
                     is PlaylistConnection.M3uUrl -> m3u.sync(playlistId, m3uClient.download(connection.url), listener)
                     is PlaylistConnection.M3uFile -> syncFile(playlistId, connection, listener)
                 }
             val now = clock.now()
-            playlists.setLastSync(playlistId, now)
+            val alone = only?.takeIf { connection is PlaylistConnection.Xtream && !firstLoad }
+            when (alone) {
+                null -> playlists.setLastSync(playlistId, now)
+                ContentType.LIVE -> playlists.setLiveSync(playlistId, now)
+                ContentType.MOVIE -> playlists.setMovieSync(playlistId, now)
+                ContentType.SERIES -> playlists.setSeriesSync(playlistId, now)
+            }
             // « Nouveau » lasts a week; what is older goes now, not one by one as posters are read.
             newTitles.deleteBefore(now - NewTitle.WINDOW_MS)
             return if (firstLoad) report else report.copy(news = SyncNews(report.movies.added, report.series.added))

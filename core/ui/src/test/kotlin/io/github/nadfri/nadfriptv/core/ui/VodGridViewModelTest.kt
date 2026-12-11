@@ -8,6 +8,9 @@ import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.common.AppDispatchers
 import io.github.nadfri.nadfriptv.core.data.repository.Favorites
+import io.github.nadfri.nadfriptv.core.data.sync.SyncProgress
+import io.github.nadfri.nadfriptv.core.data.sync.TypeProgress
+import io.github.nadfri.nadfriptv.core.data.work.SyncStatus
 import io.github.nadfri.nadfriptv.core.domain.browse.BrowseCategory
 import io.github.nadfri.nadfriptv.core.domain.browse.VodSelection
 import io.github.nadfri.nadfriptv.core.domain.episodes.EpisodeKey
@@ -19,6 +22,7 @@ import io.github.nadfri.nadfriptv.core.model.UserPreferences
 import io.github.nadfri.nadfriptv.core.model.VodSort
 import io.github.nadfri.nadfriptv.core.testing.MainDispatcherRule
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeBrowseRepository
+import io.github.nadfri.nadfriptv.core.testing.repository.FakeCatalogSyncController
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeFavoritesRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeNewEpisodesRepository
 import io.github.nadfri.nadfriptv.core.testing.repository.FakeNewTitlesRepository
@@ -69,7 +73,16 @@ class VodGridViewModelTest {
         private val vod: FakeVodRepository,
         favorites: FakeFavoritesRepository,
         dispatchers: AppDispatchers,
-    ) : VodGridViewModel(TitleKind.MOVIE, browse, vod, favorites, dispatchers, FakeNewTitlesRepository()) {
+        sync: FakeCatalogSyncController = FakeCatalogSyncController(),
+    ) : VodGridViewModel(
+            TitleKind.MOVIE,
+            browse,
+            vod,
+            favorites,
+            dispatchers,
+            FakeNewTitlesRepository(),
+            PageUpdater(browse, sync) { NOW },
+        ) {
         /** Where the pages were read: Paging reads and maps each page there too. */
         val readOn = mutableListOf<ContinuationInterceptor?>()
 
@@ -80,8 +93,28 @@ class VodGridViewModelTest {
                 .map { page -> page.map { it.toPoster() } }
     }
 
+    private val sync = FakeCatalogSyncController()
+
     private fun viewModel(dispatchers: AppDispatchers = AppDispatchers(main.dispatcher, main.dispatcher)) =
-        MoviesGrid(browse, vod, favorites, dispatchers)
+        MoviesGrid(browse, vod, favorites, dispatchers, sync)
+
+    @Test
+    fun `Mettre a jour updates the films alone and shows when they were last updated`() =
+        runTest {
+            browse.signIn()
+            val model = viewModel()
+
+            model.uiState.test {
+                assertThat(awaitLoaded().update).isEqualTo(PageUpdate.Idle(lastSyncAt = 1, now = NOW))
+
+                model.onUpdate()
+                runCurrent()
+                assertThat(sync.started.single().second).isEqualTo(ContentType.MOVIE)
+
+                sync.status.value = SyncStatus.Running(SyncProgress(movies = TypeProgress.Running(1_200)))
+                assertThat(awaitUntil { it.update.busy }.update).isEqualTo(PageUpdate.Running(1_200))
+            }
+        }
 
     @Test
     fun `nothing is read before a playlist is active`() =
@@ -323,7 +356,16 @@ class VodGridViewModelTest {
         dispatchers: AppDispatchers,
         news: FakeNewEpisodesRepository = FakeNewEpisodesRepository(),
         fresh: FakeNewTitlesRepository = FakeNewTitlesRepository(),
-    ) : VodGridViewModel(TitleKind.SERIES, browse, vod, favorites, dispatchers, fresh, news) {
+    ) : VodGridViewModel(
+            TitleKind.SERIES,
+            browse,
+            vod,
+            favorites,
+            dispatchers,
+            fresh,
+            PageUpdater(browse, FakeCatalogSyncController()) { NOW },
+            news,
+        ) {
         override fun pages(query: Query): Flow<PagingData<PosterItem>> =
             vod.series(query.playlistId, query.categoryRemoteIds, query.sort).map { page -> page.map { it.toPoster() } }
     }
@@ -366,3 +408,5 @@ class VodGridViewModelTest {
             }
         }
 }
+
+private const val NOW = 1_000_000L
