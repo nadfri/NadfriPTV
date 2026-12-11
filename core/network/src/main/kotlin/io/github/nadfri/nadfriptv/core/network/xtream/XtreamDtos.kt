@@ -96,6 +96,7 @@ internal data class XtreamSeriesInfoBodyDto(
     val cast: Flex = null,
     /** A list of links or a single link, depending on the panel. */
     @SerialName("backdrop_path") val backdrop: JsonElement? = null,
+    @SerialName("youtube_trailer") val trailer: Flex = null,
 )
 
 @Serializable

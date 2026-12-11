@@ -20,6 +20,8 @@ data class SeriesDetails(
     val director: String?,
     val cast: String?,
     val backdropUrl: String?,
+    /** The YouTube id of the trailer, when the provider knows it. */
+    val trailerYoutubeId: String? = null,
 )
 
 data class Season(val number: Int, val episodeCount: Int)

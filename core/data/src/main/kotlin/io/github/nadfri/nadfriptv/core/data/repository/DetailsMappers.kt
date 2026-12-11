@@ -11,7 +11,7 @@ internal fun MovieDetailsEntity.toModel() =
 internal fun MovieDetails.toEntity(movieId: Long) =
     MovieDetailsEntity(movieId, plot, genre, director, cast, durationSeconds, backdropUrl, trailerYoutubeId, tmdbId)
 
-internal fun SeriesDetailsEntity.toModel() = SeriesDetails(plot, genre, director, cast, backdropUrl)
+internal fun SeriesDetailsEntity.toModel() = SeriesDetails(plot, genre, director, cast, backdropUrl, trailerYoutubeId)
 
 internal fun SeriesDetails.toEntity(seriesId: Long) =
     SeriesDetailsEntity(
@@ -21,4 +21,5 @@ internal fun SeriesDetails.toEntity(seriesId: Long) =
         director,
         cast,
         backdropUrl,
+        trailerYoutubeId,
     )

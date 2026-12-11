@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.nadfri.nadfriptv.core.ui.Trailer
 import io.github.nadfri.nadfriptv.core.ui.player.PlayerPickerActions
 
 /**

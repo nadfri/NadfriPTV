@@ -44,7 +44,7 @@ import io.github.nadfri.nadfriptv.core.database.entity.SeriesFtsEntity
         FavoriteEntity::class, MovieDetailsEntity::class, SeriesDetailsEntity::class, NewEpisodesEntity::class,
         NewTitleEntity::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = true,
     autoMigrations = [
         // 2: TV guide table, sort indexes for the home rows (newest series, top rated).
@@ -61,6 +61,8 @@ import io.github.nadfri.nadfriptv.core.database.entity.SeriesFtsEntity
         AutoMigration(from = 6, to = 7),
         // 8: when the channels, the films or the series alone were last updated.
         AutoMigration(from = 7, to = 8),
+        // 9: the trailer of a series, like the one of a movie.
+        AutoMigration(from = 8, to = 9),
     ],
 )
 @Suppress("TooManyFunctions") // One DAO per group of tables, as Room wants them.

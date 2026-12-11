@@ -36,4 +36,5 @@ data class SeriesDetailsEntity(
     val director: String?,
     val cast: String?,
     val backdropUrl: String?,
+    val trailerYoutubeId: String? = null,
 )

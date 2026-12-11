@@ -220,6 +220,7 @@ class XtreamClientTest {
                 .containsExactly("50001" to 1, "50002" to 2)
             assertThat(info.details?.plot).isEqualTo("Un phare sur une ile.")
             assertThat(info.details?.backdropUrl).isEqualTo("http://img.example.test/b.jpg")
+            assertThat(info.details?.trailerYoutubeId).isEqualTo("phAreTr41l3")
             assertThat(fromArrays.details).isNull()
         }
 

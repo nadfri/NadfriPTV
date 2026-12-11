@@ -7,12 +7,14 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.unit.dp
 import com.google.common.truth.Truth.assertThat
 import io.github.nadfri.nadfriptv.core.designsystem.theme.NpTheme
 import io.github.nadfri.nadfriptv.core.domain.episodes.NewEpisodesBadge
@@ -105,6 +107,38 @@ class SeriesSheetScreenTest {
         press(Key.DirectionCenter)
         assertThat(opened).isEqualTo(1)
         assertThat(played).isEmpty()
+    }
+
+    @Test
+    fun `the trailer sits after the play buttons, before the list button`() {
+        val asked = mutableListOf<String>()
+        show(state.copy(trailerId = "abc123"), SeriesSheetActions(onTrailer = { asked += it }))
+        press(Key.DirectionRight)
+        press(Key.DirectionRight)
+        compose.onNodeWithText("Bande-annonce").assertIsFocused()
+        press(Key.DirectionCenter)
+        assertThat(asked).containsExactly("abc123")
+    }
+
+    @Test
+    fun `every action and the new episodes pill fit beside each other`() {
+        val busy =
+            state.copy(
+                play = SeriesPlay(22, 12, 24, resumable = true, started = true),
+                trailerId = "abc123",
+                newEpisodes = NewEpisodesBadge.Episodes(12),
+            )
+        show(busy)
+        val pill = compose.onNodeWithText("12 nouveaux épisodes").getUnclippedBoundsInRoot()
+        val screen = compose.onRoot().getUnclippedBoundsInRoot()
+        // Within the right margin the episode cards keep too, not only on the screen.
+        assertThat(pill.right).isAtMost(screen.right - 48.dp)
+    }
+
+    @Test
+    fun `without a trailer there is no trailer button`() {
+        show(state)
+        compose.onNodeWithText("Bande-annonce").assertDoesNotExist()
     }
 
     @Test

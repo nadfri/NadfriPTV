@@ -47,6 +47,7 @@ import io.github.nadfri.nadfriptv.core.ui.newEpisodesText
 import io.github.nadfri.nadfriptv.core.ui.player.PlayerPickerActions
 import io.github.nadfri.nadfriptv.core.ui.player.PlayerPickerButton
 import io.github.nadfri.nadfriptv.feature.series.R
+import io.github.nadfri.nadfriptv.core.ui.R as CoreUiR
 
 @Immutable
 data class SeriesSheetActions(
@@ -54,6 +55,7 @@ data class SeriesSheetActions(
     val onPlay: (episodeId: Long, start: PlayStart) -> Unit = { _, _ -> },
     val onSelectSeason: (Int) -> Unit = {},
     val onToggleFavorite: () -> Unit = {},
+    val onTrailer: (youtubeId: String) -> Unit = {},
     /** « ▶ ExoPlayer »: picks the player the sheet plays with, without playing. */
     val player: PlayerPickerActions = PlayerPickerActions(),
 )
@@ -161,6 +163,9 @@ private fun Actions(
                 stringResource(R.string.series_sheet_from_start),
                 onClick = { actions.onPlay(play.episodeId, PlayStart.BEGINNING) },
             )
+        }
+        state.trailerId?.let { id ->
+            NpButton(stringResource(CoreUiR.string.sheet_trailer), onClick = { actions.onTrailer(id) })
         }
         FavoriteButton(
             state.favorite,
