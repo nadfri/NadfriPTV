@@ -87,3 +87,23 @@ private fun texts(node: UiObject2): String =
         .plus(node.children.map(::texts))
         .filter { it.isNotEmpty() }
         .joinToString(" ")
+
+/**
+ * Walks the focus up or down a category [column], listed top to bottom, until [target] has it. The focused
+ * row is read at each step, so a row skipped by a press counted twice is reached again from the other side.
+ * A focus below the listed rows (a provider category further down) is walked up.
+ */
+fun MacrobenchmarkScope.focusInColumn(column: List<String>, target: String) {
+    val goal = column.indexOf(target)
+    require(goal >= 0) { "« $target » is not in the column" }
+    var presses = 0
+    while (!device.wait(Until.hasObject(focusedLabel(target)), TARGET_CHECK_MS)) {
+        check(presses++ < MAX_PRESSES) { "The focus never reached « $target », it is on ${focusSignature()}" }
+        val here = column.indexOfFirst { device.hasObject(focusedLabel(it)) }
+        if (here in 0 until goal) {
+            pressAndAwaitMove { device.pressDPadDown() }
+        } else {
+            pressAndAwaitMove { device.pressDPadUp() }
+        }
+    }
+}
